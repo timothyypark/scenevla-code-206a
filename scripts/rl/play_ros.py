@@ -21,7 +21,7 @@ parser.add_argument(
 parser.add_argument("--num_envs", type=int, default=None, help="Number of environments to simulate.")
 parser.add_argument("--task", type=str, default=None, help="Name of the task.")
 parser.add_argument("--checkpoint", type=str, default=None, help="Path to model checkpoint.")
-parser.add_argument("--save_cam", action = "store_true", default = False, help = "Save drone pov camera data")
+parser.add_argument("--save_cam", action="store_true", default=False, help="Save drone pov camera data")
 parser.add_argument(
     "--use_pretrained_checkpoint",
     action="store_true",

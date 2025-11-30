@@ -298,7 +298,7 @@ def main():
 
     # Reset environment
     obs, _ = env.reset()
-    timestep   = 0
+    timestep = 0
     num_episode = 0
 
     # Simulation loop
