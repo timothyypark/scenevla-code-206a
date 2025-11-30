@@ -110,11 +110,11 @@ conda activate env_isaaclab
   [https://doi.org/10.1109/ICRA57147.2024.10611665](https://doi.org/10.1109/ICRA57147.2024.10611665)
 
 ## License
-This project is licensed under the BSD 3-Clause License - see the [LICENSE](https://github.com/kousheekc/isaac_drone_racer/blob/master/LICENSE) file for details.
+This project is licensed under the BSD 3-Clause License - see the [LICENSE](https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team/blob/master/LICENSE) file for details.
 
 ## Contact
 George Ma - george_ma@berkeley.edu
 
-Project Link: [https://github.com/kousheekc/isaac_drone_racer](https://github.com/kousheekc/isaac_drone_racer)
+Project Link: [https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team](https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team)
 
 If you encounter any difficulties, feel free to reach out through the Issues section. If you find any bugs or have improvements to suggest, don't hesitate to make a pull request.
