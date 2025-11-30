@@ -140,17 +140,18 @@ Complete 11-gate A2RL track with all features enabled. This is the **only config
 cd isaac_drone_racer
 
 # Train on default track
-python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --num_envs 4096
+python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 
 # Train on 5-gate origin-centered track
-python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-v2 --num_envs 4096
+python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-v2 --headless --num_envs 4096
 
 # Train on full track
-python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --num_envs 4096
+python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
 
 # Train with custom settings
 python scripts/rl/train.py \
     --task Isaac-Drone-Racer-A2RL-v2 \
+    --headless \
     --num_envs 2048 \
     --max_iterations 10000 \
     --seed 42

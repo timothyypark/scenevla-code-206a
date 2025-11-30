@@ -1,7 +1,3 @@
-![Isaac Drone Racer](media/motion_trace1.jpg)
-
----
-
 # Isaac Drone Racer
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-4.5.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
@@ -49,7 +45,7 @@ git checkout v2.1.0
 
 2. Clone Isaac Drone Racer:
 ```bash
-git clone https://github.com/kousheekc/isaac_drone_racer.git
+git clone git@github.com:airobotics-ucberkeley/isaac_drone_racer_control_team.git
 ```
 
 3. Install the modules in editable mode
@@ -117,7 +113,7 @@ conda activate env_isaaclab
 This project is licensed under the BSD 3-Clause License - see the [LICENSE](https://github.com/kousheekc/isaac_drone_racer/blob/master/LICENSE) file for details.
 
 ## Contact
-Kousheek Chakraborty - kousheekc@gmail.com
+George Ma - george_ma@berkeley.edu
 
 Project Link: [https://github.com/kousheekc/isaac_drone_racer](https://github.com/kousheekc/isaac_drone_racer)
 

@@ -48,9 +48,8 @@ parser.add_argument("--log", type=int, default=None, help="Log the observations 
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
-# always enable cameras to record video
-if args_cli.video:
-    args_cli.enable_cameras = True
+# always enable cameras for ROS camera streaming and video recording
+args_cli.enable_cameras = True
 
 # launch omniverse app
 app_launcher = AppLauncher(args_cli)
@@ -393,15 +392,18 @@ def main():
         with torch.inference_mode():
             obs, rew, terminated, truncated, info = env.step(actions)
 
-        camera_data = env.scene["tiled_camera"].data.output["rgb"].detach().cpu().numpy().squeeze()
-        if args_cli.save_cam:
-            frame_filename = os.path.join(
-                        camera_out_dir, 
-                        f"frame_{frame_count}.png"
-                    )
-            PIL_Image.fromarray(camera_data).save(frame_filename)
+        # --- Camera data (only if tiled_camera exists in the scene) ---
+        unwrapped_env = env.unwrapped
+        if hasattr(unwrapped_env, "scene") and "tiled_camera" in unwrapped_env.scene.keys():
+            camera_data = unwrapped_env.scene["tiled_camera"].data.output["rgb"].detach().cpu().numpy().squeeze()
+            if args_cli.save_cam:
+                frame_filename = os.path.join(
+                            camera_out_dir, 
+                            f"frame_{frame_count}.png"
+                        )
+                PIL_Image.fromarray(camera_data).save(frame_filename)
+            ros_node.publish_cam(camera_data, frame_count)
         frame_count += 1
-        ros_node.publish_cam(camera_data,frame_count)
 
         if args_cli.video:
             timestep += 1
