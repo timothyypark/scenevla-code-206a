@@ -11,7 +11,8 @@ This directory contains scripts for training, evaluating, and deploying RL polic
 5. [Playing/Evaluating a Policy](#playingevaluating-a-policy)
 6. [Creating Custom Environments](#creating-custom-environments)
 7. [ROS Integration & Custom Control](#ros-integration--custom-control)
-8. [Troubleshooting](#troubleshooting)
+8. [Sim-to-Real: Parameter Tuning Guide](#sim-to-real-parameter-tuning-guide)
+9. [Troubleshooting](#troubleshooting)
 
 ---
 
@@ -141,30 +142,6 @@ python scripts/rl/play_ros.py \
 
 **Subscribed Topics:**
 - `/rc/override` — `std_msgs/Float32MultiArray` [roll, pitch, thrust, yaw]
-
-### `play_ros_bare.py` — Pure ROS Control (No RL Fallback)
-
-**Purpose:** Test your own control algorithms (PID, MPC, etc.) from external ROS nodes.
-
-- **No RL policy fallback** — If no RC command received, drone applies zero throttle
-- Publishes state, subscribes to RC override
-- Perfect for testing `main_flightstack/src/control` and `main_flightstack/src/planning`
-
-```bash
-# Terminal 1: Run simulator
-python scripts/rl/play_ros_bare.py \
-    --task Isaac-Drone-Racer-Play-v0 \
-    --num_envs 1
-
-# Terminal 2: Run your controller
-ros2 run control autonomous_control_node
-```
-
-### `play_ros_bare_msgs.py` — Pure ROS Control with Custom Messages
-
-Same as `play_ros_bare.py` but uses:
-- `autonomy_msgs/DroneState` for state publishing
-- `mavros_msgs/OverrideRCIn` for RC input
 
 ### `play_flightstack.py` — main_flightstack Integration ⭐ (Recommended)
 
@@ -447,108 +424,176 @@ ros2 run planning autonomous_planning_node
 
 ---
 
-### Legacy Scripts Architecture (play_ros_bare.py)
+## Sim-to-Real: Parameter Tuning Guide
 
+### The Fundamental Challenge
+
+The simulation and real drone have different control architectures:
+
+**Real Drone:**
 ```
-┌─────────────────────────────────────────────────────┐
-│                Isaac Lab Simulator                  │
-│  ┌──────────┐    ┌──────────┐    ┌───────────────┐  │
-│  │ Physics  │───▶│   Env    │◀───│ RL Policy or  │  │
-│  │ Engine   │    │  State   │    │ RC Override   │  │
-│  └──────────┘    └────┬─────┘    └───────────────┘  │
-└───────────────────────┼─────────────────────────────┘
-                        │ ROS 2
-        ┌───────────────┴───────────────┐
-        ▼                               ▼
-┌───────────────┐               ┌───────────────┐
-│ /drone/state/ │               │ /rc/override  │
-│   pose        │               │ [roll,pitch,  │
-│   twist       │               │  thrust,yaw]  │
-│   goal_b      │               └───────┬───────┘
-│   raw         │                       ▲
-└───────┬───────┘                       │
-        │                               │
-        ▼                               │
-┌───────────────────────────────────────┴───────┐
-│              Your Control Stack               │
-│  ┌─────────┐    ┌──────────┐    ┌─────────┐   │
-│  │ Planner │───▶│   PID    │───▶│ Mixer   │   │
-│  │ (path)  │    │ Control  │    │(motors) │   │
-│  └─────────┘    └──────────┘    └─────────┘   │
-└───────────────────────────────────────────────┘
+PID Controller → Betaflight (inner-loop) → ESCs → Motors
+                 (attitude control)
 ```
 
-### Using `play_ros_bare.py` with Custom Controllers
+**Simulation (`play_flightstack.py`):**
+```
+PID Controller → RC-to-Motor Mixing → Direct Motor Commands
+                 (no inner-loop!)
+```
 
-1. **Start the simulator:**
-   ```bash
-   python scripts/rl/play_ros_bare.py \
-       --task Isaac-Drone-Racer-Play-v0 \
-       --num_envs 1
-   ```
+The key difference: **Betaflight provides an inner-loop attitude controller** that converts desired angles to motor commands. In simulation, we need to replicate this behavior in `rc_channels_to_motor_actions()`.
 
-2. **In another terminal, source ROS and run your controller:**
-   ```bash
-   source main_flightstack/install/setup.zsh
-   ros2 run control autonomous_control_node
-   ```
+### What Needs Tuning
 
-3. **Your controller should:**
-   - Subscribe to `/drone/state/pose`, `/drone/state/twist`, `/drone/state/goal_b`
-   - Compute control commands
-   - Publish to `/rc/override` as `Float32MultiArray` with 4 values: `[roll, pitch, thrust, yaw_rate]`
+1. **RC-to-Motor Conversion (`play_flightstack.py`)**
+   - Motor mixing matrix gains
+   - Thrust scaling
+   - Angular rate gains
 
-### RC Override Message Format
+2. **PID Controller (`autonomous_control_node.py`)**
+   - Position PID gains (r1_KP, r1_KD, etc.)
+   - Altitude PID gains (Z_KP, Z_KD)
+   - Yaw rate gain (yaw_KP)
+
+3. **Physical Parameters (should match simulation)**
+   - Drone mass (~0.6 kg in simulation)
+   - Arm length (0.035 m)
+   - Motor characteristics
+
+### Simulation Physical Parameters
+
+From `tasks/drone_racer/mdp/actions.py`:
+
+| Parameter | Value | Description |
+|-----------|-------|-------------|
+| `omega_max` | 5145 rad/s | Max motor speed |
+| `arm_length` | 0.035 m | Center-to-motor distance |
+| `thrust_coef` | 2.25e-7 | Thrust constant |
+| `drag_coef` | 1.5e-9 | Yaw torque constant |
+| `mass` | ~0.6 kg | Drone mass |
+
+**Motor Command Flow:**
+```
+action ∈ [-1, 1]
+    ↓ mapped = (action + 1) / 2
+    ↓ omega_ref = omega_max × mapped
+    ↓ thrust = thrust_coef × omega²
+```
+
+### Tuning Approaches
+
+#### Approach 1: Iterative Simulation Tuning (Recommended)
+
+Start with simple tests and gradually increase complexity:
+
+1. **Test Hover Only**
+   - Set a fixed altitude target
+   - Tune Z_KP, Z_KD until stable hover
+   - Expected: Drone maintains altitude ±0.5m
+
+2. **Test Position Hold**
+   - Set a fixed XY position
+   - Tune r1_KP, r1_KD (X-axis) and r2_KP, r2_KD (Y-axis)
+   - Expected: Drone holds position ±1m
+
+3. **Test Waypoint Following**
+   - Move between two points
+   - Adjust gains for smooth transitions
+   - Expected: No overshoot, no oscillation
+
+4. **Test Gate Passing**
+   - Full gate sequence
+   - Fine-tune all parameters together
+
+#### Approach 2: System Identification (Advanced)
+
+If you have access to the real drone with logging:
+
+1. **Collect Real Drone Data**
+   - Apply step inputs (e.g., step in thrust)
+   - Log motor commands and resulting motion
+
+2. **Match Simulation Response**
+   - Apply same inputs in simulation
+   - Adjust `rc_channels_to_motor_actions()` gains until responses match
+
+3. **Transfer PID Gains**
+   - Once dynamics match, PID gains should transfer
+
+#### Approach 3: Add Inner-Loop Controller (Most Accurate)
+
+For accurate sim-to-real, add an inner-loop attitude controller:
 
 ```python
-from std_msgs.msg import Float32MultiArray
+# In play_flightstack.py, replace rc_channels_to_motor_actions()
 
-msg = Float32MultiArray()
-msg.data = [
-    roll,       # -1.0 to 1.0 (left/right)
-    pitch,      # -1.0 to 1.0 (forward/backward)  
-    thrust,     # -1.0 to 1.0 (0 = hover, mapped internally)
-    yaw_rate    # -1.0 to 1.0 (rotation rate)
-]
-publisher.publish(msg)
-```
-
-### Example: Simple Hover Controller
-
-```python
-#!/usr/bin/env python3
-import rclpy
-from rclpy.node import Node
-from geometry_msgs.msg import Pose
-from std_msgs.msg import Float32MultiArray
-
-class SimpleHoverController(Node):
+class AttitudeController:
     def __init__(self):
-        super().__init__('hover_controller')
-        self.pose_sub = self.create_subscription(
-            Pose, '/drone/state/pose', self.pose_callback, 10)
-        self.rc_pub = self.create_publisher(
-            Float32MultiArray, '/rc/override', 10)
-        self.target_z = 1.5  # Hover at 1.5m
+        # Attitude rate PID gains (tune these to match Betaflight)
+        self.roll_rate_kp = 0.5
+        self.pitch_rate_kp = 0.5
+        self.yaw_rate_kp = 0.3
         
-    def pose_callback(self, msg):
-        z = msg.position.z
-        error = self.target_z - z
-        thrust = 0.5 + 0.3 * error  # Simple P-controller
-        thrust = max(-1.0, min(1.0, thrust))
+    def compute(self, desired_angles, current_angles, current_rates):
+        # Convert desired angles to desired rates
+        roll_rate_des = self.roll_rate_kp * (desired_angles[0] - current_angles[0])
+        pitch_rate_des = self.pitch_rate_kp * (desired_angles[1] - current_angles[1])
+        yaw_rate_des = desired_angles[2]  # Already a rate
         
-        rc_msg = Float32MultiArray()
-        rc_msg.data = [0.0, 0.0, thrust, 0.0]  # No roll/pitch/yaw
-        self.rc_pub.publish(rc_msg)
+        # Inner rate loop (simplified)
+        roll_cmd = roll_rate_des - current_rates[0]
+        pitch_cmd = pitch_rate_des - current_rates[1]
+        yaw_cmd = yaw_rate_des - current_rates[2]
+        
+        return roll_cmd, pitch_cmd, yaw_cmd
+```
 
-def main():
-    rclpy.init()
-    node = SimpleHoverController()
-    rclpy.spin(node)
-    rclpy.shutdown()
+### Debugging Tips
 
-if __name__ == '__main__':
-    main()
+1. **Check RC Values**
+   ```bash
+   ros2 topic echo /mavros/rc/override
+   ```
+   Expected: Values near 1500 for hover, varying for movement
+
+2. **Check Drone State**
+   ```bash
+   ros2 topic echo /localization_msg
+   ```
+   Expected: Reasonable position and velocity values
+
+3. **Visualize in Simulation**
+   - Watch the drone behavior in Isaac Lab window
+   - If spinning: yaw mixing sign is wrong
+   - If flipping: roll/pitch mixing signs wrong
+   - If falling: thrust too low
+
+4. **Log and Plot**
+   - Add logging to `play_flightstack.py`
+   - Plot commanded vs actual angles
+   - Look for phase lag, overshoot, oscillation
+
+### Quick Tuning Starting Points
+
+For `autonomous_control_node.py`:
+```python
+# Conservative starting gains
+self.r1_KP = 2.0   # Start low, increase if sluggish
+self.r1_KD = 1.0
+self.r2_KP = 2.0
+self.r2_KD = 1.0
+self.Z_KP = 5.0
+self.Z_KD = 2.0
+self.yaw_KP = 0.5
+```
+
+For `play_flightstack.py` motor mixing:
+```python
+# Start with lower mixing gains
+roll_gain = 0.3   # Reduce from 1.0
+pitch_gain = 0.3
+yaw_gain = 0.2
 ```
 
 ---
@@ -588,11 +633,12 @@ if __name__ == '__main__':
 
 ### 5. Drone Falls Immediately / No Response
 
-**Cause:** Zero actions being sent (common in `play_ros_bare.py`)
+**Cause:** Zero actions being sent or controller not publishing.
 
 **Solution:** 
-- Ensure your controller is publishing to `/rc/override`
-- Check thrust values are non-zero
+- Ensure `autonomous_control_node` is running and publishing to `rc/override`
+- Check thrust values: `ros2 topic echo rc/override`
+- Verify channel[2] (throttle) is above 1000
 
 ### 6. Real-time Simulation Lag
 
@@ -632,9 +678,7 @@ if __name__ == '__main__':
 |------|---------|
 | `train.py` | PPO training with skrl |
 | `play.py` | Policy evaluation (no ROS) |
-| `play_ros.py` | Policy + ROS state pub + camera stream |
-| `play_ros_bare.py` | ROS bridge only, external control (Float32MultiArray) |
-| `play_ros_bare_msgs.py` | ROS bridge with DroneState/OverrideRCIn messages |
+| `play_ros.py` | Policy + ROS state pub + camera stream + RC override |
 | `play_flightstack.py` | ⭐ main_flightstack integration with gate planning |
 
 ---
