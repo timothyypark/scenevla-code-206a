@@ -27,7 +27,7 @@ This framework has been tested on x64 based Linux systems, specifically Ubuntu 2
 
 ### Prerequisites
 - Workstation capable of running Isaac Sim (see [link](https://github.com/isaac-sim/IsaacSim?tab=readme-ov-file#prerequisites-and-environment-setup))
-- [Git](https://git-scm.com/downloads) & [Git LFS](https://git-lfs.com)
+- [Git](https://git-scm.com/downloads)
 - [Conda](https://www.anaconda.com/docs/getting-started/miniconda/install) for local installation or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 
 ## Setup

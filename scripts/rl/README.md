@@ -166,6 +166,39 @@ Same as `play_ros_bare.py` but uses:
 - `autonomy_msgs/DroneState` for state publishing
 - `mavros_msgs/OverrideRCIn` for RC input
 
+### `play_flightstack.py` — main_flightstack Integration ⭐ (Recommended)
+
+**Purpose:** Proper integration with `main_flightstack/src/control` PID controller. Includes built-in gate planning.
+
+```bash
+# Terminal 1: Run simulator with internal gate planning
+python scripts/rl/play_flightstack.py \
+    --task Isaac-Drone-Racer-Play-v0 \
+    --num_envs 1
+
+# Terminal 2: Run PID controller from main_flightstack
+source main_flightstack/install/setup.zsh
+ros2 run control autonomous_control_node
+```
+
+**Features:**
+- ✅ Correct topic names matching `autonomous_control_node.py`
+- ✅ Uses `DroneState` and `OverrideRCIn` message types
+- ✅ Built-in gate planning (publishes next gate as target)
+- ✅ Optional external planning mode
+
+**Published Topics:**
+- `/localization_msg` — `autonomy_msgs/DroneState` (current state for control node)
+- `/desired_pose` — `autonomy_msgs/DroneState` (target pose from gate planner)
+
+**Subscribed Topics:**
+- `rc/override` — `mavros_msgs/OverrideRCIn` (from control node)
+
+**Arguments:**
+- `--external-planner`: Disable internal gate planning, use external planner instead
+- `--lookahead`: Gate planning lookahead distance (default: 2.0m)
+- `--rc-timeout`: RC command timeout before hovering (default: 0.5s)
+
 ---
 
 ## Training a New Policy
@@ -333,7 +366,88 @@ track_config = {
 
 ## ROS Integration & Custom Control
 
-### Architecture
+### Using `play_flightstack.py` with main_flightstack (Recommended)
+
+This is the recommended way to test the `main_flightstack` PID controller with Isaac Lab simulation.
+
+**Architecture:**
+
+```
+┌──────────────────────────────────────────────────────────────────┐
+│                    Isaac Lab Simulator                           │
+│   ┌──────────────┐        ┌──────────────────────────────────┐   │
+│   │ Physics Sim  │───────▶│  play_flightstack.py             │   │
+│   │ (drone+gates)│        │  - Publishes /localization_msg   │   │
+│   └──────────────┘        │  - Publishes /desired_pose       │   │
+│                           │  - Subscribes rc/override        │   │
+│                           └──────────────┬───────────────────┘   │
+└──────────────────────────────────────────┼───────────────────────┘
+                                           │ ROS 2
+         ┌─────────────────────────────────┼─────────────────────┐
+         │                                 │                     │
+         ▼                                 ▼                     │
+  /localization_msg                 /desired_pose                │
+  (DroneState)                      (DroneState)                 │
+         │                                 │                     │
+         │    ┌────────────────────────────┘                     │
+         │    │                                                  │
+         ▼    ▼                                                  │
+  ┌────────────────────────────────────────────────────────┐     │
+  │           autonomous_control_node.py                   │     │
+  │           (main_flightstack PID controller)            │     │
+  │  - Subscribes: /localization_msg, /desired_pose        │     │
+  │  - Computes: PID control (roll, pitch, yaw, thrust)    │     │
+  │  - Publishes: rc/override (OverrideRCIn)               │     │
+  └──────────────────────────┬─────────────────────────────┘     │
+                             │                                   │
+                             └───────────────────────────────────┘
+                                        rc/override
+```
+
+**Step 1: Start the simulator**
+
+```bash
+cd isaac_drone_racer
+python scripts/rl/play_flightstack.py \
+    --task Isaac-Drone-Racer-Play-v0 \
+    --num_envs 1 \
+    --real-time
+```
+
+**Step 2: Start the PID controller**
+
+```bash
+source main_flightstack/install/setup.zsh
+ros2 run control autonomous_control_node
+```
+
+**What happens:**
+1. `play_flightstack.py` publishes drone state to `/localization_msg`
+2. `play_flightstack.py` publishes next gate position to `/desired_pose`
+3. `autonomous_control_node` computes PID control and publishes to `rc/override`
+4. `play_flightstack.py` converts RC commands to motor actions
+
+**Using external planner instead:**
+
+If you want to use `autonomous_planning_node.py` from main_flightstack (with a CSV path):
+
+```bash
+# Terminal 1: Simulator (disable internal planner)
+python scripts/rl/play_flightstack.py \
+    --task Isaac-Drone-Racer-Play-v0 \
+    --num_envs 1 \
+    --external-planner
+
+# Terminal 2: PID controller
+ros2 run control autonomous_control_node
+
+# Terminal 3: Path planner (uses paths/course_1.csv)
+ros2 run planning autonomous_planning_node
+```
+
+---
+
+### Legacy Scripts Architecture (play_ros_bare.py)
 
 ```
 ┌─────────────────────────────────────────────────────┐
@@ -486,6 +600,30 @@ if __name__ == '__main__':
 - Use `--real-time` flag for 1:1 real-time
 - Reduce `--num_envs` to 1 for evaluation
 
+### 7. main_flightstack Integration: No RC Commands Received
+
+**Symptom:** Using `play_flightstack.py` but drone doesn't respond to control.
+
+**Causes:**
+- Topic mismatch (older scripts use `/mavros/rc/override`, control node publishes to `rc/override`)
+- QoS mismatch between nodes
+- Control node not receiving `/localization_msg` or `/desired_pose`
+
+**Solutions:**
+1. Use `play_flightstack.py` which has correct topic names
+2. Check nodes are running: `ros2 node list`
+3. Check topic connections: `ros2 topic info /localization_msg`
+4. Verify messages are flowing: `ros2 topic echo /localization_msg`
+
+### 8. Control Node Says "Waiting for Pose/Planner callback"
+
+**Cause:** Control node hasn't received localization or desired pose messages.
+
+**Solution:**
+1. Make sure `play_flightstack.py` is running first
+2. Check topic: `ros2 topic echo /localization_msg`
+3. If using `--external-planner`, run the planning node: `ros2 run planning autonomous_planning_node`
+
 ---
 
 ## File Reference
@@ -495,8 +633,9 @@ if __name__ == '__main__':
 | `train.py` | PPO training with skrl |
 | `play.py` | Policy evaluation (no ROS) |
 | `play_ros.py` | Policy + ROS state pub + camera stream |
-| `play_ros_bare.py` | ROS bridge only, external control |
-| `play_ros_bare_msgs.py` | ROS bridge with custom messages |
+| `play_ros_bare.py` | ROS bridge only, external control (Float32MultiArray) |
+| `play_ros_bare_msgs.py` | ROS bridge with DroneState/OverrideRCIn messages |
+| `play_flightstack.py` | ⭐ main_flightstack integration with gate planning |
 
 ---
 

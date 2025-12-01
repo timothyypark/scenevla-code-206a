@@ -161,7 +161,7 @@ class IsaacRosBridge(Node):
         roll     = (ch[0] - mid) / scale
         pitch    = (ch[1] - mid) / scale
         thrust   = (ch[2] - mid) / scale
-        yaw_rate  = (ch[3] - mid) / scale
+        yaw_rate = (ch[3] - mid) / scale
         rc_vec = [roll, pitch, thrust, yaw_rate]
         self.rc_buffer.update(rc_vec)
 
