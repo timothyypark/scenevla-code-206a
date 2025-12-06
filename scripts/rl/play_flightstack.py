@@ -50,6 +50,8 @@ Topics Subscribed:
 import argparse
 from isaaclab.app import AppLauncher
 
+# from isaac_drone_racer.scripts.rl.play_ros import rc_to_actions
+
 parser = argparse.ArgumentParser(description="Isaac Lab + main_flightstack integration")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos")
 parser.add_argument("--video_length", type=int, default=200, help="Video length in steps")
@@ -62,6 +64,8 @@ parser.add_argument("--renderer", type=str, default="RayTracedLighting",
                     choices=["RayTracedLighting", "PathTracing"], help="Renderer")
 parser.add_argument("--external-planner", action="store_true", default=False,
                     help="Use external planner (main_flightstack/planning) instead of internal gate planning")
+parser.add_argument("--path-csv", type=str, default=None,
+                    help="Path to CSV file with sampled path (x,y,z,yaw,t). If provided, will publish these as desired poses")
 parser.add_argument("--lookahead", type=float, default=2.0,
                     help="Lookahead distance for gate planning (meters)")
 parser.add_argument("--rc-timeout", type=float, default=0.5,
@@ -81,6 +85,8 @@ simulation_app = app_launcher.app
 import time
 import numpy as np
 import torch
+import csv
+import math
 
 import gymnasium as gym
 
@@ -156,6 +162,19 @@ def rc_channels_to_motor_actions(channels: list) -> np.ndarray:
     
     Motor output order: [FR, RL, FL, RR]
     """
+    '''
+
+    def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
+                    a_min=ACTION_MIN, a_max=ACTION_MAX):
+        """
+        rc_vec: [roll, pitch, thrust, yaw_rate]
+        returns actions: [FR, RL, FL, RR]
+        """
+        u = rc_vec * rc_gains
+        motors = A @ u  # shape (4,)
+        motors = np.clip(motors, a_min, a_max)
+        return motors
+    '''
     # Normalize channels to [-1, 1] (throttle to [0, 1] then to [-1, 1])
     roll = (channels[0] - RC_MID) / RC_RANGE
     pitch = (channels[1] - RC_MID) / RC_RANGE
@@ -368,17 +387,54 @@ def main():
     # Reset environment
     obs, _ = env.reset()
     frame_count = 0
+
+    # If user provided a path CSV, load it
+    path_points = None
+    path_idx = 0
+    path_reached_threshold = 0.5  # meters
+    if args_cli.path_csv is not None:
+        print(f"[CSV] Loading path from: {args_cli.path_csv}")
+        try:
+            path_points = []
+            with open(args_cli.path_csv, newline="") as f:
+                reader = csv.reader(f)
+                header = next(reader, None)
+                print(f"[CSV] Header: {header}")
+                for row in reader:
+                    if len(row) < 4:
+                        continue
+                    x = float(row[0])
+                    y = float(row[1])
+                    z = float(row[2])
+                    yaw = float(row[3])
+                    t = float(row[4]) if len(row) > 4 else 0.0
+                    path_points.append((x, y, z, yaw, t))
+            if len(path_points) == 0:
+                path_points = None
+                print(f"[CSV] ERROR: No valid points loaded from CSV")
+            else:
+                print(f"[CSV] SUCCESS: Loaded {len(path_points)} points")
+                print(f"[CSV] First point: {path_points[0]}")
+                print(f"[CSV] Last point: {path_points[-1]}")
+                ros_node.get_logger().info(f"Loaded path CSV with {len(path_points)} points: {args_cli.path_csv}")
+        except Exception as e:
+            print(f"[CSV] ERROR: Failed to load CSV: {e}")
+            ros_node.get_logger().error(f"Failed to load path CSV {args_cli.path_csv}: {e}")
+            path_points = None
     
     print("\n" + "=" * 60)
     print("Isaac Lab + main_flightstack Integration")
     print("=" * 60)
     print(f"Task: {args_cli.task}")
-    print(f"Internal planner: {'DISABLED (using external)' if args_cli.external_planner else 'ENABLED (gate following)'}")
+    if path_points is not None:
+        print(f"CSV Path Tracking: ENABLED ({len(path_points)} waypoints)")
+    else:
+        print(f"Internal planner: {'DISABLED (using external)' if args_cli.external_planner else 'ENABLED (gate following)'}")
     print(f"RC timeout: {args_cli.rc_timeout}s")
     print(f"Lookahead: {args_cli.lookahead}m")
     print()
     print("To run with main_flightstack control:")
-    print("  Terminal 2: ros2 run control autonomous_control_node")
+    print("  Terminal 2: ros2 run control csv_control_node")
     if args_cli.external_planner:
         print("  Terminal 3: ros2 run planning autonomous_planning_node")
     print("=" * 60 + "\n")
@@ -409,12 +465,33 @@ def main():
         # Publish current state to /localization_msg
         ros_node.publish_state(obs_np)
         
-        # Internal gate planning (if enabled)
+        # Internal gate planning or path-following (if enabled)
         gate_pos = None
-        if not args_cli.external_planner:
-            gate_pos, gate_yaw = get_gate_target_from_env(unwrapped_env)
-            if gate_pos is not None:
-                ros_node.publish_desired_pose(gate_pos, gate_yaw)
+        if path_points is not None:
+            # Publish current waypoint from path_points[path_idx]
+            if path_idx < len(path_points):
+                target = path_points[path_idx]
+                target_pos = np.array(target[0:3], dtype=np.float32)
+                target_yaw = float(target[3])
+                ros_node.publish_desired_pose(target_pos, target_yaw)
+                # advance index when close
+                pos = obs_np[0:3]
+                dist = math.sqrt((pos[0]-target_pos[0])**2 + (pos[1]-target_pos[1])**2 + (pos[2]-target_pos[2])**2)
+                if dist < path_reached_threshold:
+                    if frame_count % 30 == 0:  # Log every 30 frames
+                        print(f"[WAYPOINT] Publishing waypoint {path_idx}/{len(path_points)}: pos=({target_pos[0]:.2f}, {target_pos[1]:.2f}, {target_pos[2]:.2f}), yaw={target_yaw:.3f}")
+                    path_idx += 1
+            else:
+                # finished path - publish last point (hold)
+                last = path_points[-1]
+                ros_node.publish_desired_pose(np.array(last[0:3], dtype=np.float32), float(last[3]))
+                if frame_count % 60 == 0:
+                    print(f"[WAYPOINT] Path completed! Holding at final waypoint: ({last[0]:.2f}, {last[1]:.2f}, {last[2]:.2f})")
+        else:
+            if not args_cli.external_planner:
+                gate_pos, gate_yaw = get_gate_target_from_env(unwrapped_env)
+                if gate_pos is not None:
+                    ros_node.publish_desired_pose(gate_pos, gate_yaw)
         
         # Get RC commands from control node
         rc_channels, has_cmd = rc_buffer.get()
@@ -422,6 +499,7 @@ def main():
         if has_cmd:
             # Convert RC to motor actions
             actions_np = rc_channels_to_motor_actions(rc_channels)
+            # actions_np = rc_to_actions(rc_channels)
         else:
             # No command - hover (low throttle, neutral attitude)
             actions_np = np.array([0.0, 0.0, 0.0, 0.0], dtype=np.float32)
