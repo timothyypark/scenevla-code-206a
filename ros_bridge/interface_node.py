@@ -1,0 +1,396 @@
+"""Isaac Sim <-> ROS bridge node for external autonomy stacks.
+
+This node:
+- launches Isaac Lab task simulation,
+- ingests RC override commands,
+- keeps hovering when RC is missing/stale,
+- publishes rich telemetry (state, raw obs, camera, scene target, step metrics).
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import time
+
+import gymnasium as gym
+import numpy as np
+import torch
+from isaaclab.app import AppLauncher
+from PIL import Image as PIL_Image
+
+import isaaclab_tasks  # noqa: F401
+import rclpy
+import tasks  # noqa: F401
+from cv_bridge import CvBridge
+from geometry_msgs.msg import Pose, PoseStamped, Twist, TwistStamped, Vector3
+from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
+from isaaclab_tasks.utils import parse_env_cfg
+from rclpy.executors import SingleThreadedExecutor
+from rclpy.node import Node
+from sensor_msgs.msg import Image as RosImage
+from std_msgs.msg import Bool, Float32, Float32MultiArray
+from utils.logger import CSVLogger
+
+try:
+    # Prefer local message package (ros_bridge/autonomy_msgs -> idr_autonomy_msgs).
+    from idr_autonomy_msgs.msg import DroneState
+except ImportError:
+    try:
+        from autonomy_msgs.msg import DroneState
+    except ImportError:
+        DroneState = None
+
+try:
+    from mavros_msgs.msg import OverrideRCIn
+except ImportError:
+    OverrideRCIn = None
+
+
+OBS_MAP = {
+    "quat": (0, 4),
+    "pos": (4, 7),
+    "lin_v": (7, 10),
+    "ang_v": (10, 13),
+    "goal_b": (13, 16),
+}
+assert sum((e - s) for s, e in OBS_MAP.values()) == 16
+
+A_DEFAULT = np.array(
+    [
+        [-1.0, +1.0, 1.0, -1.0],  # FR
+        [-1.0, -1.0, 1.0, +1.0],  # RL
+        [+1.0, +1.0, 1.0, +1.0],  # FL
+        [+1.0, -1.0, 1.0, -1.0],  # RR
+    ],
+    dtype=np.float32,
+)
+RC_GAINS = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
+
+
+def rc_to_actions(
+    rc_vec: np.ndarray,
+    a: np.ndarray = A_DEFAULT,
+    rc_gains: np.ndarray = RC_GAINS,
+    action_min: float = -1.0,
+    action_max: float = 1.0,
+) -> np.ndarray:
+    u = rc_vec * rc_gains
+    motors = a @ u
+    return np.clip(motors, action_min, action_max)
+
+
+class RCBuffer:
+    """Stores latest RC input with timeout freshness."""
+
+    def __init__(self, timeout_sec: float = 0.5):
+        self._rc = np.zeros(4, dtype=np.float32)
+        self._has_cmd = False
+        self._last_update = 0.0
+        self._timeout_sec = float(timeout_sec)
+
+    def update(self, arr):
+        if arr is None or len(arr) < 4:
+            return
+        self._rc = np.array(arr[:4], dtype=np.float32)
+        self._has_cmd = True
+        self._last_update = time.monotonic()
+
+    def update_from_pwm(self, channels):
+        if channels is None or len(channels) < 4:
+            return
+        roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
+        pitch = np.clip((float(channels[1]) - 1500.0) / 500.0, -1.0, 1.0)
+        thrust = np.clip((float(channels[2]) - 1500.0) / 500.0, -1.0, 1.0)
+        yaw = np.clip((float(channels[3]) - 1500.0) / 500.0, -1.0, 1.0)
+        self.update([roll, pitch, thrust, yaw])
+
+    def get(self):
+        if not self._has_cmd:
+            return self._rc.copy(), False
+        fresh = (time.monotonic() - self._last_update) <= self._timeout_sec
+        return self._rc.copy(), fresh
+
+
+class IsaacRosBridge(Node):
+    def __init__(self, rc_buffer: RCBuffer):
+        super().__init__("isaac_ros_bridge")
+        self._bridge = CvBridge()
+        self.rc_buffer = rc_buffer
+
+        self.state_pose_pub = self.create_publisher(Pose, "/drone/state/pose", 10)
+        self.state_twist_pub = self.create_publisher(Twist, "/drone/state/twist", 10)
+        self.state_goal_pub = self.create_publisher(Vector3, "/drone/state/goal_b", 10)
+        self.state_raw_pub = self.create_publisher(Float32MultiArray, "/drone/state/raw", 10)
+
+        self.state_obs_full_pub = self.create_publisher(Float32MultiArray, "/drone/state/obs_full", 10)
+        self.state_actions_pub = self.create_publisher(Float32MultiArray, "/drone/state/actions_cmd", 10)
+        self.state_reward_pub = self.create_publisher(Float32, "/drone/state/reward", 10)
+        self.state_done_pub = self.create_publisher(Bool, "/drone/state/done", 10)
+        self.state_rc_active_pub = self.create_publisher(Bool, "/drone/state/rc_active", 10)
+        self.scene_target_pose_pub = self.create_publisher(PoseStamped, "/drone/scene/target_pose", 10)
+        self.scene_target_raw_pub = self.create_publisher(Float32MultiArray, "/drone/scene/target_raw", 10)
+        self.image_pub = self.create_publisher(RosImage, "/camera/image_raw", 1)
+
+        self.flightstack_state_pub = None
+        if DroneState is not None:
+            self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
+
+        self.sim_go_pub = self.create_publisher(Bool, "/sim/go", 10)
+
+        if OverrideRCIn is not None:
+            self.create_subscription(OverrideRCIn, "/rc/override", self._on_rc_pwm, 10)
+            self.create_subscription(Float32MultiArray, "/rc/override_legacy", self._on_rc, 10)
+        else:
+            self.create_subscription(Float32MultiArray, "/rc/override", self._on_rc, 10)
+
+    def _on_rc(self, msg: Float32MultiArray):
+        self.rc_buffer.update(msg.data)
+
+    def _on_rc_pwm(self, msg):
+        self.rc_buffer.update_from_pwm(msg.channels)
+
+    def publish_cam(self, img: np.ndarray, frame_id: int):
+        try:
+            ros_msg = self._bridge.cv2_to_imgmsg(img.astype(np.uint8), encoding="rgb8")
+        except Exception:
+            return
+        ros_msg.header.stamp = self.get_clock().now().to_msg()
+        ros_msg.header.frame_id = f"camera_{frame_id}"
+        self.image_pub.publish(ros_msg)
+
+    def publish_state(self, obs_np: np.ndarray, obs_full_np: np.ndarray | None = None):
+        self.state_raw_pub.publish(Float32MultiArray(data=obs_np.astype(np.float32).tolist()))
+        if obs_full_np is not None:
+            self.state_obs_full_pub.publish(Float32MultiArray(data=obs_full_np.astype(np.float32).tolist()))
+
+        s, e = OBS_MAP["quat"]; quat = obs_np[s:e]
+        s, e = OBS_MAP["pos"]; pos = obs_np[s:e]
+        s, e = OBS_MAP["lin_v"]; linv = obs_np[s:e]
+        s, e = OBS_MAP["ang_v"]; angv = obs_np[s:e]
+        s, e = OBS_MAP["goal_b"]; goal = obs_np[s:e]
+
+        pose = Pose()
+        pose.position.x, pose.position.y, pose.position.z = float(pos[0]), float(pos[1]), float(pos[2])
+        pose.orientation.w = float(quat[0])
+        pose.orientation.x = float(quat[1])
+        pose.orientation.y = float(quat[2])
+        pose.orientation.z = float(quat[3])
+        self.state_pose_pub.publish(pose)
+
+        twist = Twist()
+        twist.linear.x, twist.linear.y, twist.linear.z = float(linv[0]), float(linv[1]), float(linv[2])
+        twist.angular.x, twist.angular.y, twist.angular.z = float(angv[0]), float(angv[1]), float(angv[2])
+        self.state_twist_pub.publish(twist)
+
+        goal_b = Vector3()
+        goal_b.x, goal_b.y, goal_b.z = float(goal[0]), float(goal[1]), float(goal[2])
+        self.state_goal_pub.publish(goal_b)
+
+        if self.flightstack_state_pub is not None:
+            stamp = self.get_clock().now().to_msg()
+            ds = DroneState()
+            ds.header.stamp = stamp
+            ds.header.frame_id = "map"
+            ds.pose = PoseStamped()
+            ds.pose.header.stamp = stamp
+            ds.pose.header.frame_id = "map"
+            ds.pose.pose = pose
+            ds.twist = TwistStamped()
+            ds.twist.header.stamp = stamp
+            ds.twist.header.frame_id = "base_link"
+            ds.twist.twist = twist
+            self.flightstack_state_pub.publish(ds)
+
+    def publish_scene_target(self, target_pose: np.ndarray | None):
+        if target_pose is None or len(target_pose) < 7:
+            return
+        msg = PoseStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "map"
+        msg.pose.position.x = float(target_pose[0])
+        msg.pose.position.y = float(target_pose[1])
+        msg.pose.position.z = float(target_pose[2])
+        msg.pose.orientation.w = float(target_pose[3])
+        msg.pose.orientation.x = float(target_pose[4])
+        msg.pose.orientation.y = float(target_pose[5])
+        msg.pose.orientation.z = float(target_pose[6])
+        self.scene_target_pose_pub.publish(msg)
+        self.scene_target_raw_pub.publish(Float32MultiArray(data=np.asarray(target_pose, dtype=np.float32).tolist()))
+
+    def publish_step_metrics(self, actions_np: np.ndarray, reward_value: float, done: bool, rc_active: bool):
+        self.state_actions_pub.publish(Float32MultiArray(data=actions_np.astype(np.float32).tolist()))
+        self.state_reward_pub.publish(Float32(data=float(reward_value)))
+        self.state_done_pub.publish(Bool(data=bool(done)))
+        self.state_rc_active_pub.publish(Bool(data=bool(rc_active)))
+
+
+def _get_target_pose_from_env(env):
+    try:
+        if hasattr(env, "command_manager"):
+            cmd_term = env.command_manager.get_term("target")
+            if cmd_term is not None:
+                return cmd_term.command[0].detach().cpu().numpy()
+    except Exception:
+        return None
+    return None
+
+
+def _parse_args():
+    parser = argparse.ArgumentParser(description="Run Isaac sim as ROS bridge and wait for RC input.")
+    parser.add_argument("--video", action="store_true", default=False, help="Record videos.")
+    parser.add_argument("--video_length", type=int, default=200, help="Video length in steps.")
+    parser.add_argument("--disable_fabric", action="store_true", default=False, help="Disable fabric.")
+    parser.add_argument("--num_envs", type=int, default=None, help="Number of environments.")
+    parser.add_argument(
+    "--task",
+    type=str,
+    default="Isaac-Drone-Racer-A2RL-full-Play-v5",
+    help="Isaac Lab task ID (default: Isaac-Drone-Racer-A2RL-full-Play-v5).",
+)
+    parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time.")
+    parser.add_argument(
+        "--renderer",
+        type=str,
+        default="RayTracedLighting",
+        choices=["RayTracedLighting", "PathTracing"],
+        help="Renderer to use.",
+    )
+    parser.add_argument("--save_cam", action="store_true", default=False, help="Save local camera frames.")
+    parser.add_argument("--log", type=int, default=None, help="Save CSV logs after episodes.")
+    parser.add_argument("--rc_timeout", type=float, default=0.5, help="RC stale timeout in seconds.")
+    parser.add_argument(
+        "--go_delay_sec",
+        type=float,
+        default=2.0,
+        help="Seconds after sim start before publishing /sim/go (True). Autonomy can start after GO.",
+    )
+    AppLauncher.add_app_launcher_args(parser)
+    args_cli = parser.parse_args()
+    args_cli.enable_cameras = True
+    return args_cli
+
+
+def main():
+    args_cli = _parse_args()
+    app_launcher = AppLauncher(args_cli)
+    simulation_app = app_launcher.app
+
+    if args_cli.log and args_cli.num_envs and args_cli.num_envs > 1:
+        raise ValueError("Logging is only supported for a single agent. Set --num_envs to 1.")
+
+    env_cfg = parse_env_cfg(
+        args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
+    )
+    log_dir = os.path.abspath(os.path.join("logs", "ros_bridge", args_cli.task or "default"))
+
+    env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
+    if isinstance(env.unwrapped, DirectMARLEnv):
+        env = multi_agent_to_single_agent(env)
+
+    try:
+        dt = env.step_dt
+    except AttributeError:
+        dt = env.unwrapped.step_dt
+
+    if args_cli.log:
+        logger = CSVLogger(log_dir)
+
+    if args_cli.video:
+        video_kwargs = {
+            "video_folder": os.path.join(log_dir, "videos", "play"),
+            "step_trigger": lambda step: step == 0,
+            "video_length": args_cli.video_length,
+            "disable_logger": True,
+        }
+        env = gym.wrappers.RecordVideo(env, **video_kwargs)
+
+    rclpy.init(args=None)
+    rc_buffer = RCBuffer(timeout_sec=args_cli.rc_timeout)
+    ros_node = IsaacRosBridge(rc_buffer)
+    executor = SingleThreadedExecutor()
+    executor.add_node(ros_node)
+
+    obs, _ = env.reset()
+    timestep = 0
+    num_episode = 0
+    frame_count = 0
+    sim_start_time = time.monotonic()
+    go_published = False
+
+    camera_out_dir = f"camerapov/{args_cli.task}"
+    if args_cli.save_cam:
+        os.makedirs(camera_out_dir, exist_ok=True)
+
+    while simulation_app.is_running():
+        start_time = time.time()
+        executor.spin_once(timeout_sec=0.0)
+
+        if isinstance(obs, dict):
+            obs_tensor = obs[next(iter(obs))]
+        else:
+            obs_tensor = obs
+
+        obs_full = obs_tensor.detach().cpu().numpy().reshape(-1)
+        obs_np = obs_full[:16] if obs_full.shape[0] >= 16 else np.pad(obs_full, (0, 16 - obs_full.shape[0]))
+        ros_node.publish_state(obs_np, obs_full_np=obs_full)
+        ros_node.publish_scene_target(_get_target_pose_from_env(env.unwrapped))
+
+        if not go_published and (time.monotonic() - sim_start_time) >= args_cli.go_delay_sec:
+            ros_node.sim_go_pub.publish(Bool(data=True))
+            go_published = True
+
+        rc_vec, has_cmd = rc_buffer.get()
+        if has_cmd:
+            actions_np = rc_to_actions(rc_vec)
+        else:
+            actions_np = np.zeros(4, dtype=np.float32)
+
+        action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)
+        actions = action_tensor
+        if hasattr(env, "possible_agents"):
+            actions = {a: action_tensor for a in env.possible_agents}
+
+        with torch.inference_mode():
+            obs, rew, terminated, truncated, info = env.step(actions)
+
+        rew_value = float(rew.mean().item()) if hasattr(rew, "mean") else float(rew)
+        term = (terminated is True) or (hasattr(terminated, "any") and terminated.any())
+        trunc = (truncated is True) or (hasattr(truncated, "any") and truncated.any())
+        ros_node.publish_step_metrics(actions_np=actions_np, reward_value=rew_value, done=(term or trunc), rc_active=has_cmd)
+
+        unwrapped_env = env.unwrapped
+        if hasattr(unwrapped_env, "scene") and "tiled_camera" in unwrapped_env.scene.keys():
+            camera_data = unwrapped_env.scene["tiled_camera"].data.output["rgb"].detach().cpu().numpy().squeeze()
+            if args_cli.save_cam:
+                PIL_Image.fromarray(camera_data).save(os.path.join(camera_out_dir, f"frame_{frame_count}.png"))
+            ros_node.publish_cam(camera_data, frame_count)
+        frame_count += 1
+
+        if args_cli.video:
+            timestep += 1
+            if timestep == args_cli.video_length:
+                break
+
+        sleep_time = dt - (time.time() - start_time)
+        if args_cli.real_time and sleep_time > 0:
+            time.sleep(sleep_time)
+
+        if args_cli.log:
+            if term or trunc:
+                num_episode += 1
+                logger.save()
+                if num_episode >= args_cli.log:
+                    break
+            if isinstance(info, dict) and "metrics" in info:
+                logger.log(info["metrics"])
+
+    env.close()
+    ros_node.destroy_node()
+    rclpy.shutdown()
+    simulation_app.close()
+
+
+if __name__ == "__main__":
+    main()
+

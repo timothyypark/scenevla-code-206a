@@ -17,8 +17,12 @@ EXTENSION_TOML_DATA = toml.load(os.path.join(EXTENSION_PATH, "extension.toml"))
 
 # Minimum dependencies required prior to installation
 INSTALL_REQUIRES = [
-    # NOTE: Add dependencies
     "psutil",
+    "h5py",
+    "pandas",
+    "scienceplots",
+    "matplotlib",
+    "toml",
 ]
 
 # Installation operation
@@ -40,5 +44,10 @@ setup(
         "Programming Language :: Python :: 3.10",
         "Isaac Sim :: 4.5.0",
     ],
+    entry_points={
+        "console_scripts": [
+            "isaac_ros_bridge_node = ros_bridge.interface_node:main",
+        ],
+    },
     zip_safe=False,
 )

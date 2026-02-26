@@ -70,11 +70,13 @@ parser.add_argument("--lookahead", type=float, default=2.0,
                     help="Lookahead distance for gate planning (meters)")
 parser.add_argument("--rc-timeout", type=float, default=0.5,
                     help="RC command timeout before hovering (seconds)")
+parser.add_argument("--camera", action="store_true", default=False,
+                    help="Enable camera and stream to /camera/image_raw")
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 
-if args_cli.video:
+if args_cli.video or args_cli.camera:
     args_cli.enable_cameras = True
 
 app_launcher = AppLauncher(args_cli)
@@ -92,230 +94,12 @@ import gymnasium as gym
 
 # ROS 2 imports
 import rclpy
-from rclpy.node import Node
 from rclpy.executors import SingleThreadedExecutor
-from rclpy.qos import QoSProfile, QoSReliabilityPolicy, QoSDurabilityPolicy, QoSHistoryPolicy
 
-from geometry_msgs.msg import PoseStamped, TwistStamped
-from autonomy_msgs.msg import DroneState
-from mavros_msgs.msg import OverrideRCIn
-from tf_transformations import quaternion_from_euler
-
-# QoS profile matching main_flightstack's SENSOR_QOS
-SENSOR_QOS = QoSProfile(
-    depth=10,
-    reliability=QoSReliabilityPolicy.BEST_EFFORT,
-    durability=QoSDurabilityPolicy.VOLATILE,
-    history=QoSHistoryPolicy.KEEP_LAST
-)
-
-# Observation indices (from env observation vector)
-OBS_MAP = {
-    "pos":   (0, 3),    # World position [x, y, z]
-    "quat":  (3, 7),    # Quaternion [w, x, y, z]
-    "lin_v": (7, 10),   # Body-frame linear velocity
-    "ang_v": (10, 13),  # Body-frame angular velocity
-    "goal_b": (13, 16), # Body-frame goal delta (next gate)
-    "actions": (16, 20) # Previous actions
-}
-
-# RC channel mapping constants
-RC_MID = 1500
-RC_RANGE = 500  # ±500 from mid = 1000-2000
-MAX_THRUST_N = 50.0  # Max thrust in Newtons
-
-
-class RCBuffer:
-    """Buffer for RC commands with timeout."""
-    
-    def __init__(self, timeout_sec: float = 0.5):
-        self._channels = [RC_MID] * 18  # Default to mid-stick
-        self._channels[2] = 1000  # Throttle at minimum by default
-        self._channels[5] = 990  # AUX2 - MSP Override mode
-        self._has_cmd = False
-        self._last_t = 0.0
-        self._timeout = timeout_sec
-    
-    def update(self, channels: list):
-        """Update with new RC channels from OverrideRCIn."""
-        self._channels = list(channels)
-        self._has_cmd = True
-        self._last_t = time.monotonic()
-    
-    def get(self) -> tuple:
-        """Get current RC values, returns (channels, has_valid_cmd)."""
-        now = time.monotonic()
-        if self._has_cmd and (now - self._last_t) < self._timeout:
-            return self._channels.copy(), True
-        return self._channels.copy(), False
-
-
-def rc_channels_to_motor_actions(channels: list) -> np.ndarray:
-    """
-    Convert RC channels to motor actions [-1, 1].
-    
-    RC channels (from autonomous_control_node):
-        [0] Roll:     1000-2000 (1500 = neutral)
-        [1] Pitch:    1000-2000 (1500 = neutral)
-        [2] Throttle: 1000-2000 (1000 = min, 2000 = max)
-        [3] Yaw:      1000-2000 (1500 = neutral)
-    
-    Motor output order: [FR, RL, FL, RR]
-    """
-    '''
-
-    def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
-                    a_min=ACTION_MIN, a_max=ACTION_MAX):
-        """
-        rc_vec: [roll, pitch, thrust, yaw_rate]
-        returns actions: [FR, RL, FL, RR]
-        """
-        u = rc_vec * rc_gains
-        motors = A @ u  # shape (4,)
-        motors = np.clip(motors, a_min, a_max)
-        return motors
-    '''
-    # Normalize channels to [-1, 1] (throttle to [0, 1] then to [-1, 1])
-    roll = (channels[0] - RC_MID) / RC_RANGE
-    pitch = (channels[1] - RC_MID) / RC_RANGE
-    thrust = (channels[2] - 1000) / 1000  # 0-1 range
-    thrust = thrust * 2 - 1  # Convert to [-1, 1]
-    yaw = (channels[3] - RC_MID) / RC_RANGE
-    
-    # Clamp to valid range
-    roll = np.clip(roll, -1, 1)
-    pitch = np.clip(pitch, -1, 1)
-    thrust = np.clip(thrust, -1, 1)
-    yaw = np.clip(yaw, -1, 1)
-    
-    # Motor mixing matrix: [roll, pitch, thrust, yaw] -> [FR, RL, FL, RR]
-    # Standard quadcopter "X" configuration
-    A = np.array([
-        [-1.0, +1.0, 1.0, -1.0],  # FR
-        [-1.0, -1.0, 1.0, +1.0],  # RL
-        [+1.0, +1.0, 1.0, +1.0],  # FL
-        [+1.0, -1.0, 1.0, -1.0],  # RR
-    ], dtype=np.float32)
-    
-    u = np.array([roll, pitch, thrust, yaw], dtype=np.float32)
-    motors = A @ u
-    motors = np.clip(motors, -1, 1)
-    
-    return motors
-
-
-class IsaacFlightstackBridge(Node):
-    """ROS 2 node bridging Isaac Lab with main_flightstack."""
-    
-    def __init__(self, rc_buffer: RCBuffer, use_internal_planner: bool = True):
-        super().__init__("isaac_flightstack_bridge")
-        self.rc_buffer = rc_buffer
-        self.use_internal_planner = use_internal_planner
-        
-        # State publisher (to control node) - matches /localization_msg
-        self.state_pub = self.create_publisher(
-            DroneState, "/localization_msg", qos_profile=SENSOR_QOS)
-        
-        # Desired pose publisher (if internal planning enabled)
-        if use_internal_planner:
-            self.desired_pose_pub = self.create_publisher(
-                DroneState, "/desired_pose", qos_profile=SENSOR_QOS)
-            self.get_logger().info("Internal gate planner ENABLED - publishing to /desired_pose")
-        else:
-            self.desired_pose_pub = None
-            self.get_logger().info("Internal planner DISABLED - expecting external /desired_pose")
-        
-        # RC override subscriber (from control node)
-        # Note: autonomous_control_node publishes to "rc/override" (not "/mavros/rc/override")
-        self.rc_sub = self.create_subscription(
-            OverrideRCIn, "rc/override", self._on_rc_override, qos_profile=SENSOR_QOS)
-        
-        self.get_logger().info("Isaac-Flightstack bridge initialized")
-        self.get_logger().info("  Publishing: /localization_msg (DroneState)")
-        if use_internal_planner:
-            self.get_logger().info("  Publishing: /desired_pose (DroneState)")
-        self.get_logger().info("  Subscribing: rc/override (OverrideRCIn)")
-    
-    def _on_rc_override(self, msg: OverrideRCIn):
-        """Handle RC override commands from control node."""
-        self.rc_buffer.update(msg.channels)
-    
-    def publish_state(self, obs_np: np.ndarray):
-        """Publish current drone state to /localization_msg."""
-        stamp = self.get_clock().now().to_msg()
-        
-        # Extract state from observation
-        s, e = OBS_MAP["pos"]
-        pos = obs_np[s:e]
-        s, e = OBS_MAP["quat"]
-        quat = obs_np[s:e]  # [w, x, y, z]
-        s, e = OBS_MAP["lin_v"]
-        lin_v = obs_np[s:e]
-        s, e = OBS_MAP["ang_v"]
-        ang_v = obs_np[s:e]
-        
-        msg = DroneState()
-        msg.header.stamp = stamp
-        msg.header.frame_id = "map"
-        
-        # Pose
-        msg.pose = PoseStamped()
-        msg.pose.header.stamp = stamp
-        msg.pose.header.frame_id = "map"
-        msg.pose.pose.position.x = float(pos[0])
-        msg.pose.pose.position.y = float(pos[1])
-        msg.pose.pose.position.z = float(pos[2])
-        msg.pose.pose.orientation.w = float(quat[0])
-        msg.pose.pose.orientation.x = float(quat[1])
-        msg.pose.pose.orientation.y = float(quat[2])
-        msg.pose.pose.orientation.z = float(quat[3])
-        
-        # Twist
-        msg.twist = TwistStamped()
-        msg.twist.header.stamp = stamp
-        msg.twist.header.frame_id = "base_link"
-        msg.twist.twist.linear.x = float(lin_v[0])
-        msg.twist.twist.linear.y = float(lin_v[1])
-        msg.twist.twist.linear.z = float(lin_v[2])
-        msg.twist.twist.angular.x = float(ang_v[0])
-        msg.twist.twist.angular.y = float(ang_v[1])
-        msg.twist.twist.angular.z = float(ang_v[2])
-        
-        self.state_pub.publish(msg)
-    
-    def publish_desired_pose(self, target_pos: np.ndarray, target_yaw: float = 0.0):
-        """Publish desired pose for gate-following planning."""
-        if self.desired_pose_pub is None:
-            return
-        
-        stamp = self.get_clock().now().to_msg()
-        
-        msg = DroneState()
-        msg.header.stamp = stamp
-        msg.header.frame_id = "map"
-        
-        # Pose
-        msg.pose = PoseStamped()
-        msg.pose.header.stamp = stamp
-        msg.pose.header.frame_id = "map"
-        msg.pose.pose.position.x = float(target_pos[0])
-        msg.pose.pose.position.y = float(target_pos[1])
-        msg.pose.pose.position.z = float(target_pos[2])
-        
-        # Orientation from yaw
-        q = quaternion_from_euler(0.0, 0.0, target_yaw)
-        msg.pose.pose.orientation.x = q[0]
-        msg.pose.pose.orientation.y = q[1]
-        msg.pose.pose.orientation.z = q[2]
-        msg.pose.pose.orientation.w = q[3]
-        
-        # Zero twist (could add velocity feedforward here)
-        msg.twist = TwistStamped()
-        msg.twist.header.stamp = stamp
-        msg.twist.header.frame_id = "base_link"
-        
-        self.desired_pose_pub.publish(msg)
-
+# Bridge and utilities from main_flightstack's isaac_sim_bridge package.
+# Requires: source main_flightstack/install/setup.bash  (puts package on PYTHONPATH)
+from isaac_sim_bridge.bridge_node import IsaacFlightstackBridge
+from isaac_sim_bridge.rc_utils import RCBuffer, load_sim_config, rc_channels_to_motor_actions
 
 import isaaclab_tasks  # noqa: F401
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
@@ -376,10 +160,12 @@ def main():
     
     # Initialize ROS 2
     rclpy.init(args=None)
-    rc_buffer = RCBuffer(timeout_sec=args_cli.rc_timeout)
+    sim_cfg = load_sim_config()
+    rc_buffer = RCBuffer(rc_mid=sim_cfg["rc_mid"], timeout_sec=args_cli.rc_timeout)
     ros_node = IsaacFlightstackBridge(
         rc_buffer, 
-        use_internal_planner=not args_cli.external_planner
+        use_internal_planner=not args_cli.external_planner,
+        enable_camera=args_cli.camera,
     )
     executor = SingleThreadedExecutor()
     executor.add_node(ros_node)
@@ -465,6 +251,16 @@ def main():
         # Publish current state to /localization_msg
         ros_node.publish_state(obs_np)
         
+        # Publish camera image (if enabled)
+        if args_cli.camera:
+            try:
+                if hasattr(unwrapped_env, "scene") and "tiled_camera" in unwrapped_env.scene.keys():
+                    cam_data = unwrapped_env.scene["tiled_camera"].data.output["rgb"]
+                    cam_np = cam_data.detach().cpu().numpy().squeeze()
+                    ros_node.publish_camera(cam_np, frame_count)
+            except Exception:
+                pass
+
         # Internal gate planning or path-following (if enabled)
         gate_pos = None
         if path_points is not None:
@@ -498,7 +294,7 @@ def main():
         
         if has_cmd:
             # Convert RC to motor actions
-            actions_np = rc_channels_to_motor_actions(rc_channels)
+            actions_np = rc_channels_to_motor_actions(rc_channels, sim_cfg)
             # actions_np = rc_to_actions(rc_channels)
         else:
             # No command - hover (low throttle, neutral attitude)

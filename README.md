@@ -27,8 +27,8 @@ This framework has been tested on x64 based Linux systems, specifically Ubuntu 2
 
 ### Prerequisites
 - Workstation capable of running Isaac Sim (see [link](https://github.com/isaac-sim/IsaacSim?tab=readme-ov-file#prerequisites-and-environment-setup))
-- [Git](https://git-scm.com/downloads)
-- [Conda](https://www.anaconda.com/docs/getting-started/miniconda/install) for local installation or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+- [Git](https://git-scm.com/downloads) & [Git LFS](https://git-lfs.com)
+- [Conda](https://www.anaconda.com/docs/getting-started/miniconda/install) or [uv](https://docs.astral.sh/uv/) for local installation, or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 
 ## Setup
 1. Follow the [Isaac Lab pip installation instructions](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/pip_installation.html), with the following modifications:
@@ -43,23 +43,25 @@ cd IsaacLab
 git checkout v2.1.0
 ```
 
-2. Clone Isaac Drone Racer:
+2. Clone Isaac Drone Racer (control team):
 ```bash
-git clone git@github.com:airobotics-ucberkeley/isaac_drone_racer_control_team.git
+git clone https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team.git
 ```
+(Use `git@github.com:airobotics-ucberkeley/isaac_drone_racer_control_team.git` for SSH.)
 
-3. Install the modules in editable mode
+3. Install the project and dependencies with [uv](https://docs.astral.sh/uv/):
 ```bash
-cd isaac_drone_racer
-pip3 install -e .
+cd isaac_drone_racer_control_team
+uv sync
 ```
+If you don't have uv yet: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 ## Usage
 The drone racing task is registered as a standard Gym environment with the ID: `Isaac-Drone-Racer-v0`. Training and evaluation are powered by the [skrl](https://github.com/Toni-SM/skrl) library.
 
 ### Training a Policy
 
-To train a policy, run the following command from the root of the `isaac_drone_racer` repository. This will launch the simulation in headless mode with 4096 agents running parallelly.
+To train a policy, run the following command from the root of the `isaac_drone_racer_control_team` repository. This will launch the simulation in headless mode with 4096 agents running parallelly.
 
 ```bash
 python3 scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
@@ -89,9 +91,11 @@ This will launch a single agent with the latest checkpoint and play the trained 
 
 
 ## Troubleshooting
-- When running a workflow script, ensure that the IsaacLab conda environment is active:
+- When running a workflow script, ensure that the IsaacLab conda environment is active (for pip/conda setup), or that the uv virtual environment is activated (if you used uv):
 ```bash
 conda activate env_isaaclab
+# or with uv:
+source .venv/bin/activate
 ```
 - When launching Isaac Sim for the first time, it may take a significant amount of time to load (potentially 10 minutes). This is normal, please be patient.
 

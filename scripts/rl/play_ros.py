@@ -12,7 +12,7 @@ from isaaclab.app import AppLauncher
 
 
 # add argparse arguments
-parser = argparse.ArgumentParser(description="Play a checkpoint of an RL agent from skrl.")
+parser = argparse.ArgumentParser(description="Run Isaac sim as a ROS bridge and wait for RC control input.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
 parser.add_argument("--video_length", type=int, default=200, help="Length of the recorded video (in steps).")
 parser.add_argument(
@@ -32,9 +32,9 @@ parser.add_argument(
     type=str,
     default="torch",
     choices=["torch", "jax", "jax-numpy"],
-    help="The ML framework used for training the skrl agent.",
+    help="Legacy arg kept for CLI compatibility (unused by bridge mode).",
 )
-parser.add_argument("--algorithm", type=str, default="PPO", choices=["AMP", "PPO", "IPPO", "MAPPO"], help="The RL algorithm used for training the skrl agent.")
+parser.add_argument("--algorithm", type=str, default="PPO", choices=["AMP", "PPO", "IPPO", "MAPPO"], help="Legacy arg kept for CLI compatibility (unused by bridge mode).")
 parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time, if possible.")
 parser.add_argument(
     "--renderer",
@@ -44,6 +44,12 @@ parser.add_argument(
     help="Renderer to use.",
 )
 parser.add_argument("--log", type=int, default=None, help="Log the observations and metrics.")
+parser.add_argument(
+    "--rc_timeout",
+    type=float,
+    default=0.5,
+    help="Seconds to keep last RC command before returning to hover.",
+)
 
 # append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
@@ -61,20 +67,28 @@ import os
 import time
 
 import gymnasium as gym
-import skrl
 import torch
-from packaging import version
 
 # -------------------- ROS 2 / NumPy / msgs --------------------
 import numpy as np
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import SingleThreadedExecutor
-from std_msgs.msg import Float32MultiArray
-from geometry_msgs.msg import Pose, Twist, Vector3
+from std_msgs.msg import Bool, Float32, Float32MultiArray
+from geometry_msgs.msg import Pose, PoseStamped, Twist, TwistStamped, Vector3
 from sensor_msgs.msg import Image as Ros_Image
 from PIL import Image as PIL_Image
-from cv_bridge import CvBridge # Import the key library
+from cv_bridge import CvBridge  # Import the key library
+
+try:
+    from autonomy_msgs.msg import DroneState
+except ImportError:
+    DroneState = None
+
+try:
+    from mavros_msgs.msg import OverrideRCIn
+except ImportError:
+    OverrideRCIn = None
 # Initialize the CvBridge object
 bridge = CvBridge()
 
@@ -132,18 +146,34 @@ def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
 
 # -------------------- Simple buffer for latest RC command --------------------
 class RCBuffer:
-    def __init__(self):
+    def __init__(self, timeout_sec: float = 0.5):
         self._rc = np.zeros(4, dtype=np.float32)
         self._has_cmd = False
+        self._last_update = 0.0
+        self._timeout_sec = float(timeout_sec)
 
     def update(self, arr):
         if arr is None or len(arr) < 4:
             return
         self._rc = np.array(arr[:4], dtype=np.float32)
         self._has_cmd = True
+        self._last_update = time.monotonic()
+
+    def update_from_pwm(self, channels):
+        if channels is None or len(channels) < 4:
+            return
+        # Convert PWM [1000..2000] to normalized controls around center.
+        roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
+        pitch = np.clip((float(channels[1]) - 1500.0) / 500.0, -1.0, 1.0)
+        thrust = np.clip((float(channels[2]) - 1500.0) / 500.0, -1.0, 1.0)
+        yaw = np.clip((float(channels[3]) - 1500.0) / 500.0, -1.0, 1.0)
+        self.update([roll, pitch, thrust, yaw])
 
     def get(self):
-        return self._rc.copy(), self._has_cmd
+        if not self._has_cmd:
+            return self._rc.copy(), False
+        fresh = (time.monotonic() - self._last_update) <= self._timeout_sec
+        return self._rc.copy(), fresh
 
 # -------------------- ROS 2 node that bridges state pub + RC sub --------------------
 class IsaacRosBridge(Node):
@@ -151,50 +181,79 @@ class IsaacRosBridge(Node):
         super().__init__("isaac_ros_bridge")
         self.rc_buffer = rc_buffer
 
-        # State publishers
+        # State publishers (legacy topics)
         self.state_pose_pub = self.create_publisher(Pose, "/drone/state/pose", 10)
         self.state_twist_pub = self.create_publisher(Twist, "/drone/state/twist", 10)
-        self.state_goal_pub  = self.create_publisher(Vector3, "/drone/state/goal_b", 10)
-        self.state_raw_pub   = self.create_publisher(Float32MultiArray, "/drone/state/raw", 10)
+        self.state_goal_pub = self.create_publisher(Vector3, "/drone/state/goal_b", 10)
+        self.state_raw_pub = self.create_publisher(Float32MultiArray, "/drone/state/raw", 10)
+
+        # Rich telemetry topics
+        self.state_obs_full_pub = self.create_publisher(Float32MultiArray, "/drone/state/obs_full", 10)
+        self.state_actions_pub = self.create_publisher(Float32MultiArray, "/drone/state/actions_cmd", 10)
+        self.state_reward_pub = self.create_publisher(Float32, "/drone/state/reward", 10)
+        self.state_done_pub = self.create_publisher(Bool, "/drone/state/done", 10)
+        self.state_rc_active_pub = self.create_publisher(Bool, "/drone/state/rc_active", 10)
+        self.scene_target_pose_pub = self.create_publisher(PoseStamped, "/drone/scene/target_pose", 10)
+        self.scene_target_raw_pub = self.create_publisher(Float32MultiArray, "/drone/scene/target_raw", 10)
+
+        # Optional flightstack-compatible fused state topic
+        self.flightstack_state_pub = None
+        if DroneState is not None:
+            self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
+
         self.image_pub = self.create_publisher(Ros_Image, "/camera/image_raw", 1)
 
-        # RC override subscriber (Float32MultiArray: [roll, pitch, thrust, yaw_rate])
-        self.rc_sub = self.create_subscription(
-            Float32MultiArray, "/rc/override", self._on_rc, 10
-        )
+        # RC override input(s):
+        # - preferred: main_flightstack mavros OverrideRCIn on /rc/override
+        # - legacy: Float32MultiArray on /rc/override_legacy
+        self.rc_sub = None
+        self.rc_pwm_sub = None
+        if OverrideRCIn is not None:
+            self.rc_pwm_sub = self.create_subscription(
+                OverrideRCIn, "/rc/override", self._on_rc_pwm, 10
+            )
+            self.rc_sub = self.create_subscription(
+                Float32MultiArray, "/rc/override_legacy", self._on_rc, 10
+            )
+        else:
+            self.rc_sub = self.create_subscription(
+                Float32MultiArray, "/rc/override", self._on_rc, 10
+            )
 
     def _on_rc(self, msg: Float32MultiArray):
         self.rc_buffer.update(msg.data)
 
+    def _on_rc_pwm(self, msg):
+        self.rc_buffer.update_from_pwm(msg.channels)
+
     def publish_cam(self, img: np.ndarray, frame_id: int):
-        img_uint8 = img.astype(np.uint8) 
-    
+        img_uint8 = img.astype(np.uint8)
+
         # Convert NumPy array to ROS Image message
-        #    'rgb8' specifies 8-bit R, G, B channels
         try:
             ros_image_msg = bridge.cv2_to_imgmsg(img_uint8, encoding="rgb8")
-        except Exception as e:
+        except Exception:
             return
 
-        ros_image_msg.header.frame_id = str(frame_id) # desired frame
-        
-        # 4. Publish the message
+        ros_image_msg.header.stamp = self.get_clock().now().to_msg()
+        ros_image_msg.header.frame_id = f"camera_{frame_id}"
         self.image_pub.publish(ros_image_msg)
 
-    def publish_state(self, obs_np: np.ndarray):
-        # Raw obs (len=16)
+    def publish_state(self, obs_np: np.ndarray, obs_full_np: np.ndarray | None = None):
+        # Raw obs (len=16) + full observation payload when available
         self.state_raw_pub.publish(Float32MultiArray(data=obs_np.astype(np.float32).tolist()))
+        if obs_full_np is not None:
+            self.state_obs_full_pub.publish(Float32MultiArray(data=obs_full_np.astype(np.float32).tolist()))
 
         # Structured messages
-        s, e = OBS_MAP["quat"];   quat = obs_np[s:e]
-        s, e = OBS_MAP["pos"];    pos  = obs_np[s:e]
-        s, e = OBS_MAP["lin_v"];  linv = obs_np[s:e]
-        s, e = OBS_MAP["ang_v"];  angv = obs_np[s:e]
+        s, e = OBS_MAP["quat"]; quat = obs_np[s:e]
+        s, e = OBS_MAP["pos"]; pos = obs_np[s:e]
+        s, e = OBS_MAP["lin_v"]; linv = obs_np[s:e]
+        s, e = OBS_MAP["ang_v"]; angv = obs_np[s:e]
         s, e = OBS_MAP["goal_b"]; goal = obs_np[s:e]
 
         pose = Pose()
         pose.position.x, pose.position.y, pose.position.z = float(pos[0]), float(pos[1]), float(pos[2])
-        # expecting [w,x,y,z]
         pose.orientation.w = float(quat[0])
         pose.orientation.x = float(quat[1])
         pose.orientation.y = float(quat[2])
@@ -210,82 +269,85 @@ class IsaacRosBridge(Node):
         goal_b.x, goal_b.y, goal_b.z = float(goal[0]), float(goal[1]), float(goal[2])
         self.state_goal_pub.publish(goal_b)
 
+        if self.flightstack_state_pub is not None:
+            stamp = self.get_clock().now().to_msg()
+            ds = DroneState()
+            ds.header.stamp = stamp
+            ds.header.frame_id = "map"
+
+            ds.pose = PoseStamped()
+            ds.pose.header.stamp = stamp
+            ds.pose.header.frame_id = "map"
+            ds.pose.pose = pose
+
+            ds.twist = TwistStamped()
+            ds.twist.header.stamp = stamp
+            ds.twist.header.frame_id = "base_link"
+            ds.twist.twist = twist
+
+            self.flightstack_state_pub.publish(ds)
+
+    def publish_scene_target(self, target_pose: np.ndarray | None):
+        if target_pose is None or len(target_pose) < 7:
+            return
+        msg = PoseStamped()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = "map"
+        msg.pose.position.x = float(target_pose[0])
+        msg.pose.position.y = float(target_pose[1])
+        msg.pose.position.z = float(target_pose[2])
+        msg.pose.orientation.w = float(target_pose[3])
+        msg.pose.orientation.x = float(target_pose[4])
+        msg.pose.orientation.y = float(target_pose[5])
+        msg.pose.orientation.z = float(target_pose[6])
+        self.scene_target_pose_pub.publish(msg)
+        self.scene_target_raw_pub.publish(Float32MultiArray(data=np.asarray(target_pose, dtype=np.float32).tolist()))
+
+    def publish_step_metrics(self, actions_np: np.ndarray, reward_value: float, done: bool, rc_active: bool):
+        self.state_actions_pub.publish(Float32MultiArray(data=actions_np.astype(np.float32).tolist()))
+        self.state_reward_pub.publish(Float32(data=float(reward_value)))
+        self.state_done_pub.publish(Bool(data=bool(done)))
+        self.state_rc_active_pub.publish(Bool(data=bool(rc_active)))
+
 # ----------------------------------------------------------------------
-
-# check for minimum supported skrl version
-SKRL_VERSION = "1.4.2"
-if version.parse(skrl.__version__) < version.parse(SKRL_VERSION):
-    skrl.logger.error(
-        f"Unsupported skrl version: {skrl.__version__}. "
-        f"Install supported version using 'pip install skrl>={SKRL_VERSION}'"
-    )
-    exit()
-
-if args_cli.ml_framework.startswith("torch"):
-    from skrl.utils.runner.torch import Runner
-elif args_cli.ml_framework.startswith("jax"):
-    from skrl.utils.runner.jax import Runner
 
 import isaaclab_tasks  # noqa: F401
 
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
 from isaaclab.utils.dict import print_dict
-from isaaclab.utils.pretrained_checkpoint import get_published_pretrained_checkpoint
-from isaaclab_rl.skrl import SkrlVecEnvWrapper
-from isaaclab_tasks.utils import (
-    get_checkpoint_path,
-    load_cfg_from_registry,
-    parse_env_cfg,
-)
+from isaaclab_tasks.utils import parse_env_cfg
 
 import tasks  # noqa: F401
 from utils.logger import CSVLogger
 
-# config shortcuts
-algorithm = args_cli.algorithm.lower()
+def _get_target_pose_from_env(env):
+    """Get target command pose as [x, y, z, qw, qx, qy, qz] if available."""
+    try:
+        if hasattr(env, "command_manager"):
+            cmd_term = env.command_manager.get_term("target")
+            if cmd_term is not None:
+                return cmd_term.command[0].detach().cpu().numpy()
+    except Exception:
+        return None
+    return None
 
 
 def main():
-    """Play with skrl agent, bridged to ROS 2 for state pub + RC override actions."""
-    # configure the ML framework into the global skrl variable
-    if args_cli.ml_framework.startswith("jax"):
-        skrl.config.jax.backend = "jax" if args_cli.ml_framework == "jax" else "numpy"
-
-    if args_cli.log and args_cli.num_envs > 1:
+    """Run Isaac sim as a ROS interface bridge waiting for external autonomy."""
+    if args_cli.log and args_cli.num_envs and args_cli.num_envs > 1:
         raise ValueError("Logging is only supported for a single agent. Set --num_envs to 1.")
 
     # parse configuration
     env_cfg = parse_env_cfg(
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
-    try:
-        experiment_cfg = load_cfg_from_registry(args_cli.task, f"skrl_{algorithm}_cfg_entry_point")
-    except ValueError:
-        experiment_cfg = load_cfg_from_registry(args_cli.task, "skrl_cfg_entry_point")
-
-    # specify directory for logging experiments (load checkpoint)
-    log_root_path = os.path.join("logs", "skrl", experiment_cfg["agent"]["experiment"]["directory"])
-    log_root_path = os.path.abspath(log_root_path)
-    print(f"[INFO] Loading experiment from directory: {log_root_path}")
-    # get checkpoint path
-    if args_cli.use_pretrained_checkpoint:
-        resume_path = get_published_pretrained_checkpoint("skrl", args_cli.task)
-        if not resume_path:
-            print("[INFO] Unfortunately a pre-trained checkpoint is currently unavailable for this task.")
-            return
-    elif args_cli.checkpoint:
-        resume_path = os.path.abspath(args_cli.checkpoint)
-    else:
-        resume_path = get_checkpoint_path(
-            log_root_path, run_dir=f".*_{algorithm}_{args_cli.ml_framework}", other_dirs=["checkpoints"]
-        )
-    log_dir = os.path.dirname(os.path.dirname(resume_path))
+    log_dir = os.path.abspath(os.path.join("logs", "play_ros", args_cli.task or "default"))
     
     # create isaac environment
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
 
-    # convert to single-agent instance if required by the RL algorithm
-    if isinstance(env.unwrapped, DirectMARLEnv) and algorithm in ["ppo"]:
+    # convert to single-agent instance for consistent stepping
+    if isinstance(env.unwrapped, DirectMARLEnv):
         env = multi_agent_to_single_agent(env)
 
     # get environment (step) dt for real-time evaluation
@@ -309,24 +371,9 @@ def main():
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
-    # wrap around environment for skrl
-    env = SkrlVecEnvWrapper(env, ml_framework=args_cli.ml_framework)  # same as: `wrap_env(env, wrapper="auto")`
-
-    # configure and instantiate the skrl runner
-    # https://skrl.readthedocs.io/en/latest/api/utils/runner.html
-    experiment_cfg["trainer"]["close_environment_at_exit"] = False
-    experiment_cfg["agent"]["experiment"]["write_interval"] = 0  # don't log to TensorBoard
-    experiment_cfg["agent"]["experiment"]["checkpoint_interval"] = 0  # don't generate checkpoints
-    runner = Runner(env, experiment_cfg)
-
-    print(f"[INFO] Loading model checkpoint from: {resume_path}")
-    runner.agent.load(resume_path)
-    # set agent to evaluation mode
-    runner.agent.set_running_mode("eval")
-
     # -------------------- ROS 2 init + bridge --------------------
     rclpy.init(args=None)
-    rc_buffer = RCBuffer()
+    rc_buffer = RCBuffer(timeout_sec=args_cli.rc_timeout)
     ros_node = IsaacRosBridge(rc_buffer)
     executor = SingleThreadedExecutor()
     executor.add_node(ros_node)
@@ -339,7 +386,25 @@ def main():
     # saving camera_output locally
     camera_out_dir = f"camerapov/{args_cli.task}"
     if args_cli.save_cam:
-        os.makedirs(camera_out_dir, exist_ok = True)
+        os.makedirs(camera_out_dir, exist_ok=True)
+
+    print("\n" + "=" * 64)
+    print("Isaac ROS Bridge (External Autonomy Interface)")
+    print("=" * 64)
+    print("Subscribing RC:")
+    if OverrideRCIn is not None:
+        print("  /rc/override           (mavros_msgs/OverrideRCIn) [preferred]")
+        print("  /rc/override_legacy    (std_msgs/Float32MultiArray) [optional]")
+    else:
+        print("  /rc/override           (std_msgs/Float32MultiArray)")
+    print("Publishing telemetry:")
+    print("  /drone/state/{pose,twist,goal_b,raw,obs_full,actions_cmd,reward,done,rc_active}")
+    print("  /drone/scene/{target_pose,target_raw}")
+    print("  /camera/image_raw")
+    if DroneState is not None:
+        print("  /localization_msg      (autonomy_msgs/DroneState)")
+    print(f"RC timeout fallback to hover: {args_cli.rc_timeout:.2f}s")
+    print("=" * 64 + "\n")
 
     # simulate environment
     frame_count = 0
@@ -366,10 +431,11 @@ def main():
             obs_np = np.pad(obs_np, (0, 16 - obs_np.shape[0]), mode="constant")
         else:
             obs_np = obs_np[:16]
-        ros_node.publish_state(obs_np)
+        ros_node.publish_state(obs_np, obs_full_np=obs_tensor.detach().cpu().numpy().reshape(-1))
+        ros_node.publish_scene_target(_get_target_pose_from_env(env.unwrapped))
 
         # --- Build actions ---
-        # Prefer RC override if any command has been received; otherwise use RL policy mean action
+        # Use RC override when available; otherwise keep a neutral hover.
         rc_vec, has_cmd = rc_buffer.get()  # [roll, pitch, thrust, yaw_rate]
         if has_cmd:
             actions_np = rc_to_actions(rc_vec)  # [FR, RL, FL, RR]
@@ -380,17 +446,20 @@ def main():
                 # broadcast same RC action to all agents if MARL
                 actions = {a: action_tensor for a in env.possible_agents}
         else:
-            # Fallback to policy action (deterministic mean)
-            with torch.inference_mode():
-                outputs = runner.agent.act(obs, timestep=0, timesteps=0)
-                if hasattr(env, "possible_agents"):
-                    actions = {a: outputs[-1][a].get("mean_actions", outputs[0][a]) for a in env.possible_agents}
-                else:
-                    actions = outputs[-1].get("mean_actions", outputs[0])
+            actions_np = np.zeros(4, dtype=np.float32)
+            action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)
+            actions = action_tensor
+            if hasattr(env, "possible_agents"):
+                actions = {a: action_tensor for a in env.possible_agents}
 
         # --- Step env ---
         with torch.inference_mode():
             obs, rew, terminated, truncated, info = env.step(actions)
+
+        rew_value = float(rew.mean().item()) if hasattr(rew, "mean") else float(rew)
+        term = (terminated is True) or (hasattr(terminated, "any") and terminated.any())
+        trunc = (truncated is True) or (hasattr(truncated, "any") and truncated.any())
+        ros_node.publish_step_metrics(actions_np=actions_np, reward_value=rew_value, done=(term or trunc), rc_active=has_cmd)
 
         # --- Camera data (only if tiled_camera exists in the scene) ---
         unwrapped_env = env.unwrapped
@@ -418,8 +487,6 @@ def main():
 
         if args_cli.log:
             # Handle bool or vectorized done flags
-            term = (terminated is True) or (hasattr(terminated, "any") and terminated.any())
-            trunc = (truncated is True) or (hasattr(truncated, "any") and truncated.any())
             if term or trunc:
                 num_episode += 1
                 logger.save()
@@ -430,6 +497,7 @@ def main():
 
     # close the simulator
     env.close()
+    ros_node.destroy_node()
 
     # shutdown ROS 2
     rclpy.shutdown()
