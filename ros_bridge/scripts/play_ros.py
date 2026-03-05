@@ -94,15 +94,15 @@ bridge = CvBridge()
 
 # ==================== OBSERVATION LAYOUT (edit to match your task) ====================
 # Whiteboard flow: a 16-len tensor from env -> ROS
-# Default mapping assumes:
-#   0:4   -> quaternion [w,x,y,z]
-#   4:7   -> position [px,py,pz]
+# Env cfg defines: position(3), attitude/quat(4), lin_vel(3), ang_vel(3), target_pos_b(3)
+#   0:3   -> position [px,py,pz]
+#   3:7   -> quaternion [w,x,y,z]
 #   7:10  -> linear velocity [vx,vy,vz]
 #   10:13 -> angular velocity [wx,wy,wz]
-#   13:16 -> body-frame goal delta [dx_b,dy_b,dz_b]  (or your last 3 entries)
+#   13:16 -> body-frame goal delta [dx_b,dy_b,dz_b]
 OBS_MAP = {
-    "quat":  (0, 4),
-    "pos":   (4, 7),
+    "pos":   (0, 3),
+    "quat":  (3, 7),
     "lin_v": (7, 10),
     "ang_v": (10, 13),
     "goal_b":(13, 16),
@@ -111,19 +111,19 @@ assert sum((e - s) for s, e in OBS_MAP.values()) == 16, "OBS_MAP slices must tot
 
 # ==================== RC→ACTION MIXING (edit signs/gains to match your props/axes) ====================
 # RC input ordering: [roll, pitch, thrust, yaw_rate]
-# Action/motor order (per your whiteboard):
-#   actions[0] = front-right (FR)
-#   actions[1] = rear-left   (RL)
-#   actions[2] = front-left  (FL)
-#   actions[3] = rear-right  (RR)
+# Action/motor order (matches Isaac allocation matrix column order):
+#   actions[0] = front-left  (FL) — CW,  at (+X,+Y)
+#   actions[1] = front-right (FR) — CCW, at (+X,-Y)
+#   actions[2] = rear-right  (RR) — CW,  at (-X,-Y)
+#   actions[3] = rear-left   (RL) — CCW, at (-X,+Y)
 #
-# Allocation matrix A maps [roll, pitch, thrust, yaw] -> [FR, RL, FL, RR]
+# Allocation matrix A maps [roll, pitch, thrust, yaw] -> [FL, FR, RR, RL]
 A_DEFAULT = np.array([
     #   roll   pitch  thrust  yaw
-    [  -1.0,  +1.0,   1.0,   -1.0],  # FR
-    [  -1.0,  -1.0,   1.0,   +1.0],  # RL
     [  +1.0,  +1.0,   1.0,   +1.0],  # FL
-    [  +1.0,  -1.0,   1.0,   -1.0],  # RR
+    [  -1.0,  +1.0,   1.0,   -1.0],  # FR
+    [  -1.0,  -1.0,   1.0,   +1.0],  # RR
+    [  +1.0,  -1.0,   1.0,   -1.0],  # RL
 ], dtype=np.float32)
 
 # Per-channel RC gains (roll, pitch, thrust, yaw)
@@ -137,7 +137,7 @@ def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
                   a_min=ACTION_MIN, a_max=ACTION_MAX):
     """
     rc_vec: [roll, pitch, thrust, yaw_rate]
-    returns actions: [FR, RL, FL, RR]
+    returns actions: [FL, FR, RR, RL]
     """
     u = rc_vec * rc_gains
     motors = A @ u  # shape (4,)
@@ -159,14 +159,20 @@ class RCBuffer:
         self._has_cmd = True
         self._last_update = time.monotonic()
 
+    # Hover-centered throttle: hover_pwm=1250 maps to action 0.
+    HOVER_PWM = 1250.0
+
     def update_from_pwm(self, channels):
         if channels is None or len(channels) < 4:
             return
-        # Convert PWM [1000..2000] to normalized controls around center.
         roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
         pitch = np.clip((float(channels[1]) - 1500.0) / 500.0, -1.0, 1.0)
-        thrust = np.clip((float(channels[2]) - 1500.0) / 500.0, -1.0, 1.0)
         yaw = np.clip((float(channels[3]) - 1500.0) / 500.0, -1.0, 1.0)
+        pwm_t = float(channels[2])
+        if pwm_t <= self.HOVER_PWM:
+            thrust = np.clip((pwm_t - self.HOVER_PWM) / (self.HOVER_PWM - 1000.0), -1.0, 0.0)
+        else:
+            thrust = np.clip((pwm_t - self.HOVER_PWM) / (2000.0 - self.HOVER_PWM), 0.0, 1.0)
         self.update([roll, pitch, thrust, yaw])
 
     def get(self):
@@ -177,9 +183,12 @@ class RCBuffer:
 
 # -------------------- ROS 2 node that bridges state pub + RC sub --------------------
 class IsaacRosBridge(Node):
-    def __init__(self, rc_buffer: RCBuffer):
+    def __init__(self, rc_buffer: RCBuffer, motor_actions_timeout_sec: float = 0.5):
         super().__init__("isaac_ros_bridge")
         self.rc_buffer = rc_buffer
+        self._motor_actions_timeout = motor_actions_timeout_sec
+        self._motor_actions = None
+        self._motor_actions_time = 0.0
 
         # State publishers (legacy topics)
         self.state_pose_pub = self.create_publisher(Pose, "/drone/state/pose", 10)
@@ -219,12 +228,28 @@ class IsaacRosBridge(Node):
             self.rc_sub = self.create_subscription(
                 Float32MultiArray, "/rc/override", self._on_rc, 10
             )
+        self.create_subscription(
+            Float32MultiArray, "/rc/motor_actions", self._on_motor_actions, 10
+        )
 
     def _on_rc(self, msg: Float32MultiArray):
         self.rc_buffer.update(msg.data)
 
     def _on_rc_pwm(self, msg):
         self.rc_buffer.update_from_pwm(msg.channels)
+
+    def _on_motor_actions(self, msg: Float32MultiArray):
+        if msg.data is not None and len(msg.data) >= 4:
+            self._motor_actions = np.array(msg.data[:4], dtype=np.float32)
+            self._motor_actions_time = time.monotonic()
+
+    def get_motor_actions_if_fresh(self):
+        """Return 4-D motor actions if /rc/motor_actions was received recently; else None."""
+        if self._motor_actions is None:
+            return None
+        if (time.monotonic() - self._motor_actions_time) > self._motor_actions_timeout:
+            return None
+        return self._motor_actions.copy()
 
     def publish_cam(self, img: np.ndarray, frame_id: int):
         img_uint8 = img.astype(np.uint8)
@@ -391,13 +416,14 @@ def main():
     print("\n" + "=" * 64)
     print("Isaac ROS Bridge (External Autonomy Interface)")
     print("=" * 64)
-    print("Subscribing RC:")
+    print("Subscribing (input):")
+    print("  /rc/motor_actions      (Float32MultiArray) [highest priority, from PD/thrust_mapping]")
     if OverrideRCIn is not None:
-        print("  /rc/override           (mavros_msgs/OverrideRCIn) [preferred]")
+        print("  /rc/override           (mavros_msgs/OverrideRCIn) [RC PWM fallback]")
         print("  /rc/override_legacy    (std_msgs/Float32MultiArray) [optional]")
     else:
         print("  /rc/override           (std_msgs/Float32MultiArray)")
-    print("Publishing telemetry:")
+    print("Publishing (telemetry):")
     print("  /drone/state/{pose,twist,goal_b,raw,obs_full,actions_cmd,reward,done,rc_active}")
     print("  /drone/scene/{target_pose,target_raw}")
     print("  /camera/image_raw")
@@ -435,22 +461,22 @@ def main():
         ros_node.publish_scene_target(_get_target_pose_from_env(env.unwrapped))
 
         # --- Build actions ---
-        # Use RC override when available; otherwise keep a neutral hover.
-        rc_vec, has_cmd = rc_buffer.get()  # [roll, pitch, thrust, yaw_rate]
-        if has_cmd:
-            actions_np = rc_to_actions(rc_vec)  # [FR, RL, FL, RR]
-            # shape to (num_envs, action_dim); here assume single env
-            action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)  # (1,4)
-            actions = action_tensor
-            if hasattr(env, "possible_agents"):
-                # broadcast same RC action to all agents if MARL
-                actions = {a: action_tensor for a in env.possible_agents}
+        # Priority: /rc/motor_actions (direct from PD/thrust_mapping) > RC PWM override > hover
+        actions_from_mapping = ros_node.get_motor_actions_if_fresh()
+        if actions_from_mapping is not None:
+            actions_np = actions_from_mapping
+            has_cmd = True
         else:
-            actions_np = np.zeros(4, dtype=np.float32)
-            action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)
-            actions = action_tensor
-            if hasattr(env, "possible_agents"):
-                actions = {a: action_tensor for a in env.possible_agents}
+            rc_vec, has_cmd = rc_buffer.get()
+            if has_cmd:
+                actions_np = rc_to_actions(rc_vec)
+            else:
+                actions_np = np.zeros(4, dtype=np.float32)
+
+        action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)
+        actions = action_tensor
+        if hasattr(env, "possible_agents"):
+            actions = {a: action_tensor for a in env.possible_agents}
 
         # --- Step env ---
         with torch.inference_mode():

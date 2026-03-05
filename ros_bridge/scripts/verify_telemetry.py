@@ -9,6 +9,8 @@ Run this while the bridge is running in another terminal:
 
 Expects these topics to receive at least one message within 15s:
   /drone/state/pose, /drone/state/twist, /drone/state/raw, /drone/state/rc_active
+
+Optional: /sim/go, /localization_msg, /camera/image_raw
 """
 
 import sys
@@ -37,6 +39,7 @@ OPTIONAL = [
     ("/drone/state/reward", Float32),
     ("/drone/state/done", Bool),
     ("/camera/image_raw", Image),
+    ("/sim/go", Bool),
 ]
 
 QOS = QoSProfile(

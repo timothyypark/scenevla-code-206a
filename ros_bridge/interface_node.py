@@ -5,23 +5,249 @@ This node:
 - ingests RC override commands,
 - keeps hovering when RC is missing/stale,
 - publishes rich telemetry (state, raw obs, camera, scene target, step metrics).
+
+Import order matters: isaaclab modules that depend on Omniverse Kit (isaaclab.envs,
+isaaclab_tasks, tasks) must be imported AFTER AppLauncher starts.  Only isaaclab.app
+is safe to import at module level.
 """
 
 from __future__ import annotations
 
 import argparse
+import glob
 import os
+import shutil
+import subprocess
+import sys
+import threading
 import time
+
+from isaaclab.app import AppLauncher
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Startup UX: GPU check, progress spinner, shader-compilation monitor
+# ═══════════════════════════════════════════════════════════════════════════
+
+_BOLD = "\033[1m"
+_DIM = "\033[2m"
+_GREEN = "\033[92m"
+_YELLOW = "\033[93m"
+_RED = "\033[91m"
+_CYAN = "\033[96m"
+_RESET = "\033[0m"
+_CLEAR_LINE = "\r\033[K"
+_SPINNER = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"]
+
+
+def _check_gpu():
+    """Validate that an NVIDIA GPU + CUDA driver is available before launching."""
+    print(f"\n{_BOLD}{'=' * 72}{_RESET}")
+    print(f"{_BOLD}  Isaac Drone Racer — ROS Bridge{_RESET}")
+    print(f"{'=' * 72}\n")
+
+    nvsmi = shutil.which("nvidia-smi")
+    if nvsmi is None:
+        print(f"  {_RED}[ERROR]{_RESET} nvidia-smi not found. Is the NVIDIA driver installed?")
+        sys.exit(1)
+
+    try:
+        result = subprocess.run(
+            ["nvidia-smi", "--query-gpu=index,name,memory.total,driver_version",
+             "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=5,
+        )
+        lines = [l.strip() for l in result.stdout.strip().splitlines() if l.strip()]
+        if not lines:
+            raise RuntimeError("nvidia-smi returned no GPU info")
+
+        print(f"  {_GREEN}[GPU]{_RESET}  Detected GPUs:")
+        for line in lines:
+            parts = [p.strip() for p in line.split(",")]
+            idx, name = parts[0], parts[1]
+            mem = parts[2] if len(parts) > 2 else "?"
+            drv = parts[3] if len(parts) > 3 else "?"
+            rtx = "RTX" in name.upper()
+            tag = f"{_GREEN}OK{_RESET}" if rtx else f"{_YELLOW}non-RTX (will be skipped){_RESET}"
+            print(f"         GPU {idx}: {name}  ({mem} MB, driver {drv})  [{tag}]")
+
+        cuda_env = os.environ.get("CUDA_VISIBLE_DEVICES", None)
+        if cuda_env is not None:
+            print(f"  {_YELLOW}[WARN]{_RESET} CUDA_VISIBLE_DEVICES={cuda_env}")
+            print(f"         Isaac Sim may remap GPU indices. Unset if you see device errors.")
+        print()
+
+    except Exception as e:
+        print(f"  {_YELLOW}[WARN]{_RESET} Could not query GPU info: {e}\n")
+
+
+def _find_kit_log():
+    """Find the most recent Kit log file written during this session."""
+    patterns = [
+        os.path.expanduser("~/.nvidia-omniverse/logs/Kit/Isaac-Sim*/4.5/*.log"),
+        os.path.join(sys.prefix, "lib/python*/site-packages/omni/logs/Kit/Isaac-Sim/4.5/*.log"),
+    ]
+    candidates = []
+    for pat in patterns:
+        candidates.extend(glob.glob(pat))
+    if not candidates:
+        return None
+    return max(candidates, key=os.path.getmtime)
+
+
+class _StartupMonitor:
+    """Background thread that tails the Kit log and shows progress to the user."""
+
+    def __init__(self):
+        self._stop = threading.Event()
+        self._phase = "Launching Isaac Sim..."
+        self._shader_secs = 0
+        self._thread = None
+        self._start_time = time.monotonic()
+
+    def start(self):
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+
+    def stop(self, final_msg: str = ""):
+        self._stop.set()
+        if self._thread:
+            self._thread.join(timeout=2)
+        sys.stderr.write(f"{_CLEAR_LINE}")
+        if final_msg:
+            print(final_msg)
+
+    def set_phase(self, phase: str):
+        self._phase = phase
+
+    def _run(self):
+        tick = 0
+        first_shader_warned = False
+        log_path = None
+
+        while not self._stop.is_set():
+            elapsed = int(time.monotonic() - self._start_time)
+            spin = _SPINNER[tick % len(_SPINNER)]
+            mins, secs = divmod(elapsed, 60)
+            ts = f"{mins}:{secs:02d}"
+
+            if log_path is None:
+                log_path = _find_kit_log()
+
+            if log_path and os.path.isfile(log_path):
+                try:
+                    with open(log_path, "r", errors="replace") as f:
+                        f.seek(max(0, os.path.getsize(log_path) - 8192))
+                        tail = f.read()
+
+                    if "Waiting for RtPso async group" in tail:
+                        for line in reversed(tail.splitlines()):
+                            if "RtPso async group" in line and "seconds so far" in line:
+                                try:
+                                    self._shader_secs = int(line.split("compilation:")[1].split("seconds")[0].strip())
+                                except (IndexError, ValueError):
+                                    pass
+                                break
+
+                        self._phase = (
+                            f"Compiling RT shaders ({self._shader_secs}s)"
+                        )
+                        if not first_shader_warned:
+                            sys.stderr.write(f"{_CLEAR_LINE}")
+                            print(
+                                f"\n  {_YELLOW}[INFO]{_RESET} First-time Ray Tracing Pipeline State Object (RtPso) shader\n"
+                                f"         compilation in progress. This is normal and only happens once —\n"
+                                f"         compiled shaders are cached for future launches.\n"
+                                f"         This can take 3-7 minutes on first run.\n"
+                            )
+                            first_shader_warned = True
+
+                    elif "app ready" in tail.lower():
+                        self._phase = "Kit ready, loading environment..."
+                except Exception:
+                    pass
+
+            sys.stderr.write(
+                f"{_CLEAR_LINE}  {_CYAN}{spin}{_RESET}  [{ts}] {_DIM}{self._phase}{_RESET}"
+            )
+            sys.stderr.flush()
+
+            self._stop.wait(0.25)
+            tick += 1
+
+
+# ---------------------------------------------------------------------------
+# CLI parsing + AppLauncher must happen at module level (before Kit-dependent
+# imports).  play_ros.py and play_flightstack.py use the same pattern.
+# ---------------------------------------------------------------------------
+
+parser = argparse.ArgumentParser(description="Run Isaac sim as ROS bridge and wait for RC input.")
+parser.add_argument("--video", action="store_true", default=False, help="Record videos.")
+parser.add_argument("--video_length", type=int, default=200, help="Video length in steps.")
+parser.add_argument("--disable_fabric", action="store_true", default=False, help="Disable fabric.")
+parser.add_argument("--num_envs", type=int, default=None, help="Number of environments.")
+parser.add_argument(
+    "--task",
+    type=str,
+    default="Isaac-Drone-Racer-A2RL-full-Play-v5",
+    help="Isaac Lab task ID (default: Isaac-Drone-Racer-A2RL-full-Play-v5).",
+)
+parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time.")
+parser.add_argument(
+    "--renderer",
+    type=str,
+    default="RayTracedLighting",
+    choices=["RayTracedLighting", "PathTracing"],
+    help="Renderer to use.",
+)
+parser.add_argument("--save_cam", action="store_true", default=False, help="Save local camera frames.")
+parser.add_argument("--log", type=int, default=None, help="Save CSV logs after episodes.")
+parser.add_argument("--rc_timeout", type=float, default=0.5, help="RC stale timeout in seconds.")
+parser.add_argument(
+    "--go_delay_sec",
+    type=float,
+    default=2.0,
+    help="Seconds after sim start before publishing /sim/go (True).",
+)
+parser.add_argument(
+    "--bridge-mode",
+    action="store_true",
+    default=False,
+    help="When set, skip /localization_msg (bridge_node in isaac_sim_bridge handles it).",
+)
+
+AppLauncher.add_app_launcher_args(parser)
+args_cli = parser.parse_args()
+args_cli.enable_cameras = True
+
+_check_gpu()
+_monitor = _StartupMonitor()
+_monitor.start()
+
+print(f"  {_DIM}Task:     {args_cli.task}{_RESET}")
+print(f"  {_DIM}Envs:     {args_cli.num_envs or 1}{_RESET}")
+print(f"  {_DIM}Renderer: {args_cli.renderer}{_RESET}")
+print(f"  {_DIM}Device:   {getattr(args_cli, 'device', 'cuda:0')}{_RESET}")
+bridge_str = "ON (bridge_node handles /localization_msg)" if getattr(args_cli, "bridge_mode", False) else "OFF (standalone)"
+print(f"  {_DIM}Bridge:   {bridge_str}{_RESET}")
+print()
+
+_monitor.set_phase("Starting Omniverse Kit + Isaac Sim...")
+app_launcher = AppLauncher(args_cli)
+simulation_app = app_launcher.app
+_monitor.set_phase("Kit started, importing environment modules...")
+
+# ---------------------------------------------------------------------------
+# Kit is running.  Now safe to import everything that touches Omniverse.
+# ---------------------------------------------------------------------------
 
 import gymnasium as gym
 import numpy as np
 import torch
-from isaaclab.app import AppLauncher
 from PIL import Image as PIL_Image
 
-import isaaclab_tasks  # noqa: F401
+import isaaclab_tasks  # noqa: F401 – registers gymnasium envs
 import rclpy
-import tasks  # noqa: F401
+import tasks  # noqa: F401 – registers project-local envs
 from cv_bridge import CvBridge
 from geometry_msgs.msg import Pose, PoseStamped, Twist, TwistStamped, Vector3
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
@@ -33,7 +259,6 @@ from std_msgs.msg import Bool, Float32, Float32MultiArray
 from utils.logger import CSVLogger
 
 try:
-    # Prefer local message package (ros_bridge/autonomy_msgs -> idr_autonomy_msgs).
     from idr_autonomy_msgs.msg import DroneState
 except ImportError:
     try:
@@ -48,8 +273,8 @@ except ImportError:
 
 
 OBS_MAP = {
-    "quat": (0, 4),
-    "pos": (4, 7),
+    "pos": (0, 3),
+    "quat": (3, 7),
     "lin_v": (7, 10),
     "ang_v": (10, 13),
     "goal_b": (13, 16),
@@ -58,10 +283,10 @@ assert sum((e - s) for s, e in OBS_MAP.values()) == 16
 
 A_DEFAULT = np.array(
     [
-        [-1.0, +1.0, 1.0, -1.0],  # FR
-        [-1.0, -1.0, 1.0, +1.0],  # RL
-        [+1.0, +1.0, 1.0, +1.0],  # FL
-        [+1.0, -1.0, 1.0, -1.0],  # RR
+        [+1.0, +1.0, 1.0, +1.0],  # FL (Isaac action[0])
+        [-1.0, +1.0, 1.0, -1.0],  # FR (Isaac action[1])
+        [-1.0, -1.0, 1.0, +1.0],  # RR (Isaac action[2])
+        [+1.0, -1.0, 1.0, -1.0],  # RL (Isaac action[3])
     ],
     dtype=np.float32,
 )
@@ -96,13 +321,20 @@ class RCBuffer:
         self._has_cmd = True
         self._last_update = time.monotonic()
 
+    # Hover-centered throttle: hover_pwm=1250 maps to action 0.
+    HOVER_PWM = 1250.0
+
     def update_from_pwm(self, channels):
         if channels is None or len(channels) < 4:
             return
         roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
         pitch = np.clip((float(channels[1]) - 1500.0) / 500.0, -1.0, 1.0)
-        thrust = np.clip((float(channels[2]) - 1500.0) / 500.0, -1.0, 1.0)
         yaw = np.clip((float(channels[3]) - 1500.0) / 500.0, -1.0, 1.0)
+        pwm_t = float(channels[2])
+        if pwm_t <= self.HOVER_PWM:
+            thrust = np.clip((pwm_t - self.HOVER_PWM) / (self.HOVER_PWM - 1000.0), -1.0, 0.0)
+        else:
+            thrust = np.clip((pwm_t - self.HOVER_PWM) / (2000.0 - self.HOVER_PWM), 0.0, 1.0)
         self.update([roll, pitch, thrust, yaw])
 
     def get(self):
@@ -113,10 +345,14 @@ class RCBuffer:
 
 
 class IsaacRosBridge(Node):
-    def __init__(self, rc_buffer: RCBuffer):
+    def __init__(self, rc_buffer: RCBuffer, motor_actions_timeout_sec: float = 0.5,
+                 publish_localization: bool = True):
         super().__init__("isaac_ros_bridge")
         self._bridge = CvBridge()
         self.rc_buffer = rc_buffer
+        self._motor_actions_timeout = motor_actions_timeout_sec
+        self._motor_actions = None
+        self._motor_actions_time = 0.0
 
         self.state_pose_pub = self.create_publisher(Pose, "/drone/state/pose", 10)
         self.state_twist_pub = self.create_publisher(Twist, "/drone/state/twist", 10)
@@ -133,22 +369,37 @@ class IsaacRosBridge(Node):
         self.image_pub = self.create_publisher(RosImage, "/camera/image_raw", 1)
 
         self.flightstack_state_pub = None
-        if DroneState is not None:
+        if publish_localization and DroneState is not None:
             self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
 
         self.sim_go_pub = self.create_publisher(Bool, "/sim/go", 10)
 
         if OverrideRCIn is not None:
             self.create_subscription(OverrideRCIn, "/rc/override", self._on_rc_pwm, 10)
+            self.create_subscription(OverrideRCIn, "rc/cmd_pwm", self._on_rc_pwm, 10)
             self.create_subscription(Float32MultiArray, "/rc/override_legacy", self._on_rc, 10)
         else:
             self.create_subscription(Float32MultiArray, "/rc/override", self._on_rc, 10)
+        self.create_subscription(Float32MultiArray, "/rc/motor_actions", self._on_motor_actions, 10)
 
     def _on_rc(self, msg: Float32MultiArray):
         self.rc_buffer.update(msg.data)
 
     def _on_rc_pwm(self, msg):
         self.rc_buffer.update_from_pwm(msg.channels)
+
+    def _on_motor_actions(self, msg: Float32MultiArray):
+        if msg.data is not None and len(msg.data) >= 4:
+            self._motor_actions = np.array(msg.data[:4], dtype=np.float32)
+            self._motor_actions_time = time.monotonic()
+
+    def get_motor_actions_if_fresh(self):
+        """Return 4-D motor actions if /rc/motor_actions was received recently; else None."""
+        if self._motor_actions is None:
+            return None
+        if (time.monotonic() - self._motor_actions_time) > self._motor_actions_timeout:
+            return None
+        return self._motor_actions.copy()
 
     def publish_cam(self, img: np.ndarray, frame_id: int):
         try:
@@ -236,54 +487,19 @@ def _get_target_pose_from_env(env):
     return None
 
 
-def _parse_args():
-    parser = argparse.ArgumentParser(description="Run Isaac sim as ROS bridge and wait for RC input.")
-    parser.add_argument("--video", action="store_true", default=False, help="Record videos.")
-    parser.add_argument("--video_length", type=int, default=200, help="Video length in steps.")
-    parser.add_argument("--disable_fabric", action="store_true", default=False, help="Disable fabric.")
-    parser.add_argument("--num_envs", type=int, default=None, help="Number of environments.")
-    parser.add_argument(
-    "--task",
-    type=str,
-    default="Isaac-Drone-Racer-A2RL-full-Play-v5",
-    help="Isaac Lab task ID (default: Isaac-Drone-Racer-A2RL-full-Play-v5).",
-)
-    parser.add_argument("--real-time", action="store_true", default=False, help="Run in real-time.")
-    parser.add_argument(
-        "--renderer",
-        type=str,
-        default="RayTracedLighting",
-        choices=["RayTracedLighting", "PathTracing"],
-        help="Renderer to use.",
-    )
-    parser.add_argument("--save_cam", action="store_true", default=False, help="Save local camera frames.")
-    parser.add_argument("--log", type=int, default=None, help="Save CSV logs after episodes.")
-    parser.add_argument("--rc_timeout", type=float, default=0.5, help="RC stale timeout in seconds.")
-    parser.add_argument(
-        "--go_delay_sec",
-        type=float,
-        default=2.0,
-        help="Seconds after sim start before publishing /sim/go (True). Autonomy can start after GO.",
-    )
-    AppLauncher.add_app_launcher_args(parser)
-    args_cli = parser.parse_args()
-    args_cli.enable_cameras = True
-    return args_cli
-
-
 def main():
-    args_cli = _parse_args()
-    app_launcher = AppLauncher(args_cli)
-    simulation_app = app_launcher.app
+    global _monitor
 
     if args_cli.log and args_cli.num_envs and args_cli.num_envs > 1:
         raise ValueError("Logging is only supported for a single agent. Set --num_envs to 1.")
 
+    _monitor.set_phase("Parsing environment config...")
     env_cfg = parse_env_cfg(
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
     log_dir = os.path.abspath(os.path.join("logs", "ros_bridge", args_cli.task or "default"))
 
+    _monitor.set_phase(f"Creating environment: {args_cli.task}...")
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
     if isinstance(env.unwrapped, DirectMARLEnv):
         env = multi_agent_to_single_agent(env)
@@ -305,13 +521,26 @@ def main():
         }
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
+    _monitor.set_phase("Initializing ROS 2 bridge node...")
     rclpy.init(args=None)
     rc_buffer = RCBuffer(timeout_sec=args_cli.rc_timeout)
-    ros_node = IsaacRosBridge(rc_buffer)
+    publish_loc = not getattr(args_cli, "bridge_mode", False)
+    ros_node = IsaacRosBridge(rc_buffer, publish_localization=publish_loc)
     executor = SingleThreadedExecutor()
     executor.add_node(ros_node)
 
+    _monitor.set_phase("Resetting environment (first physics step)...")
     obs, _ = env.reset()
+
+    startup_elapsed = time.monotonic() - _monitor._start_time
+    _monitor.stop(
+        f"\n  {_GREEN}[READY]{_RESET} Isaac Sim bridge is live!  "
+        f"(startup took {startup_elapsed:.0f}s)\n"
+        f"  {_DIM}Publishing: /drone/state/pose, /drone/state/twist, /camera/image_raw{_RESET}\n"
+        f"  {_DIM}Subscribing: /rc/motor_actions, rc/cmd_pwm, /rc/override{_RESET}\n"
+        f"  {_DIM}GO signal will publish to /sim/go after {args_cli.go_delay_sec}s{_RESET}\n"
+        f"{'=' * 72}\n"
+    )
     timestep = 0
     num_episode = 0
     frame_count = 0
@@ -336,15 +565,16 @@ def main():
         ros_node.publish_state(obs_np, obs_full_np=obs_full)
         ros_node.publish_scene_target(_get_target_pose_from_env(env.unwrapped))
 
-        if not go_published and (time.monotonic() - sim_start_time) >= args_cli.go_delay_sec:
-            ros_node.sim_go_pub.publish(Bool(data=True))
-            go_published = True
-
-        rc_vec, has_cmd = rc_buffer.get()
-        if has_cmd:
-            actions_np = rc_to_actions(rc_vec)
+        actions_from_mapping = ros_node.get_motor_actions_if_fresh()
+        if actions_from_mapping is not None:
+            actions_np = actions_from_mapping
+            has_cmd = True
         else:
-            actions_np = np.zeros(4, dtype=np.float32)
+            rc_vec, has_cmd = rc_buffer.get()
+            if has_cmd:
+                actions_np = rc_to_actions(rc_vec)
+            else:
+                actions_np = np.zeros(4, dtype=np.float32)
 
         action_tensor = torch.from_numpy(actions_np).to(obs_tensor.device).unsqueeze(0)
         actions = action_tensor
@@ -358,6 +588,10 @@ def main():
         term = (terminated is True) or (hasattr(terminated, "any") and terminated.any())
         trunc = (truncated is True) or (hasattr(truncated, "any") and truncated.any())
         ros_node.publish_step_metrics(actions_np=actions_np, reward_value=rew_value, done=(term or trunc), rc_active=has_cmd)
+
+        if not go_published and (time.monotonic() - sim_start_time) >= args_cli.go_delay_sec:
+            ros_node.sim_go_pub.publish(Bool(data=True))
+            go_published = True
 
         unwrapped_env = env.unwrapped
         if hasattr(unwrapped_env, "scene") and "tiled_camera" in unwrapped_env.scene.keys():
@@ -393,4 +627,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
