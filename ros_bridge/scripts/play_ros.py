@@ -126,23 +126,40 @@ A_DEFAULT = np.array([
     [  +1.0,  -1.0,   1.0,   -1.0],  # RL
 ], dtype=np.float32)
 
-# Per-channel RC gains (roll, pitch, thrust, yaw)
-RC_GAINS = np.array([1.0, 1.0, 1.0, 1.0], dtype=np.float32)
+# Per-channel RC gains: attitude scaled to 50% to leave headroom for throttle
+RC_GAINS = np.array([0.5, 0.5, 1.0, 0.5], dtype=np.float32)
 
-# Clamp range for env actions (change if your env expects 0..1)
-ACTION_MIN = -1.0
-ACTION_MAX =  1.0
+
+def _airmode_mix(mix, u_roll, u_pitch, u_throttle, u_yaw):
+    """Betaflight-style airmode mixer: shift throttle to preserve attitude differential."""
+    u_all = np.array([u_roll, u_pitch, u_throttle, u_yaw], dtype=np.float64)
+    motors = mix @ u_all
+
+    att_only = mix @ np.array([u_roll, u_pitch, 0.0, u_yaw], dtype=np.float64)
+    att_range = np.max(att_only) - np.min(att_only)
+    if att_range > 2.0:
+        att_only *= (2.0 / att_range)
+        thr_only = mix @ np.array([0.0, 0.0, u_throttle, 0.0], dtype=np.float64)
+        motors = thr_only + att_only
+
+    m_max = np.max(motors)
+    if m_max > 1.0:
+        motors -= (m_max - 1.0)
+    if np.min(motors) < -1.0:
+        motors -= (np.min(motors) + 1.0)
+
+    return np.clip(motors, -1.0, 1.0).astype(np.float32)
+
 
 def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
-                  a_min=ACTION_MIN, a_max=ACTION_MAX):
+                  a_min=-1.0, a_max=1.0):
     """
     rc_vec: [roll, pitch, thrust, yaw_rate]
-    returns actions: [FL, FR, RR, RL]
+    returns actions: [FL, FR, RR, RL] with Betaflight-style airmode mixing.
     """
     u = rc_vec * rc_gains
-    motors = A @ u  # shape (4,)
-    motors = np.clip(motors, a_min, a_max)
-    return motors
+    return _airmode_mix(A.astype(np.float64), float(u[0]), float(u[1]),
+                        float(u[2]), float(u[3]))
 
 # -------------------- Simple buffer for latest RC command --------------------
 class RCBuffer:
@@ -159,21 +176,15 @@ class RCBuffer:
         self._has_cmd = True
         self._last_update = time.monotonic()
 
-    # Hover-centered throttle: hover_pwm=1250 maps to action 0.
-    HOVER_PWM = 1250.0
-
     def update_from_pwm(self, channels):
+        """Betaflight-linear: all channels use (PWM - 1500) / 500. Mid-stick = hover."""
         if channels is None or len(channels) < 4:
             return
         roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
         pitch = np.clip((float(channels[1]) - 1500.0) / 500.0, -1.0, 1.0)
+        throttle = np.clip((float(channels[2]) - 1500.0) / 500.0, -1.0, 1.0)
         yaw = np.clip((float(channels[3]) - 1500.0) / 500.0, -1.0, 1.0)
-        pwm_t = float(channels[2])
-        if pwm_t <= self.HOVER_PWM:
-            thrust = np.clip((pwm_t - self.HOVER_PWM) / (self.HOVER_PWM - 1000.0), -1.0, 0.0)
-        else:
-            thrust = np.clip((pwm_t - self.HOVER_PWM) / (2000.0 - self.HOVER_PWM), 0.0, 1.0)
-        self.update([roll, pitch, thrust, yaw])
+        self.update([roll, pitch, throttle, yaw])
 
     def get(self):
         if not self._has_cmd:

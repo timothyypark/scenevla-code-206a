@@ -258,22 +258,19 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     def __post_init__(self) -> None:
         """Post initialization."""
 
-        # Disable IMU and Tiled Camera
-        #self.scene.imu = None
-        #self.scene.tiled_camera = None
-
         # MDP settings
         self.observations.critic = None
 
-        # Disable push robot events
+        # Disable random reset and push events — spawn at course start_position
+        self.events.reset_base = None
         self.events.push_robot = None
 
-        # Enable recording fpv footage
-        # self.commands.target.record_fpv = True
+        # Spawn at [0, 0, 1] matching _course.yaml start_position
+        self.scene.robot.init_state.pos = (0.0, 0.0, 1.0)
 
         # general settings
         self.decimation = 4
-        self.episode_length_s = 20
+        self.episode_length_s = 120
         # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)
