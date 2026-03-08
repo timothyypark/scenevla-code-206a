@@ -62,7 +62,7 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
     robot: ArticulationCfg = FIVE_IN_DRONE.replace(
         prim_path="{ENV_REGEX_NS}/Robot", 
         init_state=FIVE_IN_DRONE.init_state.replace(
-            pos=(0.0, 0.0, 0.0)  # new position
+            pos=(0.0, 0.0, 1.0)
         )
     )
 
@@ -261,16 +261,24 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
         # MDP settings
         self.observations.critic = None
 
-        # Disable random reset and push events — spawn at course start_position
-        self.events.reset_base = None
+        # Place drone at init_state.pos=(0,0,1) with zero random offset
+        self.events.reset_base = EventTerm(
+            func=mdp.reset_root_state_uniform,
+            mode="reset",
+            params={
+                "pose_range": {"x": (0.0, 0.0), "y": (0.0, 0.0), "z": (0.0, 0.0)},
+                "velocity_range": {"x": (0.0, 0.0), "y": (0.0, 0.0), "z": (0.0, 0.0)},
+            },
+        )
         self.events.push_robot = None
 
-        # Spawn at [0, 0, 1] matching _course.yaml start_position
-        self.scene.robot.init_state.pos = (0.0, 0.0, 1.0)
+        # Disable collision and flyaway terminations for PLAY
+        self.terminations.collision = None
+        self.terminations.flyaway = None
 
         # general settings
         self.decimation = 4
-        self.episode_length_s = 120
+        self.episode_length_s = 300
         # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)

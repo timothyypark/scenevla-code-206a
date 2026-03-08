@@ -389,6 +389,8 @@ class IsaacRosBridge(Node):
             self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
 
         self.sim_go_pub = self.create_publisher(Bool, "/sim/go", 10)
+        self._reset_requested = False
+        self.create_subscription(Bool, "/sim/reset", self._on_reset, 10)
 
         if OverrideRCIn is not None:
             self.create_subscription(OverrideRCIn, "/rc/override", self._on_rc_pwm, 10)
@@ -403,6 +405,10 @@ class IsaacRosBridge(Node):
 
     def _on_rc_pwm(self, msg):
         self.rc_buffer.update_from_pwm(msg.channels)
+
+    def _on_reset(self, msg: Bool):
+        if msg.data:
+            self._reset_requested = True
 
     def _on_motor_actions(self, msg: Float32MultiArray):
         if msg.data is not None and len(msg.data) >= 4:
@@ -548,6 +554,37 @@ def main():
     _monitor.set_phase("Resetting environment (first physics step)...")
     obs, _ = env.reset()
 
+    # Debug: print raw observation right after reset
+    _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
+    _obs_flat = _obs_t.detach().cpu().numpy().reshape(-1)
+    print(f"  [DEBUG] obs after reset (first 20): {_obs_flat[:20]}", flush=True)
+    # Also check actual root state from the env
+    _uw = env.unwrapped
+    if hasattr(_uw, "scene") and "robot" in _uw.scene.keys():
+        _rpos = _uw.scene["robot"].data.root_pos_w.detach().cpu().numpy()
+        print(f"  [DEBUG] robot root_pos_w: {_rpos}", flush=True)
+        _origins = _uw.scene.env_origins.detach().cpu().numpy()
+        print(f"  [DEBUG] env_origins: {_origins}", flush=True)
+
+    # Warm-up: step a few times with zero actions so the reset writes propagate
+    _monitor.set_phase("Warm-up steps (settling physics after reset)...")
+    _obs_dev = _obs_t.device
+    zero_act = torch.full((1, 4), -1.0, device=_obs_dev)
+    if hasattr(env, "possible_agents"):
+        warm_act = {a: zero_act for a in env.possible_agents}
+    else:
+        warm_act = zero_act
+    for _ in range(10):
+        with torch.inference_mode():
+            obs, _, _, _, _ = env.step(warm_act)
+
+    _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
+    _obs_flat = _obs_t.detach().cpu().numpy().reshape(-1)
+    print(f"  [DEBUG] obs after warm-up (first 20): {_obs_flat[:20]}", flush=True)
+    if hasattr(_uw, "scene") and "robot" in _uw.scene.keys():
+        _rpos = _uw.scene["robot"].data.root_pos_w.detach().cpu().numpy()
+        print(f"  [DEBUG] robot root_pos_w after warm-up: {_rpos}", flush=True)
+
     startup_elapsed = time.monotonic() - _monitor._start_time
     _monitor.stop(
         f"\n  {_GREEN}[READY]{_RESET} Isaac Sim bridge is live!  "
@@ -560,16 +597,50 @@ def main():
     timestep = 0
     num_episode = 0
     frame_count = 0
-    sim_start_time = time.monotonic()
     go_published = False
+    got_first_cmd = False
 
     camera_out_dir = f"camerapov/{args_cli.task}"
     if args_cli.save_cam:
         os.makedirs(camera_out_dir, exist_ok=True)
 
+    # Publish initial state and wait for first /rc/motor_actions before stepping.
+    print(f"  {_DIM}Waiting for first /rc/motor_actions before stepping sim...{_RESET}", flush=True)
+    while simulation_app.is_running():
+        executor.spin_once(timeout_sec=0.01)
+        if isinstance(obs, dict):
+            obs_tensor = obs[next(iter(obs))]
+        else:
+            obs_tensor = obs
+        obs_full = obs_tensor.detach().cpu().numpy().reshape(-1)
+        obs_np = obs_full[:16] if obs_full.shape[0] >= 16 else np.pad(obs_full, (0, 16 - obs_full.shape[0]))
+        ros_node.publish_state(obs_np, obs_full_np=obs_full)
+        fresh = ros_node.get_motor_actions_if_fresh()
+        if fresh is not None:
+            got_first_cmd = True
+            break
+
+    sim_start_time = time.monotonic()
+    print(f"  {_GREEN}[GO]{_RESET} First command received, starting sim loop.")
+
     while simulation_app.is_running():
         start_time = time.time()
         executor.spin_once(timeout_sec=0.0)
+
+        # Respawn: reset env and warm-up without relaunching Isaac
+        if getattr(ros_node, "_reset_requested", False):
+            ros_node._reset_requested = False
+            with torch.inference_mode():
+                obs, _ = env.reset()
+            _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
+            _obs_dev = _obs_t.device
+            zero_act = torch.full((1, 4), -1.0, device=_obs_dev)
+            warm_act = {a: zero_act for a in env.possible_agents} if hasattr(env, "possible_agents") else zero_act
+            for _ in range(10):
+                with torch.inference_mode():
+                    obs, _, _, _, _ = env.step(warm_act)
+            print(f"  {_GREEN}[RESPAWN]{_RESET} Drone reset to start position.", flush=True)
+            continue
 
         if isinstance(obs, dict):
             obs_tensor = obs[next(iter(obs))]
