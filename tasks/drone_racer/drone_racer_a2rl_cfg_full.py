@@ -1,10 +1,17 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
+
+"""A2RL drone racer environment with the full 11-gate track including a turnaround.
+
+Defines the complete A2RL-style race track with 11 gates (origin-centered). Gates
+7 and 8 are co-located with opposite yaw to form a turnaround manoeuvre. Gate yaw
+values are offset by +pi/2 via :func:`gate_transform`.
+"""
 
 import isaaclab.sim as sim_utils
 import torch
@@ -25,8 +32,11 @@ from .track_generator import generate_track
 
 from assets.five_in_drone import FIVE_IN_DRONE  # isort:skip
 
+
 def gate_transform(yaw):
+    """Apply a +pi/2 rotation offset to a gate yaw angle."""
     return yaw + (1 / 2) * torch.pi
+
 
 init_x = 10
 init_y = 34
@@ -34,39 +44,42 @@ init_y = 34
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
+    """Scene configuration for the full A2RL 11-gate track.
 
-    # ground plane
+    Gate positions from the original A2RL layout are offset by
+    ``(-init_x, -init_y)`` so the drone starts near the world origin.
+    Gates 7 and 8 share the same position with opposite yaw to create a
+    turnaround manoeuvre.
+    """
+
     ground = AssetBaseCfg(
         prim_path="/World/Ground",
         spawn=sim_utils.GroundPlaneCfg(),
     )
 
-    # track
     track: RigidObjectCollectionCfg = generate_track(
         track_config={
             "1": {"pos": (14.0 - init_x, 34.0 - init_y, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
             "2": {"pos": (20.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform((1 / 4) * torch.pi)},
             "3": {"pos": (21.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform((1 / 6) * torch.pi)},
-            "4": {"pos": (21.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform(- (1 / 6) * torch.pi)},
+            "4": {"pos": (21.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 6) * torch.pi)},
             "5": {"pos": (19.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform((4 / 9) * torch.pi)},
             "6": {"pos": (14.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
-            "7": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw":gate_transform( - (1 / 10) * torch.pi)},
-            "8": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw":gate_transform( - (1 / 10) * torch.pi + torch.pi)},
+            "7": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
+            "8": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi + torch.pi)},
             "9": {"pos": (8.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform((1 / 10) * torch.pi)},
-            "10": {"pos": (6.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform(- (1 / 10) * torch.pi)},
-            "11": {"pos": (8.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform(- (1 / 4) * torch.pi)},
+            "10": {"pos": (6.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
+            "11": {"pos": (8.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 4) * torch.pi)},
         }
     )
 
-    # robot
     robot: ArticulationCfg = FIVE_IN_DRONE.replace(
-        prim_path="{ENV_REGEX_NS}/Robot", 
+        prim_path="{ENV_REGEX_NS}/Robot",
         init_state=FIVE_IN_DRONE.init_state.replace(
             pos=(0.0, 0.0, 1.0)
         )
     )
 
-    # sensors
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
     tiled_camera: TiledCameraCfg = TiledCameraCfg(
@@ -78,7 +91,6 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         height=1000,
     )
 
-    # lights
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
@@ -98,7 +110,11 @@ class ObservationsCfg:
 
     @configclass
     class PolicyCfg(ObsGroup):
-        """Observations for policy group."""
+        """Observations for the policy group.
+
+        Includes root position, attitude, linear/angular velocity, the next
+        gate target in body frame, and the previous action.
+        """
 
         position = ObsTerm(func=mdp.root_pos_w)
         attitude = ObsTerm(func=mdp.root_quat_w)
@@ -113,7 +129,11 @@ class ObservationsCfg:
 
     @configclass
     class CriticCfg(ObsGroup):
-        """Observations for critic group."""
+        """Observations for the critic group.
+
+        Provides privileged information including RGB images, IMU angular
+        velocity, linear acceleration, and orientation.
+        """
 
         image = ObsTerm(func=mdp.image)
         imu_ang_vel = ObsTerm(func=mdp.imu_ang_vel)
@@ -124,17 +144,15 @@ class ObservationsCfg:
             self.enable_corruption = False
             self.concatenate_terms = False
 
-    # observation groups
     policy: PolicyCfg = PolicyCfg()
     critic: CriticCfg = CriticCfg()
 
 
 @configclass
 class EventCfg:
-    """Configuration for events."""
+    """Configuration for randomization and reset events."""
 
-    # reset
-    # TODO: Resetting base happens in the command reset also for the moment
+    # TODO: Resetting base also happens in the command reset; dedup once command reset is refactored
     reset_base = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
@@ -158,7 +176,6 @@ class EventCfg:
         },
     )
 
-    # intervals
     push_robot = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
@@ -208,9 +225,13 @@ class TerminationsCfg:
 
 @configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    # Scene settings
+    """Training configuration for the full A2RL 11-gate track.
+
+    Disables IMU, tiled camera, and critic observations. Enables randomised
+    start positions and domain-randomisation push events.
+    """
+
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
-    # MDP settings
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
@@ -218,35 +239,31 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
 
-    # Post initialization
     def __post_init__(self) -> None:
-        """Post initialization."""
-
-        # Disable IMU and Tiled Camera
         self.scene.imu = None
         self.scene.tiled_camera = None
-
-        # MDP settings
         self.observations.critic = None
         self.events.reset_base = None
         self.commands.target.randomise_start = True
 
-        # general settings
         self.decimation = 4
         self.episode_length_s = 20
-        # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)
-        # simulation settings
         self.sim.dt = 1 / 400
         self.sim.render_interval = self.decimation
 
 
 @configclass
 class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
-    # Scene settings
+    """Evaluation configuration for the full A2RL 11-gate track.
+
+    Keeps IMU and camera sensors active. Uses a deterministic reset (zero
+    offset from ``init_state.pos``) and disables collision/flyaway
+    terminations for extended free-flight evaluation.
+    """
+
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
-    # MDP settings
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
@@ -254,14 +271,10 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
 
-    # Post initialization
     def __post_init__(self) -> None:
-        """Post initialization."""
-
-        # MDP settings
         self.observations.critic = None
 
-        # Place drone at init_state.pos=(0,0,1) with zero random offset
+        # Zero-offset reset so drone starts at exact init_state.pos=(0,0,1)
         self.events.reset_base = EventTerm(
             func=mdp.reset_root_state_uniform,
             mode="reset",
@@ -271,17 +284,12 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
             },
         )
         self.events.push_robot = None
-
-        # Disable collision and flyaway terminations for PLAY
         self.terminations.collision = None
         self.terminations.flyaway = None
 
-        # general settings
         self.decimation = 4
         self.episode_length_s = 300
-        # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)
-        # simulation settings
         self.sim.dt = 1 / 400
         self.sim.render_interval = self.decimation

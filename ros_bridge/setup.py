@@ -1,3 +1,11 @@
+# Copyright (c) 2025, C.K. Wolfe
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
+# which is licensed under the BSD-3-Clause License.
+
 import glob
 from setuptools import setup
 
@@ -14,7 +22,9 @@ setup(
     ],
     install_requires=["setuptools"],
     zip_safe=True,
-    maintainer="isaac_drone_racer",
+    author="C.K. Wolfe",
+    author_email="noreply@example.com",
+    maintainer="C.K. Wolfe",
     maintainer_email="noreply@example.com",
     description="ROS 2 bridge node for Isaac Drone Racer.",
     license="BSD-3-Clause",

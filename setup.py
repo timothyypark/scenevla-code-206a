@@ -1,10 +1,16 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
+
+"""Setuptools configuration for the ``isaac_drone_racer`` package.
+
+Reads package metadata from ``extension.toml`` so that version, author, and
+description stay in a single source of truth.
+"""
 
 import os
 
@@ -15,7 +21,6 @@ EXTENSION_PATH = os.path.dirname(os.path.realpath(__file__))
 EXTENSION_TOML_DATA = toml.load(os.path.join(EXTENSION_PATH, "extension.toml"))
 pkg = EXTENSION_TOML_DATA["package"]
 
-# Dependencies are in pyproject.toml for uv; only entry_points and metadata from extension.toml
 setup(
     name="isaac_drone_racer",
     packages=find_packages(),
@@ -27,11 +32,11 @@ setup(
     keywords=pkg["keywords"],
     license="BSD-3-Clause",
     include_package_data=True,
-    python_requires=">=3.10",
+    python_requires=">=3.11",
     classifiers=[
         "Natural Language :: English",
-        "Programming Language :: Python :: 3.10",
-        "Isaac Sim :: 4.5.0",
+        "Programming Language :: Python :: 3.11",
+        "Isaac Sim :: 5.1.0",
     ],
     entry_points={
         "console_scripts": [

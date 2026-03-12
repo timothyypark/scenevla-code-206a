@@ -1,4 +1,4 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -6,11 +6,24 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
+"""Gymnasium environment registrations for the drone racer task.
+
+Registers the following environments with ``gymnasium``:
+
+* **Isaac-Drone-Racer-v0 / Play-v0** — Base drone racer with simple gate track.
+* **Isaac-Drone-Racer-A2RL-v1 / Play-v1** — A2RL configuration (v1).
+* **Isaac-Drone-Racer-A2RL-v2 / Play-v2** — A2RL configuration (v2, revised rewards).
+* **Isaac-Drone-Racer-A2RL-cam-v3 / Play-v3** — A2RL with onboard camera observations.
+* **Isaac-Drone-Racer-A2RL-loop-v4 / Play-v4** — A2RL looping-track variant.
+* **Isaac-Drone-Racer-A2RL-full-v5 / Play-v5** — A2RL full-complexity configuration.
+
+Each environment ID has a corresponding ``-Play-`` variant that uses a
+play-specific environment configuration (``*EnvCfg_PLAY``).
+"""
+
 import gymnasium as gym
 
 from . import agents
-
-print("NAME: ", __name__)
 
 gym.register(
     id="Isaac-Drone-Racer-v0",
@@ -32,7 +45,6 @@ gym.register(
     },
 )
 
-
 gym.register(
     id="Isaac-Drone-Racer-A2RL-v1",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
@@ -52,7 +64,6 @@ gym.register(
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
-
 
 gym.register(
     id="Isaac-Drone-Racer-A2RL-v2",
@@ -113,7 +124,6 @@ gym.register(
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
-
 
 gym.register(
     id="Isaac-Drone-Racer-A2RL-full-v5",

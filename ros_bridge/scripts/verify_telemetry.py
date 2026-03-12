@@ -1,6 +1,13 @@
 #!/usr/bin/env python3
-"""
-Verify ROS telemetry from the Isaac ROS bridge (interface_node).
+# Copyright (c) 2025, C.K. Wolfe
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
+# which is licensed under the BSD-3-Clause License.
+
+"""Verify ROS telemetry from the Isaac ROS bridge (interface_node).
 
 Run this while the bridge is running in another terminal:
   source /opt/ros/humble/setup.bash

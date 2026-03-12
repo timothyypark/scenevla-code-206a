@@ -1,14 +1,27 @@
-"""Isaac Sim <-> ROS bridge node for external autonomy stacks.
+# Copyright (c) 2025, C.K. Wolfe
+# All rights reserved.
+#
+# SPDX-License-Identifier: BSD-3-Clause
+#
+# This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
+# which is licensed under the BSD-3-Clause License.
 
-This node:
-- launches Isaac Lab task simulation,
-- ingests RC override commands,
-- keeps hovering when RC is missing/stale,
-- publishes rich telemetry (state, raw obs, camera, scene target, step metrics).
+"""Isaac Sim <-> ROS 2 bridge node for external autonomy stacks.
 
-Import order matters: isaaclab modules that depend on Omniverse Kit (isaaclab.envs,
-isaaclab_tasks, tasks) must be imported AFTER AppLauncher starts.  Only isaaclab.app
-is safe to import at module level.
+This is the main entry point for running an Isaac Lab drone-racing
+environment as a live ROS 2 bridge. The node:
+
+- Launches and steps the Isaac Lab task simulation.
+- Ingests RC override or direct motor-action commands from an external
+  autonomy stack.
+- Falls back to hover (zero actions) when no fresh commands are received.
+- Publishes rich telemetry: drone state, full observations, camera images,
+  scene target poses, ground-truth data, and latency diagnostics.
+
+Import order matters: IsaacLab modules that depend on Omniverse Kit
+(``isaaclab.envs``, ``isaaclab_tasks``, ``tasks``) must be imported AFTER
+``AppLauncher`` starts.  Only ``isaaclab.app`` is safe to import at module
+level.
 """
 
 from __future__ import annotations
@@ -23,10 +36,6 @@ import threading
 import time
 
 from isaaclab.app import AppLauncher
-
-# ═══════════════════════════════════════════════════════════════════════════
-# Startup UX: GPU check, progress spinner, shader-compilation monitor
-# ═══════════════════════════════════════════════════════════════════════════
 
 _BOLD = "\033[1m"
 _DIM = "\033[2m"
@@ -95,7 +104,7 @@ def _find_kit_log():
 
 
 class _StartupMonitor:
-    """Background thread that tails the Kit log and shows progress to the user."""
+    """Background thread that tails the Kit log and shows startup progress."""
 
     def __init__(self):
         self._stop = threading.Event()
@@ -105,10 +114,12 @@ class _StartupMonitor:
         self._start_time = time.monotonic()
 
     def start(self):
+        """Begin the background monitoring thread."""
         self._thread = threading.Thread(target=self._run, daemon=True)
         self._thread.start()
 
     def stop(self, final_msg: str = ""):
+        """Stop monitoring and optionally print a final status message."""
         self._stop.set()
         if self._thread:
             self._thread.join(timeout=2)
@@ -117,6 +128,7 @@ class _StartupMonitor:
             print(final_msg)
 
     def set_phase(self, phase: str):
+        """Update the user-visible progress label."""
         self._phase = phase
 
     def _run(self):
@@ -175,11 +187,6 @@ class _StartupMonitor:
             tick += 1
 
 
-# ---------------------------------------------------------------------------
-# CLI parsing + AppLauncher must happen at module level (before Kit-dependent
-# imports).  play_ros.py and play_flightstack.py use the same pattern.
-# ---------------------------------------------------------------------------
-
 parser = argparse.ArgumentParser(description="Run Isaac sim as ROS bridge and wait for RC input.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos.")
 parser.add_argument("--video_length", type=int, default=200, help="Video length in steps.")
@@ -214,10 +221,28 @@ parser.add_argument(
     default=False,
     help="When set, skip /localization_msg (bridge_node in isaac_sim_bridge handles it).",
 )
+parser.add_argument(
+    "--no-auto-reset-on-done",
+    action="store_true",
+    default=False,
+    help="Disable auto-reset on episode done (crash/timeout); only /sim/reset triggers respawn. Default: auto-reset on.",
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
 args_cli.enable_cameras = True
+
+try:
+    import rclpy  # noqa: F401
+except ModuleNotFoundError:
+    print(
+        "\n  rclpy not found. Run: cd isaac_drone_racer && uv sync\n"
+        "  Then source ROS 2 and run the bridge, e.g.:\n"
+        "    source /opt/ros/humble/setup.bash\n"
+        "    cd isaac_drone_racer && uv run python ros_bridge/interface_node.py ...\n",
+        file=sys.stderr,
+    )
+    sys.exit(1)
 
 _check_gpu()
 _monitor = _StartupMonitor()
@@ -236,10 +261,6 @@ app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 _monitor.set_phase("Kit started, importing environment modules...")
 
-# ---------------------------------------------------------------------------
-# Kit is running.  Now safe to import everything that touches Omniverse.
-# ---------------------------------------------------------------------------
-
 import gymnasium as gym
 import numpy as np
 import torch
@@ -248,14 +269,18 @@ from PIL import Image as PIL_Image
 import isaaclab_tasks  # noqa: F401 – registers gymnasium envs
 import rclpy
 import tasks  # noqa: F401 – registers project-local envs
+from collections import deque
 from cv_bridge import CvBridge
-from geometry_msgs.msg import Pose, PoseStamped, Twist, TwistStamped, Vector3
+from diagnostic_msgs.msg import DiagnosticArray, DiagnosticStatus, KeyValue
+from geometry_msgs.msg import (
+    Pose, PoseStamped, Twist, TwistStamped, Vector3, Vector3Stamped,
+)
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
 from isaaclab_tasks.utils import parse_env_cfg
 from rclpy.executors import SingleThreadedExecutor
 from rclpy.node import Node
 from sensor_msgs.msg import Image as RosImage
-from std_msgs.msg import Bool, Float32, Float32MultiArray
+from std_msgs.msg import Bool, Float32, Float32MultiArray, Int32
 from utils.logger import CSVLogger
 
 try:
@@ -272,6 +297,7 @@ except ImportError:
     OverrideRCIn = None
 
 
+# Observation vector layout — first 16 elements from the environment.
 OBS_MAP = {
     "pos": (0, 3),
     "quat": (3, 7),
@@ -281,12 +307,14 @@ OBS_MAP = {
 }
 assert sum((e - s) for s, e in OBS_MAP.values()) == 16
 
+# Allocation matrix: [roll, pitch, thrust, yaw] → [FL, FR, RR, RL].
+# ENU Z-up: +pitch = nose down. Matches _sim.yaml / pd_control_node mix.
 A_DEFAULT = np.array(
     [
-        [+1.0, +1.0, 1.0, +1.0],  # FL (Isaac action[0])
-        [-1.0, +1.0, 1.0, -1.0],  # FR (Isaac action[1])
-        [-1.0, -1.0, 1.0, +1.0],  # RR (Isaac action[2])
-        [+1.0, -1.0, 1.0, -1.0],  # RL (Isaac action[3])
+        [+1.0, -1.0, 1.0, +1.0],  # FL (Isaac action[0])
+        [-1.0, -1.0, 1.0, -1.0],  # FR (Isaac action[1])
+        [-1.0, +1.0, 1.0, +1.0],  # RR (Isaac action[2])
+        [+1.0, +1.0, 1.0, -1.0],  # RL (Isaac action[3])
     ],
     dtype=np.float32,
 )
@@ -322,13 +350,35 @@ def rc_to_actions(
     action_min: float = -1.0,
     action_max: float = 1.0,
 ) -> np.ndarray:
+    """Convert an RC command vector to per-motor actions via the allocation matrix.
+
+    Args:
+        rc_vec: RC input as ``[roll, pitch, throttle, yaw]`` in [-1, 1].
+        a: Allocation matrix mapping RC channels to motors (4x4).
+        rc_gains: Per-channel gain applied before mixing.
+        action_min: Unused; kept for API compatibility.
+        action_max: Unused; kept for API compatibility.
+
+    Returns:
+        4-element array of per-motor actions in [-1, 1], ordered
+        ``[FL, FR, RR, RL]``.
+    """
     u = rc_vec * rc_gains
     return _airmode_mix(a.astype(np.float64), float(u[0]), float(u[1]),
                         float(u[2]), float(u[3]))
 
 
 class RCBuffer:
-    """Stores latest RC input with timeout freshness."""
+    """Thread-safe buffer for the latest RC input with staleness timeout.
+
+    Stores a 4-element RC command vector ``[roll, pitch, throttle, yaw]``
+    and tracks whether the most recent update is still within the
+    freshness window.
+
+    Args:
+        timeout_sec: Seconds after the last ``update()`` before the command
+            is considered stale.
+    """
 
     def __init__(self, timeout_sec: float = 0.5):
         self._rc = np.zeros(4, dtype=np.float32)
@@ -337,6 +387,7 @@ class RCBuffer:
         self._timeout_sec = float(timeout_sec)
 
     def update(self, arr):
+        """Store a normalized RC command (4 floats in [-1, 1])."""
         if arr is None or len(arr) < 4:
             return
         self._rc = np.array(arr[:4], dtype=np.float32)
@@ -344,7 +395,14 @@ class RCBuffer:
         self._last_update = time.monotonic()
 
     def update_from_pwm(self, channels):
-        """Betaflight-linear: all channels use (PWM - 1500) / 500. Mid-stick = hover."""
+        """Convert PWM microsecond channels to normalized [-1, 1] and store.
+
+        Uses Betaflight-linear mapping: ``(PWM - 1500) / 500``.
+        Mid-stick (1500 µs) maps to 0.0 (hover).
+
+        Args:
+            channels: Sequence of at least 4 PWM values (µs).
+        """
         if channels is None or len(channels) < 4:
             return
         roll = np.clip((float(channels[0]) - 1500.0) / 500.0, -1.0, 1.0)
@@ -354,6 +412,13 @@ class RCBuffer:
         self.update([roll, pitch, throttle, yaw])
 
     def get(self):
+        """Return the latest RC command and whether it is still fresh.
+
+        Returns:
+            Tuple of ``(rc_vec, is_fresh)`` where *rc_vec* is a 4-element
+            float32 array and *is_fresh* is ``True`` if the last update
+            was within ``timeout_sec``.
+        """
         if not self._has_cmd:
             return self._rc.copy(), False
         fresh = (time.monotonic() - self._last_update) <= self._timeout_sec
@@ -361,6 +426,86 @@ class RCBuffer:
 
 
 class IsaacRosBridge(Node):
+    """Main ROS 2 node bridging Isaac Sim telemetry and external commands.
+
+    This node runs inside the Isaac Sim process and acts as the bidirectional
+    link between the simulated drone environment and any external ROS 2
+    autonomy stack.
+
+    Subscribed Topics:
+        ``/rc/override`` (``OverrideRCIn`` or ``Float32MultiArray``):
+            RC channel commands; PWM values converted via
+            ``RCBuffer.update_from_pwm``.
+        ``rc/cmd_pwm`` (``OverrideRCIn``):
+            Alternative RC PWM topic (Betaflight convention).
+        ``/rc/override_legacy`` (``Float32MultiArray``):
+            Legacy normalized RC input fallback.
+        ``/rc/motor_actions`` (``Float32MultiArray``):
+            Direct 4-motor actions in [-1, 1] — highest priority input.
+        ``/sim/reset`` (``Bool``):
+            When ``True``, triggers an in-place environment reset (respawn).
+
+    Published Topics:
+        ``/drone/state/pose`` (``Pose``):
+            Drone position and orientation (quaternion).
+        ``/drone/state/twist`` (``Twist``):
+            Linear and angular velocity.
+        ``/drone/state/goal_b`` (``Vector3``):
+            Body-frame vector to the next gate/target.
+        ``/drone/state/raw`` (``Float32MultiArray``):
+            Raw 16-element observation vector.
+        ``/drone/state/obs_full`` (``Float32MultiArray``):
+            Full observation tensor (may exceed 16 elements).
+        ``/drone/state/actions_cmd`` (``Float32MultiArray``):
+            Actions applied this step.
+        ``/drone/state/reward`` (``Float32``):
+            Scalar reward from the environment.
+        ``/drone/state/done`` (``Bool``):
+            Whether the episode terminated or was truncated.
+        ``/drone/state/rc_active`` (``Bool``):
+            Whether a fresh command was used this step.
+        ``/drone/scene/target_pose`` (``PoseStamped``):
+            Next gate/target pose in world frame.
+        ``/drone/scene/target_raw`` (``Float32MultiArray``):
+            Raw target pose ``[x, y, z, qw, qx, qy, qz]``.
+        ``/isaac/camera/image_raw`` (``sensor_msgs/Image``):
+            Onboard camera RGB image (bridge_node republishes on
+            ``/camera/image_raw``).
+        ``/localization_msg`` (``DroneState``, conditional):
+            Fused drone state for the main_flightstack pipeline. Only
+            published when *publish_localization* is ``True`` and the
+            ``DroneState`` message type is available.
+        ``/sim/go`` (``Bool``):
+            Readiness signal published after a configurable delay.
+        ``/gt/pose`` (``PoseStamped``):
+            Ground-truth pose from the physics engine.
+        ``/gt/twist`` (``TwistStamped``):
+            Ground-truth velocity (world-frame linear, body-frame angular).
+        ``/gt/accel`` (``Vector3Stamped``):
+            Finite-difference world-frame acceleration.
+        ``/gt/motor_omega`` (``Float32MultiArray``):
+            Ground-truth motor angular velocities.
+        ``/gt/motor_thrust`` (``Float32MultiArray``):
+            Ground-truth motor thrust/torque values.
+        ``/gt/gates/poses`` (``Float32MultiArray``):
+            All gate poses as a flat ``[N*7]`` array.
+        ``/gt/gates/current_idx`` (``Int32``):
+            Index of the next target gate.
+        ``/gt/gates/passed`` (``Bool``):
+            Gate-passed event flag.
+        ``/gt/gates/missed`` (``Bool``):
+            Gate-missed event flag.
+        ``/diagnostics/latency`` (``DiagnosticArray``):
+            Loop latency and sim-step timing diagnostics (~1 Hz).
+
+    Args:
+        rc_buffer: Shared buffer for RC commands.
+        motor_actions_timeout_sec: Seconds before a ``/rc/motor_actions``
+            message is considered stale.
+        publish_localization: If ``True`` and ``DroneState`` is available,
+            publish on ``/localization_msg``.
+    """
+
     def __init__(self, rc_buffer: RCBuffer, motor_actions_timeout_sec: float = 0.5,
                  publish_localization: bool = True):
         super().__init__("isaac_ros_bridge")
@@ -382,21 +527,49 @@ class IsaacRosBridge(Node):
         self.state_rc_active_pub = self.create_publisher(Bool, "/drone/state/rc_active", 10)
         self.scene_target_pose_pub = self.create_publisher(PoseStamped, "/drone/scene/target_pose", 10)
         self.scene_target_raw_pub = self.create_publisher(Float32MultiArray, "/drone/scene/target_raw", 10)
-        self.image_pub = self.create_publisher(RosImage, "/camera/image_raw", 1)
+        # bridge_node normalizes frame_id and republishes on /camera/image_raw
+        self.image_pub = self.create_publisher(RosImage, "/isaac/camera/image_raw", 1)
 
         self.flightstack_state_pub = None
         if publish_localization and DroneState is not None:
-            self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
+            try:
+                self.flightstack_state_pub = self.create_publisher(DroneState, "/localization_msg", 10)
+            except Exception as e:
+                self.get_logger().warn(
+                    f"Cannot publish /localization_msg (type support mismatch): {e}. "
+                    f"Bridge node will relay state instead."
+                )
+                self.flightstack_state_pub = None
+
+        self.gt_pose_pub = self.create_publisher(PoseStamped, "/gt/pose", 10)
+        self.gt_twist_pub = self.create_publisher(TwistStamped, "/gt/twist", 10)
+        self.gt_accel_pub = self.create_publisher(Vector3Stamped, "/gt/accel", 10)
+        self.gt_motor_omega_pub = self.create_publisher(Float32MultiArray, "/gt/motor_omega", 10)
+        self.gt_motor_thrust_pub = self.create_publisher(Float32MultiArray, "/gt/motor_thrust", 10)
+        self.gt_gates_poses_pub = self.create_publisher(Float32MultiArray, "/gt/gates/poses", 10)
+        self.gt_gates_current_idx_pub = self.create_publisher(Int32, "/gt/gates/current_idx", 10)
+        self.gt_gates_passed_pub = self.create_publisher(Bool, "/gt/gates/passed", 10)
+        self.gt_gates_missed_pub = self.create_publisher(Bool, "/gt/gates/missed", 10)
+
+        self._latency_diag_pub = self.create_publisher(DiagnosticArray, "/diagnostics/latency", 10)
+        self._last_state_publish_mono = 0.0
+        self._loop_latencies = deque(maxlen=200)
+        self._step_wall_times = deque(maxlen=200)
+        self._prev_lin_vel_w = None
 
         self.sim_go_pub = self.create_publisher(Bool, "/sim/go", 10)
         self._reset_requested = False
         self.create_subscription(Bool, "/sim/reset", self._on_reset, 10)
 
-        if OverrideRCIn is not None:
-            self.create_subscription(OverrideRCIn, "/rc/override", self._on_rc_pwm, 10)
-            self.create_subscription(OverrideRCIn, "rc/cmd_pwm", self._on_rc_pwm, 10)
-            self.create_subscription(Float32MultiArray, "/rc/override_legacy", self._on_rc, 10)
-        else:
+        try:
+            if OverrideRCIn is not None:
+                self.create_subscription(OverrideRCIn, "/rc/override", self._on_rc_pwm, 10)
+                self.create_subscription(OverrideRCIn, "rc/cmd_pwm", self._on_rc_pwm, 10)
+                self.create_subscription(Float32MultiArray, "/rc/override_legacy", self._on_rc, 10)
+            else:
+                self.create_subscription(Float32MultiArray, "/rc/override", self._on_rc, 10)
+        except Exception:
+            self.get_logger().warn("OverrideRCIn type support unavailable, using Float32MultiArray fallback")
             self.create_subscription(Float32MultiArray, "/rc/override", self._on_rc, 10)
         self.create_subscription(Float32MultiArray, "/rc/motor_actions", self._on_motor_actions, 10)
 
@@ -413,10 +586,18 @@ class IsaacRosBridge(Node):
     def _on_motor_actions(self, msg: Float32MultiArray):
         if msg.data is not None and len(msg.data) >= 4:
             self._motor_actions = np.array(msg.data[:4], dtype=np.float32)
-            self._motor_actions_time = time.monotonic()
+            now = time.monotonic()
+            if self._last_state_publish_mono > 0.0:
+                self._loop_latencies.append(now - self._last_state_publish_mono)
+            self._motor_actions_time = now
 
     def get_motor_actions_if_fresh(self):
-        """Return 4-D motor actions if /rc/motor_actions was received recently; else None."""
+        """Return 4-D motor actions if ``/rc/motor_actions`` was received recently.
+
+        Returns:
+            A copy of the latest 4-element motor-action array, or ``None``
+            if no message has been received or the last one is stale.
+        """
         if self._motor_actions is None:
             return None
         if (time.monotonic() - self._motor_actions_time) > self._motor_actions_timeout:
@@ -424,6 +605,12 @@ class IsaacRosBridge(Node):
         return self._motor_actions.copy()
 
     def publish_cam(self, img: np.ndarray, frame_id: int):
+        """Publish an RGB camera image to ``/isaac/camera/image_raw``.
+
+        Args:
+            img: H×W×3 numpy array (uint8 or convertible).
+            frame_id: Monotonic frame counter used as ``frame_id`` in the header.
+        """
         try:
             ros_msg = self._bridge.cv2_to_imgmsg(img.astype(np.uint8), encoding="rgb8")
         except Exception:
@@ -433,6 +620,19 @@ class IsaacRosBridge(Node):
         self.image_pub.publish(ros_msg)
 
     def publish_state(self, obs_np: np.ndarray, obs_full_np: np.ndarray | None = None):
+        """Publish drone state derived from the 16-element observation vector.
+
+        Publishes decomposed messages (pose, twist, goal) as well as the raw
+        and full observation arrays. Optionally publishes ``/localization_msg``
+        for the main_flightstack pipeline.
+
+        Args:
+            obs_np: 16-element observation vector (pos, quat, lin_v, ang_v,
+                goal_b).
+            obs_full_np: Full observation tensor from the environment (may
+                include additional features beyond the core 16).
+        """
+        self._last_state_publish_mono = time.monotonic()
         self.state_raw_pub.publish(Float32MultiArray(data=obs_np.astype(np.float32).tolist()))
         if obs_full_np is not None:
             self.state_obs_full_pub.publish(Float32MultiArray(data=obs_full_np.astype(np.float32).tolist()))
@@ -476,6 +676,12 @@ class IsaacRosBridge(Node):
             self.flightstack_state_pub.publish(ds)
 
     def publish_scene_target(self, target_pose: np.ndarray | None):
+        """Publish the next gate/target pose as ``PoseStamped`` and raw array.
+
+        Args:
+            target_pose: 7-element array ``[x, y, z, qw, qx, qy, qz]``, or
+                ``None`` to skip.
+        """
         if target_pose is None or len(target_pose) < 7:
             return
         msg = PoseStamped()
@@ -492,13 +698,191 @@ class IsaacRosBridge(Node):
         self.scene_target_raw_pub.publish(Float32MultiArray(data=np.asarray(target_pose, dtype=np.float32).tolist()))
 
     def publish_step_metrics(self, actions_np: np.ndarray, reward_value: float, done: bool, rc_active: bool):
+        """Publish per-step metadata: applied actions, reward, done flag, RC status.
+
+        Args:
+            actions_np: 4-element action array applied this step.
+            reward_value: Scalar reward from the environment.
+            done: Whether the episode ended (terminated or truncated).
+            rc_active: Whether a fresh command was available.
+        """
         self.state_actions_pub.publish(Float32MultiArray(data=actions_np.astype(np.float32).tolist()))
         self.state_reward_pub.publish(Float32(data=float(reward_value)))
         self.state_done_pub.publish(Bool(data=bool(done)))
         self.state_rc_active_pub.publish(Bool(data=bool(rc_active)))
 
+    def publish_ground_truth(self, env):
+        """Publish rich ground-truth data from the Isaac Sim environment.
+
+        Extracts pose, velocity, acceleration, motor states, and gate
+        tracking data directly from the physics engine and publishes
+        them on ``/gt/*`` topics.
+
+        Args:
+            env: The (possibly wrapped) gymnasium environment.
+        """
+        uw = env.unwrapped
+        stamp = self.get_clock().now().to_msg()
+
+        if not (hasattr(uw, "scene") and "robot" in uw.scene.keys()):
+            return
+
+        robot = uw.scene["robot"]
+        rd = robot.data
+
+        pos = rd.root_pos_w[0].detach().cpu().numpy()
+        quat = rd.root_quat_w[0].detach().cpu().numpy()
+        gt_pose = PoseStamped()
+        gt_pose.header.stamp = stamp
+        gt_pose.header.frame_id = "map"
+        gt_pose.pose.position.x = float(pos[0])
+        gt_pose.pose.position.y = float(pos[1])
+        gt_pose.pose.position.z = float(pos[2])
+        gt_pose.pose.orientation.w = float(quat[0])
+        gt_pose.pose.orientation.x = float(quat[1])
+        gt_pose.pose.orientation.y = float(quat[2])
+        gt_pose.pose.orientation.z = float(quat[3])
+        self.gt_pose_pub.publish(gt_pose)
+
+        lin_vel_w = rd.root_lin_vel_w[0].detach().cpu().numpy()
+        ang_vel_b = rd.root_ang_vel_b[0].detach().cpu().numpy()
+        gt_twist = TwistStamped()
+        gt_twist.header.stamp = stamp
+        gt_twist.header.frame_id = "map"
+        gt_twist.twist.linear.x = float(lin_vel_w[0])
+        gt_twist.twist.linear.y = float(lin_vel_w[1])
+        gt_twist.twist.linear.z = float(lin_vel_w[2])
+        gt_twist.twist.angular.x = float(ang_vel_b[0])
+        gt_twist.twist.angular.y = float(ang_vel_b[1])
+        gt_twist.twist.angular.z = float(ang_vel_b[2])
+        self.gt_twist_pub.publish(gt_twist)
+
+        try:
+            dt = uw.step_dt
+        except AttributeError:
+            dt = uw.physics_dt
+        if self._prev_lin_vel_w is not None and dt > 0:
+            accel = (lin_vel_w - self._prev_lin_vel_w) / dt
+            gt_accel = Vector3Stamped()
+            gt_accel.header.stamp = stamp
+            gt_accel.header.frame_id = "map"
+            gt_accel.vector.x = float(accel[0])
+            gt_accel.vector.y = float(accel[1])
+            gt_accel.vector.z = float(accel[2])
+            self.gt_accel_pub.publish(gt_accel)
+        self._prev_lin_vel_w = lin_vel_w.copy()
+
+        try:
+            action_term = uw.action_manager.get_term("control")
+            omega = action_term._motor.omega[0].detach().cpu().numpy()
+            thrust_torque = action_term._processed_actions[0].detach().cpu().numpy()
+            self.gt_motor_omega_pub.publish(
+                Float32MultiArray(data=omega.astype(np.float32).tolist()))
+            self.gt_motor_thrust_pub.publish(
+                Float32MultiArray(data=thrust_torque.astype(np.float32).tolist()))
+        except (AttributeError, KeyError):
+            pass
+
+        try:
+            cmd_term = uw.command_manager.get_term("target")
+            track = cmd_term.track
+            all_pos = track.data.object_com_pos_w[0].detach().cpu().numpy()
+            all_quat = track.data.object_quat_w[0].detach().cpu().numpy()
+            gate_data = np.concatenate([all_pos, all_quat], axis=1).flatten()
+            self.gt_gates_poses_pub.publish(
+                Float32MultiArray(data=gate_data.astype(np.float32).tolist()))
+            gate_idx = int(cmd_term.next_gate_idx[0].item())
+            self.gt_gates_current_idx_pub.publish(Int32(data=gate_idx))
+            self.gt_gates_passed_pub.publish(Bool(data=bool(cmd_term.gate_passed[0].item())))
+            self.gt_gates_missed_pub.publish(Bool(data=bool(cmd_term.gate_missed[0].item())))
+        except (AttributeError, KeyError):
+            pass
+
+    def publish_latency_diagnostics(self, step_wall_time: float):
+        """Publish latency diagnostics on ``/diagnostics/latency`` (~1 Hz).
+
+        Tracks both the full command-loop latency (state publish to motor
+        command receipt) and per-step wall-clock time, reporting mean, min,
+        max, and p99 statistics.
+
+        Args:
+            step_wall_time: Wall-clock duration of the most recent sim step
+                in seconds.
+        """
+        self._step_wall_times.append(step_wall_time)
+
+        if not hasattr(self, "_last_diag_time"):
+            self._last_diag_time = 0.0
+        now = time.monotonic()
+        if now - self._last_diag_time < 1.0:
+            return
+        self._last_diag_time = now
+
+        def _stats(buf):
+            if not buf:
+                return {"mean": 0.0, "min": 0.0, "max": 0.0, "p99": 0.0, "n": 0}
+            arr = np.array(buf)
+            return {
+                "mean": float(np.mean(arr)),
+                "min": float(np.min(arr)),
+                "max": float(np.max(arr)),
+                "p99": float(np.percentile(arr, 99)),
+                "n": len(arr),
+            }
+
+        loop_stats = _stats(self._loop_latencies)
+        step_stats = _stats(self._step_wall_times)
+
+        diag = DiagnosticArray()
+        diag.header.stamp = self.get_clock().now().to_msg()
+
+        loop_status = DiagnosticStatus()
+        loop_status.name = "isaac_bridge/loop_latency"
+        loop_status.hardware_id = "sim"
+        loop_status.level = DiagnosticStatus.OK
+        if loop_stats["mean"] > 0.05:
+            loop_status.level = DiagnosticStatus.WARN
+        if loop_stats["mean"] > 0.1:
+            loop_status.level = DiagnosticStatus.ERROR
+        loop_status.message = f"mean={loop_stats['mean']*1000:.1f}ms p99={loop_stats['p99']*1000:.1f}ms"
+        loop_status.values = [
+            KeyValue(key="mean_ms", value=f"{loop_stats['mean']*1000:.2f}"),
+            KeyValue(key="min_ms", value=f"{loop_stats['min']*1000:.2f}"),
+            KeyValue(key="max_ms", value=f"{loop_stats['max']*1000:.2f}"),
+            KeyValue(key="p99_ms", value=f"{loop_stats['p99']*1000:.2f}"),
+            KeyValue(key="samples", value=str(loop_stats["n"])),
+        ]
+
+        step_status = DiagnosticStatus()
+        step_status.name = "isaac_bridge/step_wall_time"
+        step_status.hardware_id = "sim"
+        step_status.level = DiagnosticStatus.OK
+        step_hz = 1.0 / step_stats["mean"] if step_stats["mean"] > 0 else 0.0
+        step_status.message = f"mean={step_stats['mean']*1000:.1f}ms ({step_hz:.0f} Hz)"
+        step_status.values = [
+            KeyValue(key="mean_ms", value=f"{step_stats['mean']*1000:.2f}"),
+            KeyValue(key="min_ms", value=f"{step_stats['min']*1000:.2f}"),
+            KeyValue(key="max_ms", value=f"{step_stats['max']*1000:.2f}"),
+            KeyValue(key="hz", value=f"{step_hz:.1f}"),
+        ]
+
+        diag.status = [loop_status, step_status]
+        self._latency_diag_pub.publish(diag)
+
+        if loop_stats["mean"] > 0.05 and loop_stats["n"] > 10:
+            self.get_logger().warn(
+                f"High loop latency: mean={loop_stats['mean']*1000:.1f}ms "
+                f"p99={loop_stats['p99']*1000:.1f}ms"
+            )
+
 
 def _get_target_pose_from_env(env):
+    """Extract the current target command pose from the environment.
+
+    Returns:
+        7-element numpy array ``[x, y, z, qw, qx, qy, qz]`` or ``None``
+        if the command manager or target term is unavailable.
+    """
     try:
         if hasattr(env, "command_manager"):
             cmd_term = env.command_manager.get_term("target")
@@ -510,6 +894,12 @@ def _get_target_pose_from_env(env):
 
 
 def main():
+    """Run the Isaac Sim ROS bridge main loop.
+
+    Initializes the environment, ROS 2 node, and executor, then enters the
+    simulation loop. Each iteration publishes telemetry, reads commands,
+    steps the physics, and handles resets/logging/video.
+    """
     global _monitor
 
     if args_cli.log and args_cli.num_envs and args_cli.num_envs > 1:
@@ -554,19 +944,9 @@ def main():
     _monitor.set_phase("Resetting environment (first physics step)...")
     obs, _ = env.reset()
 
-    # Debug: print raw observation right after reset
     _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
-    _obs_flat = _obs_t.detach().cpu().numpy().reshape(-1)
-    print(f"  [DEBUG] obs after reset (first 20): {_obs_flat[:20]}", flush=True)
-    # Also check actual root state from the env
-    _uw = env.unwrapped
-    if hasattr(_uw, "scene") and "robot" in _uw.scene.keys():
-        _rpos = _uw.scene["robot"].data.root_pos_w.detach().cpu().numpy()
-        print(f"  [DEBUG] robot root_pos_w: {_rpos}", flush=True)
-        _origins = _uw.scene.env_origins.detach().cpu().numpy()
-        print(f"  [DEBUG] env_origins: {_origins}", flush=True)
 
-    # Warm-up: step a few times with zero actions so the reset writes propagate
+    # Warm-up: step with idle throttle so the reset writes propagate
     _monitor.set_phase("Warm-up steps (settling physics after reset)...")
     _obs_dev = _obs_t.device
     zero_act = torch.full((1, 4), -1.0, device=_obs_dev)
@@ -577,13 +957,6 @@ def main():
     for _ in range(10):
         with torch.inference_mode():
             obs, _, _, _, _ = env.step(warm_act)
-
-    _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
-    _obs_flat = _obs_t.detach().cpu().numpy().reshape(-1)
-    print(f"  [DEBUG] obs after warm-up (first 20): {_obs_flat[:20]}", flush=True)
-    if hasattr(_uw, "scene") and "robot" in _uw.scene.keys():
-        _rpos = _uw.scene["robot"].data.root_pos_w.detach().cpu().numpy()
-        print(f"  [DEBUG] robot root_pos_w after warm-up: {_rpos}", flush=True)
 
     startup_elapsed = time.monotonic() - _monitor._start_time
     _monitor.stop(
@@ -604,10 +977,28 @@ def main():
     if args_cli.save_cam:
         os.makedirs(camera_out_dir, exist_ok=True)
 
-    # Publish initial state and wait for first /rc/motor_actions before stepping.
+    # Block until the first /rc/motor_actions arrives so the sim doesn't
+    # run uncontrolled before the flight stack is ready.
+    wait_start = time.monotonic()
+    # TODO: Make wait_timeout_sec configurable via CLI argument.
+    wait_timeout_sec = 30.0
+    last_warn = 0.0
     print(f"  {_DIM}Waiting for first /rc/motor_actions before stepping sim...{_RESET}", flush=True)
+    print(f"  {_DIM}  -> Start the flight stack in another terminal (see below).{_RESET}", flush=True)
     while simulation_app.is_running():
         executor.spin_once(timeout_sec=0.01)
+        elapsed = time.monotonic() - wait_start
+        if elapsed > wait_timeout_sec:
+            print(f"\n  {_RED}[NO COMMANDS]{_RESET} No /rc/motor_actions received in {wait_timeout_sec:.0f}s.", flush=True)
+            print(f"  {_YELLOW}The drone will not move until the stack is running.{_RESET}", flush=True)
+            print(f"  In a {_BOLD}second terminal{_RESET}, run:", flush=True)
+            print(f"    {_CYAN}cd main_flightstack && source install/setup.bash && ./tests/scripts/run_stable_loop.sh{_RESET}", flush=True)
+            print(f"  Or: ros2 launch autonomy_launch isaac_bridge.launch.py && ros2 launch autonomy_launch sim.launch.py fpv:=true", flush=True)
+            print(f"  Then press Enter when prompted (or wait for /sim/go). Retrying...\n", flush=True)
+            wait_start = time.monotonic()
+        elif elapsed > 10.0 and elapsed - last_warn >= 10.0:
+            last_warn = elapsed
+            print(f"  {_YELLOW}Still waiting for /rc/motor_actions ({elapsed:.0f}s). Is the stack running in Terminal 2?{_RESET}", flush=True)
         if isinstance(obs, dict):
             obs_tensor = obs[next(iter(obs))]
         else:
@@ -627,19 +1018,22 @@ def main():
         start_time = time.time()
         executor.spin_once(timeout_sec=0.0)
 
-        # Respawn: reset env and warm-up without relaunching Isaac
         if getattr(ros_node, "_reset_requested", False):
-            ros_node._reset_requested = False
-            with torch.inference_mode():
-                obs, _ = env.reset()
-            _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
-            _obs_dev = _obs_t.device
-            zero_act = torch.full((1, 4), -1.0, device=_obs_dev)
-            warm_act = {a: zero_act for a in env.possible_agents} if hasattr(env, "possible_agents") else zero_act
-            for _ in range(10):
+            try:
                 with torch.inference_mode():
-                    obs, _, _, _, _ = env.step(warm_act)
-            print(f"  {_GREEN}[RESPAWN]{_RESET} Drone reset to start position.", flush=True)
+                    obs, _ = env.reset()
+                _obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
+                _obs_dev = _obs_t.device
+                zero_act = torch.full((1, 4), -1.0, device=_obs_dev)
+                warm_act = {a: zero_act for a in env.possible_agents} if hasattr(env, "possible_agents") else zero_act
+                for _ in range(10):
+                    with torch.inference_mode():
+                        obs, _, _, _, _ = env.step(warm_act)
+                ros_node._reset_requested = False
+                print(f"  {_GREEN}[RESPAWN]{_RESET} Drone reset to start position.", flush=True)
+            except Exception as e:
+                print(f"  {_RED}[RESPAWN FAILED]{_RESET} env.reset() error: {e}", flush=True)
+                ros_node._reset_requested = False
             continue
 
         if isinstance(obs, dict):
@@ -652,6 +1046,7 @@ def main():
         ros_node.publish_state(obs_np, obs_full_np=obs_full)
         ros_node.publish_scene_target(_get_target_pose_from_env(env.unwrapped))
 
+        # Priority: /rc/motor_actions > RC PWM override > hover (zero)
         actions_from_mapping = ros_node.get_motor_actions_if_fresh()
         if actions_from_mapping is not None:
             actions_np = actions_from_mapping
@@ -675,6 +1070,12 @@ def main():
         term = (terminated is True) or (hasattr(terminated, "any") and terminated.any())
         trunc = (truncated is True) or (hasattr(truncated, "any") and truncated.any())
         ros_node.publish_step_metrics(actions_np=actions_np, reward_value=rew_value, done=(term or trunc), rc_active=has_cmd)
+        ros_node.publish_ground_truth(env)
+        step_wall = time.time() - start_time
+        ros_node.publish_latency_diagnostics(step_wall)
+
+        if (term or trunc) and not getattr(args_cli, "no_auto_reset_on_done", False):
+            ros_node._reset_requested = True
 
         go_elapsed = time.monotonic() - sim_start_time
         if go_elapsed >= args_cli.go_delay_sec and go_elapsed < args_cli.go_delay_sec + 10.0:

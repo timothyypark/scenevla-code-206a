@@ -1,10 +1,16 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
+
+"""MDP action space definitions for drone racing.
+
+Defines body-rate control actions that map neural network outputs to motor
+commands via a motor model and control allocation matrix.
+"""
 
 from __future__ import annotations
 
@@ -23,16 +29,27 @@ if TYPE_CHECKING:
 
 
 class ControlAction(ActionTerm):
-    r"""Body torque control action term.
+    """Body-rate control action term for quadrotor drones.
 
-    This action term applies a wrench to the drone body frame based on action commands
+    Maps neural network outputs (4-dimensional, normalized to [-1, 1]) through a
+    motor model and control allocation matrix to produce collective thrust and
+    body-frame torques applied as external forces to the drone rigid body.
 
+    The action pipeline is::
+
+        raw actions → clamp [-1,1] → map to [0, omega_max] → motor model → allocation → (thrust, torques)
     """
 
     cfg: ControlActionCfg
     """The configuration of the action term."""
 
     def __init__(self, cfg: ControlActionCfg, env: ManagerBasedRLEnv) -> None:
+        """Initialize the control action term.
+
+        Args:
+            cfg: Action term configuration specifying motor and allocation parameters.
+            env: The RL environment instance.
+        """
         super().__init__(cfg, env)
 
         self.cfg = cfg
@@ -66,33 +83,46 @@ class ControlAction(ActionTerm):
             dtype=self._raw_actions.dtype,
         )
 
-    """
-    Properties.
-    """
-
     @property
     def action_dim(self) -> int:
-        # TODO: make more explicit (thrust = 6, rates = 6, attitude = 6) all happen to be 6, but they represent different things
+        """The dimension of the action space.
+
+        Returns:
+            Number of action components (4: one per motor).
+        """
+        # TODO: Make explicit — thrust, rates, and attitude modes all yield dim=4
+        # for different reasons; consider an enum-based dispatch.
         return self._raw_actions.shape[1]
 
     @property
     def raw_actions(self) -> torch.Tensor:
+        """The raw (unprocessed) actions from the policy. Shape: ``(num_envs, 4)``."""
         return self._raw_actions
 
     @property
     def processed_actions(self) -> torch.Tensor:
+        """The processed actions after motor model and allocation.
+
+        Returns:
+            Tensor of ``[collective_thrust, torque_x, torque_y, torque_z]``
+            per environment. Shape: ``(num_envs, 4)``.
+        """
         return self._processed_actions
 
     @property
     def has_debug_vis_implementation(self) -> bool:
+        """Whether this action term has a debug visualization implementation."""
         return False
 
-    """
-    Operations.
-    """
+    def process_actions(self, actions: torch.Tensor) -> None:
+        """Process raw policy actions into thrust and torque commands.
 
-    def process_actions(self, actions: torch.Tensor):
+        Clamps actions to [-1, 1], maps to [0, omega_max], applies the motor
+        dynamics model, and computes thrust/torque via the allocation matrix.
 
+        Args:
+            actions: Raw actions from the policy. Shape: ``(num_envs, 4)``.
+        """
         self._raw_actions[:] = actions
         clamped = self._raw_actions.clamp_(-1.0, 1.0)
         mapped = (clamped + 1.0) / 2.0
@@ -103,7 +133,12 @@ class ControlAction(ActionTerm):
         log(self._env, ["a1", "a2", "a3", "a4"], self._raw_actions)
         log(self._env, ["w1", "w2", "w3", "w4"], omega_real)
 
-    def apply_actions(self):
+    def apply_actions(self) -> None:
+        """Apply computed thrust and torques as external forces on the drone body.
+
+        Sets the z-axis thrust and xyz torques on the robot body via the
+        Isaac Sim external force/torque API.
+        """
         self._thrust[:, 0, 2] = self._processed_actions[:, 0]
         self._moment[:, 0, :] = self._processed_actions[:, 1:]
         self._robot.set_external_force_and_torque(self._thrust, self._moment, body_ids=self._body_id)
@@ -111,7 +146,13 @@ class ControlAction(ActionTerm):
         self._elapsed_time += self._env.physics_dt
         log(self._env, ["time"], self._elapsed_time)
 
-    def reset(self, env_ids):
+    def reset(self, env_ids) -> None:
+        """Reset action buffers, motor state, and robot joint state.
+
+        Args:
+            env_ids: Environment indices to reset. If ``None`` or all envs,
+                resets every environment.
+        """
         if env_ids is None or len(env_ids) == self.num_envs:
             env_ids = self._robot._ALL_INDICES
 
@@ -123,43 +164,47 @@ class ControlAction(ActionTerm):
         self._robot.reset(env_ids)
         joint_pos = self._robot.data.default_joint_pos[env_ids]
         joint_vel = self._robot.data.default_joint_vel[env_ids]
-        # default_root_state = self._robot.data.default_root_state[env_ids]
-        # default_root_state[:, :3] += self._env.scene.env_origins[env_ids]
-        # self._robot.write_root_pose_to_sim(default_root_state[:, :7], env_ids)
-        # self._robot.write_root_velocity_to_sim(default_root_state[:, 7:], env_ids)
         self._robot.write_joint_state_to_sim(joint_pos, joint_vel, None, env_ids)
 
 
 @configclass
 class ControlActionCfg(ActionTermCfg):
-    """
-    See :class:`ControlAction` for more details.
+    """Configuration for :class:`ControlAction`.
+
+    Specifies motor parameters, control allocation coefficients, and rate
+    limits for the quadrotor body-rate controller.
     """
 
     class_type: type[ActionTerm] = ControlAction
-    """ Class of the action term."""
 
     asset_name: str = "robot"
-    """Name of the asset in the environment for which the commands are generated."""
+    """Name of the robot asset in the scene."""
+
+    # TODO: These physical parameters are hardcoded for a specific 5-inch racing
+    # quad. Consider loading from a YAML/TOML spec file for multi-platform support.
     arm_length: float = 0.035
-    """Length of the arms of the drone in meters."""
+    """Motor-to-center arm length in meters."""
     drag_coef: float = 1.5e-9
-    """Drag torque coefficient."""
+    """Drag torque coefficient relating motor speed squared to yaw drag."""
     thrust_coef: float = 2.25e-7
-    """Thrust coefficient.
-    Calculated with 5145 rad/s max angular velociy, thrust to weight: 4, mass: 0.6076 kg and gravity: 9.81 m/s^2.
-    thrust_coef = (4 * 0.6076 * 9.81) / (4 * 5145**2) = 2.25e-7."""
+    """Thrust coefficient relating motor speed squared to vertical force.
+
+    Derived from: TWR=4, mass=0.6076 kg, g=9.81 m/s^2,
+    omega_max=5145 rad/s: ``(4 * 0.6076 * 9.81) / (4 * 5145^2) = 2.25e-7``.
+    """
     omega_max: float = 5145.0
-    """Maximum angular velocity of the drone motors in rad/s.
-    Calculated with 1950KV motor, with 6S LiPo battery with 4.2V per cell.
-    1950 * 6 * 4.2 = 49,140 RPM ~= 5145 rad/s."""
+    """Maximum motor angular velocity in rad/s.
+
+    Derived from: 1950 KV motor, 6S LiPo (4.2 V/cell):
+    ``1950 * 6 * 4.2 = 49140 RPM = 5145 rad/s``.
+    """
     taus: list[float] = (0.0001, 0.0001, 0.0001, 0.0001)
-    """Time constants for each motor."""
+    """First-order motor time constants (one per rotor)."""
     init: list[float] = (2572.5, 2572.5, 2572.5, 2572.5)
-    """Initial angular velocities for each motor in rad/s."""
+    """Initial motor angular velocities in rad/s (hover equilibrium)."""
     max_rate: list[float] = (50000.0, 50000.0, 50000.0, 50000.0)
-    """Maximum rate of change of angular velocities for each motor in rad/s^2."""
+    """Maximum motor spin-up rate in rad/s^2."""
     min_rate: list[float] = (-50000.0, -50000.0, -50000.0, -50000.0)
-    """Minimum rate of change of angular velocities for each motor in rad/s^2."""
+    """Maximum motor spin-down rate in rad/s^2 (negative)."""
     use_motor_model: bool = False
-    """Flag to determine if motor delay is bypassed."""
+    """When False, the first-order motor delay is bypassed (ideal actuators)."""

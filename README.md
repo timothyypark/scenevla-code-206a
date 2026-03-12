@@ -1,7 +1,7 @@
 # Isaac Drone Racer
 
-[![IsaacSim](https://img.shields.io/badge/IsaacSim-4.5.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
-[![Python](https://img.shields.io/badge/python-3.10-blue.svg)](https://docs.python.org/3/whatsnew/3.10.html)
+[![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
+[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
 [![pre-commit](https://img.shields.io/github/actions/workflow/status/isaac-sim/IsaacLab/pre-commit.yaml?logo=pre-commit&logoColor=white&label=pre-commit&color=brightgreen)](https://github.com/kousheekc/isaac_drone_racer/blob/master/.github/workflows/pre-commit.yaml)
 [![License](https://img.shields.io/badge/license-BSD--3-yellow.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
@@ -28,7 +28,7 @@ This framework has been tested on x64 based Linux systems, specifically Ubuntu 2
 ### Prerequisites
 - Workstation capable of running Isaac Sim (see [link](https://github.com/isaac-sim/IsaacSim?tab=readme-ov-file#prerequisites-and-environment-setup))
 - [Git](https://git-scm.com/downloads) & [Git LFS](https://git-lfs.com)
-- [Conda](https://www.anaconda.com/docs/getting-started/miniconda/install) or [uv](https://docs.astral.sh/uv/) for local installation, or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+- Python 3.11+ with venv, or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
 
 ## Setup
 1. Follow the [Isaac Lab pip installation instructions](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/pip_installation.html), with the following modifications:
@@ -49,12 +49,12 @@ git clone https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_tea
 ```
 (Use `git@github.com:airobotics-ucberkeley/isaac_drone_racer_control_team.git` for SSH.)
 
-3. Install the project and dependencies with [uv](https://docs.astral.sh/uv/):
+3. Install the project and dependencies:
 ```bash
 cd isaac_drone_racer_control_team
-uv sync
+./setup.sh
+source env_isaaclab/bin/activate
 ```
-If you don't have uv yet: `curl -LsSf https://astral.sh/uv/install.sh | sh`
 
 ## Usage
 The drone racing task is registered as a standard Gym environment with the ID: `Isaac-Drone-Racer-v0`. Training and evaluation are powered by the [skrl](https://github.com/Toni-SM/skrl) library.
@@ -91,11 +91,9 @@ This will launch a single agent with the latest checkpoint and play the trained 
 
 
 ## Troubleshooting
-- When running a workflow script, ensure that the IsaacLab conda environment is active (for pip/conda setup), or that the uv virtual environment is activated (if you used uv):
+- When running a workflow script, ensure the virtual environment is active:
 ```bash
-conda activate env_isaaclab
-# or with uv:
-source .venv/bin/activate
+source env_isaaclab/bin/activate
 ```
 - When launching Isaac Sim for the first time, it may take a significant amount of time to load (potentially 10 minutes). This is normal, please be patient.
 

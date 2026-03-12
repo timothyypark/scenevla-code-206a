@@ -1,10 +1,17 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
+
+"""Base drone racer environment configuration.
+
+Defines the scene, MDP components (observations, actions, rewards, terminations,
+events, commands), and top-level environment configs for training and evaluation
+of a drone racing agent on a 7-gate track with absolute gate positions.
+"""
 
 import isaaclab.sim as sim_utils
 import torch
@@ -28,14 +35,17 @@ from assets.five_in_drone import FIVE_IN_DRONE  # isort:skip
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
+    """Scene configuration for the base drone racer environment.
 
-    # ground plane
+    Includes a ground plane, a 7-gate race track with absolute world coordinates,
+    the five-inch drone, contact/IMU/camera sensors, and dome lighting.
+    """
+
     ground = AssetBaseCfg(
         prim_path="/World/Ground",
         spawn=sim_utils.GroundPlaneCfg(),
     )
 
-    # track
     track: RigidObjectCollectionCfg = generate_track(
         track_config={
             "1": {"pos": (0.0, 0.0, 1.0), "yaw": 0.0},
@@ -48,12 +58,11 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         }
     )
 
-    # robot
     robot: ArticulationCfg = FIVE_IN_DRONE.replace(prim_path="{ENV_REGEX_NS}/Robot")
 
-    # sensors
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
+    # TODO: Camera resolution is hardcoded at 1000x1000; make configurable for perf tuning
     tiled_camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.14, 0.0, 0.05), rot=(1.0, 0.0, 0.0, 0.0), convention="world"),
@@ -63,7 +72,6 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         height=1000,
     )
 
-    # lights
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
@@ -83,7 +91,11 @@ class ObservationsCfg:
 
     @configclass
     class PolicyCfg(ObsGroup):
-        """Observations for policy group."""
+        """Observations for the policy group.
+
+        Includes root position, attitude, linear/angular velocity, the next
+        gate target in body frame, and the previous action.
+        """
 
         position = ObsTerm(func=mdp.root_pos_w)
         attitude = ObsTerm(func=mdp.root_quat_w)
@@ -98,7 +110,11 @@ class ObservationsCfg:
 
     @configclass
     class CriticCfg(ObsGroup):
-        """Observations for critic group."""
+        """Observations for the critic group.
+
+        Provides privileged information including RGB images, IMU angular
+        velocity, linear acceleration, and orientation.
+        """
 
         image = ObsTerm(func=mdp.image)
         imu_ang_vel = ObsTerm(func=mdp.imu_ang_vel)
@@ -109,17 +125,15 @@ class ObservationsCfg:
             self.enable_corruption = False
             self.concatenate_terms = False
 
-    # observation groups
     policy: PolicyCfg = PolicyCfg()
     critic: CriticCfg = CriticCfg()
 
 
 @configclass
 class EventCfg:
-    """Configuration for events."""
+    """Configuration for randomization and reset events."""
 
-    # reset
-    # TODO: Resetting base happens in the command reset also for the moment
+    # TODO: Resetting base also happens in the command reset; dedup once command reset is refactored
     reset_base = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
@@ -143,7 +157,7 @@ class EventCfg:
         },
     )
 
-    # intervals
+    # TODO: Force/torque perturbation ranges are hardcoded; expose as constructor params
     push_robot = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
@@ -193,9 +207,13 @@ class TerminationsCfg:
 
 @configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    # Scene settings
+    """Training configuration for the base drone racer environment.
+
+    Disables IMU, tiled camera, and critic observations. Enables randomised
+    start positions and domain-randomisation push events.
+    """
+
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
-    # MDP settings
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
@@ -203,35 +221,30 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
 
-    # Post initialization
     def __post_init__(self) -> None:
-        """Post initialization."""
-
-        # Disable IMU and Tiled Camera
         self.scene.imu = None
         self.scene.tiled_camera = None
-
-        # MDP settings
         self.observations.critic = None
         self.events.reset_base = None
         self.commands.target.randomise_start = True
 
-        # general settings
         self.decimation = 4
         self.episode_length_s = 20
-        # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)
-        # simulation settings
         self.sim.dt = 1 / 400
         self.sim.render_interval = self.decimation
 
 
 @configclass
 class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
-    # Scene settings
+    """Evaluation configuration for the base drone racer environment.
+
+    Same MDP structure as :class:`DroneRacerEnvCfg` but disables
+    domain-randomisation push events for deterministic rollouts.
+    """
+
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
-    # MDP settings
     observations: ObservationsCfg = ObservationsCfg()
     actions: ActionsCfg = ActionsCfg()
     commands: CommandsCfg = CommandsCfg()
@@ -239,29 +252,15 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     rewards: RewardsCfg = RewardsCfg()
     terminations: TerminationsCfg = TerminationsCfg()
 
-    # Post initialization
     def __post_init__(self) -> None:
-        """Post initialization."""
-
-        # Disable IMU and Tiled Camera
         self.scene.imu = None
         self.scene.tiled_camera = None
-
-        # MDP settings
         self.observations.critic = None
-
-        # Disable push robot events
         self.events.push_robot = None
 
-        # Enable recording fpv footage
-        # self.commands.target.record_fpv = True
-
-        # general settings
         self.decimation = 4
         self.episode_length_s = 20
-        # viewer settings
         self.viewer.eye = (-10.0, -10.0, 10.0)
         self.viewer.lookat = (0.0, 0.0, 0.0)
-        # simulation settings
         self.sim.dt = 1 / 400
         self.sim.render_interval = self.decimation

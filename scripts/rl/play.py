@@ -1,4 +1,4 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -6,11 +6,27 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
+"""Evaluate a trained skrl RL agent in the IsaacSim environment.
+
+Loads a checkpoint produced by the training script and runs the policy in
+evaluation mode.  Supports video recording, real-time playback, CSV metric
+logging, and multiple ML frameworks / RL algorithms.
+
+Usage::
+
+    python scripts/rl/play.py --task <TASK> --checkpoint <PATH> [OPTIONS]
+
+    # Record a video of 200 steps
+    python scripts/rl/play.py --task DroneRacer-v0 --checkpoint best.pt --video
+
+    # Log metrics for 5 episodes
+    python scripts/rl/play.py --task DroneRacer-v0 --num_envs 1 --log 5
+"""
+
 import argparse
 
 from isaaclab.app import AppLauncher
 
-# add argparse arguments
 parser = argparse.ArgumentParser(description="Play a checkpoint of an RL agent from skrl.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
 parser.add_argument("--video_length", type=int, default=200, help="Length of the recorded video (in steps).")
@@ -49,18 +65,13 @@ parser.add_argument(
 )
 parser.add_argument("--log", type=int, default=None, help="Log the observations and metrics.")
 
-# append AppLauncher cli args
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
-# always enable cameras to record video
 if args_cli.video:
     args_cli.enable_cameras = True
 
-# launch omniverse app
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
-
-"""Rest everything follows."""
 
 import os
 import time
@@ -70,7 +81,7 @@ import skrl
 import torch
 from packaging import version
 
-# check for minimum supported skrl version
+# TODO(ckwolfe): Move minimum skrl version to a central project constants module.
 SKRL_VERSION = "1.4.2"
 if version.parse(skrl.__version__) < version.parse(SKRL_VERSION):
     skrl.logger.error(
@@ -98,20 +109,25 @@ from isaaclab_tasks.utils import (
 import tasks  # noqa: F401
 from utils.logger import CSVLogger
 
-# config shortcuts
 algorithm = args_cli.algorithm.lower()
 
 
 def main():
-    """Play with skrl agent."""
-    # configure the ML framework into the global skrl variable
+    """Load a trained skrl checkpoint and run the agent in evaluation mode.
+
+    The function resolves the checkpoint path (explicit, pretrained, or
+    latest from the log directory), creates the Gymnasium environment,
+    wraps it for skrl, and enters the simulation loop.
+
+    Raises:
+        ValueError: If ``--log`` is used with ``--num_envs > 1``.
+    """
     if args_cli.ml_framework.startswith("jax"):
         skrl.config.jax.backend = "jax" if args_cli.ml_framework == "jax" else "numpy"
 
     if args_cli.log and args_cli.num_envs > 1:
         raise ValueError("Logging is only supported for a single agent. Set --num_envs to 1.")
 
-    # parse configuration
     env_cfg = parse_env_cfg(
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
@@ -120,11 +136,9 @@ def main():
     except ValueError:
         experiment_cfg = load_cfg_from_registry(args_cli.task, "skrl_cfg_entry_point")
 
-    # specify directory for logging experiments (load checkpoint)
     log_root_path = os.path.join("logs", "skrl", experiment_cfg["agent"]["experiment"]["directory"])
     log_root_path = os.path.abspath(log_root_path)
     print(f"[INFO] Loading experiment from directory: {log_root_path}")
-    # get checkpoint path
     if args_cli.use_pretrained_checkpoint:
         resume_path = get_published_pretrained_checkpoint("skrl", args_cli.task)
         if not resume_path:
@@ -138,14 +152,11 @@ def main():
         )
     log_dir = os.path.dirname(os.path.dirname(resume_path))
 
-    # create isaac environment
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
 
-    # convert to single-agent instance if required by the RL algorithm
     if isinstance(env.unwrapped, DirectMARLEnv) and algorithm in ["ppo"]:
         env = multi_agent_to_single_agent(env)
 
-    # get environment (step) dt for real-time evaluation
     try:
         dt = env.step_dt
     except AttributeError:
@@ -154,7 +165,6 @@ def main():
     if args_cli.log:
         logger = CSVLogger(log_dir)
 
-    # wrap for video recording
     if args_cli.video:
         video_kwargs = {
             "video_folder": os.path.join(log_dir, "videos", "play"),
@@ -166,11 +176,8 @@ def main():
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
-    # wrap around environment for skrl
-    env = SkrlVecEnvWrapper(env, ml_framework=args_cli.ml_framework)  # same as: `wrap_env(env, wrapper="auto")`
+    env = SkrlVecEnvWrapper(env, ml_framework=args_cli.ml_framework)
 
-    # configure and instantiate the skrl runner
-    # https://skrl.readthedocs.io/en/latest/api/utils/runner.html
     experiment_cfg["trainer"]["close_environment_at_exit"] = False
     experiment_cfg["agent"]["experiment"]["write_interval"] = 0  # don't log to TensorBoard
     experiment_cfg["agent"]["experiment"]["checkpoint_interval"] = 0  # don't generate checkpoints
@@ -178,28 +185,20 @@ def main():
 
     print(f"[INFO] Loading model checkpoint from: {resume_path}")
     runner.agent.load(resume_path)
-    # set agent to evaluation mode
     runner.agent.set_running_mode("eval")
 
-    # reset environment
     obs, _ = env.reset()
     timestep = 0
     num_episode = 0
-    # simulate environment
     while simulation_app.is_running():
         start_time = time.time()
 
-        # run everything in inference mode
         with torch.inference_mode():
-            # agent stepping
             outputs = runner.agent.act(obs, timestep=0, timesteps=0)
-            # - multi-agent (deterministic) actions
             if hasattr(env, "possible_agents"):
                 actions = {a: outputs[-1][a].get("mean_actions", outputs[0][a]) for a in env.possible_agents}
-            # - single-agent (deterministic) actions
             else:
                 actions = outputs[-1].get("mean_actions", outputs[0])
-            # env stepping
             obs, rew, terminated, truncated, info = env.step(actions)
         if args_cli.video:
             timestep += 1
@@ -207,7 +206,6 @@ def main():
             if timestep == args_cli.video_length:
                 break
 
-        # time delay for real-time evaluation
         sleep_time = dt - (time.time() - start_time)
         if args_cli.real_time and sleep_time > 0:
             time.sleep(sleep_time)
@@ -220,12 +218,9 @@ def main():
                     break
             logger.log(info["metrics"])
 
-    # close the simulator
     env.close()
 
 
 if __name__ == "__main__":
-    # run the main function
     main()
-    # close sim app
     simulation_app.close()

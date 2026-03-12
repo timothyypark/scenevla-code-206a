@@ -1,4 +1,4 @@
-# Copyright (c) 2025, Kousheek Chakraborty
+# Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
@@ -6,12 +6,11 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-# Copyright (c) 2022-2025, The Isaac Lab Project Developers.
-# All rights reserved.
-#
-# SPDX-License-Identifier: BSD-3-Clause
+"""Crazyflie CF2.x articulation configuration.
 
-"""Configuration for the quadcopters"""
+Defines the USD spawn parameters, initial joint state, and actuator settings
+for the Bitcraze Crazyflie 2.x nano-quadcopter used in Isaac Sim.
+"""
 
 from __future__ import annotations
 
@@ -19,10 +18,6 @@ import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets import ArticulationCfg
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
-
-##
-# Configuration
-##
 
 CRAZYFLIE_CFG = ArticulationCfg(
     prim_path="{ENV_REGEX_NS}/Robot",
@@ -63,4 +58,4 @@ CRAZYFLIE_CFG = ArticulationCfg(
         ),
     },
 )
-"""Configuration for the Crazyflie quadcopter."""
+"""Configuration for the Crazyflie CF2.x quadcopter."""

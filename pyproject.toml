@@ -1,34 +1,29 @@
+# Isaac Drone Racer — RL-based drone racing with IsaacLab.
+# Install: ./setup.sh (creates env_isaaclab venv, installs isaacsim + torch + isaaclab + this project).
+# Heavy deps (isaacsim, torch, isaaclab) are installed by setup.sh via pip install.
+
 [project]
 name = "isaac-drone-racer"
 readme = "README.md"
-requires-python = ">=3.10,<3.11"
-dynamic = ["version", "description", "license", "authors", "maintainers", "keywords", "classifiers", "scripts"]
+requires-python = ">=3.11,<3.13"
+authors = [{ name = "C.K. Wolfe", email = "noreply@example.com" }]
+maintainers = [{ name = "C.K. Wolfe", email = "noreply@example.com" }]
+dynamic = ["version", "description", "license", "keywords", "classifiers", "scripts"]
 dependencies = [
-    "setuptools>=60,<82",
-    # Isaac Sim runtime
-    "isaacsim[all,extscache]==4.5.0",
-    # PyTorch (cu128 via tool.uv.sources)
-    "torch==2.7.0",
-    "torchvision==0.22.0",
     # IsaacLab runtime deps (from IsaacLab/source/isaaclab/setup.py)
     "numpy<2",
     "toml",
-    "flatdict==4.0.1",
+    "flatdict>=4.0.0",
     "prettytable==3.3.0",
     "trimesh",
     "warp-lang",
     "hydra-core",
     "omegaconf",
     "gymnasium==1.2.0",
-    "Pillow==11.2.1",
+    "Pillow>=11.2.1",
     "packaging",
     # RL training (skrl)
     "skrl>=1.4.2",
-    # IsaacLab source packages
-    "isaaclab",
-    "isaaclab-tasks",
-    "isaaclab-assets",
-    "isaaclab-rl",
     # Local project deps
     "psutil",
     "h5py",
@@ -37,28 +32,6 @@ dependencies = [
     "matplotlib",
     "pyyaml",
 ]
-
-[tool.uv.sources]
-torch = { index = "pytorch-cu128" }
-torchvision = { index = "pytorch-cu128" }
-isaacsim = { index = "nvidia" }
-# Local IsaacLab source packages (editable)
-isaaclab = { path = "/home/sim-runner/3-GRASP/IsaacLab/source/isaaclab", editable = true }
-isaaclab-tasks = { path = "/home/sim-runner/3-GRASP/IsaacLab/source/isaaclab_tasks", editable = true }
-isaaclab-assets = { path = "/home/sim-runner/3-GRASP/IsaacLab/source/isaaclab_assets", editable = true }
-isaaclab-rl = { path = "/home/sim-runner/3-GRASP/IsaacLab/source/isaaclab_rl", editable = true }
-
-[[tool.uv.index]]
-name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
-
-[[tool.uv.index]]
-name = "nvidia"
-url = "https://pypi.nvidia.com"
-
-[tool.uv]
-# isaaclab pins deps that conflict when resolved strictly; skip dep checking on source packages
-no-build-isolation-package = ["isaaclab", "isaaclab-tasks", "isaaclab-assets", "isaaclab-rl"]
 
 [build-system]
 requires = ["setuptools", "wheel", "toml"]
