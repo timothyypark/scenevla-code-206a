@@ -32,11 +32,11 @@ setup(
     keywords=pkg["keywords"],
     license="BSD-3-Clause",
     include_package_data=True,
-    python_requires=">=3.11",
+    python_requires=">=3.10",
     classifiers=[
         "Natural Language :: English",
-        "Programming Language :: Python :: 3.11",
-        "Isaac Sim :: 5.1.0",
+        "Programming Language :: Python :: 3.10",
+        "Isaac Sim :: 4.5.0",
     ],
     entry_points={
         "console_scripts": [

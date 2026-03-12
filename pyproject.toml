@@ -5,7 +5,7 @@
 [project]
 name = "isaac-drone-racer"
 readme = "README.md"
-requires-python = ">=3.11,<3.13"
+requires-python = ">=3.10"
 authors = [{ name = "C.K. Wolfe", email = "noreply@example.com" }]
 maintainers = [{ name = "C.K. Wolfe", email = "noreply@example.com" }]
 dynamic = ["version", "description", "license", "keywords", "classifiers", "scripts"]

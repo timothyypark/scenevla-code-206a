@@ -1,7 +1,7 @@
 # Isaac Drone Racer
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
-[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
+[![Python](https://img.shields.io/badge/python-3.10-blue.svg)](https://docs.python.org/3/whatsnew/3.10.html)
 [![pre-commit](https://img.shields.io/github/actions/workflow/status/isaac-sim/IsaacLab/pre-commit.yaml?logo=pre-commit&logoColor=white&label=pre-commit&color=brightgreen)](https://github.com/kousheekc/isaac_drone_racer/blob/master/.github/workflows/pre-commit.yaml)
 [![License](https://img.shields.io/badge/license-BSD--3-yellow.svg)](https://opensource.org/licenses/BSD-3-Clause)
 
@@ -28,40 +28,47 @@ This framework has been tested on x64 based Linux systems, specifically Ubuntu 2
 ### Prerequisites
 - Workstation capable of running Isaac Sim (see [link](https://github.com/isaac-sim/IsaacSim?tab=readme-ov-file#prerequisites-and-environment-setup))
 - [Git](https://git-scm.com/downloads) & [Git LFS](https://git-lfs.com)
-- Python 3.11+ with venv, or [Docker](https://docs.docker.com/engine/install/ubuntu/) with [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+- **Python 3.10** (isaacsim 4.5.0 ships cp310 wheels only)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
 
 ## Setup
-1. Follow the [Isaac Lab pip installation instructions](https://isaac-sim.github.io/IsaacLab/main/source/setup/installation/pip_installation.html), with the following modifications:
-- After cloning the Isaac Lab repository:
-```bash
-git clone git@github.com:isaac-sim/IsaacLab.git
-```
 
-- Checkout the `v2.1.0` release tag:
-```bash
-cd IsaacLab
-git checkout v2.1.0
-```
+`setup.sh` creates a self-contained virtual environment (`env_isaaclab/`) with
+pinned versions of Isaac Sim 5.1.0 (pip package `isaacsim==4.5.0`), IsaacLab,
+PyTorch 2.7 (CUDA 12.8) and all project dependencies. No separate IsaacLab
+clone is needed.
 
-2. Clone Isaac Drone Racer (control team):
-```bash
-git clone https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team.git
-```
-(Use `git@github.com:airobotics-ucberkeley/isaac_drone_racer_control_team.git` for SSH.)
+### Fresh install
 
-3. Install the project and dependencies:
 ```bash
-cd isaac_drone_racer_control_team
+git clone https://github.com/airobotics-ucberkeley/isaac_drone_racer_private.git
+cd isaac_drone_racer_private
 ./setup.sh
 source env_isaaclab/bin/activate
 ```
+
+(Use `git@github.com:airobotics-ucberkeley/isaac_drone_racer_private.git` for SSH.)
+
+### Rebuild / downgrade
+
+If your environment is broken, you upgraded by accident, or you just want a
+clean slate, re-run the same script -- it removes the old venv first:
+
+```bash
+./setup.sh                        # nukes env_isaaclab/ and recreates it
+source env_isaaclab/bin/activate
+```
+
+> [!TIP]
+> `setup.sh` checks that `uv` and `python3.10` are on your PATH before doing
+> anything. If either is missing it will exit with a clear error message.
 
 ## Usage
 The drone racing task is registered as a standard Gym environment with the ID: `Isaac-Drone-Racer-v0`. Training and evaluation are powered by the [skrl](https://github.com/Toni-SM/skrl) library.
 
 ### Training a Policy
 
-To train a policy, run the following command from the root of the `isaac_drone_racer_control_team` repository. This will launch the simulation in headless mode with 4096 agents running parallelly.
+To train a policy, run the following command from the root of the `isaac_drone_racer_private` repository. This will launch the simulation in headless mode with 4096 agents running parallelly.
 
 ```bash
 python3 scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
@@ -112,11 +119,11 @@ source env_isaaclab/bin/activate
   [https://doi.org/10.1109/ICRA57147.2024.10611665](https://doi.org/10.1109/ICRA57147.2024.10611665)
 
 ## License
-This project is licensed under the BSD 3-Clause License - see the [LICENSE](https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team/blob/master/LICENSE) file for details.
+This project is licensed under the BSD 3-Clause License - see the [LICENSE](https://github.com/airobotics-ucberkeley/isaac_drone_racer_private/blob/master/LICENSE) file for details.
 
 ## Contact
 George Ma - george_ma@berkeley.edu
 
-Project Link: [https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team](https://github.com/airobotics-ucberkeley/isaac_drone_racer_control_team)
+Project Link: [https://github.com/airobotics-ucberkeley/isaac_drone_racer_private](https://github.com/airobotics-ucberkeley/isaac_drone_racer_private)
 
 If you encounter any difficulties, feel free to reach out through the Issues section. If you find any bugs or have improvements to suggest, don't hesitate to make a pull request.
