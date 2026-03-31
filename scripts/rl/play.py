@@ -17,10 +17,10 @@ Usage::
     python scripts/rl/play.py --task <TASK> --checkpoint <PATH> [OPTIONS]
 
     # Record a video of 200 steps
-    python scripts/rl/play.py --task DroneRacer-v0 --checkpoint best.pt --video
+    python scripts/rl/play.py --task Isaac-Drone-Racer-v0 --checkpoint best.pt --video
 
     # Log metrics for 5 episodes
-    python scripts/rl/play.py --task DroneRacer-v0 --num_envs 1 --log 5
+    python scripts/rl/play.py --task Isaac-Drone-Racer-v0 --num_envs 1 --log 5
 """
 
 import argparse

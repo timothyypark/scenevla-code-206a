@@ -46,7 +46,10 @@ This framework has been tested on x64 Linux (Ubuntu 22.04).
 
 ## Setup
 
-`setup.sh` creates a self-contained virtual environment (`env_isaaclab/`) with pinned versions of Isaac Sim 4.5.0, IsaacLab, PyTorch 2.7 (CUDA 12.8), and all project dependencies. No separate IsaacLab clone is needed.
+`setup.sh` creates a self-contained virtual environment (`env_isaaclab/`) with
+pinned versions of Isaac Sim 4.5.0 (pip package `isaacsim==4.5.0`), IsaacLab,
+PyTorch 2.7 (CUDA 12.8) and all project dependencies. No separate IsaacLab
+clone is needed.
 
 ### Fresh install
 
@@ -113,6 +116,36 @@ Published topics:
 - `/drone/state/pose`, `/drone/state/twist` — drone state
 - `/drone/imu/data` — IMU data
 - `/drone/state` — custom `autonomy_msgs/DroneState`
+
+## DreamerV3 Training
+
+The repo includes a world-model RL training pipeline based on DreamerV3, as an alternative to the PPO/skrl workflow above. DreamerV3 uses a learned world model for sample-efficient policy learning.
+
+First, import the DreamerV3 dependencies:
+
+```bash
+vcs import . < training.repos
+```
+
+Then train:
+
+```bash
+python scripts/rl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+```
+
+The DreamerV3 wrapper (`wrappers/dreamerv3_wrapper.py`) adapts the IsaacLab environment for the DreamerV3 agent. Configuration lives in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`.
+
+## Policy Export
+
+After training a DreamerV3 policy, export the actor network for deployment in `main_flightstack`:
+
+```bash
+python scripts/rl/export_dreamer_policy.py \
+    --checkpoint logs/dreamer/<run>/final.ckpt \
+    --output exported_policy.pt
+```
+
+The export script (`scripts/rl/export_dreamer_policy.py`) converts the JAX-based DreamerV3 actor to a PyTorch module compatible with the `isaac_rl` ML policy plugin in `main_flightstack`. The exported `.pt` file can be loaded directly by `src/drone_rl_common/drone_rl_common/networks/dreamerv3_actor.py`.
 
 ## Next Steps
 

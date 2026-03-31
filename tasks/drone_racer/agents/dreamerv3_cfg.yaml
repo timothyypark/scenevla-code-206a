@@ -1,0 +1,106 @@
+# DreamerV3 hyperparameters for drone racing.
+#
+# Based on SkyDreamer (arXiv:2510.14783) recommendations for
+# proprioceptive UAV control with compact observation spaces.
+#
+# Model: size 12m (smallest DreamerV3 variant, sufficient for 16D→4D).
+# Key tuning from SkyDreamer:
+#   - replay_context=16: longer context window for RSSM warmup
+#   - train_ratio=128: aggressive replay ratio for sample efficiency
+#   - imag_horizon=15: medium-length imagination rollouts
+
+seed: 1
+
+# ── Model architecture ──────────────────────────────────────────────
+model_size: "12m"
+
+# Observation / action dimensions
+obs_dim: 16
+action_dim: 4
+action_range: [-1.0, 1.0]
+
+# Observation keys (DreamerV3 encoder input)
+obs_keys:
+  vector: 16  # [pos(3), quat(4), lin_vel_b(3), ang_vel_b(3), target_pos_b(3)]
+
+# ── RSSM (World Model) ─────────────────────────────────────────────
+# size 12m defaults — override only what SkyDreamer changes.
+rssm:
+  deter: 512
+  stoch: 32
+  classes: 32         # 32x32 categorical stochastic state
+  units: 512
+  act: silu
+
+encoder:
+  mlp_keys: "vector"
+  mlp_layers: 2
+  mlp_units: 512
+
+decoder:
+  mlp_keys: "vector"
+  mlp_layers: 2
+  mlp_units: 512
+
+# ── Actor-Critic ────────────────────────────────────────────────────
+actor:
+  layers: 2
+  units: 512
+  act: silu
+  dist: normal       # Continuous actions → normal distribution
+  min_std: 0.1
+
+critic:
+  layers: 2
+  units: 512
+  act: silu
+
+# ── Training ────────────────────────────────────────────────────────
+train_ratio: 128       # SkyDreamer: aggressive replay for sample efficiency
+batch_size: 16
+batch_length: 64       # Sequence length for world model training
+replay_context: 16     # SkyDreamer: RSSM warmup context before training window
+replay_size: 1_000_000
+imag_horizon: 15       # SkyDreamer: imagination rollout length
+
+# Optimizer (AdamW with gradient clipping)
+model_lr: 1.0e-04
+actor_lr: 3.0e-05
+critic_lr: 3.0e-05
+opt_eps: 1.0e-08
+grad_clip: 1000.0      # DreamerV3 uses very loose clipping
+weight_decay: 0.0
+
+# Loss weights
+kl_free: 1.0           # Free bits for KL balancing
+kl_forward: false      # Use reverse KL (default)
+reward_head: twohot    # Symlog twohot reward prediction
+discount_head: binary  # Binary discount prediction
+
+# Slow critic EMA
+slow_target: true
+slow_target_update: 0.02
+slow_target_fraction: 0.95
+
+# Return normalization (per-percentile, DreamerV3 default)
+return_lambda: 0.95
+actor_entropy: 3.0e-04
+actor_state_entropy: 0.0
+
+# ── Exploration ─────────────────────────────────────────────────────
+expl_amount: 0.0       # No exploration noise during training (policy entropy is enough)
+eval_noise: 0.0
+expl_decay: 0.0
+expl_min: 0.0
+
+# ── Logging & Checkpoints ──────────────────────────────────────────
+logdir: "logs/dreamerv3/drone_racer"
+log_every: 1000        # Log metrics every N training steps
+eval_every: 10000      # Evaluate every N env steps
+save_every: 50000      # Checkpoint every N env steps
+
+# ── Environment ─────────────────────────────────────────────────────
+# These are informational — actual env config comes from IsaacLab.
+time_limit: 500        # Max episode length (steps)
+action_repeat: 1       # No frame skip (physics at full rate)
+prefill: 5000          # Random actions to prefill replay buffer

@@ -14,4 +14,6 @@ body-frame thrust and torques.
 """
 
 from .allocation import Allocation  # noqa: F401
+from .attitude_controller import AttitudeController  # noqa: F401
 from .motor import Motor  # noqa: F401
+from .rate_controller import BodyRateController  # noqa: F401

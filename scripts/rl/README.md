@@ -683,6 +683,45 @@ yaw_gain = 0.2
 
 ---
 
+## DreamerV3 Training
+
+In addition to PPO (via skrl), the repo supports DreamerV3 world-model RL training.
+
+### Setup
+
+```bash
+# Import DreamerV3 dependencies
+cd isaac_drone_racer_private
+vcs import . < training.repos
+```
+
+### Training
+
+```bash
+python scripts/rl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+```
+
+DreamerV3 is more sample-efficient than PPO but trains slower per step. Use fewer parallel environments (64 vs 4096) since the world model benefits from sequential data. Configuration is in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`.
+
+### Export Pipeline
+
+After training, export the DreamerV3 actor for deployment in `main_flightstack`:
+
+```bash
+python scripts/rl/export_dreamer_policy.py \
+    --checkpoint logs/dreamer/<run>/final.ckpt \
+    --output exported_policy.pt
+```
+
+This converts the JAX actor to a PyTorch module loadable by the `isaac_rl` ML policy plugin. The exported policy uses the same observation/action interface as PPO checkpoints.
+
+| Script | Purpose |
+|--------|---------|
+| `train_dreamer.py` | DreamerV3 training with world model |
+| `export_dreamer_policy.py` | JAX to PyTorch actor export |
+
+---
+
 ## See Also
 
 - [`tasks/drone_racer/README.md`](../../tasks/drone_racer/README.md) — Environment configurations

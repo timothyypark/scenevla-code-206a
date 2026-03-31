@@ -17,10 +17,10 @@ Usage::
     python scripts/rl/train.py --task <TASK> [OPTIONS]
 
     # Train PPO for 5000 iterations with video every 2000 steps
-    python scripts/rl/train.py --task DroneRacer-v0 --max_iterations 5000 --video
+    python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --max_iterations 5000 --video
 
     # Resume from a checkpoint
-    python scripts/rl/train.py --task DroneRacer-v0 --checkpoint logs/skrl/.../best.pt
+    python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --checkpoint logs/skrl/.../best.pt
 """
 
 import argparse

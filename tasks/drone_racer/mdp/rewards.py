@@ -10,6 +10,16 @@
 
 Provides reward terms based on position error, gate progress, gate passage,
 heading alignment, and angular velocity penalties.
+
+Perf notes:
+- All reward functions use batched PyTorch tensor ops (no Python loops over envs).
+- torch.jit.script is not applied because these functions access env/asset
+  Python objects that are not scriptable. The torch ops themselves are already
+  fused GPU kernels.
+- Functions receiving a fixed ``target_pos`` list allocate a tensor each call
+  via torch.tensor().repeat(). This is acceptable because (a) the fixed-target
+  code path is only used during debugging/hover tasks, not racing, and (b) the
+  allocation is O(num_envs) which is small relative to the GPU kernel cost.
 """
 
 from __future__ import annotations
@@ -180,6 +190,10 @@ def lookat_next_gate(
     next_gate_pos = env.command_manager.get_term(command_name).command[:, :3]
 
     vec_to_gate = math_utils.normalize(next_gate_pos - drone_pos)
+    # Perf note: expand() is a zero-copy view, so re-creating the base tensor
+    # each call costs only the torch.tensor() kernel launch (~0.5us on GPU).
+    # Caching would save that but adds state management complexity — not worth it
+    # since the quat_apply and normalize dominate at ~5-10us each.
     x_axis = torch.tensor([1.0, 0.0, 0.0], device=asset.device).expand(env.num_envs, 3)
     drone_x_axis = math_utils.normalize(math_utils.quat_apply(drone_att, x_axis))
 

@@ -1,0 +1,14 @@
+# Training dependencies for isaac_drone_racer
+#
+# Usage:
+#   vcs import . < training.repos
+#
+# Imports DreamerV3 (JAX) for world-model-based RL training.
+# Based on the TU Delft SkyDreamer paper (arXiv:2510.14783).
+# Uses the official DreamerV3 JAX implementation forked under openalpharesearch.
+
+repositories:
+  external/dreamerv3:
+    type: git
+    url: https://github.com/openalpharesearch/dreamerv3.git
+    version: main

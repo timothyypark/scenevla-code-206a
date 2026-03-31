@@ -10,6 +10,11 @@
 
 Defines the USD spawn parameters, initial joint state, and actuator settings
 for the Bitcraze Crazyflie 2.x nano-quadcopter used in Isaac Sim.
+
+.. deprecated::
+    This module is unused — the flight stack uses the 5-inch drone asset
+    (see ``isaac_drone_racer_private/assets/5_in_drone/``).  Retained for
+    reference only; do not add new imports.
 """
 
 from __future__ import annotations
