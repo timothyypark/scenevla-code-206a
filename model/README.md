@@ -38,7 +38,7 @@ python model/skrl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --nu
 python model/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 
 # Play with ROS bridge for external control
-python model/ros2/play_policy_telemetry.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python ros_bridge/scripts/play_policy_telemetry.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 ```
 
 ---
@@ -135,7 +135,7 @@ python model/skrl/play.py \
 Runs policy + publishes camera data to ROS. **Best for visualization.**
 
 ```bash
-python model/ros2/play_policy_telemetry.py \
+python ros_bridge/scripts/play_policy_telemetry.py \
     --task Isaac-Drone-Racer-A2RL-full-Play-v5 \
     --num_envs 1
 ```
@@ -681,12 +681,14 @@ yaw_gain = 0.2
 
 ## File Reference
 
-| File | Purpose |
+| Path | Purpose |
 |------|---------|
-| `train.py` | PPO training with skrl |
-| `play.py` | Policy evaluation (no ROS) |
-| `play_ros.py` | Policy + ROS state pub + camera stream + RC override |
-| `play_flightstack.py` | ⭐ main_flightstack integration with gate planning |
+| `model/skrl/train.py` | PPO training with skrl |
+| `model/skrl/play.py` | Policy evaluation (no ROS) |
+| `ros_bridge/scripts/play_policy_telemetry.py` | Policy + ROS state / camera / RC (skrl runner) |
+| `ros_bridge/launch/play_ros.py` | Alternate ROS play helper (see script header) |
+| `ros_bridge/launch/play_flightstack.py` | Gate planner + topics for **main_flightstack** PID testing |
+| `ros_bridge/interface_node.py` | Full Isaac-in-ROS bridge for stack integration |
 
 ---
 
@@ -724,6 +726,8 @@ There is no `model/export/export_dreamer_policy.py` (or top-level export helper)
 
 - [`tasks/drone_racer/README.md`](../tasks/drone_racer/README.md) — Environment configurations
 - [`tasks/drone_racer/agents/skrl_cfg.yaml`](../tasks/drone_racer/agents/skrl_cfg.yaml) — Training hyperparameters
+- [`../ros_bridge/README.md`](../ros_bridge/README.md) — `interface_node` and main_flightstack workflow
+- [main_flightstack INTERFACING.md](https://github.com/openalpharesearch/main_flightstack/blob/main/src/interfaces/sim/INTERFACING.md) — authoritative sim topic contract
 - [skrl Documentation](https://skrl.readthedocs.io/)
 - [IsaacLab Documentation](https://isaac-sim.github.io/IsaacLab/)
 

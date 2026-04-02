@@ -236,10 +236,10 @@ try:
     import rclpy  # noqa: F401
 except ModuleNotFoundError:
     print(
-        "\n  rclpy not found. Run: cd isaac_drone_racer && uv sync\n"
-        "  Then source ROS 2 and run the bridge, e.g.:\n"
+        "\n  rclpy not found. From this repo root: activate the Isaac venv, source ROS 2, then run the bridge, e.g.:\n"
+        "    cd isaac_drone_racer_private && source env_isaaclab/bin/activate\n"
         "    source /opt/ros/humble/setup.bash\n"
-        "    cd isaac_drone_racer && uv run python ros_bridge/interface_node.py ...\n",
+        "    PYTHONPATH=$PWD:$PYTHONPATH python ros_bridge/interface_node.py ...\n",
         file=sys.stderr,
     )
     sys.exit(1)

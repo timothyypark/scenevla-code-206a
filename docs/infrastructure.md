@@ -26,7 +26,7 @@ The script:
 4. Installs PyTorch 2.7 + torchvision (CUDA 12.8 wheel index).
 5. Runs `uv pip install -e .` for this package.
 
-**Important:** Training scripts (`scripts/skrl/train.py`, `play.py`) import `isaaclab`, `isaaclab_tasks`, `isaaclab_rl`, etc. The README states that IsaacLab is included in the setup; `setup.sh` does **not** explicitly `pip install` a separate IsaacLab source tree. If `import isaaclab_tasks` fails after setup, install IsaacLab per [NVIDIA Isaac Lab documentation](https://isaac-sim.github.io/IsaacLab/) for your Sim version (clone + editable installs, or whatever matches `isaacsim==4.5.0`).
+**Important:** Training scripts (`model/skrl/train.py`, `play.py`) import `isaaclab`, `isaaclab_tasks`, `isaaclab_rl`, etc. The README states that IsaacLab is included in the setup; `setup.sh` does **not** explicitly `pip install` a separate IsaacLab source tree. If `import isaaclab_tasks` fails after setup, install IsaacLab per [NVIDIA Isaac Lab documentation](https://isaac-sim.github.io/IsaacLab/) for your Sim version (clone + editable installs, or whatever matches `isaacsim==4.5.0`).
 
 ## Python packaging
 
@@ -43,7 +43,7 @@ Example:
 ```bash
 cd /path/to/isaac_drone_racer_private
 source env_isaaclab/bin/activate
-PYTHONPATH=$PWD:$PYTHONPATH python scripts/skrl/train.py --task Isaac-Drone-Racer-v0 --headless
+PYTHONPATH=$PWD:$PYTHONPATH python model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless
 ```
 
 The ROS bridge README repeats this pattern for `interface_node.py`.
@@ -64,12 +64,12 @@ The ROS bridge README repeats this pattern for `interface_node.py`.
 - **Package**: `isaac_ros_bridge` (ament_python); depends on `rclpy`, `geometry_msgs`, `cv_bridge`, `mavros_msgs`, `idr_autonomy_msgs`, etc.
 - **Messages**: Local `autonomy_msgs`-style tree under `ros_bridge/autonomy_msgs/`; README notes fallback to external `autonomy_msgs` if packaged.
 - **Launch**: `ros_bridge/launch/isaac_ros_bridge.launch.py`.
-- **Standalone scripts**: `ros_bridge/tools/verify_telemetry.py`, `ros_bridge/tools/play_flightstack.py`, `scripts/ros2/play_policy_telemetry.py`; `ros_bridge/sitl.py` — Betaflight SITL → `/rc/motor_actions` bridge (optional; not wired into `setup.py` entry points).
+- **Standalone scripts**: `ros_bridge/scripts/` — skrl **policy play + ROS** (`play_*.py`); **ROS-only** diagnostic (`verify_telemetry.py`). `ros_bridge/launch/` — `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py`. `ros_bridge/sitl.py` — Betaflight SITL → `/rc/motor_actions` (optional; not in `setup.py` entry points).
 
 ## Version documentation drift
 
-- README badge text references Isaac Sim **5.1.0** while `setup.sh` pins **`isaacsim==4.5.0`**. Treat `setup.sh` as the source of truth unless the project is upgraded consistently (badges, classifiers in `setup.py`, and docs should match).
+- Keep **README badges**, **Makefile** `ISAACSIM_VERSION`, and **setup.sh** on the same Isaac Sim major/minor (currently **4.5.0**). If you upgrade Sim, update all three consistently.
 
 ## Logs and artifacts
 
-Training/play write under `logs/skrl/` (gitignored). Pre-trained checkpoint path is documented in play/ROS README (`.pretrained_checkpoints/` ignored).
+Training/play write under `logs/skrl/` (gitignored). Checkpoints and optional local drops are documented in [`../model/checkpoints/README.md`](../model/checkpoints/README.md) and [`../model/README.md`](../model/README.md) (repo-root `.pretrained_checkpoints/` remains gitignored if used).

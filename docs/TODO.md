@@ -23,8 +23,8 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 
 ## Documentation & DX
 
-- [x] **`scripts/skrl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
-- [x] **`scripts/skrl/play.py` docstring**: Same ID cleanup as train.
+- [x] **`model/skrl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
+- [x] **`model/skrl/play.py` docstring**: Same ID cleanup as train.
 - [ ] **pre-commit workflow**: Runs on branch `master`; confirm default branch name (`main` vs `master`) so CI actually runs.
 
 ## Config / maintainability
@@ -48,8 +48,8 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 
 ## Nice-to-have
 
-- [ ] **Hydra**: Expose `num_envs` default for `scripts/tools/smoke_test.py` via env or config (TODO in `smoke_test.py`).
-- [ ] **Reset interval**: `scripts/tools/smoke_test.py` hardcodes reset every 300 steps (TODO).
+- [ ] **Hydra**: Expose `num_envs` default for `tests/smoke_test.py` via env or config (TODO in `smoke_test.py`).
+- [ ] **Reset interval**: `tests/smoke_test.py` hardcodes reset every 300 steps (TODO).
 - [ ] **`extension.toml`**: Fill `apt_deps` / `ros_ws` if packaging as a full Omniverse extension with system deps.
 
 ---

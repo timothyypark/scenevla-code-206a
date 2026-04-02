@@ -21,6 +21,18 @@ Autonomous drone racing is an active area of research. This project builds on in
 7. **Multiple RL Frameworks** — Train with PPO (skrl), RSL-RL, or DreamerV3.
 8. **Logger and Plotter** — Integrated tools for monitoring and visualizing flight behavior.
 
+## Repository layout
+
+| Path | Purpose |
+|------|---------|
+| `model/skrl/`, `model/rsl_rl/` | Train / play (no ROS). Run from repo root with `PYTHONPATH` or editable install. |
+| `ros_bridge/scripts/` | **`play_*.py`:** skrl policy + ROS topics (Isaac venv + ROS). **`verify_telemetry.py`:** ROS-only bridge check. |
+| `model/README.md` | Long-form training, checkpoints, ROS, and sim-to-real notes. |
+| `ros_bridge/interface_node.py` | Isaac Sim inside ROS 2 for **main_flightstack** integration (see `ros_bridge/README.md`). |
+| `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py`. |
+| `ros_bridge/scripts/` | `verify_telemetry.py`, `play_policy_telemetry*.py`, `play_minimal*.py`, etc. |
+| [`docs/`](docs/README.md) | [`architecture.md`](docs/architecture.md), [`infrastructure.md`](docs/infrastructure.md), contributor [`agents.md`](docs/agents.md), [`TODO.md`](docs/TODO.md). |
+
 ## Gym Environments
 
 | ID | Track | Notes |
@@ -105,7 +117,7 @@ Use `--checkpoint path/to/agent_N.pt` to load a specific run (recommended when s
 
 Stream camera and state data from Isaac Sim to ROS 2:
 ```bash
-python3 model/ros2/play_policy_telemetry_flightstack.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python3 ros_bridge/scripts/play_policy_telemetry_flightstack.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 ```
 
 Published topics:

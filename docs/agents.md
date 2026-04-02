@@ -10,9 +10,9 @@ Guidance for automated or human contributors (Cursor agents, new maintainers). T
 
 ## Before you change code
 
-1. Read `architecture.md` for MDP and package boundaries.
-2. Read `infrastructure.md` for env setup, PYTHONPATH, and missing assets (`assets/gate/gate.usd`).
-3. Check `TODO.md` for known follow-ups.
+1. Read [`architecture.md`](architecture.md) for MDP and package boundaries.
+2. Read [`infrastructure.md`](infrastructure.md) for env setup, PYTHONPATH, and missing assets (`assets/gate/gate.usd`).
+3. Check [`TODO.md`](TODO.md) for known follow-ups.
 
 ## Conventions
 
@@ -30,13 +30,13 @@ After `source env_isaaclab/bin/activate` and ensuring Isaac Lab imports work:
 export PYTHONPATH=$PWD:$PYTHONPATH
 
 # Smoke test (no policy)
-python scripts/tools/smoke_test.py --num_envs 4
+python tests/smoke_test.py --num_envs 4
 
 # Train (example)
-python scripts/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 
 # Play
-python scripts/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python model/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 ```
 
 ```bash
@@ -61,7 +61,7 @@ Full sim tests are not run in GitHub Actions; validate in a GPU environment.
 | Motor / allocation physics | `dynamics/` + `mdp/actions.py` |
 | New track layout | Scene cfg `generate_track(...)` dict or new cfg module |
 | ROS topic / message | `ros_bridge/interface_node.py`, `package.xml`, msg packages |
-| Training CLI | `scripts/skrl/train.py` / `play.py` (keep Hydra compatibility) |
+| Training CLI | `model/skrl/train.py` / `play.py` (keep Hydra compatibility) |
 
 ## Questions
 

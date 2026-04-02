@@ -1,6 +1,6 @@
 # Architecture — Isaac Drone Racer
 
-This document describes how the **isaac_drone_racer** extension is structured, how environments are built, and how data flows through training and the ROS bridge.
+This document describes how the **isaac_drone_racer** Python package (this repository, often checked out as `isaac_drone_racer_private`) is structured, how environments are built, and how data flows through training and the ROS bridge.
 
 ## High-level stack
 
@@ -42,13 +42,13 @@ flowchart TB
 | `dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
 | `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); optional unused Crazyflie config in `cf2x.py`. |
 | `utils/` | `CSVLogger`, `plotter` (metrics CSV + matplotlib plots); used by play scripts, ROS bridge, and MDP hooks. |
-| `scripts/skrl/` | `train.py`, `play.py`, `train_dreamer.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
-| `scripts/export/` | Dreamer policy export (`export_dreamer_policy.py`). |
-| `scripts/ros2/` | skrl evaluation + ROS 2 telemetry (see `scripts/ros2/README.md`). |
-| `scripts/rsl_rl/` | RSL-RL train/play. |
-| `scripts/tools/` | `smoke_test.py` — zero-action env check (uses `env_cfgs.base_track`, not Gym ID). |
+| `model/skrl/` | `train.py`, `play.py`, `train_dreamer.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
+| `model/rsl_rl/` | RSL-RL train/play. |
+| `ros_bridge/scripts/` | **`play_*.py`:** Isaac Lab + **skrl** policy play with ROS telemetry. **`verify_telemetry.py`:** ROS-only topic check (no skrl). |
+| `tests/smoke_test.py` | Zero-action env check (uses `env_cfgs.base_track`, not Gym ID). |
 | `inference/` | Experimental ONNX Runtime sample (`inference/inference.py`). |
-| `ros_bridge/` | `interface_node.py` and helpers — Isaac env inside ROS 2, telemetry + RC override. |
+| `ros_bridge/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
+| `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
 | `tests/` | Unit tests (e.g. `test_dynamics.py`). |
 
 ## Environment model (MDP)
@@ -81,12 +81,12 @@ All use `isaaclab.envs:ManagerBasedRLEnv` with `skrl_cfg_entry_point` pointing a
 ## Design trade-offs and duplication
 
 - Multiple `env_cfgs/a2rl_*.py` files duplicate large blocks of scene/MDP config; consolidating shared base classes would reduce drift.
-- `track_generator` hardcodes a relative USD path `assets/gate/gate.usd` (gate mesh not shipped in this tree; see `infrastructure.md`).
+- `track_generator` hardcodes a relative USD path `assets/gate/gate.usd` (gate mesh not shipped in this tree; see [`infrastructure.md`](infrastructure.md)).
 - `assets/cf2x.py` defines `CRAZYFLIE_CFG` but nothing in the repo imports it (dead asset path).
 
 ## Related reading
 
-- `tasks/drone_racer/README.md` — task-specific notes.
-- `scripts/README.md` — training / play / ROS 2 CLI.
-- `docs/ros2_flightstack_interface.md` — ROS topic contract vs `main_flightstack` `isaac_sim_bridge`.
-- `ros_bridge/README.md` — ROS 2 build and topics.
+- [`../tasks/drone_racer/README.md`](../tasks/drone_racer/README.md) — task-specific notes.
+- [`../model/README.md`](../model/README.md) — training / play / ROS 2 CLI for this repo.
+- [`main_flightstack` INTERFACING.md](https://github.com/openalpharesearch/main_flightstack/blob/main/src/interfaces/sim/INTERFACING.md) — ROS topic contract vs `isaac_sim_bridge` (authoritative for full stack).
+- [`../ros_bridge/README.md`](../ros_bridge/README.md) — ROS 2 build, `interface_node`, and topics.

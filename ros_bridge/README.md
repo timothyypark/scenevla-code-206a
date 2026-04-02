@@ -11,6 +11,13 @@ The **authoritative** sim topic contract, launch order, tmux workflows, and tuni
 
 This file summarizes **this repository’s** `interface_node` entrypoint; keep it aligned with INTERFACING when the stack changes.
 
+### Layout of this package
+
+- **`ros_bridge/scripts/`** — Mixed helpers:
+  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `model/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
+  - **`verify_telemetry.py`** — **ROS 2 only** (no Isaac, no skrl): subscribes to bridge topics to confirm messages arrive. Use after sourcing ROS; no Isaac venv required beyond what `rclpy` needs.
+- **`ros_bridge/launch/`** — `*.launch.py` plus helpers (`play_flightstack.py`, `play_ros.py`) that also drive Isaac for **main_flightstack**-style integration; prefer **`scripts/`** for new skrl+ROS **policy play** variants so `launch/` stays oriented toward launch files and flightstack glue.
+
 ## Build (ROS 2 workspace)
 
 1. Build the message package first, then the bridge:
@@ -53,7 +60,7 @@ With the bridge running in another terminal:
 
 ```bash
 source /opt/ros/humble/setup.bash
-python3 /path/to/isaac_drone_racer_private/ros_bridge/launch/verify_telemetry.py
+python3 /path/to/isaac_drone_racer_private/ros_bridge/scripts/verify_telemetry.py
 ```
 
 You should see `OK` for `/drone/state/pose`, `/drone/state/twist`, `/drone/state/raw`, and `/drone/state/rc_active`. Optional topics show `OK` if the bridge publishes them.
