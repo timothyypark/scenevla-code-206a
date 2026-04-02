@@ -1,0 +1,13 @@
+env_isaaclab
+external
+.git
+**/__pycache__
+**/.pytest_cache
+output
+outputs
+wandb
+logs
+runs
+*.egg-info
+.env
+.env.local

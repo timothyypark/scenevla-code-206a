@@ -29,6 +29,10 @@ external/
 # Blender
 # **/*.blend
 
+# Secrets
+.env
+.env.local
+
 # Python
 .DS_Store
 **/*.egg-info/

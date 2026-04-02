@@ -48,6 +48,12 @@ BRIDGE_ENVS  ?= 1
 FLIGHTSTACK_DIR ?= ../main_flightstack
 ROS_SETUP       := /opt/ros/humble/setup.bash
 
+# Timestamped run dir: output/<datetime>/{logs,wandb,checkpoints,videos,evals,data}
+RUN_DIR         ?= output/$(shell date +%Y-%m-%d_%H-%M-%S)
+ROS2_WS         ?= $(abspath ../ros2_ws)
+HEADLESS        ?= 1
+DOCKER_COMPOSE  := docker compose -f docker/docker-compose.isaac.yaml
+
 ############################################################################################################
 # Help
 ############################################################################################################
@@ -91,7 +97,23 @@ help:
 	@echo "  make clean-venv         Remove venv"
 	@echo "  make purge              Remove everything (venv + logs + external)"
 	@echo ""
+	@echo "Tracking (W&B + HF):"
+	@echo "  make setup-tracking     pip install .[tracking] (wandb, huggingface_hub, dotenv)"
+	@echo "  Copy .env.example -> .env and set WANDB_* / HF_* (see file)"
+	@echo ""
+	@echo "ROS 2 workspace (main_flightstack via ros2.repos):"
+	@echo "  make ros2-import        vcs import ros2.repos into ROS2_WS (default ../ros2_ws/src)"
+	@echo "  make ros2-build         colcon build in ROS2_WS (source ROS first)"
+	@echo ""
+	@echo "Docker (NVIDIA Isaac Sim base + bind-mount repo):"
+	@echo "  make install-docker-nvidia  Host: Docker Engine + NVIDIA Container Toolkit (sudo, Ubuntu)"
+	@echo "  make docker-gpu-check   nvidia-smi in a CUDA image (verifies --gpus all works)"
+	@echo "  make docker-lab-build   docker compose build (ROS2=1 for ROS in image)"
+	@echo "  make docker-lab-up      compose up (+ GPU via toolkit; mount flightstack)"
+	@echo "  make docker-lab-down    compose down"
+	@echo ""
 	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-v0 NUM_ENVS=512"
+	@echo "Run dir:             make sim RUN_DIR=output/manual_run"
 
 ############################################################################################################
 # Setup
@@ -143,6 +165,12 @@ setup-project: setup-venv
 	$(VENV_ACTIVATE) && uv pip install -e .
 	@echo "isaac-drone-racer installed (editable)."
 
+## Optional W&B + Hugging Face Hub + python-dotenv
+.PHONY: setup-tracking
+setup-tracking: setup-venv
+	$(VENV_ACTIVATE) && uv pip install -e ".[tracking]"
+	@echo "Tracking extras installed."
+
 ## Import DreamerV3 via VCS
 .PHONY: setup-dreamerv3
 setup-dreamerv3:
@@ -173,7 +201,9 @@ check:
 ## Train PPO policy (headless by default)
 .PHONY: train
 train:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python model/skrl/train.py \
 		--task $(TASK) \
 		--headless \
@@ -184,7 +214,9 @@ train:
 ## Train DreamerV3 policy
 .PHONY: train-dreamer
 train-dreamer:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python model/dreamer_v3/train.py \
 		--task $(TASK) \
 		--headless \
@@ -194,7 +226,9 @@ train-dreamer:
 ## Play DreamerV3 checkpoint (needs CHECKPOINT=path)
 .PHONY: play-dreamer
 play-dreamer:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python model/dreamer_v3/play.py \
 		--task $(PLAY_TASK) \
 		--num_envs $(PLAY_ENVS) \
@@ -204,7 +238,9 @@ play-dreamer:
 ## Evaluate / play trained policy (GUI)
 .PHONY: play
 play:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python model/skrl/play.py \
 		--task $(PLAY_TASK) \
 		--num_envs $(PLAY_ENVS) \
@@ -225,14 +261,18 @@ export:
 ## Launch Isaac Sim with ROS bridge (for flightstack integration)
 .PHONY: sim
 sim:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	@echo "Launching Isaac Sim with ROS bridge..."
 	@echo "  Task:     $(BRIDGE_TASK)"
 	@echo "  Envs:     $(BRIDGE_ENVS)"
 	@echo "  Renderer: $(RENDERER)"
 	@echo "  Go delay: $(GO_DELAY)s"
+	@echo "  Run dir:  $(CURDIR)/$(RUN_DIR)"
 	@echo ""
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python ros_bridge/interface_node.py \
+		--run-dir "$(CURDIR)/$(RUN_DIR)" \
 		--task $(BRIDGE_TASK) \
 		--num_envs $(BRIDGE_ENVS) \
 		--go_delay_sec $(GO_DELAY) \
@@ -243,8 +283,11 @@ sim:
 ## Launch Isaac Sim headless with ROS bridge
 .PHONY: sim-headless
 sim-headless:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python ros_bridge/interface_node.py \
+		--run-dir "$(CURDIR)/$(RUN_DIR)" \
 		--task $(BRIDGE_TASK) \
 		--num_envs $(BRIDGE_ENVS) \
 		--go_delay_sec $(GO_DELAY) \
@@ -282,6 +325,73 @@ _check-flightstack:
 	fi
 
 ############################################################################################################
+# ROS 2 — main_flightstack (ros2.repos)
+############################################################################################################
+
+## Import ros2.repos into ROS2_WS/src (install vcstool: pip install vcstool)
+.PHONY: ros2-import
+ros2-import:
+	@mkdir -p $(ROS2_WS)/src
+	@if ! command -v vcs &> /dev/null; then \
+		echo "ERROR: vcstool not found. pip install vcstool"; exit 1; \
+	fi
+	cd $(ROS2_WS)/src && vcs import . < $(CURDIR)/ros2.repos
+	@echo "Imported into $(ROS2_WS)/src. Add this repo's ros_bridge as a package, e.g.:"
+	@echo "  ln -sf $(CURDIR)/ros_bridge $(ROS2_WS)/src/isaac_drone_racer_ros_bridge"
+
+## colcon build (after ros2-import + rosdep)
+.PHONY: ros2-build
+ros2-build:
+	@if [ ! -d "$(ROS2_WS)/src" ]; then \
+		echo "ERROR: No src at $(ROS2_WS). Run: make ros2-import"; exit 1; \
+	fi
+	bash -lc "source $(ROS_SETUP) && cd $(ROS2_WS) && colcon build --symlink-install $(ARGS)"
+
+############################################################################################################
+# Docker — Isaac Sim + NVIDIA Container Toolkit
+############################################################################################################
+
+## Install Docker Engine + compose plugin + NVIDIA Container Toolkit (Ubuntu 22.04/24.04; requires sudo)
+.PHONY: install-docker-nvidia
+install-docker-nvidia:
+	sudo apt-get update
+	sudo apt-get install -y ca-certificates curl gnupg
+	sudo install -m 0755 -d /etc/apt/keyrings
+	sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+	sudo chmod a+r /etc/apt/keyrings/docker.asc
+	sudo sh -c 'echo "deb [arch=$$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $$(. /etc/os-release && echo $$VERSION_CODENAME) stable" > /etc/apt/sources.list.d/docker.list'
+	sudo apt-get update
+	sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+	curl -fsSL https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg
+	curl -sSL https://nvidia.github.io/libnvidia-container/stable/deb/nvidia-container-toolkit.list | \
+		sed 's#deb https://#deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://#g' | \
+		sudo tee /etc/apt/sources.list.d/nvidia-container-toolkit.list
+	sudo apt-get update
+	sudo apt-get install -y nvidia-container-toolkit
+	sudo nvidia-ctk runtime configure --runtime=docker
+	@echo "Done. Log out/in or run: sudo systemctl restart docker"
+
+## Verify GPU is visible inside containers (requires toolkit + nvidia-smi on host)
+.PHONY: docker-gpu-check
+docker-gpu-check:
+	docker run --rm --gpus all nvidia/cuda:12.0.0-base-ubuntu22.04 nvidia-smi
+
+.PHONY: docker-lab-build
+docker-lab-build:
+	$(DOCKER_COMPOSE) build $(ARGS)
+
+.PHONY: docker-lab-up
+docker-lab-up:
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
+	ISAAC_RUN_DIR=$(CURDIR)/$(RUN_DIR) HEADLESS=$(HEADLESS) \
+	FLIGHTSTACK_HOST_PATH=$(abspath $(FLIGHTSTACK_DIR)) \
+	$(DOCKER_COMPOSE) up $(ARGS)
+
+.PHONY: docker-lab-down
+docker-lab-down:
+	$(DOCKER_COMPOSE) down $(ARGS)
+
+############################################################################################################
 # Test & lint
 ############################################################################################################
 
@@ -298,7 +408,7 @@ test-smoke:
 ## Dry-run every phony Makefile target; check help text and export placeholder (no venv/Isaac)
 .PHONY: smoke-makefile
 smoke-makefile:
-	@python3 scripts/makefile_smoke.py $(ARGS)
+	@python3 tests/makefile_smoke.py $(ARGS)
 
 ## Run pre-commit linters
 .PHONY: lint

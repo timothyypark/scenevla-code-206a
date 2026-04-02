@@ -41,7 +41,7 @@ flowchart TB
 | `tasks/drone_racer/mdp/` | Custom action term (`ControlAction`), commands, observations, rewards, terminations, events. Re-exports `isaaclab.envs.mdp.*`. |
 | `dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
 | `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); optional unused Crazyflie config in `cf2x.py`. |
-| `utils/` | `CSVLogger`, `plotter` (metrics CSV + matplotlib plots); used by play scripts, ROS bridge, and MDP hooks. |
+| `utils/` | `CSVLogger`, `plotter`; `run_output` (``output/<run>/`` layout); `wandb_utils`, `hf_utils` (optional); `evals` (deployment JSONL + ACN-style aggregates). |
 | `model/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
 | `model/dreamer_v3/` | `train.py`, `play.py`, `wrapper.py`, `config_helpers.py` — DreamerV3 JAX + `embodied` driver. |
 | `model/rsl_rl/` | RSL-RL train/play. |
@@ -51,7 +51,7 @@ flowchart TB
 | `ros_bridge/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
 | `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
 | `tests/` | Unit tests (`test_*.py` only; `smoke_test.py` is a runnable script, not collected). Dynamics tests load `allocation`/`motor` via importlib to avoid IsaacLab; Dreamer wrapper/config helpers; `utils.logger`; makefile smoke parser. |
-| `scripts/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`), checks `make help`, and the `export` placeholder. Invoked by `make smoke-makefile`. |
+| `tests/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`), checks `make help`, and the `export` placeholder. Invoked by `make smoke-makefile`. |
 
 ## Environment model (MDP)
 

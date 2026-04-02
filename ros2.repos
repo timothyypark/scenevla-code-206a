@@ -1,0 +1,19 @@
+# ROS 2 workspace sources (vcstool format — same as training.repos).
+#
+# Create a colcon workspace and import:
+#   mkdir -p ../ros2_ws/src && cd ../ros2_ws/src
+#   vcs import . < /path/to/isaac_drone_racer_private/ros2.repos
+#   cd .. && source /opt/ros/humble/setup.bash && rosdep install --from-paths src -y
+#   colcon build --symlink-install
+#
+# Or: make ros2-import ROS2_WS=../ros2_ws
+#
+# Build this repo's ros_bridge into the same workspace (symlink or copy):
+#   ln -s /path/to/isaac_drone_racer_private/ros_bridge ../ros2_ws/src/isaac_drone_racer_ros_bridge
+#   # or add ros_bridge to COLCON_IGNORE in isaac tree and only build in ws — see ros_bridge/README.md
+
+repositories:
+  main_flightstack:
+    type: git
+    url: https://github.com/openalpharesearch/main_flightstack.git
+    version: main

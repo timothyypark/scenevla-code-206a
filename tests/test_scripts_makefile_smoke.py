@@ -1,13 +1,18 @@
 # Copyright (c) 2025, C.K. Wolfe
 # SPDX-License-Identifier: BSD-3-Clause
 
-"""Unit tests for :mod:`scripts.makefile_smoke` helpers."""
+"""Unit tests for :mod:`makefile_smoke` (tests/makefile_smoke.py)."""
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 
-from scripts.makefile_smoke import parse_phony_targets
+_TESTS_DIR = Path(__file__).resolve().parent
+if str(_TESTS_DIR) not in sys.path:
+    sys.path.insert(0, str(_TESTS_DIR))
+
+from makefile_smoke import parse_phony_targets
 
 
 def test_parse_phony_targets_finds_train_and_help():
@@ -38,3 +43,6 @@ def test_parse_phony_matches_repo_makefile():
     assert "smoke-makefile" in names
     assert "train-dreamer" in names
     assert "_check-flightstack" in names
+    assert "ros2-import" in names
+    assert "docker-lab-up" in names
+    assert "docker-gpu-check" in names

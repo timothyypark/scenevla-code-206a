@@ -33,6 +33,13 @@ dependencies = [
     "pyyaml",
 ]
 
+[project.optional-dependencies]
+tracking = [
+    "wandb>=0.16.0",
+    "huggingface_hub>=0.20.0",
+    "python-dotenv>=1.0.0",
+]
+
 [build-system]
 requires = ["setuptools", "wheel", "toml"]
 build-backend = "setuptools.build_meta"

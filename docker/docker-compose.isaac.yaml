@@ -1,0 +1,100 @@
+# Isaac Sim + isaac_drone_racer (NVIDIA GPU)
+#
+# GPU access (not a volume mount):
+#   The host NVIDIA driver + NVIDIA Container Toolkit let Docker pass the GPU into the
+#   container (device nodes + driver libraries). Install on the HOST once:
+#     make install-docker-nvidia
+#   Then restart Docker: sudo systemctl restart docker
+#   Verify before Isaac:
+#     docker run --rm --gpus all nvidia/cuda:12.0.0-base-ubuntu22.04 nvidia-smi
+#
+# This service sets NVIDIA_VISIBLE_DEVICES, deploy.reservations.devices, and gpus: all
+# so Compose v2 reliably requests GPU (deploy alone was ignored in some older setups).
+#
+# Headless (default):
+#   cd /path/to/isaac_drone_racer_private && docker compose -f docker/docker-compose.isaac.yaml up
+#
+# With host X11 (adjust DISPLAY):
+#   xhost +local:root
+#   HEADLESS=0 docker compose -f docker/docker-compose.isaac.yaml up
+#
+# ROS 2 inside image (large build):
+#   ROS2=1 docker compose -f docker/docker-compose.isaac.yaml build
+#
+# NGC login (once):
+#   docker login nvcr.io
+#
+# main_flightstack is bind-mounted at /workspace/main_flightstack (default: sibling of
+# this repo, same as Makefile FLIGHTSTACK_DIR=../main_flightstack). Override host path:
+#   FLIGHTSTACK_HOST_PATH=/abs/path/to/main_flightstack docker compose -f docker/docker-compose.isaac.yaml up
+
+services:
+  isaac-lab:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        ROS2: ${ROS2:-0}
+    image: isaac-drone-racer:isaac-sim-4.5
+    # Explicit GPU request for docker compose (works without Swarm)
+    gpus: all
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - ACCEPT_EULA=Y
+      - PRIVACY_CONSENT=Y
+      - OMNI_KIT_ACCEPT_EULA=Y
+      - DISPLAY=${DISPLAY:-:0}
+      - HEADLESS=${HEADLESS:-1}
+      # W&B / HF (optional)
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - HF_TOKEN=${HF_TOKEN:-}
+      - ISAAC_RUN_DIR=${ISAAC_RUN_DIR:-/workspace/isaac_drone_racer/output/run}
+      # Matches Makefile FLIGHTSTACK_DIR; paths inside container are fixed
+      - FLIGHTSTACK_DIR=/workspace/main_flightstack
+    volumes:
+      - ..:/workspace/isaac_drone_racer:rw
+      # Host path: repo sibling ../../main_flightstack (compose file lives in docker/)
+      - ${FLIGHTSTACK_HOST_PATH:-../../main_flightstack}:/workspace/main_flightstack:rw
+      - isaac-kit-cache:/isaac-sim/kit/cache
+      - isaac-ov-cache:/root/.cache/ov
+      - isaac-pip-cache:/root/.cache/pip
+      - isaac-gl-cache:/root/.cache/nvidia/GLCache
+      - isaac-compute-cache:/root/.nv/ComputeCache
+      # X11 socket when HEADLESS=0
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    network_mode: host
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    stdin_open: true
+    tty: true
+    working_dir: /workspace/isaac_drone_racer
+    command: >
+      bash -lc "
+      mkdir -p \"$${ISAAC_RUN_DIR}\" &&
+      if [ \"$${HEADLESS:-1}\" = 1 ]; then
+        echo 'Headless mode: run e.g. python model/skrl/train.py --headless ...';
+        echo 'main_flightstack -> /workspace/main_flightstack';
+        sleep infinity;
+      else
+        echo 'GUI mode: launch Kit / bridge from this shell';
+        echo 'main_flightstack -> /workspace/main_flightstack';
+        sleep infinity;
+      fi
+      "
+
+volumes:
+  isaac-kit-cache:
+  isaac-ov-cache:
+  isaac-pip-cache:
+  isaac-gl-cache:
+  isaac-compute-cache:

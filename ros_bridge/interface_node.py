@@ -227,6 +227,24 @@ parser.add_argument(
     default=False,
     help="Disable auto-reset on episode done (crash/timeout); only /sim/reset triggers respawn. Default: auto-reset on.",
 )
+parser.add_argument(
+    "--run-dir",
+    type=str,
+    default=os.environ.get("ISAAC_RUN_DIR", ""),
+    help="If set, use <run-dir>/{logs,wandb,checkpoints,videos,evals}/ for artifacts (see utils.run_output).",
+)
+parser.add_argument(
+    "--wandb",
+    action="store_true",
+    default=False,
+    help="Log scalars to Weights & Biases (group WANDB_GROUP_ROS; set WANDB_PROJECT / API key).",
+)
+parser.add_argument(
+    "--deployment-hf-push",
+    action="store_true",
+    default=False,
+    help="Mirror deployment_events.jsonl to HF_DEPLOYMENT_REPO (requires huggingface_hub + token).",
+)
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli = parser.parse_args()
@@ -909,7 +927,27 @@ def main():
     env_cfg = parse_env_cfg(
         args_cli.task, device=args_cli.device, num_envs=args_cli.num_envs, use_fabric=not args_cli.disable_fabric
     )
-    log_dir = os.path.abspath(os.path.join("logs", "ros_bridge", args_cli.task or "default"))
+    task_safe = (args_cli.task or "default").replace("/", "_")
+    run_dir_arg = (getattr(args_cli, "run_dir", None) or "").strip()
+    paths = None
+    if run_dir_arg:
+        from utils.run_output import ensure_run_subdirs
+
+        paths = ensure_run_subdirs(run_dir_arg)
+        log_dir = os.path.join(str(paths.logs), "ros_bridge", task_safe)
+    else:
+        log_dir = os.path.abspath(os.path.join("logs", "ros_bridge", args_cli.task or "default"))
+    os.makedirs(log_dir, exist_ok=True)
+
+    deploy_rec = None
+    if paths is not None:
+        from utils.evals import DeploymentEventRecorder
+
+        deploy_rec = DeploymentEventRecorder(
+            paths.evals,
+            source="ros_bridge",
+            push_hf=getattr(args_cli, "deployment_hf_push", False),
+        )
 
     _monitor.set_phase(f"Creating environment: {args_cli.task}...")
     env = gym.make(args_cli.task, cfg=env_cfg, render_mode="rgb_array" if args_cli.video else None)
@@ -925,8 +963,13 @@ def main():
         logger = CSVLogger(log_dir)
 
     if args_cli.video:
+        if paths is not None:
+            vid_folder = os.path.join(str(paths.videos), "ros_bridge", "play")
+        else:
+            vid_folder = os.path.join(log_dir, "videos", "play")
+        os.makedirs(vid_folder, exist_ok=True)
         video_kwargs = {
-            "video_folder": os.path.join(log_dir, "videos", "play"),
+            "video_folder": vid_folder,
             "step_trigger": lambda step: step == 0,
             "video_length": args_cli.video_length,
             "disable_logger": True,
@@ -935,6 +978,14 @@ def main():
 
     _monitor.set_phase("Initializing ROS 2 bridge node...")
     rclpy.init(args=None)
+    wb_run = None
+    if getattr(args_cli, "wandb", False):
+        from utils.wandb_utils import init_wandb_ros
+
+        wb_run = init_wandb_ros(
+            task=args_cli.task,
+            run_dir_wandb=str(paths.wandb) if paths is not None else None,
+        )
     rc_buffer = RCBuffer(timeout_sec=args_cli.rc_timeout)
     publish_loc = not getattr(args_cli, "bridge_mode", False)
     ros_node = IsaacRosBridge(rc_buffer, publish_localization=publish_loc)
@@ -973,7 +1024,10 @@ def main():
     go_published = False
     got_first_cmd = False
 
-    camera_out_dir = f"camerapov/{args_cli.task}"
+    if paths is not None:
+        camera_out_dir = os.path.join(str(paths.videos), "camerapov", task_safe)
+    else:
+        camera_out_dir = f"camerapov/{args_cli.task}"
     if args_cli.save_cam:
         os.makedirs(camera_out_dir, exist_ok=True)
 
@@ -995,6 +1049,12 @@ def main():
             print(f"    {_CYAN}cd main_flightstack && source install/setup.bash && ./tests/scripts/run_stable_loop.sh{_RESET}", flush=True)
             print(f"  Or: ros2 launch autonomy_launch isaac_bridge.launch.py && ros2 launch autonomy_launch sim.launch.py fpv:=true", flush=True)
             print(f"  Then press Enter when prompted (or wait for /sim/go). Retrying...\n", flush=True)
+            if deploy_rec is not None:
+                deploy_rec.record(
+                    "timeout",
+                    f"No /rc/motor_actions within {wait_timeout_sec:.0f}s",
+                    extra={"task": args_cli.task},
+                )
             wait_start = time.monotonic()
         elif elapsed > 10.0 and elapsed - last_warn >= 10.0:
             last_warn = elapsed
@@ -1033,6 +1093,8 @@ def main():
                 print(f"  {_GREEN}[RESPAWN]{_RESET} Drone reset to start position.", flush=True)
             except Exception as e:
                 print(f"  {_RED}[RESPAWN FAILED]{_RESET} env.reset() error: {e}", flush=True)
+                if deploy_rec is not None:
+                    deploy_rec.record("error", f"env.reset failed: {e}", extra={"where": "respawn"})
                 ros_node._reset_requested = False
             continue
 
@@ -1077,6 +1139,26 @@ def main():
         if (term or trunc) and not getattr(args_cli, "no_auto_reset_on_done", False):
             ros_node._reset_requested = True
 
+        if deploy_rec is not None and term and not trunc:
+            deploy_rec.record(
+                "crash",
+                "episode terminated (collision / failure)",
+                extra={"timestep": frame_count, "reward": rew_value},
+            )
+
+        if wb_run is not None and frame_count % 50 == 0:
+            from utils.wandb_utils import log_safe
+
+            log_safe(
+                wb_run,
+                {
+                    "ros/reward": rew_value,
+                    "ros/step_wall_s": step_wall,
+                    "ros/rc_active": float(has_cmd),
+                },
+                step=frame_count,
+            )
+
         go_elapsed = time.monotonic() - sim_start_time
         if go_elapsed >= args_cli.go_delay_sec and go_elapsed < args_cli.go_delay_sec + 10.0:
             ros_node.sim_go_pub.publish(Bool(data=True))
@@ -1109,6 +1191,10 @@ def main():
             if isinstance(info, dict) and "metrics" in info:
                 logger.log(info["metrics"])
 
+    if wb_run is not None:
+        from utils.wandb_utils import finish_safe
+
+        finish_safe(wb_run)
     env.close()
     ros_node.destroy_node()
     rclpy.shutdown()
