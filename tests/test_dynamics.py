@@ -13,10 +13,33 @@ Run with::
     pytest tests/test_dynamics.py -v
 """
 
+import importlib.util
+import sys
+from pathlib import Path
+
 import pytest
 import torch
 
-from dynamics import Allocation, Motor
+# Load ``allocation`` / ``motor`` without importing ``dynamics`` package ``__init__``
+# (which pulls IsaacLab-backed controllers).
+_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_dynamics_module(name: str, filename: str):
+    path = _ROOT / "dynamics" / filename
+    mod_name = f"_test_dyn_{name}"
+    spec = importlib.util.spec_from_file_location(mod_name, path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec.loader is not None
+    sys.modules[mod_name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+_allocation = _load_dynamics_module("allocation", "allocation.py")
+_motor = _load_dynamics_module("motor", "motor.py")
+Allocation = _allocation.Allocation
+Motor = _motor.Motor
 
 # TODO(ckwolfe): Parameterise fixtures so tests run across multiple num_envs values.
 
@@ -122,3 +145,23 @@ def test_motor_reset(motor):
     m.reset(torch.tensor([0]))
     assert torch.allclose(m.omega[0], torch.zeros(4))
     assert torch.all(m.omega[1] > 0)
+
+
+def test_motor_rate_limit_clamps_step():
+    """Per-step delta must respect ``max_rate`` and ``min_rate`` clamps."""
+    num_envs = 1
+    m = Motor(
+        num_envs=num_envs,
+        taus=[1.0, 1.0, 1.0, 1.0],
+        init=[0.0, 0.0, 0.0, 0.0],
+        max_rate=[100.0, 100.0, 100.0, 100.0],
+        min_rate=[-100.0, -100.0, -100.0, -100.0],
+        dt=0.01,
+        use=True,
+    )
+    before = m.omega.clone()
+    ref = torch.ones(1, 4) * 1.0e6
+    m.compute(ref)
+    delta = m.omega - before
+    assert torch.all(delta <= 100.0 * 0.01 + 1e-5)
+    assert torch.all(delta >= -100.0 * 0.01 - 1e-5)

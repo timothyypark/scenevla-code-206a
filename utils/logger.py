@@ -18,8 +18,6 @@ from datetime import datetime
 
 import torch
 
-from utils.plotter import generate_plots
-
 
 class CSVLogger:
     """Append-mode CSV logger that auto-generates plots on save.
@@ -100,6 +98,8 @@ class CSVLogger:
         """
         if not self.file_initialized:
             raise RuntimeError("No file has been initialized yet. Log some data first.")
+
+        from utils.plotter import generate_plots
 
         generate_plots(self.file_path)
 

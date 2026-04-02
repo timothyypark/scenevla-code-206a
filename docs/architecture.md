@@ -50,7 +50,8 @@ flowchart TB
 | `inference/` | Experimental ONNX Runtime sample (`inference/inference.py`). |
 | `ros_bridge/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
 | `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
-| `tests/` | Unit tests (e.g. `test_dynamics.py`). |
+| `tests/` | Unit tests (`test_*.py` only; `smoke_test.py` is a runnable script, not collected). Dynamics tests load `allocation`/`motor` via importlib to avoid IsaacLab; Dreamer wrapper/config helpers; `utils.logger`; makefile smoke parser. |
+| `scripts/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`), checks `make help`, and the `export` placeholder. Invoked by `make smoke-makefile`. |
 
 ## Environment model (MDP)
 

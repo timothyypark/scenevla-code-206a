@@ -84,7 +84,8 @@ help:
 	@echo "  make fly-no-record      Isaac Sim + ROS bridge + flightstack (no bag)"
 	@echo ""
 	@echo "Maintenance:"
-	@echo "  make test               Run unit tests"
+	@echo "  make test               Run unit tests (skips Isaac-only tests if no isaaclab)"
+	@echo "  make smoke-makefile     Dry-run all Makefile targets + help (no Isaac)"
 	@echo "  make lint               Run pre-commit linters"
 	@echo "  make clean              Remove training logs + outputs"
 	@echo "  make clean-venv         Remove venv"
@@ -287,12 +288,17 @@ _check-flightstack:
 ## Run unit tests
 .PHONY: test
 test:
-	$(VENV_ACTIVATE) && python -m pytest tests/ -v $(ARGS)
+	$(VENV_ACTIVATE) && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/ -v $(ARGS)
 
 ## Run smoke test (zero-action env check)
 .PHONY: test-smoke
 test-smoke:
 	$(VENV_ACTIVATE) && python tests/smoke_test.py --headless $(ARGS)
+
+## Dry-run every phony Makefile target; check help text and export placeholder (no venv/Isaac)
+.PHONY: smoke-makefile
+smoke-makefile:
+	@python3 scripts/makefile_smoke.py $(ARGS)
 
 ## Run pre-commit linters
 .PHONY: lint

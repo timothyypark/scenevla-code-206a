@@ -36,3 +36,8 @@ dependencies = [
 [build-system]
 requires = ["setuptools", "wheel", "toml"]
 build-backend = "setuptools.build_meta"
+
+# Only collect ``test_*.py`` so ``tests/smoke_test.py`` (Isaac script, not pytest) is not imported.
+[tool.pytest.ini_options]
+python_files = ["test_*.py"]
+testpaths = ["tests"]
