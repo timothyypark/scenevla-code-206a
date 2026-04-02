@@ -9,5 +9,5 @@
 """Quadcopter asset configurations for Isaac Sim environments.
 
 This package provides ``ArticulationCfg`` definitions for each supported
-airframe (e.g. Crazyflie CF2.x, 5-inch freestyle drone).
+airframe (e.g. Crazyflie CF2.x, 7-inch racing quad).
 """

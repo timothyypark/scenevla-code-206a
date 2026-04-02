@@ -11,8 +11,8 @@
 
 Run this while the bridge is running in another terminal:
   source /opt/ros/humble/setup.bash
-  cd isaac_drone_racer
-  python3 ros_bridge/scripts/verify_telemetry.py
+  cd isaac_drone_racer_private
+  python3 ros_bridge/launch/verify_telemetry.py
 
 Expects these topics to receive at least one message within 15s:
   /drone/state/pose, /drone/state/twist, /drone/state/raw, /drone/state/rc_active

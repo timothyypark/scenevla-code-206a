@@ -26,7 +26,7 @@ The script:
 4. Installs PyTorch 2.7 + torchvision (CUDA 12.8 wheel index).
 5. Runs `uv pip install -e .` for this package.
 
-**Important:** Training scripts (`scripts/rl/train.py`, `play.py`) import `isaaclab`, `isaaclab_tasks`, `isaaclab_rl`, etc. The README states that IsaacLab is included in the setup; `setup.sh` does **not** explicitly `pip install` a separate IsaacLab source tree. If `import isaaclab_tasks` fails after setup, install IsaacLab per [NVIDIA Isaac Lab documentation](https://isaac-sim.github.io/IsaacLab/) for your Sim version (clone + editable installs, or whatever matches `isaacsim==4.5.0`).
+**Important:** Training scripts (`scripts/skrl/train.py`, `play.py`) import `isaaclab`, `isaaclab_tasks`, `isaaclab_rl`, etc. The README states that IsaacLab is included in the setup; `setup.sh` does **not** explicitly `pip install` a separate IsaacLab source tree. If `import isaaclab_tasks` fails after setup, install IsaacLab per [NVIDIA Isaac Lab documentation](https://isaac-sim.github.io/IsaacLab/) for your Sim version (clone + editable installs, or whatever matches `isaacsim==4.5.0`).
 
 ## Python packaging
 
@@ -43,7 +43,7 @@ Example:
 ```bash
 cd /path/to/isaac_drone_racer_private
 source env_isaaclab/bin/activate
-PYTHONPATH=$PWD:$PYTHONPATH python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless
+PYTHONPATH=$PWD:$PYTHONPATH python scripts/skrl/train.py --task Isaac-Drone-Racer-v0 --headless
 ```
 
 The ROS bridge README repeats this pattern for `interface_node.py`.
@@ -51,8 +51,8 @@ The ROS bridge README repeats this pattern for `interface_node.py`.
 ## Assets and Git
 
 - **`.gitignore`**: Ignores `env_isaaclab/`, logs, builds, and (depending on local rules) may ignore `assets/` — confirm tracked files if cloning fresh.
-- **Gate USD**: `tasks/drone_racer/track_generator.py` references `assets/gate/gate.usd`. That path is **not** present in a minimal checkout of this tree; you must supply a gate USD (or change the path in code / config) or track generation will fail at runtime.
-- **5" drone**: URDF and meshes under `assets/5_in_drone/`; `five_in_drone.py` wires `ArticulationCfg`.
+- **Gate USD**: `tasks/drone_racer/track_generator.py` references `assets/gate/gate.usd`. That path is **not** present in a minimal checkout of this tree; you must supply a gate USD (or change the path in code / config) or track generation will fail at runtime. Optional sources in-repo: `assets/gate/gate_enhanced.usd`, `assets/gate/gate_variant_2.usd`, `assets/gate/race_gate_mesh.glb` (copy/rename as needed).
+- **7" drone** (matches `main_flightstack` 7-inch racing quad): place generated USD and meshes under `assets/seven_in_drone_asset/` (see `assets/seven_in_drone.py` for the expected `7_in_drone.usd` path); `seven_in_drone.py` exports `SEVEN_IN_DRONE` (`ArticulationCfg`). Low-level thrust/allocation defaults live in `tasks/drone_racer/mdp/actions.py` (`ControlActionCfg`) and are tuned to the same `drone_physics` block as `main_flightstack/src/config/_sim.yaml`. If you change URDF mass/inertia, re-export or refresh the USD physics layer so Isaac rigid-body properties stay consistent.
 - **LFS**: Large meshes may use Git LFS; ensure `git lfs pull` after clone if assets are missing.
 
 ## Continuous integration
@@ -64,7 +64,7 @@ The ROS bridge README repeats this pattern for `interface_node.py`.
 - **Package**: `isaac_ros_bridge` (ament_python); depends on `rclpy`, `geometry_msgs`, `cv_bridge`, `mavros_msgs`, `idr_autonomy_msgs`, etc.
 - **Messages**: Local `autonomy_msgs`-style tree under `ros_bridge/autonomy_msgs/`; README notes fallback to external `autonomy_msgs` if packaged.
 - **Launch**: `ros_bridge/launch/isaac_ros_bridge.launch.py`.
-- **Standalone scripts**: `verify_telemetry.py`, `play_ros.py`, `play_flightstack.py`; `sitl.py` — Betaflight SITL → `/rc/motor_actions` bridge (optional; not wired into `setup.py` entry points).
+- **Standalone scripts**: `ros_bridge/tools/verify_telemetry.py`, `ros_bridge/tools/play_flightstack.py`, `scripts/ros2/play_policy_telemetry.py`; `ros_bridge/sitl.py` — Betaflight SITL → `/rc/motor_actions` bridge (optional; not wired into `setup.py` entry points).
 
 ## Version documentation drift
 

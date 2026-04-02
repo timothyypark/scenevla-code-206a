@@ -58,3 +58,13 @@ repos:
           - --license-filepath
           - .github/LICENSE_HEADER.txt
           - --use-current-year
+  - repo: local
+    hooks:
+      - id: isaac-sim-validate
+        name: Isaac Sim launch & flight validation
+        entry: make validate
+        language: system
+        always_run: true
+        pass_filenames: false
+        stages: [pre-commit]
+        verbose: true

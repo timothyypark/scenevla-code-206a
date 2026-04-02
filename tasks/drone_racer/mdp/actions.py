@@ -180,28 +180,25 @@ class ControlActionCfg(ActionTermCfg):
     asset_name: str = "robot"
     """Name of the robot asset in the scene."""
 
-    # TODO: These physical parameters are hardcoded for a specific 5-inch racing
-    # quad. Consider loading from a YAML/TOML spec file for multi-platform support.
-    arm_length: float = 0.035
-    """Motor-to-center arm length in meters."""
-    drag_coef: float = 1.5e-9
-    """Drag torque coefficient relating motor speed squared to yaw drag."""
-    thrust_coef: float = 2.25e-7
-    """Thrust coefficient relating motor speed squared to vertical force.
-
-    Derived from: TWR=4, mass=0.6076 kg, g=9.81 m/s^2,
-    omega_max=5145 rad/s: ``(4 * 0.6076 * 9.81) / (4 * 5145^2) = 2.25e-7``.
-    """
-    omega_max: float = 5145.0
-    """Maximum motor angular velocity in rad/s.
-
-    Derived from: 1950 KV motor, 6S LiPo (4.2 V/cell):
-    ``1950 * 6 * 4.2 = 49140 RPM = 5145 rad/s``.
-    """
+    # Defaults match ``main_flightstack/src/config/_sim.yaml`` ``drone_physics``
+    # (7-inch racing quad, ~1.05 kg AUW). Override here for other airframes.
+    arm_length: float = 0.165
+    """Parameter in :class:`dynamics.Allocation` such that ``arm_length/√2`` is
+    the horizontal moment arm (m) from COM to each motor — same convention as
+    flightstack ``drone_physics.arm_length``."""
+    drag_coef: float = 2.0e-9
+    """Reactive (yaw) torque coefficient per rotor in the allocation matrix."""
+    thrust_coef: float = 4.8e-7
+    """Rotor thrust constant ``T = thrust_coef * ω²`` (N·s²/rad²), aligned with
+    flightstack ``drone_physics.thrust_coef``."""
+    omega_max: float = 5000.0
+    """Maximum motor angular velocity (rad/s); matches flightstack
+    ``drone_physics.omega_max``."""
     taus: list[float] = (0.0001, 0.0001, 0.0001, 0.0001)
     """First-order motor time constants (one per rotor)."""
-    init: list[float] = (2572.5, 2572.5, 2572.5, 2572.5)
-    """Initial motor angular velocities in rad/s (hover equilibrium)."""
+    init: list[float] = (2316.26, 2316.26, 2316.26, 2316.26)
+    """Initial motor speeds (rad/s) near hover: ``√(m·g/(4·thrust_coef))`` for
+    ``m=1.05`` kg, ``g=9.81`` m/s²."""
     max_rate: list[float] = (50000.0, 50000.0, 50000.0, 50000.0)
     """Maximum motor spin-up rate in rad/s^2."""
     min_rate: list[float] = (-50000.0, -50000.0, -50000.0, -50000.0)

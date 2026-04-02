@@ -1,5 +1,3 @@
-![Isaac Drone Racer](media/motion_trace1.jpg)
-
 # Isaac Drone Racer
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-4.5.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
@@ -75,37 +73,39 @@ source env_isaaclab/bin/activate
 ### Training a Policy (PPO via skrl)
 
 ```bash
-python3 scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python3 model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 ```
 
 Train on an A2RL track:
 ```bash
-python3 scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_envs 4096
+python3 model/skrl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_envs 4096
 ```
 
 > [!NOTE]
 > You can pass additional CLI arguments supported by the [AppLauncher](https://isaac-sim.github.io/IsaacLab/main/source/tutorials/00_sim/launch_app.html). IsaacLab supports the [Hydra Configuration System](https://isaac-sim.github.io/IsaacLab/main/source/features/hydra.html) for adjusting task parameters from CLI.
 > ```bash
-> python3 scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096 env.actions.control_action.use_motor_model=False
+> python3 model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096 env.actions.control_action.use_motor_model=False
 > ```
 
 ### Training with RSL-RL
 
 ```bash
-python3 scripts/rl/rsl_rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python3 model/rsl_rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 ```
 
 ### Playing Back a Trained Policy
 
 ```bash
-python3 scripts/rl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python3 model/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 ```
+
+Use `--checkpoint path/to/agent_N.pt` to load a specific run (recommended when several tasks share the same log directory). For Isaac Lab–published weights for a task, add `--use_pretrained_checkpoint`. You can also keep copies under `model/checkpoints/` (see `model/checkpoints/README.md`). Full CLI notes: `model/README.md`.
 
 ### ROS 2 Bridge with Camera Streaming
 
 Stream camera and state data from Isaac Sim to ROS 2:
 ```bash
-python3 scripts/rl/play_ros_bridge.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python3 model/ros2/play_policy_telemetry_flightstack.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 ```
 
 Published topics:
@@ -124,22 +124,14 @@ vcs import . < training.repos
 
 Then train:
 ```bash
-python scripts/rl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
 ```
 
 Configuration: `tasks/drone_racer/agents/dreamerv3_cfg.yaml`
 
 ## Policy Export
 
-Export a DreamerV3 actor to PyTorch for deployment in `main_flightstack`:
-
-```bash
-python scripts/export/export_dreamer_policy.py \
-    --checkpoint logs/dreamerv3/<run>/final.ckpt \
-    --output_dir exported/
-```
-
-Outputs `dreamerv3_policy.pt` (TorchScript) and `dreamerv3_policy.onnx`.
+A dedicated export script for DreamerV3 checkpoints is not included in this repository yet. After training, refer to your deployment stack (for example `main_flightstack`) for the expected checkpoint format, or add a small JAX→Torch export script alongside your training run.
 
 ## Next Steps
 
@@ -154,22 +146,6 @@ Outputs `dreamerv3_policy.pt` (TorchScript) and `dreamerv3_policy.onnx`.
 source env_isaaclab/bin/activate
 ```
 - First launch of Isaac Sim may take up to 10 minutes to load. This is normal.
-
-## Acknowledgement
-
-Based on [kousheekc/isaac_drone_racer](https://github.com/kousheekc/isaac_drone_racer).
-
-- **Kaufmann, E., Bauersfeld, L., Loquercio, A., Müller, M., Koltun, V., & Scaramuzza, D.** (2023).
-  *Champion-level drone racing using deep reinforcement learning*.
-  [https://doi.org/10.1038/s41586-023-06419-4](https://doi.org/10.1038/s41586-023-06419-4)
-
-- **Rudin, N., Hoeller, D., Reist, P., & Hutter, M.** (2022).
-  *Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning*.
-  [arXiv:2109.11978](https://arxiv.org/abs/2109.11978)
-
-- **Ferede, R., De Wagter, C., Izzo, D., & de Croon, G. C. H. E.** (2024).
-  *End-to-end Reinforcement Learning for Time-Optimal Quadcopter Flight*.
-  [https://doi.org/10.1109/ICRA57147.2024.10611665](https://doi.org/10.1109/ICRA57147.2024.10611665)
 
 ## License
 
@@ -187,3 +163,21 @@ This project is licensed under the BSD 3-Clause License — see the [LICENSE](LI
 Project Link: [https://github.com/airobotics-ucberkeley/isaac_drone_racer_private](https://github.com/airobotics-ucberkeley/isaac_drone_racer_private)
 
 If you encounter any difficulties, feel free to reach out through the Issues section.
+
+<!--
+Acknowledgement (hidden in rendered README; preserved for editors and attribution)
+
+Based on https://github.com/kousheekc/isaac_drone_racer
+
+Kaufmann, E., Bauersfeld, L., Loquercio, A., Müller, M., Koltun, V., & Scaramuzza, D. (2023).
+Champion-level drone racing using deep reinforcement learning.
+https://doi.org/10.1038/s41586-023-06419-4
+
+Rudin, N., Hoeller, D., Reist, P., & Hutter, M. (2022).
+Learning to Walk in Minutes Using Massively Parallel Deep Reinforcement Learning.
+https://arxiv.org/abs/2109.11978
+
+Ferede, R., De Wagter, C., Izzo, D., & de Croon, G. C. H. E. (2024).
+End-to-end Reinforcement Learning for Time-Optimal Quadcopter Flight.
+https://doi.org/10.1109/ICRA57147.2024.10611665
+-->

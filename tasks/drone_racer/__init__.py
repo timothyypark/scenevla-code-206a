@@ -30,7 +30,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_env_cfg:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.base_track:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -40,7 +40,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_env_cfg:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.base_track:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -50,7 +50,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v1_absolute_coords:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -60,7 +60,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v1_absolute_coords:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -70,7 +70,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_2:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v2_origin_centered_5gate:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -80,7 +80,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_2:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v2_origin_centered_5gate:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -90,7 +90,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_cam:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v3_camera_5gate:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -100,7 +100,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_cam:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v3_camera_5gate:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -110,7 +110,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_loop:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v4_loop_8gate:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -120,7 +120,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_loop:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v4_loop_8gate:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -130,7 +130,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_full:DroneRacerEnvCfg",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v5_full_11gate:DroneRacerEnvCfg",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
@@ -140,7 +140,7 @@ gym.register(
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
-        "env_cfg_entry_point": f"{__name__}.drone_racer_a2rl_cfg_full:DroneRacerEnvCfg_PLAY",
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v5_full_11gate:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )

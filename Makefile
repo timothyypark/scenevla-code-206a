@@ -72,7 +72,7 @@ help:
 	@echo "  make train              Train PPO (TASK=$(TASK), NUM_ENVS=$(NUM_ENVS))"
 	@echo "  make train-dreamer      Train DreamerV3 (TASK=$(TASK))"
 	@echo "  make play               Evaluate policy (PLAY_TASK=$(PLAY_TASK))"
-	@echo "  make export             Export DreamerV3 policy to TorchScript"
+	@echo "  make export             (placeholder — no exporter script in-repo)"
 	@echo ""
 	@echo "Simulation:"
 	@echo "  make sim                Launch Isaac Sim with ROS bridge"
@@ -172,7 +172,7 @@ check:
 .PHONY: train
 train:
 	$(VENV_ACTIVATE) && \
-	python scripts/rl/train.py \
+	python model/skrl/train.py \
 		--task $(TASK) \
 		--headless \
 		--num_envs $(NUM_ENVS) \
@@ -183,7 +183,7 @@ train:
 .PHONY: train-dreamer
 train-dreamer:
 	$(VENV_ACTIVATE) && \
-	python scripts/rl/train_dreamer.py \
+	python model/skrl/train_dreamer.py \
 		--task $(TASK) \
 		--headless \
 		--num_envs $(NUM_ENVS) \
@@ -193,21 +193,18 @@ train-dreamer:
 .PHONY: play
 play:
 	$(VENV_ACTIVATE) && \
-	python scripts/rl/play.py \
+	python model/skrl/play.py \
 		--task $(PLAY_TASK) \
 		--num_envs $(PLAY_ENVS) \
 		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
 		$(ARGS)
 
-## Export DreamerV3 policy to TorchScript + ONNX
+## Export DreamerV3 policy (no exporter script in-repo; placeholder)
 .PHONY: export
 export:
-	@if [ -z "$(CHECKPOINT)" ]; then echo "ERROR: Set CHECKPOINT=/path/to/checkpoint"; exit 1; fi
-	$(VENV_ACTIVATE) && \
-	python scripts/export/export_dreamer_policy.py \
-		--checkpoint $(CHECKPOINT) \
-		--validate \
-		$(ARGS)
+	@echo "No DreamerV3 export script ships in this repository yet."
+	@echo "Add your own JAX→Torch/ONNX exporter or use your flight stack’s tooling."
+	@exit 1
 
 ############################################################################################################
 # Simulation — Isaac Sim with ROS bridge
@@ -284,7 +281,7 @@ test:
 ## Run smoke test (zero-action env check)
 .PHONY: test-smoke
 test-smoke:
-	$(VENV_ACTIVATE) && python scripts/test.py --headless $(ARGS)
+	$(VENV_ACTIVATE) && python tests/smoke_test.py --headless $(ARGS)
 
 ## Run pre-commit linters
 .PHONY: lint

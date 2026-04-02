@@ -6,18 +6,18 @@ This directory contains various environment configurations for the drone racing 
 
 | Task ID | Config File | Gates | Track Style | Camera in PLAY |
 |---------|-------------|-------|-------------|----------------|
-| `Isaac-Drone-Racer-v0` | `drone_racer_env_cfg.py` | 7 | Default test track | ❌ |
-| `Isaac-Drone-Racer-A2RL-v1` | `drone_racer_a2rl_cfg.py` | 10 | A2RL absolute coords | ❌ |
-| `Isaac-Drone-Racer-A2RL-v2` | `drone_racer_a2rl_cfg_2.py` | 5 | Origin-centered | ❌ |
-| `Isaac-Drone-Racer-A2RL-cam-v3` | `drone_racer_a2rl_cfg_cam.py` | 5 | Origin-centered | ❌ |
-| `Isaac-Drone-Racer-A2RL-loop-v4` | `drone_racer_a2rl_cfg_loop.py` | 8 | Loop track | ❌ |
-| `Isaac-Drone-Racer-A2RL-full-v5` | `drone_racer_a2rl_cfg_full.py` | 11 | Full A2RL track | ✅ |
+| `Isaac-Drone-Racer-v0` | `env_cfgs/base_track.py` | 7 | Default test track | ❌ |
+| `Isaac-Drone-Racer-A2RL-v1` | `env_cfgs/a2rl_v1_absolute_coords.py` | 10 | A2RL absolute coords | ❌ |
+| `Isaac-Drone-Racer-A2RL-v2` | `env_cfgs/a2rl_v2_origin_centered_5gate.py` | 5 | Origin-centered | ❌ |
+| `Isaac-Drone-Racer-A2RL-cam-v3` | `env_cfgs/a2rl_v3_camera_5gate.py` | 5 | Origin-centered | ❌ |
+| `Isaac-Drone-Racer-A2RL-loop-v4` | `env_cfgs/a2rl_v4_loop_8gate.py` | 8 | Loop track | ❌ |
+| `Isaac-Drone-Racer-A2RL-full-v5` | `env_cfgs/a2rl_v5_full_11gate.py` | 11 | Full A2RL track | ✅ |
 
 ---
 
 ## Configuration Files
 
-### 1. `drone_racer_env_cfg.py` — Default Test Track
+### 1. `env_cfgs/base_track.py` — Default Test Track
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-v0`
@@ -36,7 +36,7 @@ Basic 7-gate test track for initial development and testing. Gates use absolute 
 
 ---
 
-### 2. `drone_racer_a2rl_cfg.py` — A2RL Track (Absolute Coordinates)
+### 2. `env_cfgs/a2rl_v1_absolute_coords.py` — A2RL Track (Absolute Coordinates)
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-A2RL-v1`
@@ -56,7 +56,7 @@ Basic 7-gate test track for initial development and testing. Gates use absolute 
 
 ---
 
-### 3. `drone_racer_a2rl_cfg_2.py` — Origin-Centered 5-Gate Track
+### 3. `env_cfgs/a2rl_v2_origin_centered_5gate.py` — Origin-Centered 5-Gate Track
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-A2RL-v2`
@@ -77,7 +77,7 @@ Simplified 5-gate track with positions centered around the origin. Good for init
 
 ---
 
-### 4. `drone_racer_a2rl_cfg_cam.py` — Camera-Ready 5-Gate Track
+### 4. `env_cfgs/a2rl_v3_camera_5gate.py` — Camera-Ready 5-Gate Track
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-A2RL-cam-v3`
@@ -87,11 +87,11 @@ Simplified 5-gate track with positions centered around the origin. Good for init
 Same 5-gate origin-centered track as v2. Originally intended for camera-based experiments (note: camera is still disabled in PLAY config by default).
 
 **Track Layout:**
-- Identical to `drone_racer_a2rl_cfg_2.py`
+- Identical to `env_cfgs/a2rl_v2_origin_centered_5gate.py`
 
 ---
 
-### 5. `drone_racer_a2rl_cfg_loop.py` — 8-Gate Loop Track
+### 5. `env_cfgs/a2rl_v4_loop_8gate.py` — 8-Gate Loop Track
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-A2RL-loop-v4`
@@ -111,7 +111,7 @@ Same 5-gate origin-centered track as v2. Originally intended for camera-based ex
 
 ---
 
-### 6. `drone_racer_a2rl_cfg_full.py` — Full A2RL Track (with Camera) ⭐
+### 6. `env_cfgs/a2rl_v5_full_11gate.py` — Full A2RL Track (with Camera) ⭐
 
 **Gym IDs:**
 - Training: `Isaac-Drone-Racer-A2RL-full-v5`
@@ -140,16 +140,16 @@ Complete 11-gate A2RL track with all features enabled. This is the **only config
 cd isaac_drone_racer
 
 # Train on default track
-python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python scripts/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 
 # Train on 5-gate origin-centered track
-python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-v2 --headless --num_envs 4096
+python scripts/skrl/train.py --task Isaac-Drone-Racer-A2RL-v2 --headless --num_envs 4096
 
 # Train on full track
-python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
+python scripts/skrl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
 
 # Train with custom settings
-python scripts/rl/train.py \
+python scripts/skrl/train.py \
     --task Isaac-Drone-Racer-A2RL-v2 \
     --headless \
     --num_envs 2048 \
@@ -163,28 +163,28 @@ python scripts/rl/train.py \
 cd isaac_drone_racer
 
 # Play with default track (uses latest checkpoint automatically)
-python scripts/rl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python scripts/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 
 # Play with full track (camera enabled)
-python scripts/rl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python scripts/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 
 # Play with specific checkpoint
-python scripts/rl/play.py \
+python scripts/skrl/play.py \
     --task Isaac-Drone-Racer-A2RL-Play-v2 \
     --checkpoint logs/skrl/drone_racer/2025-xx-xx_xx-xx-xx_ppo_torch/checkpoints/agent_50000.pt \
     --num_envs 1
 
 # Play with ROS bridge (for camera streaming)
-python scripts/rl/play_ros.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python scripts/ros2/play_policy_telemetry.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 
 # Record video during play
-python scripts/rl/play.py --task Isaac-Drone-Racer-Play-v0 --video --video_length 500
+python scripts/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --video --video_length 500
 ```
 
 ### Real-time Playback
 
 ```bash
-python scripts/rl/play.py --task Isaac-Drone-Racer-Play-v0 --real-time
+python scripts/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --real-time
 ```
 
 ---
@@ -239,12 +239,12 @@ All configurations share these common parameters:
 drone_racer/
 ├── __init__.py                    # Gym environment registration
 ├── README.md                      # This file
-├── drone_racer_env_cfg.py         # v0: Default test track
-├── drone_racer_a2rl_cfg.py        # v1: A2RL absolute coords
-├── drone_racer_a2rl_cfg_2.py      # v2: Origin-centered 5-gate
-├── drone_racer_a2rl_cfg_cam.py    # v3: Camera-ready 5-gate
-├── drone_racer_a2rl_cfg_loop.py   # v4: 8-gate loop track
-├── drone_racer_a2rl_cfg_full.py   # v5: Full 11-gate track
+├── env_cfgs/base_track.py         # v0: Default test track
+├── env_cfgs/a2rl_v1_absolute_coords.py        # v1: A2RL absolute coords
+├── env_cfgs/a2rl_v2_origin_centered_5gate.py      # v2: Origin-centered 5-gate
+├── env_cfgs/a2rl_v3_camera_5gate.py    # v3: Camera-ready 5-gate
+├── env_cfgs/a2rl_v4_loop_8gate.py   # v4: 8-gate loop track
+├── env_cfgs/a2rl_v5_full_11gate.py   # v5: Full 11-gate track
 ├── mdp/                           # MDP components (rewards, observations, etc.)
 ├── track_generator.py             # Track/gate generation utilities
 └── agents/

@@ -1,6 +1,6 @@
 # Large drone mesh assets (LFS or external)
-assets/5_in_drone/
-assets/hangar_concrete_floor_4k.blend
+assets/seven_in_drone_asset/
+assets/floors/hangar_concrete_floor_4k.blend
 # Allow gate assets and floor textures
 env_isaaclab/
 external/

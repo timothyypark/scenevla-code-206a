@@ -6,11 +6,11 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""Base drone racer environment configuration.
+"""A2RL drone racer environment with a 10-gate track at absolute positions.
 
-Defines the scene, MDP components (observations, actions, rewards, terminations,
-events, commands), and top-level environment configs for training and evaluation
-of a drone racing agent on a 7-gate track with absolute gate positions.
+Defines a 10-gate A2RL-style race track using absolute world coordinates.
+Gate yaw values are offset by -pi/2 via :func:`gate_transform`. The drone
+spawns at position (10, 34, 0).
 """
 
 import isaaclab.sim as sim_utils
@@ -30,15 +30,20 @@ from isaaclab.utils import configclass
 from . import mdp
 from .track_generator import generate_track
 
-from assets.five_in_drone import FIVE_IN_DRONE  # isort:skip
+from assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+
+
+def gate_transform(yaw):
+    """Apply a -pi/2 rotation offset to a gate yaw angle."""
+    return yaw - (1 / 2) * torch.pi
 
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
-    """Scene configuration for the base drone racer environment.
+    """Scene configuration for the A2RL 10-gate track.
 
-    Includes a ground plane, a 7-gate race track with absolute world coordinates,
-    the five-inch drone, contact/IMU/camera sensors, and dome lighting.
+    Uses absolute world coordinates for gate placement with gates arranged
+    in a figure-eight-like pattern.
     """
 
     ground = AssetBaseCfg(
@@ -48,21 +53,28 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
 
     track: RigidObjectCollectionCfg = generate_track(
         track_config={
-            "1": {"pos": (0.0, 0.0, 1.0), "yaw": 0.0},
-            "2": {"pos": (10.0, 5.0, 0.0), "yaw": 0.0},
-            "3": {"pos": (10.0, -5.0, 0.0), "yaw": (5 / 4) * torch.pi},
-            "4": {"pos": (-5.0, -5.0, 2.5), "yaw": torch.pi},
-            "5": {"pos": (-5.0, -5.0, 0.0), "yaw": 0.0},
-            "6": {"pos": (5.0, 0.0, 0.0), "yaw": (1 / 2) * torch.pi},
-            "7": {"pos": (0.0, 5.0, 0.0), "yaw": torch.pi},
+            "1": {"pos": (14.0, 34.0, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
+            "2": {"pos": (20.0, 30.0, 0.0), "yaw": gate_transform((1 / 4) * torch.pi)},
+            "3": {"pos": (21.0, 22.0, 0.0), "yaw": gate_transform((1 / 6) * torch.pi)},
+            "4": {"pos": (21.0, 14.0, 0.5), "yaw": gate_transform(-(1 / 6) * torch.pi)},
+            "5": {"pos": (19.0, 6.0, 0.0), "yaw": gate_transform((4 / 9) * torch.pi)},
+            "6": {"pos": (14.0, 14.0, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
+            "7": {"pos": (9.0, 6.0, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
+            "8": {"pos": (8.0, 14.0, 0.0), "yaw": gate_transform((1 / 10) * torch.pi)},
+            "9": {"pos": (6.0, 22.0, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
+            "10": {"pos": (8.0, 30.0, 0.0), "yaw": gate_transform(-(1 / 4) * torch.pi)},
         }
     )
 
-    robot: ArticulationCfg = FIVE_IN_DRONE.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    robot: ArticulationCfg = SEVEN_IN_DRONE.replace(
+        prim_path="{ENV_REGEX_NS}/Robot",
+        init_state=SEVEN_IN_DRONE.init_state.replace(
+            pos=(10.0, 34.0, 0.0)
+        )
+    )
 
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
-    # TODO: Camera resolution is hardcoded at 1000x1000; make configurable for perf tuning
     tiled_camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/camera",
         offset=TiledCameraCfg.OffsetCfg(pos=(0.14, 0.0, 0.05), rot=(1.0, 0.0, 0.0, 0.0), convention="world"),
@@ -157,7 +169,6 @@ class EventCfg:
         },
     )
 
-    # TODO: Force/torque perturbation ranges are hardcoded; expose as constructor params
     push_robot = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
@@ -207,7 +218,7 @@ class TerminationsCfg:
 
 @configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    """Training configuration for the base drone racer environment.
+    """Training configuration for the A2RL 10-gate track.
 
     Disables IMU, tiled camera, and critic observations. Enables randomised
     start positions and domain-randomisation push events.
@@ -238,10 +249,9 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
 
 @configclass
 class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
-    """Evaluation configuration for the base drone racer environment.
+    """Evaluation configuration for the A2RL 10-gate track.
 
-    Same MDP structure as :class:`DroneRacerEnvCfg` but disables
-    domain-randomisation push events for deterministic rollouts.
+    Disables domain-randomisation push events for deterministic rollouts.
     """
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)

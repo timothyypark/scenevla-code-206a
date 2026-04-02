@@ -6,11 +6,15 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""A2RL drone racer environment with an 8-gate loop track.
+"""A2RL drone racer environment with camera-observation support (5-gate track).
 
-Defines an 8-gate origin-centered A2RL track that forms a closed loop (skipping
-the turnaround gates present in the full layout). Gate yaw values are offset by
-+pi/2 via :func:`gate_transform`.
+Defines a 5-gate origin-centered A2RL track intended to support camera-based
+policy observations. Gate yaw values are offset by +pi/2 via
+:func:`gate_transform`.
+
+.. note::
+    Camera and IMU sensors are currently disabled in ``__post_init__``.
+    Enable them when camera-based policy training is ready.
 """
 
 import isaaclab.sim as sim_utils
@@ -30,7 +34,7 @@ from isaaclab.utils import configclass
 from . import mdp
 from .track_generator import generate_track
 
-from assets.five_in_drone import FIVE_IN_DRONE  # isort:skip
+from assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 
 def gate_transform(yaw):
@@ -44,11 +48,10 @@ init_y = 34
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
-    """Scene configuration for the A2RL 8-gate loop track.
+    """Scene configuration for the A2RL 5-gate camera track.
 
     Gate positions from the original A2RL layout are offset by
     ``(-init_x, -init_y)`` so the drone starts near the world origin.
-    The turnaround segment is omitted, forming a continuous loop.
     """
 
     ground = AssetBaseCfg(
@@ -63,15 +66,12 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
             "3": {"pos": (21.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform((1 / 6) * torch.pi)},
             "4": {"pos": (21.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 6) * torch.pi)},
             "5": {"pos": (19.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform((4 / 9) * torch.pi)},
-            "6": {"pos": (8.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform((1 / 10) * torch.pi)},
-            "7": {"pos": (6.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
-            "8": {"pos": (8.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 4) * torch.pi)},
         }
     )
 
-    robot: ArticulationCfg = FIVE_IN_DRONE.replace(
+    robot: ArticulationCfg = SEVEN_IN_DRONE.replace(
         prim_path="{ENV_REGEX_NS}/Robot",
-        init_state=FIVE_IN_DRONE.init_state.replace(
+        init_state=SEVEN_IN_DRONE.init_state.replace(
             pos=(0.0, 0.0, 0.0)
         )
     )
@@ -221,10 +221,13 @@ class TerminationsCfg:
 
 @configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    """Training configuration for the A2RL 8-gate loop track.
+    """Training configuration for the A2RL 5-gate camera track.
 
     Disables IMU, tiled camera, and critic observations. Enables randomised
     start positions and domain-randomisation push events.
+
+    .. todo:: Enable camera/IMU sensors and critic observations for
+        camera-based policy training (this file's intended purpose).
     """
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
@@ -236,6 +239,7 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
     terminations: TerminationsCfg = TerminationsCfg()
 
     def __post_init__(self) -> None:
+        # TODO: Camera and IMU are disabled despite "cam" variant; enable when camera policy is ready
         self.scene.imu = None
         self.scene.tiled_camera = None
         self.observations.critic = None
@@ -252,7 +256,7 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
 
 @configclass
 class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
-    """Evaluation configuration for the A2RL 8-gate loop track.
+    """Evaluation configuration for the A2RL 5-gate camera track.
 
     Disables domain-randomisation push events for deterministic rollouts.
     """

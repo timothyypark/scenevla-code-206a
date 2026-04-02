@@ -22,13 +22,13 @@ Based on SkyDreamer (arXiv:2510.14783) hyperparameters:
 Usage::
 
     # Basic training
-    python scripts/rl/train_dreamer.py --task DroneRacer-v0 --headless
+    python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless
 
     # With custom env count
-    python scripts/rl/train_dreamer.py --task DroneRacer-v0 --num_envs 64 --headless
+    python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --num_envs 64 --headless
 
     # Resume from checkpoint
-    python scripts/rl/train_dreamer.py --task DroneRacer-v0 --headless \\
+    python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless \\
         --checkpoint logs/dreamerv3/drone_racer/latest/checkpoint.ckpt
 """
 
@@ -48,7 +48,9 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description="Train DreamerV3 for drone racing.")
-parser.add_argument("--task", type=str, required=True, help="IsaacLab task name (e.g., DroneRacer-v0).")
+# Use default=None (not required=True) so AppLauncher.add_app_launcher_args()'s internal
+# parse_known_args() does not fail before help flags are re-attached.
+parser.add_argument("--task", type=str, default=None, help="Gym task ID (e.g., Isaac-Drone-Racer-v0).")
 parser.add_argument("--num_envs", type=int, default=None, help="Number of parallel environments.")
 parser.add_argument("--seed", type=int, default=1, help="Random seed.")
 parser.add_argument("--checkpoint", type=str, default=None, help="Path to DreamerV3 checkpoint to resume from.")
@@ -63,6 +65,8 @@ parser.add_argument(
 
 AppLauncher.add_app_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
+if args_cli.task is None:
+    parser.error("the following arguments are required: --task")
 
 # Strip Hydra args so they do not confuse downstream parsers.
 sys.argv = [sys.argv[0]] + hydra_args

@@ -6,11 +6,12 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""5-inch freestyle drone articulation configuration.
+"""7-inch racing quad articulation configuration.
 
 Defines the USD spawn parameters, initial joint state, and actuator settings
-for a custom 5-inch freestyle quadcopter used in Isaac Sim.  The USD asset is
-resolved relative to this file's directory.
+for the sim airframe used with this repo.  Naming matches ``main_flightstack``
+(7-inch racing quad, ~330 mm motor–motor).  The USD asset is resolved relative
+to this file's directory.
 """
 
 from __future__ import annotations
@@ -21,10 +22,12 @@ import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets import ArticulationCfg
 
-FIVE_IN_DRONE = ArticulationCfg(
+SEVEN_IN_DRONE = ArticulationCfg(
     prim_path="{ENV_REGEX_NS}/Robot",
     spawn=sim_utils.UsdFileCfg(
-        usd_path=os.path.abspath(os.path.join(os.path.dirname(__file__), "5_in_drone/5_in_drone.usd")),
+        usd_path=os.path.abspath(
+            os.path.join(os.path.dirname(__file__), "seven_in_drone_asset", "7_in_drone.usd")
+        ),
         activate_contact_sensors=True,
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,
@@ -60,4 +63,4 @@ FIVE_IN_DRONE = ArticulationCfg(
         ),
     },
 )
-"""Configuration for the 5-inch freestyle quadcopter."""
+"""Configuration for the 7-inch racing quadcopter (sim mesh / URDF-derived USD)."""

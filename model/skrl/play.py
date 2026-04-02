@@ -14,13 +14,13 @@ logging, and multiple ML frameworks / RL algorithms.
 
 Usage::
 
-    python scripts/rl/play.py --task <TASK> --checkpoint <PATH> [OPTIONS]
+    python model/skrl/play.py --task <TASK> --checkpoint <PATH> [OPTIONS]
 
     # Record a video of 200 steps
-    python scripts/rl/play.py --task Isaac-Drone-Racer-v0 --checkpoint best.pt --video
+    python model/skrl/play.py --task Isaac-Drone-Racer-v0 --checkpoint best.pt --video
 
     # Log metrics for 5 episodes
-    python scripts/rl/play.py --task Isaac-Drone-Racer-v0 --num_envs 1 --log 5
+    python model/skrl/play.py --task Isaac-Drone-Racer-v0 --num_envs 1 --log 5
 """
 
 import argparse

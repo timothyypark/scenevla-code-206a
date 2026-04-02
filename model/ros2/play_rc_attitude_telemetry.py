@@ -143,7 +143,7 @@ def rc_to_actions(rc_vec, A=A_DEFAULT, rc_gains=RC_GAINS,
 # RC channel mapping constants
 RC_MID = 1500
 RC_RANGE = 500  # ±500 from mid = 1000-2000
-MAX_THRUST_N = 50.0  # Max thrust in Newtons
+MAX_THRUST_N = 48.0  # Align with main_flightstack drone_physics.max_total_thrust
 
 
 def rc_channels_to_motor_actions(channels: list) -> np.ndarray:

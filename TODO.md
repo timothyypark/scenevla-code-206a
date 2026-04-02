@@ -23,14 +23,14 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 
 ## Documentation & DX
 
-- [x] **`scripts/rl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
-- [x] **`scripts/rl/play.py` docstring**: Same ID cleanup as train.
+- [x] **`scripts/skrl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
+- [x] **`scripts/skrl/play.py` docstring**: Same ID cleanup as train.
 - [ ] **pre-commit workflow**: Runs on branch `master`; confirm default branch name (`main` vs `master`) so CI actually runs.
 
 ## Config / maintainability
 
-- [ ] **Dedupe A2RL configs**: `drone_racer_a2rl_cfg*.py` share large duplicated blocks; extract a shared base `SceneCfg` / `MDP` mixin to reduce drift.
-- [ ] **Camera resolution**: `drone_racer_env_cfg.py` — make tiled camera width/height configurable (noted TODO: 1000×1000 hardcoded).
+- [ ] **Dedupe A2RL configs**: `env_cfgs/a2rl_*.py` share large duplicated blocks; extract a shared base `SceneCfg` / `MDP` mixin to reduce drift.
+- [ ] **Camera resolution**: `env_cfgs/base_track.py` — make tiled camera width/height configurable (noted TODO: 1000×1000 hardcoded).
 - [ ] **Track generator**: Replace hardcoded gate USD path with config / `retrieve_file_path` or Isaac asset resolver (noted TODO in `track_generator.py`).
 - [ ] **Centralize constants**: `SKRL_VERSION` in train/play (and any duplicates) → small `isaac_drone_racer.constants` or shared module.
 - [ ] **Timezone**: Train script hardcodes `US/Pacific` for log dirs (TODO in `train.py`).
@@ -48,8 +48,8 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 
 ## Nice-to-have
 
-- [ ] **Hydra**: Expose `num_envs` default for `scripts/test.py` via env or config (TODO in `test.py`).
-- [ ] **Reset interval**: `scripts/test.py` hardcodes reset every 300 steps (TODO).
+- [ ] **Hydra**: Expose `num_envs` default for `scripts/tools/smoke_test.py` via env or config (TODO in `smoke_test.py`).
+- [ ] **Reset interval**: `scripts/tools/smoke_test.py` hardcodes reset every 300 steps (TODO).
 - [ ] **`extension.toml`**: Fill `apt_deps` / `ros_ws` if packaging as a full Omniverse extension with system deps.
 
 ---

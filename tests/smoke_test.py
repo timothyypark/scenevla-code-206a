@@ -14,7 +14,10 @@ observation pipelines, and reward signals without a trained policy.
 
 Usage::
 
-    python scripts/test.py --num_envs 16 [--headless]
+    python tests/smoke_test.py --num_envs 16 [--headless]
+
+Run from the repository root with ``PYTHONPATH`` including the repo (or after
+``pip install -e .``) and the Isaac Lab environment activated.
 """
 
 import argparse
@@ -35,7 +38,7 @@ simulation_app = app_launcher.app
 import torch
 from isaaclab.envs import ManagerBasedRLEnv
 
-from tasks.drone_racer.drone_racer_env_cfg import DroneRacerEnvCfg
+from tasks.drone_racer.env_cfgs.base_track import DroneRacerEnvCfg
 
 
 def main():

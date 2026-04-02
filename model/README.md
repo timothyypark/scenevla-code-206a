@@ -2,6 +2,13 @@
 
 This directory contains scripts for training, evaluating, and deploying RL policies for autonomous drone racing in Isaac Lab.
 
+## Checkpoints & loading models
+
+- **Explicit file:** `--checkpoint /abs/or/relative/path/to/agent_50000.pt` on any `play.py` / ROS play script (and for resume on `train.py`). Prefer this when multiple tasks write under the same `logs/skrl/drone_racer/` folder.
+- **Latest in logs:** If you omit `--checkpoint`, play resolves the newest checkpoint under `logs/skrl/<experiment>/` for the current algorithm/framework — easy to pick up the wrong task; specify `--checkpoint` when in doubt.
+- **Published pretrained:** `--use_pretrained_checkpoint` uses Isaac Lab’s published checkpoint for that task (skrl / RSL-RL), when available.
+- **Your files:** Optional stable layout: drop weights in `model/checkpoints/` and point `--checkpoint` there (see `model/checkpoints/README.md`).
+
 ## Table of Contents
 
 1. [Quick Start](#quick-start)
@@ -19,19 +26,19 @@ This directory contains scripts for training, evaluating, and deploying RL polic
 ## Quick Start
 
 ```bash
-cd isaac_drone_racer
+cd isaac_drone_racer_private
 
 # Train on default track (7 gates)
-python scripts/rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 
 # Train on full A2RL track (11 gates, camera enabled in play mode)
-python scripts/rl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
+python model/skrl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
 
 # Play with trained policy
-python scripts/rl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python model/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 
 # Play with ROS bridge for external control
-python scripts/rl/play_ros.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python model/ros2/play_policy_telemetry.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 ```
 
 ---
@@ -66,7 +73,7 @@ The policy outputs **4 motor commands** in range [-1, 1]:
 | 2 | Front-Left (FL) |
 | 3 | Rear-Right (RR) |
 
-Actions are mapped to motor angular velocities: `ω = (action + 1) / 2 * ω_max` where `ω_max ≈ 5145 rad/s`.
+Actions are mapped to motor angular velocities: `ω = (action + 1) / 2 * ω_max` where `ω_max = 5000 rad/s` (7-inch quad, aligned with `main_flightstack` `drone_physics`).
 
 ### Reward Function
 
@@ -95,7 +102,7 @@ Actions are mapped to motor angular velocities: `ω = (action + 1) / 2 * ω_max`
 Trains a PPO agent using the skrl library.
 
 ```bash
-python scripts/rl/train.py \
+python model/skrl/train.py \
     --task Isaac-Drone-Racer-A2RL-full-v5 \
     --headless \
     --num_envs 4096 \
@@ -117,7 +124,7 @@ python scripts/rl/train.py \
 Run trained policy in simulation without ROS integration.
 
 ```bash
-python scripts/rl/play.py \
+python model/skrl/play.py \
     --task Isaac-Drone-Racer-Play-v0 \
     --num_envs 1 \
     --checkpoint logs/skrl/drone_racer/<run>/checkpoints/agent_50000.pt
@@ -128,7 +135,7 @@ python scripts/rl/play.py \
 Runs policy + publishes camera data to ROS. **Best for visualization.**
 
 ```bash
-python scripts/rl/play_ros.py \
+python model/ros2/play_policy_telemetry.py \
     --task Isaac-Drone-Racer-A2RL-full-Play-v5 \
     --num_envs 1
 ```
@@ -149,7 +156,7 @@ python scripts/rl/play_ros.py \
 
 ```bash
 # Terminal 1: Run simulator with internal gate planning
-python scripts/rl/play_flightstack.py \
+python ros_bridge/launch/play_flightstack.py \
     --task Isaac-Drone-Racer-Play-v0 \
     --num_envs 1
 
@@ -192,7 +199,7 @@ Available training tasks:
 ### Step 2: Train
 
 ```bash
-python scripts/rl/train.py \
+python model/skrl/train.py \
     --task Isaac-Drone-Racer-A2RL-full-v5 \
     --num_envs 4096 \
     --max_iterations 100000
@@ -218,10 +225,10 @@ logs/skrl/drone_racer/
 
 ```bash
 # WRONG: May load checkpoint from different task!
-python scripts/rl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python model/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 
 # CORRECT: Specify the exact checkpoint
-python scripts/rl/play.py \
+python model/skrl/play.py \
     --task Isaac-Drone-Racer-A2RL-full-Play-v5 \
     --checkpoint logs/skrl/drone_racer/2025-11-30_12-30-00_ppo_torch/checkpoints/agent_50000.pt \
     --num_envs 1
@@ -240,7 +247,7 @@ python scripts/rl/play.py \
 **Solution:** Always specify `--checkpoint` explicitly:
 
 ```bash
-python scripts/rl/play.py \
+python model/skrl/play.py \
     --task Isaac-Drone-Racer-A2RL-full-Play-v5 \
     --checkpoint logs/skrl/drone_racer/<YOUR_TRAINING_RUN>/checkpoints/agent_50000.pt \
     --num_envs 1
@@ -268,10 +275,10 @@ python scripts/rl/play.py \
 Copy an existing config and modify the track:
 
 ```python
-# tasks/drone_racer/drone_racer_custom_cfg.py
+# tasks/drone_racer/env_cfgs/my_custom_track.py
 
 import torch
-from .drone_racer_env_cfg import *  # Import base classes
+from .base_track import *  # Import base classes (adjust imports to match your file)
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
@@ -318,7 +325,7 @@ gym.register(
 ### Step 3: Train on Your Custom Track
 
 ```bash
-python scripts/rl/train.py --task Isaac-Drone-Racer-Custom-v1 --num_envs 4096
+python model/skrl/train.py --task Isaac-Drone-Racer-Custom-v1 --num_envs 4096
 ```
 
 ### Gate Configuration Format
@@ -384,8 +391,8 @@ This is the recommended way to test the `main_flightstack` PID controller with I
 **Step 1: Start the simulator**
 
 ```bash
-cd isaac_drone_racer
-python scripts/rl/play_flightstack.py \
+cd isaac_drone_racer_private
+python ros_bridge/launch/play_flightstack.py \
     --task Isaac-Drone-Racer-Play-v0 \
     --num_envs 1 \
     --real-time
@@ -410,7 +417,7 @@ If you want to use `autonomous_planning_node.py` from main_flightstack (with a C
 
 ```bash
 # Terminal 1: Simulator (disable internal planner)
-python scripts/rl/play_flightstack.py \
+python ros_bridge/launch/play_flightstack.py \
     --task Isaac-Drone-Racer-Play-v0 \
     --num_envs 1 \
     --external-planner
@@ -457,9 +464,9 @@ The key difference: **Betaflight provides an inner-loop attitude controller** th
    - Yaw rate gain (yaw_KP)
 
 3. **Physical Parameters (should match simulation)**
-   - Drone mass (~0.6 kg in simulation)
-   - Arm length (0.035 m)
-   - Motor characteristics
+   - Drone mass (~1.05 kg in simulation, 7-inch class)
+   - Allocation `arm_length` (0.165 m — flightstack convention: horizontal moment arm ≈ `arm_length/√2`)
+   - Motor characteristics (`thrust_coef`, `omega_max`, etc.)
 
 ### Simulation Physical Parameters
 
@@ -467,11 +474,11 @@ From `tasks/drone_racer/mdp/actions.py`:
 
 | Parameter | Value | Description |
 |-----------|-------|-------------|
-| `omega_max` | 5145 rad/s | Max motor speed |
-| `arm_length` | 0.035 m | Center-to-motor distance |
-| `thrust_coef` | 2.25e-7 | Thrust constant |
-| `drag_coef` | 1.5e-9 | Yaw torque constant |
-| `mass` | ~0.6 kg | Drone mass |
+| `omega_max` | 5000 rad/s | Max motor speed |
+| `arm_length` | 0.165 m | Allocation parameter (`/√2` ≈ horizontal COM–motor arm) |
+| `thrust_coef` | 4.8e-7 | Thrust constant |
+| `drag_coef` | 2.0e-9 | Yaw torque constant |
+| `mass` | ~1.05 kg | Body mass (URDF + Isaac rigid body; match `drone_physics`) |
 
 **Motor Command Flow:**
 ```
@@ -690,7 +697,7 @@ In addition to PPO (via skrl), the repo supports DreamerV3 world-model RL traini
 ### Setup
 
 ```bash
-# Import DreamerV3 dependencies
+# Import DreamerV3 dependencies (from repository root)
 cd isaac_drone_racer_private
 vcs import . < training.repos
 ```
@@ -698,34 +705,25 @@ vcs import . < training.repos
 ### Training
 
 ```bash
-python scripts/rl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
 ```
 
 DreamerV3 is more sample-efficient than PPO but trains slower per step. Use fewer parallel environments (64 vs 4096) since the world model benefits from sequential data. Configuration is in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`.
 
 ### Export Pipeline
 
-After training, export the DreamerV3 actor for deployment in `main_flightstack`:
-
-```bash
-python scripts/rl/export_dreamer_policy.py \
-    --checkpoint logs/dreamer/<run>/final.ckpt \
-    --output exported_policy.pt
-```
-
-This converts the JAX actor to a PyTorch module loadable by the `isaac_rl` ML policy plugin. The exported policy uses the same observation/action interface as PPO checkpoints.
+There is no `model/export/export_dreamer_policy.py` (or top-level export helper) in this tree yet. Plan exports (JAX actor → Torch/ONNX) in your deployment repo or add a script next to your training logs as needed.
 
 | Script | Purpose |
 |--------|---------|
 | `train_dreamer.py` | DreamerV3 training with world model |
-| `export_dreamer_policy.py` | JAX to PyTorch actor export |
 
 ---
 
 ## See Also
 
-- [`tasks/drone_racer/README.md`](../../tasks/drone_racer/README.md) — Environment configurations
-- [`tasks/drone_racer/agents/skrl_cfg.yaml`](../../tasks/drone_racer/agents/skrl_cfg.yaml) — Training hyperparameters
+- [`tasks/drone_racer/README.md`](../tasks/drone_racer/README.md) — Environment configurations
+- [`tasks/drone_racer/agents/skrl_cfg.yaml`](../tasks/drone_racer/agents/skrl_cfg.yaml) — Training hyperparameters
 - [skrl Documentation](https://skrl.readthedocs.io/)
 - [IsaacLab Documentation](https://isaac-sim.github.io/IsaacLab/)
 

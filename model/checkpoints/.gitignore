@@ -1,0 +1,5 @@
+# User-supplied weights — do not commit
+*.pt
+*.pth
+*.ckpt
+*.onnx
