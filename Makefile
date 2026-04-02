@@ -71,6 +71,7 @@ help:
 	@echo "Training:"
 	@echo "  make train              Train PPO (TASK=$(TASK), NUM_ENVS=$(NUM_ENVS))"
 	@echo "  make train-dreamer      Train DreamerV3 (TASK=$(TASK))"
+	@echo "  make play-dreamer       Play DreamerV3 (CHECKPOINT=..., PLAY_TASK=$(PLAY_TASK))"
 	@echo "  make play               Evaluate policy (PLAY_TASK=$(PLAY_TASK))"
 	@echo "  make export             (placeholder — no exporter script in-repo)"
 	@echo ""
@@ -183,10 +184,20 @@ train:
 .PHONY: train-dreamer
 train-dreamer:
 	$(VENV_ACTIVATE) && \
-	python model/skrl/train_dreamer.py \
+	python model/dreamer_v3/train.py \
 		--task $(TASK) \
 		--headless \
 		--num_envs $(NUM_ENVS) \
+		$(ARGS)
+
+## Play DreamerV3 checkpoint (needs CHECKPOINT=path)
+.PHONY: play-dreamer
+play-dreamer:
+	$(VENV_ACTIVATE) && \
+	python model/dreamer_v3/play.py \
+		--task $(PLAY_TASK) \
+		--num_envs $(PLAY_ENVS) \
+		--checkpoint $(CHECKPOINT) \
 		$(ARGS)
 
 ## Evaluate / play trained policy (GUI)

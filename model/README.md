@@ -707,10 +707,11 @@ vcs import . < training.repos
 ### Training
 
 ```bash
-python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+python model/dreamer_v3/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 1
+python model/dreamer_v3/play.py --task Isaac-Drone-Racer-Play-v0 --checkpoint /path/to/checkpoint.ckpt
 ```
 
-DreamerV3 is more sample-efficient than PPO but trains slower per step. Use fewer parallel environments (64 vs 4096) since the world model benefits from sequential data. Configuration is in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`.
+DreamerV3 is more sample-efficient than PPO but trains slower per step. Prefer `--num_envs 1` (or a small count) unless you add batching in the wrapper. Configuration is in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`. Play merges `params/dreamer_resolved.yaml` from the checkpoint run directory when present.
 
 ### Export Pipeline
 
@@ -718,7 +719,9 @@ There is no `model/export/export_dreamer_policy.py` (or top-level export helper)
 
 | Script | Purpose |
 |--------|---------|
-| `train_dreamer.py` | DreamerV3 training with world model |
+| `model/dreamer_v3/train.py` | DreamerV3 training with world model |
+| `model/dreamer_v3/play.py` | Load checkpoint and run `embodied.Driver` eval loop |
+| `model/dreamer_v3/wrapper.py` | Gymnasium → `embodied.Env` adapter |
 
 ---
 

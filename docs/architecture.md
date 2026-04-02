@@ -42,7 +42,8 @@ flowchart TB
 | `dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
 | `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); optional unused Crazyflie config in `cf2x.py`. |
 | `utils/` | `CSVLogger`, `plotter` (metrics CSV + matplotlib plots); used by play scripts, ROS bridge, and MDP hooks. |
-| `model/skrl/` | `train.py`, `play.py`, `train_dreamer.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
+| `model/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
+| `model/dreamer_v3/` | `train.py`, `play.py`, `wrapper.py`, `config_helpers.py` — DreamerV3 JAX + `embodied` driver. |
 | `model/rsl_rl/` | RSL-RL train/play. |
 | `ros_bridge/scripts/` | **`play_*.py`:** Isaac Lab + **skrl** policy play with ROS telemetry. **`verify_telemetry.py`:** ROS-only topic check (no skrl). |
 | `tests/smoke_test.py` | Zero-action env check (uses `env_cfgs.base_track`, not Gym ID). |

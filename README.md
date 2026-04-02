@@ -136,7 +136,7 @@ vcs import . < training.repos
 
 Then train:
 ```bash
-python model/skrl/train_dreamer.py --task Isaac-Drone-Racer-v0 --headless --num_envs 64
+python model/dreamer_v3/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 1
 ```
 
 Configuration: `tasks/drone_racer/agents/dreamerv3_cfg.yaml`
