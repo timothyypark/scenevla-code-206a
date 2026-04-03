@@ -8,9 +8,11 @@
 
 import torch
 
+from utils.torch_device import default_sim_device
+
 
 class BodyRateController:
-    def __init__(self, num_envs, J, K_omega, device="cpu"):
+    def __init__(self, num_envs, J, K_omega, device=None):
         """
         Initializes the body-rate controller.
 
@@ -18,8 +20,10 @@ class BodyRateController:
         - num_envs: Number of envs.
         - J: (3, 3) Tensor of inertia matrix (same for all drones).
         - K_omega: (3, 3) Tensor of proportional gain matrix (same for all drones).
-        - device: Device to store tensors ('cpu' or 'cuda').
+        - device: Device string, or None for ``default_sim_device()``.
         """
+        if device is None:
+            device = default_sim_device()
         self.device = device
         self.num_envs = num_envs
 

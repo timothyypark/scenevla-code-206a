@@ -11,23 +11,29 @@
 Defines the USD spawn parameters, initial joint state, and actuator settings
 for the Bitcraze Crazyflie 2.x nano-quadcopter used in Isaac Sim.
 
-.. deprecated::
-    This module is unused — the flight stack uses the 7-inch racing quad asset
-    (see ``assets/seven_in_drone_asset/``).  Retained for
-    reference only; do not add new imports.
+Not used by default A2RL envs (those need ``drones/seven_in`` / ``body`` + camera prims).
+USD is **local vendored cf2x_isaac** when ``assets/cf2x_isaac/`` is present,
+else **Isaac Nucleus** Crazyflie.
 """
 
 from __future__ import annotations
+
+import os
 
 import isaaclab.sim as sim_utils
 from isaaclab.actuators import ImplicitActuatorCfg
 from isaaclab.assets import ArticulationCfg
 from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 
+_VENDOR_CF2X = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "cf2x_isaac", "cf2x_isaac.usd")
+)
+_CF2X_USD = _VENDOR_CF2X if os.path.isfile(_VENDOR_CF2X) else f"{ISAAC_NUCLEUS_DIR}/Robots/Crazyflie/cf2x.usd"
+
 CRAZYFLIE_CFG = ArticulationCfg(
     prim_path="{ENV_REGEX_NS}/Robot",
     spawn=sim_utils.UsdFileCfg(
-        usd_path=f"{ISAAC_NUCLEUS_DIR}/Robots/Crazyflie/cf2x.usd",
+        usd_path=_CF2X_USD,
         activate_contact_sensors=True,
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,

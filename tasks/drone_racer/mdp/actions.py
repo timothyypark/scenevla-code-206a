@@ -21,6 +21,12 @@ from isaaclab.assets import Articulation
 from isaaclab.managers import ActionTerm, ActionTermCfg
 from isaaclab.utils import configclass
 
+from assets.seven_in_physics import (
+    SEVEN_IN_ARM_LENGTH,
+    SEVEN_IN_DRAG_COEF,
+    SEVEN_IN_INIT_ROTORS,
+    SEVEN_IN_THRUST_COEF,
+)
 from dynamics import Allocation, Motor
 from utils.logger import log
 
@@ -180,15 +186,14 @@ class ControlActionCfg(ActionTermCfg):
     asset_name: str = "robot"
     """Name of the robot asset in the scene."""
 
-    # Defaults match ``main_flightstack/src/config/_sim.yaml`` ``drone_physics``
-    # (7-inch racing quad, ~1.05 kg AUW). Override here for other airframes.
-    arm_length: float = 0.165
+    # Defaults match ``assets/seven_in_physics`` and ``_sim.yaml`` ``drone_physics``.
+    arm_length: float = SEVEN_IN_ARM_LENGTH
     """Parameter in :class:`dynamics.Allocation` such that ``arm_length/√2`` is
     the horizontal moment arm (m) from COM to each motor — same convention as
-    flightstack ``drone_physics.arm_length``."""
-    drag_coef: float = 2.0e-9
+    flightstack ``drone_physics.arm_length`` (aligned with ``seven_in`` URDF)."""
+    drag_coef: float = SEVEN_IN_DRAG_COEF
     """Reactive (yaw) torque coefficient per rotor in the allocation matrix."""
-    thrust_coef: float = 4.8e-7
+    thrust_coef: float = SEVEN_IN_THRUST_COEF
     """Rotor thrust constant ``T = thrust_coef * ω²`` (N·s²/rad²), aligned with
     flightstack ``drone_physics.thrust_coef``."""
     omega_max: float = 5000.0
@@ -196,9 +201,14 @@ class ControlActionCfg(ActionTermCfg):
     ``drone_physics.omega_max``."""
     taus: list[float] = (0.0001, 0.0001, 0.0001, 0.0001)
     """First-order motor time constants (one per rotor)."""
-    init: list[float] = (2316.26, 2316.26, 2316.26, 2316.26)
-    """Initial motor speeds (rad/s) near hover: ``√(m·g/(4·thrust_coef))`` for
-    ``m=1.05`` kg, ``g=9.81`` m/s²."""
+    init: list[float] = (
+        SEVEN_IN_INIT_ROTORS,
+        SEVEN_IN_INIT_ROTORS,
+        SEVEN_IN_INIT_ROTORS,
+        SEVEN_IN_INIT_ROTORS,
+    )
+    """Initial motor speeds (rad/s) near hover: ``√(m·g/(4·thrust_coef))`` (see
+    ``seven_in_physics.SEVEN_IN_SIM_MASS``)."""
     max_rate: list[float] = (50000.0, 50000.0, 50000.0, 50000.0)
     """Maximum motor spin-up rate in rad/s^2."""
     min_rate: list[float] = (-50000.0, -50000.0, -50000.0, -50000.0)

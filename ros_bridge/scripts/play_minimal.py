@@ -44,7 +44,7 @@ parser.add_argument(
 parser.add_argument("--log", type=int, default=None, help="Log the observations and metrics.")
 
 # append AppLauncher cli args
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 # always enable cameras to record video
 if args_cli.video:
@@ -190,12 +190,12 @@ class IsaacRosBridge(Node):
 
 # ----------------------------------------------------------------------
 
-# check for minimum supported skrl version
-SKRL_VERSION = "1.4.2"
-if version.parse(skrl.__version__) < version.parse(SKRL_VERSION):
+from isaac_drone_racer_constants import SKRL_MIN_VERSION
+
+if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     skrl.logger.error(
         f"Unsupported skrl version: {skrl.__version__}. "
-        f"Install supported version using 'pip install skrl>={SKRL_VERSION}'"
+        f"Install supported version using 'pip install skrl>={SKRL_MIN_VERSION}'"
     )
     exit()
 

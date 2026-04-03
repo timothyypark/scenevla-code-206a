@@ -1,19 +1,22 @@
-# ROS 2 workspace sources (vcstool format — same as training.repos).
+# ROS 2 workspace sources (vcstool format).
 #
-# Create a colcon workspace and import:
-#   mkdir -p ../ros2_ws/src && cd ../ros2_ws/src
-#   vcs import . < /path/to/isaac_drone_racer_private/ros2.repos
-#   cd .. && source /opt/ros/humble/setup.bash && rosdep install --from-paths src -y
-#   colcon build --symlink-install
+# Unified workspace: main_flightstack (stack) + optional symlink to this repo's ros_bridge.
 #
-# Or: make ros2-import ROS2_WS=../ros2_ws
+# Quick path (from isaac_drone_racer_private):
+#   make ros2-import ROS2_WS=../ros2_ws
+#   make ros2-symlink-bridge ROS2_WS=../ros2_ws
+#   make ros2-import-stack-deps ROS2_WS=../ros2_ws   # docs via main_flightstack/repos/minimal.repos
+#   cd ../ros2_ws && source /opt/ros/humble/setup.bash && rosdep install --from-paths src --ignore-src -r -y
+#   make ros2-build ROS2_WS=../ros2_ws
 #
-# Build this repo's ros_bridge into the same workspace (symlink or copy):
-#   ln -s /path/to/isaac_drone_racer_private/ros_bridge ../ros2_ws/src/isaac_drone_racer_ros_bridge
-#   # or add ros_bridge to COLCON_IGNORE in isaac tree and only build in ws — see ros_bridge/README.md
+# Use your fork: copy to ros2.repos.local, edit url/version, then:
+#   make ros2-import ROS2_REPOS=$(pwd)/ros2.repos.local ROS2_WS=../ros2_ws
+#
+# After push: commit on your branch, set `version:` below to that branch name, then vcs import
+# pulls the same commit-ish state as your remote.
 
 repositories:
   main_flightstack:
     type: git
-    url: https://github.com/openalpharesearch/main_flightstack.git
+    url: https://github.com/airobotics-ucberkeley/main_flightstack.git
     version: main

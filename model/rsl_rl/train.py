@@ -10,6 +10,7 @@ import argparse
 import sys
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 # local imports
 import cli_args  # isort: skip
@@ -30,7 +31,7 @@ parser.add_argument(
 # append RSL-RL cli arguments
 cli_args.add_rsl_rl_args(parser)
 # append AppLauncher cli args
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 
 # always enable cameras to record video
@@ -51,17 +52,17 @@ import platform
 
 from packaging import version
 
-# for distributed training, check minimum supported rsl-rl version
-RSL_RL_VERSION = "2.3.1"
+from isaac_drone_racer_constants import RSL_RL_MIN_VERSION
+
 installed_version = metadata.version("rsl-rl-lib")
-if args_cli.distributed and version.parse(installed_version) < version.parse(RSL_RL_VERSION):
+if args_cli.distributed and version.parse(installed_version) < version.parse(RSL_RL_MIN_VERSION):
     if platform.system() == "Windows":
-        cmd = [r".\isaaclab.bat", "-p", "-m", "pip", "install", f"rsl-rl-lib=={RSL_RL_VERSION}"]
+        cmd = [r".\isaaclab.bat", "-p", "-m", "pip", "install", f"rsl-rl-lib=={RSL_RL_MIN_VERSION}"]
     else:
-        cmd = ["./isaaclab.sh", "-p", "-m", "pip", "install", f"rsl-rl-lib=={RSL_RL_VERSION}"]
+        cmd = ["./isaaclab.sh", "-p", "-m", "pip", "install", f"rsl-rl-lib=={RSL_RL_MIN_VERSION}"]
     print(
         f"Please install the correct version of RSL-RL.\nExisting version is: '{installed_version}'"
-        f" and required version is: '{RSL_RL_VERSION}'.\nTo install the correct version, run:"
+        f" and required version is: '{RSL_RL_MIN_VERSION}'.\nTo install the correct version, run:"
         f"\n\n\t{' '.join(cmd)}\n"
     )
     exit(1)

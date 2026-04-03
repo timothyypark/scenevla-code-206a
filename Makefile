@@ -8,7 +8,8 @@
 #   make setup          # one-time: create venv, install isaacsim + torch + isaaclab + project
 #   make train          # train PPO policy (headless, 4096 envs)
 #   make play           # evaluate trained policy (1 env, GUI)
-#   make sim            # launch Isaac Sim with ROS bridge for flightstack
+#   make sim-headless   # Isaac + ROS 2 bridge (sources ROS_SETUP, PYTHONPATH; optional flightstack install)
+#   make sim            # same with GUI (no --headless)
 #
 # Prerequisites:
 #   - Ubuntu 22.04, Python 3.10, NVIDIA GPU (CUDA 12+)
@@ -46,11 +47,14 @@ BRIDGE_ENVS  ?= 1
 
 # Flightstack workspace (sibling directory)
 FLIGHTSTACK_DIR ?= ../main_flightstack
-ROS_SETUP       := /opt/ros/humble/setup.bash
+ROS_SETUP       ?= /opt/ros/humble/setup.bash
+# After humble, source flightstack install when present (autonomy_msgs, isaac_sim_bridge, etc.)
+SOURCE_FLIGHTSTACK_WS ?= 1
 
 # Timestamped run dir: output/<datetime>/{logs,wandb,checkpoints,videos,evals,data}
 RUN_DIR         ?= output/$(shell date +%Y-%m-%d_%H-%M-%S)
 ROS2_WS         ?= $(abspath ../ros2_ws)
+ROS2_REPOS      ?= $(CURDIR)/ros2.repos
 HEADLESS        ?= 1
 DOCKER_COMPOSE  := docker compose -f docker/docker-compose.isaac.yaml
 
@@ -82,12 +86,15 @@ help:
 	@echo "  make export             (placeholder — no exporter script in-repo)"
 	@echo ""
 	@echo "Simulation:"
-	@echo "  make sim                Launch Isaac Sim with ROS bridge"
-	@echo "  make sim-headless       Launch headless (no GUI)"
+	@echo "  make sim                Isaac + ROS bridge (GUI; sources ROS_SETUP + PYTHONPATH)"
+	@echo "  make sim-headless       Same, headless (default stack for servers)"
+	@echo "  ROS_SETUP=$(ROS_SETUP)   FLIGHTSTACK_DIR=$(FLIGHTSTACK_DIR)"
 	@echo ""
-	@echo "Full stack (requires main_flightstack built):"
-	@echo "  make fly                Isaac Sim + ROS bridge + flightstack + rosbag"
-	@echo "  make fly-no-record      Isaac Sim + ROS bridge + flightstack (no bag)"
+	@echo "Full stack (build flightstack first: cd ../main_flightstack && make build-local):"
+	@echo "  make stack-sim          tmuxp: Isaac + isaac_sim_bridge + sim.launch (from flightstack)"
+	@echo "  make stack-sim-print    Same flow, print commands (--no-tmux)"
+	@echo "  make fly                Alias for stack-sim (tmuxp full loop)"
+	@echo "  make fly-no-record      Same as fly (rosbag: see record_sim_bag.sh in flightstack)"
 	@echo ""
 	@echo "Maintenance:"
 	@echo "  make test               Run unit tests (skips Isaac-only tests if no isaaclab)"
@@ -101,9 +108,11 @@ help:
 	@echo "  make setup-tracking     pip install .[tracking] (wandb, huggingface_hub, dotenv)"
 	@echo "  Copy .env.example -> .env and set WANDB_* / HF_* (see file)"
 	@echo ""
-	@echo "ROS 2 workspace (main_flightstack via ros2.repos):"
-	@echo "  make ros2-import        vcs import ros2.repos into ROS2_WS (default ../ros2_ws/src)"
-	@echo "  make ros2-build         colcon build in ROS2_WS (source ROS first)"
+	@echo "ROS 2 unified workspace (vcs import + colcon):"
+	@echo "  make ros2-import        vcs import \$$ROS2_REPOS into ROS2_WS/src"
+	@echo "  make ros2-symlink-bridge  ln -s this repo's ros_bridge into ROS2_WS/src"
+	@echo "  make ros2-import-stack-deps  vcs import main_flightstack/repos/minimal.repos (docs)"
+	@echo "  make ros2-build         colcon build --symlink-install in ROS2_WS"
 	@echo ""
 	@echo "Docker (NVIDIA Isaac Sim base + bind-mount repo):"
 	@echo "  make install-docker-nvidia  Host: Docker Engine + NVIDIA Container Toolkit (sudo, Ubuntu)"
@@ -114,6 +123,7 @@ help:
 	@echo ""
 	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-v0 NUM_ENVS=512"
 	@echo "Run dir:             make sim RUN_DIR=output/manual_run"
+	@echo "Sim + ROS only:      make sim-headless SOURCE_FLIGHTSTACK_WS=0   # skip main_flightstack install"
 
 ############################################################################################################
 # Setup
@@ -258,18 +268,29 @@ export:
 # Simulation — Isaac Sim with ROS bridge
 ############################################################################################################
 
-## Launch Isaac Sim with ROS bridge (for flightstack integration)
-.PHONY: sim
-sim:
+# Single recipe body: ROS + optional flightstack ws + venv + bridge (SIM_HEADLESS_FLAG empty or --headless)
+define _sim_ros_bridge
+	@if [ ! -f "$(ROS_SETUP)" ]; then \
+		echo "ERROR: ROS_SETUP not found: $(ROS_SETUP)"; \
+		echo "  Install ROS 2 Humble or set ROS_SETUP=/opt/ros/<distro>/setup.bash"; \
+		exit 1; \
+	fi
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
-	@echo "Launching Isaac Sim with ROS bridge..."
+	@echo "Launching Isaac Sim with ROS 2 bridge..."
+	@echo "  ROS:      $(ROS_SETUP)"
 	@echo "  Task:     $(BRIDGE_TASK)"
 	@echo "  Envs:     $(BRIDGE_ENVS)"
 	@echo "  Renderer: $(RENDERER)"
 	@echo "  Go delay: $(GO_DELAY)s"
 	@echo "  Run dir:  $(CURDIR)/$(RUN_DIR)"
 	@echo ""
+	source "$(ROS_SETUP)" && \
+	if [ "$(SOURCE_FLIGHTSTACK_WS)" = "1" ] && [ -f "$(abspath $(FLIGHTSTACK_DIR))/install/setup.bash" ]; then \
+		echo "  Also:     $$(realpath '$(abspath $(FLIGHTSTACK_DIR))/install/setup.bash')"; \
+		source "$(abspath $(FLIGHTSTACK_DIR))/install/setup.bash"; \
+	fi && \
 	$(VENV_ACTIVATE) && \
+	export PYTHONPATH="$(CURDIR):$$PYTHONPATH" && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
 	python ros_bridge/interface_node.py \
 		--run-dir "$(CURDIR)/$(RUN_DIR)" \
@@ -278,43 +299,45 @@ sim:
 		--go_delay_sec $(GO_DELAY) \
 		--renderer $(RENDERER) \
 		--real-time \
+		$(SIM_HEADLESS_FLAG) \
 		$(ARGS)
+endef
+
+## Launch Isaac Sim with ROS bridge (for flightstack integration)
+.PHONY: sim
+sim: SIM_HEADLESS_FLAG :=
+sim:
+	$(call _sim_ros_bridge)
 
 ## Launch Isaac Sim headless with ROS bridge
 .PHONY: sim-headless
+sim-headless: SIM_HEADLESS_FLAG := --headless
 sim-headless:
-	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
-	$(VENV_ACTIVATE) && \
-	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python ros_bridge/interface_node.py \
-		--run-dir "$(CURDIR)/$(RUN_DIR)" \
-		--task $(BRIDGE_TASK) \
-		--num_envs $(BRIDGE_ENVS) \
-		--go_delay_sec $(GO_DELAY) \
-		--headless \
-		--real-time \
-		$(ARGS)
+	$(call _sim_ros_bridge)
 
 ############################################################################################################
 # Full stack — Isaac Sim + flightstack + rosbag
 ############################################################################################################
 
-## Launch full stack: Isaac Sim + ROS bridge + flightstack + rosbag recording
-.PHONY: fly
-fly: _check-flightstack
+## Isaac + isaac_sim_bridge + autonomy stack (tmuxp session from main_flightstack)
+.PHONY: stack-sim fly fly-no-record
+stack-sim: _check-flightstack _check-tmuxp
 	@echo "════════════════════════════════════════════════════════════"
-	@echo "  Full Stack Launch: Isaac Sim + Flightstack + Rosbag"
+	@echo "  Isaac Sim + flightstack (tmux: isaac_sim_stable_loop)"
+	@echo "  Flightstack: $(abspath $(FLIGHTSTACK_DIR))"
+	@if [ -f "$(ROS2_WS)/install/setup.bash" ]; then echo "  ROS2_WORKSPACE=$(abspath $(ROS2_WS)) (unified colcon)"; fi
 	@echo "════════════════════════════════════════════════════════════"
-	cd $(FLIGHTSTACK_DIR) && \
-	source $(ROS_SETUP) && source install/setup.bash && \
-	bash scripts/launch_and_record.sh $(ARGS)
+	@if [ -f "$(ROS2_WS)/install/setup.bash" ]; then export ROS2_WORKSPACE="$(abspath $(ROS2_WS))"; fi; \
+	cd $(abspath $(FLIGHTSTACK_DIR)) && bash tests/scripts/run_stable_loop.sh $(ARGS)
 
-## Launch full stack without rosbag recording
-.PHONY: fly-no-record
-fly-no-record: _check-flightstack
-	cd $(FLIGHTSTACK_DIR) && \
-	source $(ROS_SETUP) && source install/setup.bash && \
-	bash scripts/launch_and_record.sh --no-record $(ARGS)
+fly: stack-sim
+fly-no-record: stack-sim
+
+## Print two-terminal commands (no tmux)
+.PHONY: stack-sim-print
+stack-sim-print: _check-flightstack
+	@if [ -f "$(ROS2_WS)/install/setup.bash" ]; then export ROS2_WORKSPACE="$(abspath $(ROS2_WS))"; fi; \
+	cd $(abspath $(FLIGHTSTACK_DIR)) && bash tests/scripts/run_stable_loop.sh --no-tmux $(ARGS)
 
 ## Check flightstack is built
 .PHONY: _check-flightstack
@@ -324,20 +347,50 @@ _check-flightstack:
 		exit 1; \
 	fi
 
+.PHONY: _check-tmuxp
+_check-tmuxp:
+	@if ! command -v tmuxp &>/dev/null; then \
+		echo "ERROR: tmuxp not found.  pip install tmuxp   or: make stack-sim-print"; \
+		exit 1; \
+	fi
+
 ############################################################################################################
 # ROS 2 — main_flightstack (ros2.repos)
 ############################################################################################################
 
-## Import ros2.repos into ROS2_WS/src (install vcstool: pip install vcstool)
+## Import $(ROS2_REPOS) into ROS2_WS/src (install vcstool: pip install vcstool)
 .PHONY: ros2-import
 ros2-import:
+	@if [ ! -f "$(ROS2_REPOS)" ]; then \
+		echo "ERROR: ROS2_REPOS not found: $(ROS2_REPOS)"; exit 1; \
+	fi
 	@mkdir -p $(ROS2_WS)/src
 	@if ! command -v vcs &> /dev/null; then \
 		echo "ERROR: vcstool not found. pip install vcstool"; exit 1; \
 	fi
-	cd $(ROS2_WS)/src && vcs import . < $(CURDIR)/ros2.repos
-	@echo "Imported into $(ROS2_WS)/src. Add this repo's ros_bridge as a package, e.g.:"
-	@echo "  ln -sf $(CURDIR)/ros_bridge $(ROS2_WS)/src/isaac_drone_racer_ros_bridge"
+	cd $(ROS2_WS)/src && vcs import . < "$(ROS2_REPOS)"
+	@echo "Imported into $(ROS2_WS)/src from $(ROS2_REPOS)"
+	@echo "Next:  make ros2-symlink-bridge ROS2_WS=$(ROS2_WS)"
+	@echo "       make ros2-import-stack-deps ROS2_WS=$(ROS2_WS)   # optional docs"
+	@echo "       cd $(ROS2_WS) && rosdep install --from-paths src --ignore-src -r -y"
+	@echo "       make ros2-build ROS2_WS=$(ROS2_WS)"
+
+## Symlink this repository's ros_bridge into the colcon workspace (single copy, editable)
+.PHONY: ros2-symlink-bridge
+ros2-symlink-bridge:
+	@mkdir -p $(ROS2_WS)/src
+	ln -sfn "$(CURDIR)/ros_bridge" "$(ROS2_WS)/src/isaac_drone_racer_ros_bridge"
+	@echo "Linked $(ROS2_WS)/src/isaac_drone_racer_ros_bridge -> $(CURDIR)/ros_bridge"
+
+## Import main_flightstack minimal.repos (e.g. docs) — requires ros2-import first
+.PHONY: ros2-import-stack-deps
+ros2-import-stack-deps:
+	@if [ ! -f "$(ROS2_WS)/src/main_flightstack/repos/minimal.repos" ]; then \
+		echo "ERROR: $(ROS2_WS)/src/main_flightstack/repos/minimal.repos missing. Run: make ros2-import"; \
+		exit 1; \
+	fi
+	cd "$(ROS2_WS)/src/main_flightstack" && vcs import . < repos/minimal.repos
+	@echo "Imported main_flightstack/minimal.repos under $(ROS2_WS)/src/main_flightstack"
 
 ## colcon build (after ros2-import + rosdep)
 .PHONY: ros2-build

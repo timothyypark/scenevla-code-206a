@@ -14,6 +14,8 @@ torque vector using a standard X-configuration allocation matrix.
 
 import torch
 
+from utils.torch_device import default_sim_device
+
 
 class Allocation:
     """Batched control-allocation for a quadrotor in X-configuration.
@@ -26,17 +28,20 @@ class Allocation:
         _thrust_coeff: Rotor thrust coefficient (force = coeff * omega^2).
     """
 
-    def __init__(self, num_envs, arm_length, thrust_coeff, drag_coeff, device="cpu", dtype=torch.float32):
+    def __init__(self, num_envs, arm_length, thrust_coeff, drag_coeff, device=None, dtype=torch.float32):
         """Initialise the allocation matrix for all environments.
 
         Args:
             num_envs: Number of parallel environments.
-            arm_length: Distance from the centre of mass to each rotor hub.
+            arm_length: Allocation parameter; planar moment arm is ``arm_length/√2``
+                (X-configuration; matches flightstack ``drone_physics.arm_length``).
             thrust_coeff: Rotor thrust constant  (force = coeff * omega^2).
             drag_coeff: Rotor reactive-torque constant.
-            device: Torch device (``'cpu'`` or ``'cuda'``).
+            device: Torch device; default ``cuda:0`` when available, else ``cpu``.
             dtype: Desired tensor data type.
         """
+        if device is None:
+            device = default_sim_device()
         sqrt2_inv = 1.0 / torch.sqrt(torch.tensor(2.0, dtype=dtype, device=device))
         A = torch.tensor(
             [

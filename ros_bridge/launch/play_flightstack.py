@@ -62,6 +62,7 @@ Usage::
 import argparse
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Isaac Lab + main_flightstack integration")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos")
@@ -84,7 +85,7 @@ parser.add_argument("--rc-timeout", type=float, default=0.5,
 parser.add_argument("--camera", action="store_true", default=False,
                     help="Enable camera and stream to /camera/image_raw")
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 
 if args_cli.video or args_cli.camera:

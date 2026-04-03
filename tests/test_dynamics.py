@@ -51,7 +51,7 @@ def alloc():
     arm_length = 0.1
     thrust_coeff = 1e-6
     drag_coeff = 1e-7
-    a = Allocation(num_envs, arm_length, thrust_coeff, drag_coeff)
+    a = Allocation(num_envs, arm_length, thrust_coeff, drag_coeff, device="cpu")
     return a, num_envs
 
 
@@ -109,6 +109,7 @@ def motor():
         min_rate=[-1e6, -1e6, -1e6, -1e6],
         dt=0.01,
         use=True,
+        device="cpu",
     ), num_envs
 
 
@@ -158,6 +159,7 @@ def test_motor_rate_limit_clamps_step():
         min_rate=[-100.0, -100.0, -100.0, -100.0],
         dt=0.01,
         use=True,
+        device="cpu",
     )
     before = m.omega.clone()
     ref = torch.ones(1, 4) * 1.0e6

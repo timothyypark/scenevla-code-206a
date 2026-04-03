@@ -464,8 +464,8 @@ The key difference: **Betaflight provides an inner-loop attitude controller** th
    - Yaw rate gain (yaw_KP)
 
 3. **Physical Parameters (should match simulation)**
-   - Drone mass (~1.05 kg in simulation, 7-inch class)
-   - Allocation `arm_length` (0.165 m — flightstack convention: horizontal moment arm ≈ `arm_length/√2`)
+   - Drone mass (~1.52 kg in simulation, homogeneous scale from five_in; see `assets/seven_in_physics.py`)
+   - Allocation `arm_length` (~0.256 m — flightstack convention: horizontal moment arm ≈ `arm_length/√2`)
    - Motor characteristics (`thrust_coef`, `omega_max`, etc.)
 
 ### Simulation Physical Parameters
@@ -475,10 +475,10 @@ From `tasks/drone_racer/mdp/actions.py`:
 | Parameter | Value | Description |
 |-----------|-------|-------------|
 | `omega_max` | 5000 rad/s | Max motor speed |
-| `arm_length` | 0.165 m | Allocation parameter (`/√2` ≈ horizontal COM–motor arm) |
-| `thrust_coef` | 4.8e-7 | Thrust constant |
-| `drag_coef` | 2.0e-9 | Yaw torque constant |
-| `mass` | ~1.05 kg | Body mass (URDF + Isaac rigid body; match `drone_physics`) |
+| `arm_length` | ~0.256 m | Allocation parameter (`/√2` ≈ horizontal COM–motor arm; `2 × arm_xy`) |
+| `thrust_coef` | ~1.46e-6 | Thrust constant (k7 = k5·m7/m5 for same max TWR as five_in) |
+| `drag_coef` | ~4.2e-9 | Yaw torque constant (2e-9 five ref × s²) |
+| `mass` | ~1.52 kg | Body mass (URDF + `drone_physics`; 0.5 kg × s³) |
 
 **Motor Command Flow:**
 ```

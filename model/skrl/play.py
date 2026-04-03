@@ -26,6 +26,7 @@ Usage::
 import argparse
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Play a checkpoint of an RL agent from skrl.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
@@ -65,7 +66,7 @@ parser.add_argument(
 )
 parser.add_argument("--log", type=int, default=None, help="Log the observations and metrics.")
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 if args_cli.video:
     args_cli.enable_cameras = True
@@ -81,12 +82,12 @@ import skrl
 import torch
 from packaging import version
 
-# TODO(ckwolfe): Move minimum skrl version to a central project constants module.
-SKRL_VERSION = "1.4.2"
-if version.parse(skrl.__version__) < version.parse(SKRL_VERSION):
+from isaac_drone_racer_constants import SKRL_MIN_VERSION
+
+if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     skrl.logger.error(
         f"Unsupported skrl version: {skrl.__version__}. "
-        f"Install supported version using 'pip install skrl>={SKRL_VERSION}'"
+        f"Install supported version using 'pip install skrl>={SKRL_MIN_VERSION}'"
     )
     exit()
 

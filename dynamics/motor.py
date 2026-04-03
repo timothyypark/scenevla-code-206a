@@ -14,6 +14,8 @@ and rate limits, integrated via forward-Euler at a fixed time step.
 
 import torch
 
+from utils.torch_device import default_sim_device
+
 
 class Motor:
     """Batched first-order motor model with rate limiting.
@@ -26,7 +28,7 @@ class Motor:
         omega: Current rotor angular velocities ``(num_envs, num_motors)``.
     """
 
-    def __init__(self, num_envs, taus, init, max_rate, min_rate, dt, use, device="cpu", dtype=torch.float32):
+    def __init__(self, num_envs, taus, init, max_rate, min_rate, dt, use, device=None, dtype=torch.float32):
         """Initialise the motor model.
 
         Args:
@@ -38,9 +40,11 @@ class Motor:
             dt: Integration time step in seconds.
             use: If ``False``, motor dynamics are bypassed and omega
                 tracks the reference instantaneously.
-            device: Torch device (``'cpu'`` or ``'cuda'``).
+            device: Torch device; default ``cuda:0`` when available, else ``cpu``.
             dtype: Desired tensor data type.
         """
+        if device is None:
+            device = default_sim_device()
         self.num_envs = num_envs
         self.num_motors = len(taus)
         self.dt = dt

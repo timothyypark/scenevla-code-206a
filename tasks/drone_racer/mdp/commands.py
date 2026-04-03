@@ -73,6 +73,32 @@ class GateTargetingCommand(CommandTerm):
         self._gate_passed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
         self.next_gate_idx = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
         self.next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
+        self._next_next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
+        self._gates_passed_count = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
+
+        iw = cfg.gate_inner_half_width
+        ih = cfg.gate_inner_half_height
+        ow = cfg.gate_outer_half_width
+        oh = cfg.gate_outer_half_height
+        self._gate_corner_offsets_local = torch.tensor(
+            [
+                # inner corners (in gate-local frame, X=0 plane)
+                [0.0, -iw, +ih],  # inner top-left (viewed from approach)
+                [0.0, +iw, +ih],  # inner top-right
+                [0.0, +iw, -ih],  # inner bottom-right
+                [0.0, -iw, -ih],  # inner bottom-left
+                # outer corners
+                [0.0, -ow, +oh],  # outer top-left
+                [0.0, +ow, +oh],  # outer top-right
+                [0.0, +ow, -oh],  # outer bottom-right
+                [0.0, -ow, -oh],  # outer bottom-left
+            ],
+            device=self.device,
+            dtype=torch.float32,
+        )  # (8, 3)
+
+        self._target_gate_keypoints_w = torch.zeros(self.num_envs, 8, 3, device=self.device)
+        self._all_gate_keypoints_w: torch.Tensor | None = None
 
     def __str__(self) -> str:
         """Return a human-readable summary of the command generator."""
@@ -105,6 +131,50 @@ class GateTargetingCommand(CommandTerm):
         """The drone's world position from the previous step. Shape: ``(num_envs, 3)``."""
         return self.prev_robot_pos_w
 
+    @property
+    def next_gate(self) -> torch.Tensor:
+        """Pose of the gate *after* the current target (look-ahead).
+
+        Wraps around modulo ``num_gates`` so the last gate's "next" is gate 0.
+
+        Returns:
+            Tensor of ``[x, y, z, qw, qx, qy, qz]``. Shape: ``(num_envs, 7)``.
+        """
+        return self._next_next_gate_w
+
+    @property
+    def gates_passed_count(self) -> torch.Tensor:
+        """Cumulative number of gates passed per environment this episode.
+
+        Shape: ``(num_envs,)``.
+        """
+        return self._gates_passed_count
+
+    @property
+    def target_gate_keypoints_w(self) -> torch.Tensor:
+        """8 keypoints of the current target gate in world frame.
+
+        Layout: inner (top-left, top-right, bottom-right, bottom-left),
+        then outer (same winding). Shape: ``(num_envs, 8, 3)``.
+        """
+        return self._target_gate_keypoints_w
+
+    @property
+    def target_gate_inner_corners_w(self) -> torch.Tensor:
+        """4 inner corners of the current target gate in world frame.
+
+        Shape: ``(num_envs, 4, 3)``.
+        """
+        return self._target_gate_keypoints_w[:, :4]
+
+    @property
+    def target_gate_outer_corners_w(self) -> torch.Tensor:
+        """4 outer corners of the current target gate in world frame.
+
+        Shape: ``(num_envs, 4, 3)``.
+        """
+        return self._target_gate_keypoints_w[:, 4:]
+
     def _update_metrics(self) -> None:
         """Update internal metrics (no-op for this command term)."""
         pass
@@ -127,6 +197,8 @@ class GateTargetingCommand(CommandTerm):
         if self.cfg.record_fpv:
             # TODO: FPS (100) and resolution (1000x1000) are hardcoded; make configurable.
             self.out = cv2.VideoWriter(f"fpv_{self.video_id}.mp4", self.fourcc, 100, (1000, 1000))
+
+        self._gates_passed_count[env_ids] = 0
 
         if self.cfg.randomise_start is None:
             self.next_gate_idx[env_ids] = 0
@@ -186,6 +258,11 @@ class GateTargetingCommand(CommandTerm):
         next_gate_orientations = self.track.data.object_quat_w[self.env_ids, self.next_gate_idx]
         self.next_gate_w = torch.cat([next_gate_positions, next_gate_orientations], dim=1)
 
+        next_next_idx = (self.next_gate_idx + 1) % self.num_gates
+        nn_positions = self.track.data.object_com_pos_w[self.env_ids, next_next_idx]
+        nn_orientations = self.track.data.object_quat_w[self.env_ids, next_next_idx]
+        self._next_next_gate_w = torch.cat([nn_positions, nn_orientations], dim=1)
+
         (roll, pitch, yaw) = math_utils.euler_xyz_from_quat(self.next_gate_w[:, 3:7])
         normal = torch.stack([torch.cos(yaw), torch.sin(yaw)], dim=1)
         pos_old_projected = (self.prev_robot_pos_w[:, 0] - self.next_gate_w[:, 0]) * normal[:, 0] + (
@@ -204,13 +281,52 @@ class GateTargetingCommand(CommandTerm):
             torch.any(torch.abs(self.robot.data.root_pos_w - self.next_gate_w[:, :3]) > (self.gate_size / 2), dim=1)
         )
 
+        self._gates_passed_count[self._gate_passed] += 1
         self.next_gate_idx[self._gate_passed] += 1
         self.next_gate_idx = self.next_gate_idx % self.num_gates
 
         self.prev_robot_pos_w = self.robot.data.root_pos_w
 
+        self._target_gate_keypoints_w = self._compute_keypoints_w(
+            self.next_gate_w[:, :3], self.next_gate_w[:, 3:7]
+        )
+
+    def _compute_keypoints_w(
+        self, positions: torch.Tensor, quaternions: torch.Tensor
+    ) -> torch.Tensor:
+        """Transform local gate corner offsets into world frame.
+
+        Args:
+            positions: Gate centre positions ``(N, 3)``.
+            quaternions: Gate orientations ``(N, 4)`` as ``[w, x, y, z]``.
+
+        Returns:
+            World-frame keypoints ``(N, 8, 3)``.
+        """
+        offsets = self._gate_corner_offsets_local.unsqueeze(0).expand(
+            positions.shape[0], -1, -1
+        )  # (N, 8, 3)
+        rotated = math_utils.quat_apply(
+            quaternions.unsqueeze(1).expand(-1, 8, -1).reshape(-1, 4),
+            offsets.reshape(-1, 3),
+        ).reshape(positions.shape[0], 8, 3)
+        return rotated + positions.unsqueeze(1)
+
+    def compute_all_gate_keypoints_w(self) -> torch.Tensor:
+        """Compute world-frame keypoints for *every* gate (env 0 only).
+
+        Returns:
+            ``(num_gates, 8, 3)`` tensor of keypoints.
+        """
+        pos = self.track.data.object_com_pos_w[0]       # (G, 3)
+        quat = self.track.data.object_quat_w[0]         # (G, 4)
+        return self._compute_keypoints_w(pos, quat)
+
     def _set_debug_vis_impl(self, debug_vis: bool) -> None:
         """Toggle debug visualisation markers for gate targets and drone pose.
+
+        When enabled, draws frame markers at the current target gate, the
+        drone body, and coordinate-frame axes at every gate in the track.
 
         Args:
             debug_vis: Whether to enable or disable the debug markers.
@@ -221,13 +337,26 @@ class GateTargetingCommand(CommandTerm):
                 self.drone_visualizer = VisualizationMarkers(self.cfg.drone_visualizer_cfg)
             self.target_visualizer.set_visibility(True)
             self.drone_visualizer.set_visibility(True)
+
+            if not hasattr(self, "_gate_frame_markers"):
+                gate_marker_cfg = FRAME_MARKER_CFG.replace(
+                    prim_path="/Visuals/Command/gate_frames"
+                )
+                gate_marker_cfg.markers["frame"].scale = (0.3, 0.3, 0.3)
+                self._gate_frame_markers = VisualizationMarkers(gate_marker_cfg)
+            self._gate_frame_markers.set_visibility(True)
         else:
             if hasattr(self, "target_visualizer"):
                 self.target_visualizer.set_visibility(False)
                 self.drone_visualizer.set_visibility(False)
+            if hasattr(self, "_gate_frame_markers"):
+                self._gate_frame_markers.set_visibility(False)
 
     def _debug_vis_callback(self, event) -> None:
         """Callback invoked each frame to update debug visualisation markers.
+
+        Draws the current target gate, the drone body, and coordinate frame
+        axes at every gate position (env 0 only to reduce visual clutter).
 
         Args:
             event: The visualisation callback event (unused).
@@ -236,6 +365,11 @@ class GateTargetingCommand(CommandTerm):
             return
         self.target_visualizer.visualize(self.next_gate_w[:, :3], self.next_gate_w[:, 3:])
         self.drone_visualizer.visualize(self.robot.data.root_pos_w, self.robot.data.root_quat_w)
+
+        if hasattr(self, "_gate_frame_markers"):
+            all_gate_pos = self.track.data.object_com_pos_w[0]
+            all_gate_quat = self.track.data.object_quat_w[0]
+            self._gate_frame_markers.visualize(all_gate_pos, all_gate_quat)
 
 
 @configclass
@@ -268,6 +402,18 @@ class GateTargetingCommandCfg(CommandTermCfg):
     gate_size: float = 1.5
     """Full gate opening size in meters (axis-aligned bounding box half-width
     used to classify pass vs. miss)."""
+
+    gate_inner_half_width: float = 0.75
+    """Half-width of the inner gate opening in meters (local Y)."""
+
+    gate_inner_half_height: float = 0.75
+    """Half-height of the inner gate opening in meters (local Z, above gate origin)."""
+
+    gate_outer_half_width: float = 1.0
+    """Half-width of the outer gate frame in meters (local Y)."""
+
+    gate_outer_half_height: float = 1.0
+    """Half-height of the outer gate frame in meters (local Z, above gate origin)."""
 
     target_visualizer_cfg: VisualizationMarkersCfg = FRAME_MARKER_CFG.replace(prim_path="/Visuals/Command/goal_pose")
     """Visualisation marker config for the target gate pose."""

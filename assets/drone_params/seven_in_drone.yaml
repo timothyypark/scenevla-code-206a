@@ -1,0 +1,28 @@
+# 7-inch racing quad — derived from five_in_drone.yaml via seven_in_physics.py.
+# Not "linear scaling": lengths ∝ s, mass ∝ s³, inertia ∝ s⁵, yaw drag ∝ s², k ∝ m_7/m_5 for TWR.
+# k_7 = k_5 * (m_7/m_5); F_max,7 = 48 * (m_7/m_5) N at ω_max = 5000.
+name: seven_in_drone
+mass: 1.524
+rotor_configuration:
+  arm_length: 0.25607
+  num_rotors: 4
+  force_constants:
+    - 1.463e-06
+    - 1.463e-06
+    - 1.463e-06
+    - 1.463e-06
+  moment_constants:
+    - 4.205e-09
+    - 4.205e-09
+    - 4.205e-09
+    - 4.205e-09
+  max_rotation_velocities:
+    - 5000
+    - 5000
+    - 5000
+    - 5000
+motor_model:
+  taus: [0.0001, 0.0001, 0.0001, 0.0001]
+  init: [1598.34, 1598.34, 1598.34, 1598.34]
+  max_rate: [50000.0, 50000.0, 50000.0, 50000.0]
+  min_rate: [-50000.0, -50000.0, -50000.0, -50000.0]

@@ -6,15 +6,22 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""Base drone racer environment configuration.
+"""Shared drone racer environment configuration.
 
-Defines the scene, MDP components (observations, actions, rewards, terminations,
-events, commands), and top-level environment configs for training and evaluation
-of a drone racing agent on a 7-gate track with absolute gate positions.
+All track variants share the same MDP components (actions, observations, events,
+commands, rewards, terminations).  Each variant only differs in its scene —
+specifically, the track layout and robot spawn position, both driven by a YAML
+file under ``tasks/drone_racer/tracks/``.
+
+Variant modules (``a2rl_v*.py``) import the helpers from this module and
+override only the scene-level parameters.
 """
 
+from __future__ import annotations
+
+import os
+
 import isaaclab.sim as sim_utils
-import torch
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import EventTermCfg as EventTerm
@@ -27,45 +34,75 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg, ImuCfg, TiledCameraCfg
 from isaaclab.utils import configclass
 
-from . import mdp
-from .track_generator import generate_track
+from .. import mdp
+from ..track_generator import generate_track_from_yaml
 
 from assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+from assets.seven_in_physics import SEVEN_IN_CAMERA_OFFSET_POS  # isort:skip
+
+_TRACKS_DIR = os.path.join(os.path.dirname(__file__), "..", "tracks")
+
+
+def _resolve_track(yaml_filename: str) -> str:
+    """Return the absolute path to a track YAML inside the tracks/ directory."""
+    return os.path.join(_TRACKS_DIR, yaml_filename)
+
+
+def build_scene_cfg(
+    track_yaml: str,
+    robot_pos_override: tuple | None = None,
+) -> tuple:
+    """Build a DroneRacerSceneCfg from a track YAML file.
+
+    Returns the generated track config, the robot init pos, and the full
+    track metadata dict so callers can read optional per-track overrides
+    (``episode_length_s``, ``gate_size``, etc.).
+
+    Args:
+        track_yaml: Filename (not full path) of the YAML track file.
+        robot_pos_override: If given, overrides the YAML's ``robot_init_pos``.
+
+    Returns:
+        Tuple of ``(track_collection_cfg, robot_init_pos_tuple, metadata_dict)``.
+    """
+    track_cfg, meta = generate_track_from_yaml(_resolve_track(track_yaml))
+    robot_pos = robot_pos_override or meta["robot_init_pos"]
+    return track_cfg, robot_pos, meta
+
+
+# ---------------------------------------------------------------------------
+# Default scene (base 7-gate track)
+# ---------------------------------------------------------------------------
+_BASE_TRACK, _BASE_ROBOT_POS, _BASE_META = build_scene_cfg("base_7gate.yaml")
 
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
-    """Scene configuration for the base drone racer environment.
-
-    Includes a ground plane, a 7-gate race track with absolute world coordinates,
-    the 7-inch racing quad, contact/IMU/camera sensors, and dome lighting.
-    """
+    """Scene configuration for the base 7-gate drone racer environment."""
 
     ground = AssetBaseCfg(
         prim_path="/World/Ground",
         spawn=sim_utils.GroundPlaneCfg(),
     )
 
-    track: RigidObjectCollectionCfg = generate_track(
-        track_config={
-            "1": {"pos": (0.0, 0.0, 1.0), "yaw": 0.0},
-            "2": {"pos": (10.0, 5.0, 0.0), "yaw": 0.0},
-            "3": {"pos": (10.0, -5.0, 0.0), "yaw": (5 / 4) * torch.pi},
-            "4": {"pos": (-5.0, -5.0, 2.5), "yaw": torch.pi},
-            "5": {"pos": (-5.0, -5.0, 0.0), "yaw": 0.0},
-            "6": {"pos": (5.0, 0.0, 0.0), "yaw": (1 / 2) * torch.pi},
-            "7": {"pos": (0.0, 5.0, 0.0), "yaw": torch.pi},
-        }
+    track: RigidObjectCollectionCfg = _BASE_TRACK
+
+    robot: ArticulationCfg = SEVEN_IN_DRONE.replace(
+        prim_path="{ENV_REGEX_NS}/Robot",
+        init_state=SEVEN_IN_DRONE.init_state.replace(pos=_BASE_ROBOT_POS),
     )
 
-    robot: ArticulationCfg = SEVEN_IN_DRONE.replace(prim_path="{ENV_REGEX_NS}/Robot")
-
-    collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
+    collision_sensor: ContactSensorCfg = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True
+    )
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
-    # TODO: Camera resolution is hardcoded at 1000x1000; make configurable for perf tuning
     tiled_camera: TiledCameraCfg = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/camera",
-        offset=TiledCameraCfg.OffsetCfg(pos=(0.14, 0.0, 0.05), rot=(1.0, 0.0, 0.0, 0.0), convention="world"),
+        offset=TiledCameraCfg.OffsetCfg(
+            pos=SEVEN_IN_CAMERA_OFFSET_POS,
+            rot=(1.0, 0.0, 0.0, 0.0),
+            convention="world",
+        ),
         data_types=["rgb"],
         spawn=sim_utils.FisheyeCameraCfg(),
         width=1000,
@@ -76,6 +113,11 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         prim_path="/World/Light",
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
     )
+
+
+# ---------------------------------------------------------------------------
+# Shared MDP configs — every track variant uses these unchanged
+# ---------------------------------------------------------------------------
 
 
 @configclass
@@ -91,17 +133,14 @@ class ObservationsCfg:
 
     @configclass
     class PolicyCfg(ObsGroup):
-        """Observations for the policy group.
-
-        Includes root position, attitude, linear/angular velocity, the next
-        gate target in body frame, and the previous action.
-        """
+        """Policy observations: state + gate target + previous action."""
 
         position = ObsTerm(func=mdp.root_pos_w)
         attitude = ObsTerm(func=mdp.root_quat_w)
         lin_vel = ObsTerm(func=mdp.root_lin_vel_b)
         ang_vel = ObsTerm(func=mdp.root_ang_vel_b)
         target_pos_b = ObsTerm(func=mdp.target_pos_b, params={"command_name": "target"})
+        next_gate_pos_g = ObsTerm(func=mdp.next_gate_pos_g, params={"command_name": "target"})
         actions = ObsTerm(func=mdp.last_action)
 
         def __post_init__(self) -> None:
@@ -110,11 +149,7 @@ class ObservationsCfg:
 
     @configclass
     class CriticCfg(ObsGroup):
-        """Observations for the critic group.
-
-        Provides privileged information including RGB images, IMU angular
-        velocity, linear acceleration, and orientation.
-        """
+        """Privileged critic observations (camera, IMU)."""
 
         image = ObsTerm(func=mdp.image)
         imu_ang_vel = ObsTerm(func=mdp.imu_ang_vel)
@@ -133,7 +168,6 @@ class ObservationsCfg:
 class EventCfg:
     """Configuration for randomization and reset events."""
 
-    # TODO: Resetting base also happens in the command reset; dedup once command reset is refactored
     reset_base = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
@@ -157,7 +191,6 @@ class EventCfg:
         },
     )
 
-    # TODO: Force/torque perturbation ranges are hardcoded; expose as constructor params
     push_robot = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
@@ -201,17 +234,67 @@ class TerminationsCfg:
     time_out = DoneTerm(func=mdp.time_out, time_out=True)
     flyaway = DoneTerm(func=mdp.flyaway, params={"command_name": "target", "distance": 20.0})
     collision = DoneTerm(
-        func=mdp.illegal_contact, params={"sensor_cfg": SceneEntityCfg("collision_sensor"), "threshold": 0.01}
+        func=mdp.illegal_contact,
+        params={"sensor_cfg": SceneEntityCfg("collision_sensor"), "threshold": 0.01},
     )
+
+
+# ---------------------------------------------------------------------------
+# Helper to construct Train / Play env cfgs from a scene
+# ---------------------------------------------------------------------------
+
+
+def _common_post_init(
+    cfg: ManagerBasedRLEnvCfg,
+    *,
+    is_play: bool = False,
+    track_meta: dict | None = None,
+) -> None:
+    """Shared __post_init__ logic for all drone racer env configs.
+
+    Args:
+        cfg: The environment config being initialised.
+        is_play: If True, disables push events (evaluation mode).
+            If False, enables randomised starts and disables deterministic reset.
+        track_meta: Optional metadata dict from :func:`build_scene_cfg`.
+            Supports per-track overrides for ``episode_length_s`` and
+            ``gate_size``.
+    """
+    meta = track_meta or {}
+
+    cfg.scene.imu = None
+    cfg.scene.tiled_camera = None
+    cfg.observations.critic = None
+
+    if is_play:
+        cfg.events.push_robot = None
+    else:
+        cfg.events.reset_base = None
+        cfg.commands.target.randomise_start = True
+
+    cfg.decimation = 4
+    cfg.episode_length_s = meta.get("episode_length_s") or 20
+    cfg.viewer.eye = (-10.0, -10.0, 10.0)
+    cfg.viewer.lookat = (0.0, 0.0, 0.0)
+    cfg.sim.dt = 1 / 400
+    cfg.sim.render_interval = cfg.decimation
+
+    gate_size = meta.get("gate_size")
+    if gate_size is not None:
+        cfg.commands.target.gate_size = gate_size
+
+    for key, val in meta.get("gate_geometry", {}).items():
+        setattr(cfg.commands.target, key, val)
+
+
+# ---------------------------------------------------------------------------
+# Base track env configs (v0)
+# ---------------------------------------------------------------------------
 
 
 @configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    """Training configuration for the base drone racer environment.
-
-    Disables IMU, tiled camera, and critic observations. Enables randomised
-    start positions and domain-randomisation push events.
-    """
+    """Training configuration for the base 7-gate drone racer."""
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
     observations: ObservationsCfg = ObservationsCfg()
@@ -222,27 +305,12 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
     terminations: TerminationsCfg = TerminationsCfg()
 
     def __post_init__(self) -> None:
-        self.scene.imu = None
-        self.scene.tiled_camera = None
-        self.observations.critic = None
-        self.events.reset_base = None
-        self.commands.target.randomise_start = True
-
-        self.decimation = 4
-        self.episode_length_s = 20
-        self.viewer.eye = (-10.0, -10.0, 10.0)
-        self.viewer.lookat = (0.0, 0.0, 0.0)
-        self.sim.dt = 1 / 400
-        self.sim.render_interval = self.decimation
+        _common_post_init(self, track_meta=_BASE_META)
 
 
 @configclass
 class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
-    """Evaluation configuration for the base drone racer environment.
-
-    Same MDP structure as :class:`DroneRacerEnvCfg` but disables
-    domain-randomisation push events for deterministic rollouts.
-    """
+    """Evaluation configuration for the base 7-gate drone racer."""
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
     observations: ObservationsCfg = ObservationsCfg()
@@ -253,14 +321,4 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     terminations: TerminationsCfg = TerminationsCfg()
 
     def __post_init__(self) -> None:
-        self.scene.imu = None
-        self.scene.tiled_camera = None
-        self.observations.critic = None
-        self.events.push_robot = None
-
-        self.decimation = 4
-        self.episode_length_s = 20
-        self.viewer.eye = (-10.0, -10.0, 10.0)
-        self.viewer.lookat = (0.0, 0.0, 0.0)
-        self.sim.dt = 1 / 400
-        self.sim.render_interval = self.decimation
+        _common_post_init(self, is_play=True, track_meta=_BASE_META)

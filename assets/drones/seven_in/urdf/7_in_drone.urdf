@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 7-inch frame: homogeneous scale s=1.45 from five_in URDF (mass s^3, inertia s^5,
+     arm_xy s, joint z s). Matches assets/seven_in_physics.py. Sim USD uses the same s
+     on spawn; re-export USD from this URDF for native PhysX masses without scale. -->
+<robot name="7_in_drone">
+  <link name="body">
+    <visual>
+      <geometry>
+        <mesh filename="package://meshes/base_link.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://meshes/base_link.dae"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin rpy="0 0 0" xyz="0 0 0"/>
+      <mass value="1.524"/>
+      <inertia ixx="0.01923" iyy="0.01923" izz="0.03846"/>
+    </inertial>
+  </link>
+
+  <link name="prop1">
+    <visual>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="prop2">
+    <visual>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="prop3">
+    <visual>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="prop4">
+    <visual>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </visual>
+    <collision>
+      <geometry>
+        <mesh filename="package://meshes/prop.dae"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- arm_xy = 0.0883 * s m -->
+  <joint name="m1_joint" type="revolute">
+    <parent link="body"/>
+    <child link="prop1"/>
+    <origin xyz="0.128035 0.128035 0.02175" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <joint name="m2_joint" type="revolute">
+    <parent link="body"/>
+    <child link="prop2"/>
+    <origin xyz="0.128035 -0.128035 0.02175" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <joint name="m3_joint" type="revolute">
+    <parent link="body"/>
+    <child link="prop3"/>
+    <origin xyz="-0.128035 0.128035 0.02175" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+  <joint name="m4_joint" type="revolute">
+    <parent link="body"/>
+    <child link="prop4"/>
+    <origin xyz="-0.128035 -0.128035 0.02175" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <dynamics damping="0.0" friction="0.0"/>
+  </joint>
+
+</robot>

@@ -6,80 +6,48 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""A2RL drone racer environment with the full 11-gate track including a turnaround.
+"""A2RL full 11-gate track with turnaround (variant 5).
 
-Defines the complete A2RL-style race track with 11 gates (origin-centered). Gates
-7 and 8 are co-located with opposite yaw to form a turnaround manoeuvre. Gate yaw
-values are offset by +pi/2 via :func:`gate_transform`.
+Gates 7 and 8 are co-located with opposite yaw for the turnaround manoeuvre.
+The PLAY config keeps IMU/camera active and disables collision/flyaway
+terminations for extended free-flight evaluation.
 """
 
 import isaaclab.sim as sim_utils
-import torch
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import EventTermCfg as EventTerm
-from isaaclab.managers import ObservationGroupCfg as ObsGroup
-from isaaclab.managers import ObservationTermCfg as ObsTerm
-from isaaclab.managers import RewardTermCfg as RewTerm
-from isaaclab.managers import SceneEntityCfg
-from isaaclab.managers import TerminationTermCfg as DoneTerm
 from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg, ImuCfg, TiledCameraCfg
 from isaaclab.utils import configclass
 
-from . import mdp
-from .track_generator import generate_track
+from .. import mdp
+from .base_track import (
+    ActionsCfg,
+    CommandsCfg,
+    EventCfg,
+    ObservationsCfg,
+    RewardsCfg,
+    TerminationsCfg,
+    _common_post_init,
+    build_scene_cfg,
+)
 
 from assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
-
-def gate_transform(yaw):
-    """Apply a +pi/2 rotation offset to a gate yaw angle."""
-    return yaw + (1 / 2) * torch.pi
-
-
-init_x = 10
-init_y = 34
+_TRACK, _ROBOT_POS, _META = build_scene_cfg("a2rl_v5_full_11gate.yaml")
 
 
 @configclass
 class DroneRacerSceneCfg(InteractiveSceneCfg):
-    """Scene configuration for the full A2RL 11-gate track.
+    """Scene for the full A2RL 11-gate track."""
 
-    Gate positions from the original A2RL layout are offset by
-    ``(-init_x, -init_y)`` so the drone starts near the world origin.
-    Gates 7 and 8 share the same position with opposite yaw to create a
-    turnaround manoeuvre.
-    """
-
-    ground = AssetBaseCfg(
-        prim_path="/World/Ground",
-        spawn=sim_utils.GroundPlaneCfg(),
-    )
-
-    track: RigidObjectCollectionCfg = generate_track(
-        track_config={
-            "1": {"pos": (14.0 - init_x, 34.0 - init_y, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
-            "2": {"pos": (20.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform((1 / 4) * torch.pi)},
-            "3": {"pos": (21.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform((1 / 6) * torch.pi)},
-            "4": {"pos": (21.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 6) * torch.pi)},
-            "5": {"pos": (19.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform((4 / 9) * torch.pi)},
-            "6": {"pos": (14.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform((1 / 2) * torch.pi)},
-            "7": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
-            "8": {"pos": (9.0 - init_x, 6.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi + torch.pi)},
-            "9": {"pos": (8.0 - init_x, 14.0 - init_y, 0.0), "yaw": gate_transform((1 / 10) * torch.pi)},
-            "10": {"pos": (6.0 - init_x, 22.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 10) * torch.pi)},
-            "11": {"pos": (8.0 - init_x, 30.0 - init_y, 0.0), "yaw": gate_transform(-(1 / 4) * torch.pi)},
-        }
-    )
-
+    ground = AssetBaseCfg(prim_path="/World/Ground", spawn=sim_utils.GroundPlaneCfg())
+    track: RigidObjectCollectionCfg = _TRACK
     robot: ArticulationCfg = SEVEN_IN_DRONE.replace(
         prim_path="{ENV_REGEX_NS}/Robot",
-        init_state=SEVEN_IN_DRONE.init_state.replace(
-            pos=(0.0, 0.0, 1.0)
-        )
+        init_state=SEVEN_IN_DRONE.init_state.replace(pos=_ROBOT_POS),
     )
-
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
     tiled_camera: TiledCameraCfg = TiledCameraCfg(
@@ -90,7 +58,6 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         width=1000,
         height=1000,
     )
-
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
@@ -98,138 +65,8 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
 
 
 @configclass
-class ActionsCfg:
-    """Action specifications for the MDP."""
-
-    control_action: mdp.ControlActionCfg = mdp.ControlActionCfg(use_motor_model=False)
-
-
-@configclass
-class ObservationsCfg:
-    """Observation specifications for the MDP."""
-
-    @configclass
-    class PolicyCfg(ObsGroup):
-        """Observations for the policy group.
-
-        Includes root position, attitude, linear/angular velocity, the next
-        gate target in body frame, and the previous action.
-        """
-
-        position = ObsTerm(func=mdp.root_pos_w)
-        attitude = ObsTerm(func=mdp.root_quat_w)
-        lin_vel = ObsTerm(func=mdp.root_lin_vel_b)
-        ang_vel = ObsTerm(func=mdp.root_ang_vel_b)
-        target_pos_b = ObsTerm(func=mdp.target_pos_b, params={"command_name": "target"})
-        actions = ObsTerm(func=mdp.last_action)
-
-        def __post_init__(self) -> None:
-            self.enable_corruption = False
-            self.concatenate_terms = True
-
-    @configclass
-    class CriticCfg(ObsGroup):
-        """Observations for the critic group.
-
-        Provides privileged information including RGB images, IMU angular
-        velocity, linear acceleration, and orientation.
-        """
-
-        image = ObsTerm(func=mdp.image)
-        imu_ang_vel = ObsTerm(func=mdp.imu_ang_vel)
-        imu_lin_acc = ObsTerm(func=mdp.imu_lin_acc)
-        imu_att = ObsTerm(func=mdp.imu_orientation)
-
-        def __post_init__(self) -> None:
-            self.enable_corruption = False
-            self.concatenate_terms = False
-
-    policy: PolicyCfg = PolicyCfg()
-    critic: CriticCfg = CriticCfg()
-
-
-@configclass
-class EventCfg:
-    """Configuration for randomization and reset events."""
-
-    # TODO: Resetting base also happens in the command reset; dedup once command reset is refactored
-    reset_base = EventTerm(
-        func=mdp.reset_root_state_uniform,
-        mode="reset",
-        params={
-            "pose_range": {
-                "x": (-3.5, -1.5),
-                "y": (-0.5, 0.5),
-                "z": (1.5, 0.5),
-                "roll": (-0.0, 0.0),
-                "pitch": (-0.0, 0.0),
-                "yaw": (-0.0, 0.0),
-            },
-            "velocity_range": {
-                "x": (0.0, 0.0),
-                "y": (0.0, 0.0),
-                "z": (0.0, 0.0),
-                "roll": (0.0, 0.0),
-                "pitch": (0.0, 0.0),
-                "yaw": (0.0, 0.0),
-            },
-        },
-    )
-
-    push_robot = EventTerm(
-        func=mdp.apply_external_force_torque,
-        mode="interval",
-        interval_range_s=(0.0, 0.2),
-        params={
-            "force_range": (-0.1, 0.1),
-            "torque_range": (-0.05, 0.05),
-        },
-    )
-
-
-@configclass
-class CommandsCfg:
-    """Command specifications for the MDP."""
-
-    target = mdp.GateTargetingCommandCfg(
-        asset_name="robot",
-        track_name="track",
-        randomise_start=None,
-        record_fpv=False,
-        resampling_time_range=(1e9, 1e9),
-        debug_vis=True,
-    )
-
-
-@configclass
-class RewardsCfg:
-    """Reward terms for the MDP."""
-
-    terminating = RewTerm(func=mdp.is_terminated, weight=-500.0)
-    ang_vel_l2 = RewTerm(func=mdp.ang_vel_l2, weight=-0.0001)
-    progress = RewTerm(func=mdp.progress, weight=20.0, params={"command_name": "target"})
-    gate_passed = RewTerm(func=mdp.gate_passed, weight=400.0, params={"command_name": "target"})
-    lookat_next = RewTerm(func=mdp.lookat_next_gate, weight=0.1, params={"command_name": "target", "std": 0.5})
-
-
-@configclass
-class TerminationsCfg:
-    """Termination terms for the MDP."""
-
-    time_out = DoneTerm(func=mdp.time_out, time_out=True)
-    flyaway = DoneTerm(func=mdp.flyaway, params={"command_name": "target", "distance": 20.0})
-    collision = DoneTerm(
-        func=mdp.illegal_contact, params={"sensor_cfg": SceneEntityCfg("collision_sensor"), "threshold": 0.01}
-    )
-
-
-@configclass
 class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
-    """Training configuration for the full A2RL 11-gate track.
-
-    Disables IMU, tiled camera, and critic observations. Enables randomised
-    start positions and domain-randomisation push events.
-    """
+    """Training configuration for the full A2RL 11-gate track."""
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
     observations: ObservationsCfg = ObservationsCfg()
@@ -240,18 +77,7 @@ class DroneRacerEnvCfg(ManagerBasedRLEnvCfg):
     terminations: TerminationsCfg = TerminationsCfg()
 
     def __post_init__(self) -> None:
-        self.scene.imu = None
-        self.scene.tiled_camera = None
-        self.observations.critic = None
-        self.events.reset_base = None
-        self.commands.target.randomise_start = True
-
-        self.decimation = 4
-        self.episode_length_s = 20
-        self.viewer.eye = (-10.0, -10.0, 10.0)
-        self.viewer.lookat = (0.0, 0.0, 0.0)
-        self.sim.dt = 1 / 400
-        self.sim.render_interval = self.decimation
+        _common_post_init(self, track_meta=_META)
 
 
 @configclass
@@ -259,8 +85,8 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     """Evaluation configuration for the full A2RL 11-gate track.
 
     Keeps IMU and camera sensors active. Uses a deterministic reset (zero
-    offset from ``init_state.pos``) and disables collision/flyaway
-    terminations for extended free-flight evaluation.
+    offset) and disables collision/flyaway terminations for extended
+    free-flight evaluation.
     """
 
     scene: DroneRacerSceneCfg = DroneRacerSceneCfg(num_envs=4096, env_spacing=0.0)
@@ -274,7 +100,6 @@ class DroneRacerEnvCfg_PLAY(ManagerBasedRLEnvCfg):
     def __post_init__(self) -> None:
         self.observations.critic = None
 
-        # Zero-offset reset so drone starts at exact init_state.pos=(0,0,1)
         self.events.reset_base = EventTerm(
             func=mdp.reset_root_state_uniform,
             mode="reset",

@@ -27,6 +27,7 @@ Usage::
 import argparse
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Run Isaac sim as a ROS bridge and wait for RC control input.")
 parser.add_argument("--video", action="store_true", default=False, help="Record videos during training.")
@@ -67,7 +68,7 @@ parser.add_argument(
     help="Seconds to keep last RC command before returning to hover.",
 )
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 args_cli.enable_cameras = True
 

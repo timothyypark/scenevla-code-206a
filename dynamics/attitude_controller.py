@@ -9,9 +9,11 @@
 import isaaclab.utils.math as math_utils
 import torch
 
+from utils.torch_device import default_sim_device
+
 
 class AttitudeController:
-    def __init__(self, num_envs, J, K_attitude, K_omega, device="cpu"):
+    def __init__(self, num_envs, J, K_attitude, K_omega, device=None):
         """
         Initializes the attitude controller.
 
@@ -20,8 +22,10 @@ class AttitudeController:
         - J: (3, 3) Tensor of inertia matrix (same for all drones).
         - K_attitude: (3, 3) Tensor of proportional gain for attitude error.
         - K_omega: (3, 3) Tensor of proportional gain for angular velocity error.
-        - device: Device to store tensors ('cpu' or 'cuda').
+        - device: Torch device; default ``cuda:0`` when available, else ``cpu``.
         """
+        if device is None:
+            device = default_sim_device()
         self.device = device
         self.num_envs = num_envs
 

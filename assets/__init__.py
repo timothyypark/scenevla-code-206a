@@ -9,5 +9,7 @@
 """Quadcopter asset configurations for Isaac Sim environments.
 
 This package provides ``ArticulationCfg`` definitions for each supported
-airframe (e.g. Crazyflie CF2.x, 7-inch racing quad).
+airframe: ``seven_in_drone`` / legacy ``five_in_drone``
+(``drones/seven_in/7_in_drone.usd`` + scale, ``body`` + camera prims); ``cf2x``
+(vendored **cf2x_isaac** or Nucleus).  Optional omni_drones-origin gates: ``gates_usd/`` and ``gate/omni_drones/`` (see ``EECS106B_OMNI_DRONES.md``).
 """

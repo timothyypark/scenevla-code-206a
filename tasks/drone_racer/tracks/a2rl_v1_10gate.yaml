@@ -1,0 +1,45 @@
+# A2RL 10-gate track at absolute world coordinates.
+# gate_yaw_offset: -pi/2 applied to raw A2RL yaw values.
+name: "A2RL 10-Gate (Absolute)"
+
+gate_yaw_offset: -1.5707963  # -pi/2
+
+robot_init_pos: [10.0, 34.0, 0.0]
+
+# Gate geometry for keypoint computation (metres, from gate centre).
+gate_inner_half_width:  1.25
+gate_inner_half_height: 1.25
+gate_outer_half_width:  1.5
+gate_outer_half_height: 1.5
+
+gates:
+  "1":
+    pos: [14.0, 34.0, 0.0]
+    yaw: 1.5707963   # (1/2)*pi
+  "2":
+    pos: [20.0, 30.0, 0.0]
+    yaw: 0.7853982   # (1/4)*pi
+  "3":
+    pos: [21.0, 22.0, 0.0]
+    yaw: 0.5235988   # (1/6)*pi
+  "4":
+    pos: [21.0, 14.0, 0.5]
+    yaw: -0.5235988  # -(1/6)*pi
+  "5":
+    pos: [19.0, 6.0, 0.0]
+    yaw: 1.3962634   # (4/9)*pi
+  "6":
+    pos: [14.0, 14.0, 0.0]
+    yaw: 1.5707963   # (1/2)*pi
+  "7":
+    pos: [9.0, 6.0, 0.0]
+    yaw: -0.3141593  # -(1/10)*pi
+  "8":
+    pos: [8.0, 14.0, 0.0]
+    yaw: 0.3141593   # (1/10)*pi
+  "9":
+    pos: [6.0, 22.0, 0.0]
+    yaw: -0.3141593  # -(1/10)*pi
+  "10":
+    pos: [8.0, 30.0, 0.0]
+    yaw: -0.7853982  # -(1/4)*pi

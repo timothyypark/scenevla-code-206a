@@ -27,6 +27,7 @@ os.environ.setdefault("XLA_PYTHON_CLIENT_MEM_FRACTION", "0.3")
 os.environ.setdefault("XLA_PYTHON_CLIENT_PREALLOCATE", "false")
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Play DreamerV3 checkpoint in IsaacSim.")
 parser.add_argument("--task", type=str, default=None, help="Gym task ID (e.g., Isaac-Drone-Racer-Play-v0).")
@@ -40,7 +41,7 @@ parser.add_argument(
     help="Path to dreamerv3_cfg.yaml (default: tasks/drone_racer/agents/dreamerv3_cfg.yaml).",
 )
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli, hydra_args = parser.parse_known_args()
 if args_cli.task is None:
     parser.error("the following arguments are required: --task")

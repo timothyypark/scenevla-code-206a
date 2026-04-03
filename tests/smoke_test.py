@@ -23,12 +23,13 @@ Run from the repository root with ``PYTHONPATH`` including the repo (or after
 import argparse
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Test script to run RL environment directly.")
 # TODO(ckwolfe): Make default num_envs configurable via environment variable or config file.
 parser.add_argument("--num_envs", type=int, default=16, help="Number of environments to spawn.")
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 
 app_launcher = AppLauncher(args_cli)

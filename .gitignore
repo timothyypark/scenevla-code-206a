@@ -1,7 +1,5 @@
-# Large drone mesh assets (LFS or external)
-assets/seven_in_drone_asset/
+# Drone USD/meshes: tracked under assets/drones/ (do not gitignore *.usd)
 assets/floors/hangar_concrete_floor_4k.blend
-# Allow gate assets and floor textures
 env_isaaclab/
 external/
 
@@ -19,12 +17,6 @@ external/
 # Omniverse
 **/*.dmp
 **/.thumbs
-
-# No USD files allowed in the repo
-# **/*.usd
-# **/*.usda
-# **/*.usdc
-# **/*.usdz
 
 # Blender
 # **/*.blend

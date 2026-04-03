@@ -36,6 +36,7 @@ import threading
 import time
 
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 _BOLD = "\033[1m"
 _DIM = "\033[2m"
@@ -246,7 +247,7 @@ parser.add_argument(
     help="Mirror deployment_events.jsonl to HF_DEPLOYMENT_REPO (requires huggingface_hub + token).",
 )
 
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 args_cli.enable_cameras = True
 
@@ -308,6 +309,14 @@ except ImportError:
         from autonomy_msgs.msg import DroneState
     except ImportError:
         DroneState = None
+
+try:
+    from idr_autonomy_msgs.msg import GateDetection
+except ImportError:
+    try:
+        from autonomy_msgs.msg import GateDetection
+    except ImportError:
+        GateDetection = None
 
 try:
     from mavros_msgs.msg import OverrideRCIn
@@ -513,6 +522,27 @@ class IsaacRosBridge(Node):
             Gate-passed event flag.
         ``/gt/gates/missed`` (``Bool``):
             Gate-missed event flag.
+        ``/gt/gates/keypoints`` (``Float32MultiArray``):
+            All gates' 8 keypoints (4 inner + 4 outer) in world frame,
+            flat ``[G*8*3]``.
+        ``/gt/gates/target_keypoints_w`` (``Float32MultiArray``):
+            Current target gate's 8 keypoints in world frame ``[24]``.
+        ``/gt/gates/target_keypoints_b`` (``Float32MultiArray``):
+            Current target gate's 8 keypoints in drone body frame ``[24]``.
+        ``/gt/gates/target_inner_corners_w`` (``Float32MultiArray``):
+            Current target gate's 4 inner corners in world frame ``[12]``.
+        ``/gt/gates/target_outer_corners_w`` (``Float32MultiArray``):
+            Current target gate's 4 outer corners in world frame ``[12]``.
+        ``/gt/gate_detection`` (``GateDetection``, conditional):
+            Full gate detection message with pose, corners, distance, etc.
+            Only published when ``GateDetection`` msg type is available.
+        ``/gt/gates/target_keypoints_2d`` (``Float32MultiArray``):
+            8 keypoints projected to camera pixel coords ``[u0,v0,...,u7,v7]``
+            (requires ``tiled_camera`` active in scene).
+        ``/gt/gates/target_keypoints_visible`` (``Float32MultiArray``):
+            Per-keypoint visibility (1.0 if in front of camera and within image).
+        ``/gt/gates/annotated_image`` (``sensor_msgs/Image``):
+            Camera image with keypoints overlaid (all visible gates).
         ``/diagnostics/latency`` (``DiagnosticArray``):
             Loop latency and sim-step timing diagnostics (~1 Hz).
 
@@ -568,6 +598,24 @@ class IsaacRosBridge(Node):
         self.gt_gates_current_idx_pub = self.create_publisher(Int32, "/gt/gates/current_idx", 10)
         self.gt_gates_passed_pub = self.create_publisher(Bool, "/gt/gates/passed", 10)
         self.gt_gates_missed_pub = self.create_publisher(Bool, "/gt/gates/missed", 10)
+        self.gt_gates_keypoints_pub = self.create_publisher(Float32MultiArray, "/gt/gates/keypoints", 10)
+        self.gt_target_keypoints_w_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_keypoints_w", 10)
+        self.gt_target_keypoints_b_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_keypoints_b", 10)
+        self.gt_target_inner_corners_w_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_inner_corners_w", 10)
+        self.gt_target_outer_corners_w_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_outer_corners_w", 10)
+
+        self.gt_target_keypoints_2d_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_keypoints_2d", 10)
+        self.gt_target_keypoints_visible_pub = self.create_publisher(Float32MultiArray, "/gt/gates/target_keypoints_visible", 10)
+        self.gt_annotated_image_pub = self.create_publisher(RosImage, "/gt/gates/annotated_image", 1)
+
+        self.gate_detection_pub = None
+        if GateDetection is not None:
+            try:
+                self.gate_detection_pub = self.create_publisher(GateDetection, "/gt/gate_detection", 10)
+            except Exception:
+                self.gate_detection_pub = None
+
+        self._kp_projector = None
 
         self._latency_diag_pub = self.create_publisher(DiagnosticArray, "/diagnostics/latency", 10)
         self._last_state_publish_mono = 0.0
@@ -813,8 +861,200 @@ class IsaacRosBridge(Node):
             self.gt_gates_current_idx_pub.publish(Int32(data=gate_idx))
             self.gt_gates_passed_pub.publish(Bool(data=bool(cmd_term.gate_passed[0].item())))
             self.gt_gates_missed_pub.publish(Bool(data=bool(cmd_term.gate_missed[0].item())))
+
+            cam_kwargs = self._get_camera_data(uw)
+            self._publish_gate_keypoints(cmd_term, robot, stamp, gate_idx, **cam_kwargs)
         except (AttributeError, KeyError):
             pass
+
+    @staticmethod
+    def _get_camera_data(uw) -> dict:
+        """Extract camera image, pose, and intrinsics from the unwrapped env.
+
+        Returns a dict of keyword arguments suitable for passing directly to
+        :meth:`_publish_gate_keypoints`.  Returns an empty dict if the camera
+        is not available.
+        """
+        try:
+            if not (hasattr(uw, "scene") and "tiled_camera" in uw.scene.keys()):
+                return {}
+            cam = uw.scene["tiled_camera"]
+            image = cam.data.output["rgb"][0].detach().cpu().numpy()
+
+            cam_pos = cam.data.pos_w[0].detach().cpu().numpy()
+            cam_quat = cam.data.quat_w[0].detach().cpu().numpy()
+
+            K = None
+            if hasattr(cam.data, "intrinsic_matrices") and cam.data.intrinsic_matrices is not None:
+                K = cam.data.intrinsic_matrices[0].detach().cpu().numpy()
+
+            return {
+                "camera_image": image,
+                "camera_pos_w": cam_pos,
+                "camera_quat_w": cam_quat,
+                "intrinsic_matrix": K,
+            }
+        except Exception:
+            return {}
+
+    def _publish_gate_keypoints(
+        self, cmd_term, robot, stamp, gate_idx: int,
+        camera_image: np.ndarray | None = None,
+        camera_pos_w: np.ndarray | None = None,
+        camera_quat_w: np.ndarray | None = None,
+        intrinsic_matrix: np.ndarray | None = None,
+    ):
+        """Publish ground-truth gate keypoints on ``/gt/gates/*`` topics.
+
+        Publishes keypoints for all gates and for the current target gate in
+        world, body, and (optionally) 2D pixel frames.  Also populates the
+        ``GateDetection`` message and annotated camera image.
+
+        Args:
+            cmd_term: The ``GateTargetingCommand`` command term.
+            robot: The robot articulation asset.
+            stamp: ROS timestamp for message headers.
+            gate_idx: Current target gate index.
+            camera_image: Optional H×W×3 uint8 RGB camera frame (env 0).
+            camera_pos_w: Camera world position ``(3,)`` — needed for 2D projection.
+            camera_quat_w: Camera world quaternion ``(4,)`` ``[w,x,y,z]``.
+            intrinsic_matrix: Optional 3×3 intrinsic matrix override.
+        """
+        import isaaclab.utils.math as sim_math
+
+        target_kp_w = cmd_term.target_gate_keypoints_w[0].detach().cpu().numpy()  # (8, 3)
+
+        self.gt_target_keypoints_w_pub.publish(
+            Float32MultiArray(data=target_kp_w.flatten().astype(np.float32).tolist())
+        )
+        inner_w = target_kp_w[:4]
+        outer_w = target_kp_w[4:]
+        self.gt_target_inner_corners_w_pub.publish(
+            Float32MultiArray(data=inner_w.flatten().astype(np.float32).tolist())
+        )
+        self.gt_target_outer_corners_w_pub.publish(
+            Float32MultiArray(data=outer_w.flatten().astype(np.float32).tolist())
+        )
+
+        drone_pos = robot.data.root_pos_w[0]
+        drone_quat = robot.data.root_quat_w[0]
+        drone_quat_inv = sim_math.quat_inv(drone_quat.unsqueeze(0)).squeeze(0)
+
+        kp_w_t = cmd_term.target_gate_keypoints_w[0]  # (8, 3)
+        rel = kp_w_t - drone_pos.unsqueeze(0)
+        kp_b = sim_math.quat_apply(
+            drone_quat_inv.unsqueeze(0).expand(8, -1), rel
+        ).detach().cpu().numpy()
+        self.gt_target_keypoints_b_pub.publish(
+            Float32MultiArray(data=kp_b.flatten().astype(np.float32).tolist())
+        )
+
+        all_kp = cmd_term.compute_all_gate_keypoints_w()  # (G, 8, 3)
+        all_kp_np = all_kp.detach().cpu().numpy()
+        self.gt_gates_keypoints_pub.publish(
+            Float32MultiArray(data=all_kp_np.flatten().astype(np.float32).tolist())
+        )
+
+        if self.gate_detection_pub is not None:
+            from geometry_msgs.msg import Point
+            det = GateDetection()
+            det.header.stamp = stamp
+            det.header.frame_id = "map"
+            det.gate_id = gate_idx
+            det.source = 1  # SOURCE_SIM_GT
+            det.detected = True
+            det.confidence = 1.0
+            det.tracking_confidence = 1.0
+
+            center_w = cmd_term.command[0, :3].detach().cpu().numpy()
+            det.center_point.x = float(center_w[0])
+            det.center_point.y = float(center_w[1])
+            det.center_point.z = float(center_w[2])
+
+            gate_quat = cmd_term.command[0, 3:7].detach().cpu().numpy()
+            det.pose.position.x = float(center_w[0])
+            det.pose.position.y = float(center_w[1])
+            det.pose.position.z = float(center_w[2])
+            det.pose.orientation.w = float(gate_quat[0])
+            det.pose.orientation.x = float(gate_quat[1])
+            det.pose.orientation.y = float(gate_quat[2])
+            det.pose.orientation.z = float(gate_quat[3])
+
+            dist = float(np.linalg.norm(
+                center_w - drone_pos.detach().cpu().numpy()
+            ))
+            det.distance = dist
+
+            det.inner_corners = [
+                Point(x=float(inner_w[i, 0]), y=float(inner_w[i, 1]), z=float(inner_w[i, 2]))
+                for i in range(4)
+            ]
+            det.outer_corners = [
+                Point(x=float(outer_w[i, 0]), y=float(outer_w[i, 1]), z=float(outer_w[i, 2]))
+                for i in range(4)
+            ]
+            self.gate_detection_pub.publish(det)
+
+        if camera_pos_w is not None and camera_quat_w is not None:
+            self._publish_2d_keypoints(
+                cmd_term, stamp, gate_idx, camera_image,
+                camera_pos_w, camera_quat_w, intrinsic_matrix,
+            )
+
+    def _publish_2d_keypoints(
+        self, cmd_term, stamp, gate_idx: int,
+        camera_image: np.ndarray | None,
+        camera_pos_w: np.ndarray,
+        camera_quat_w: np.ndarray,
+        intrinsic_matrix: np.ndarray | None,
+    ):
+        """Project keypoints to 2D and publish pixel coords + annotated image."""
+        from utils.gate_keypoint_projector import GateKeypointProjector
+
+        if self._kp_projector is None:
+            w = camera_image.shape[1] if camera_image is not None else 1000
+            h = camera_image.shape[0] if camera_image is not None else 1000
+            self._kp_projector = GateKeypointProjector(width=w, height=h)
+
+        result = self._kp_projector.project(
+            cmd_term,
+            camera_pos_w=camera_pos_w,
+            camera_quat_w=camera_quat_w,
+            intrinsic_matrix=intrinsic_matrix,
+            env_id=0,
+            image=camera_image,
+            all_gates=True,
+        )
+
+        pixels_flat = result.pixels_2d.flatten().astype(np.float32).tolist()
+        self.gt_target_keypoints_2d_pub.publish(Float32MultiArray(data=pixels_flat))
+
+        vis_flat = result.visible.astype(np.float32).tolist()
+        self.gt_target_keypoints_visible_pub.publish(Float32MultiArray(data=vis_flat))
+
+        if result.image_annotated is not None:
+            for gate_info in result.all_gates:
+                if gate_info["gate_idx"] == result.gate_idx:
+                    continue
+                GateKeypointProjector.draw_keypoints(
+                    result.image_annotated,
+                    gate_info["pixels_2d"],
+                    gate_info["visible"],
+                    gate_info["gate_idx"],
+                    inner_color=(0, 200, 200),
+                    outer_color=(200, 200, 0),
+                    radius=4,
+                    thickness=1,
+                )
+            try:
+                ann_msg = self._bridge.cv2_to_imgmsg(
+                    result.image_annotated.astype(np.uint8), encoding="rgb8"
+                )
+                ann_msg.header.stamp = stamp
+                ann_msg.header.frame_id = "camera_annotated"
+                self.gt_annotated_image_pub.publish(ann_msg)
+            except Exception:
+                pass
 
     def publish_latency_diagnostics(self, step_wall_time: float):
         """Publish latency diagnostics on ``/diagnostics/latency`` (~1 Hz).

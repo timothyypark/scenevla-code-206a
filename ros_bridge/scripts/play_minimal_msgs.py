@@ -8,6 +8,7 @@
 
 import argparse
 from isaaclab.app import AppLauncher
+from utils.launcher_cli import add_isaac_launcher_args
 
 # add argparse arguments
 parser = argparse.ArgumentParser(description="Play a checkpoint of an RL agent from skrl.")
@@ -26,7 +27,7 @@ parser.add_argument("--log", type=int, default=None, help="Log the observations 
 parser.add_argument("--rc-timeout", type=float, default=0.25, help="RC command watchdog timeout (seconds).")
 
 # append AppLauncher CLI args
-AppLauncher.add_app_launcher_args(parser)
+add_isaac_launcher_args(parser)
 args_cli = parser.parse_args()
 # always enable cameras to record video
 if args_cli.video:
@@ -211,10 +212,13 @@ class IsaacRosBridge(Node):
 
 # ----------------------------------------------------------------------
 
-# Check skrl version
-SKRL_VERSION = "1.4.2"
-if version.parse(skrl.__version__) < version.parse(SKRL_VERSION):
-    skrl.logger.error(f"Unsupported skrl version: {skrl.__version__}. Install supported version using 'pip install skrl>={SKRL_VERSION}'")
+from isaac_drone_racer_constants import SKRL_MIN_VERSION
+
+if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
+    skrl.logger.error(
+        f"Unsupported skrl version: {skrl.__version__}. "
+        f"Install supported version using 'pip install skrl>={SKRL_MIN_VERSION}'"
+    )
     exit()
 
 if args_cli.ml_framework.startswith("torch"):

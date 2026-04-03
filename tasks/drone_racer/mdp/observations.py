@@ -167,8 +167,9 @@ def next_gate_pose_g(
         Pose ``[x, y, z, qw, qx, qy, qz]`` of the next gate in the
         current gate's frame. Shape: ``(num_envs, 7)``.
     """
-    gate_pose_w = env.command_manager.get_term(command_name).command
-    next_gate_pose_w = env.command_manager.get_term(command_name).next_gate
+    cmd_term = env.command_manager.get_term(command_name)
+    gate_pose_w = cmd_term.command
+    next_gate_pose_w = cmd_term.next_gate
 
     gate_pos_w = gate_pose_w[:, :3]
     gate_quat_w = gate_pose_w[:, 3:7]
@@ -181,6 +182,39 @@ def next_gate_pose_g(
     next_gate_quat_g = math_utils.quat_mul(gate_quat_w_inv, next_gate_quat_w)
 
     return torch.cat([next_gate_pos_g, next_gate_quat_g], dim=-1)
+
+
+def next_gate_pos_g(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Position of the upcoming gate (one after current target) in the current gate's frame.
+
+    Provides single-step look-ahead so the policy can anticipate the next turn.
+    The position vector is expressed in the current target gate's local
+    coordinate system, inspired by EECS106B's observation design.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing gate poses.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Position ``[x, y, z]`` of the upcoming gate relative to the current
+        target gate, in the current gate's local frame. Shape: ``(num_envs, 3)``.
+    """
+    cmd_term = env.command_manager.get_term(command_name)
+    gate_pose_w = cmd_term.command
+    next_gate_pose_w = cmd_term.next_gate
+
+    gate_pos_w = gate_pose_w[:, :3]
+    gate_quat_w = gate_pose_w[:, 3:7]
+    next_gate_pos_w = next_gate_pose_w[:, :3]
+
+    gate_quat_w_inv = math_utils.quat_inv(gate_quat_w)
+    rel_pos = next_gate_pos_w - gate_pos_w
+    return math_utils.quat_rotate(gate_quat_w_inv, rel_pos)
 
 
 def target_pos_b(
@@ -216,3 +250,243 @@ def target_pos_b(
     pos_b, _ = math_utils.subtract_frame_transforms(asset.data.root_pos_w, asset.data.root_quat_w, target_pos_tensor)
 
     return pos_b
+
+
+def uprightness(
+    env: ManagerBasedRLEnv,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Scalar uprightness metric: z-component of the drone's body-frame up-vector.
+
+    Returns 1.0 when perfectly upright, 0.0 when horizontal, -1.0 when inverted.
+    Useful as a stat for crash detection / reward shaping (inspired by EECS106B).
+
+    Args:
+        env: The RL environment instance.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Uprightness scalar per environment. Shape: ``(num_envs, 1)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    quat = asset.data.root_quat_w
+    rotmat = math_utils.matrix_from_quat(quat)
+    up_z = rotmat[:, 2, 2]
+    return up_z.unsqueeze(-1)
+
+
+# ---------------------------------------------------------------------------
+# Gate keypoint observations
+# ---------------------------------------------------------------------------
+
+def target_gate_keypoints_w(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+) -> torch.Tensor:
+    """8 keypoints (4 inner + 4 outer corners) of the target gate in world frame.
+
+    Flat layout: ``[ix0, iy0, iz0, ..., ix3, iy3, iz3, ox0, oy0, oz0, ..., ox3, oy3, oz3]``.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+
+    Returns:
+        Flattened keypoints. Shape: ``(num_envs, 24)``.
+    """
+    cmd_term = env.command_manager.get_term(command_name)
+    return cmd_term.target_gate_keypoints_w.reshape(env.num_envs, -1)
+
+
+def target_gate_inner_corners_w(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+) -> torch.Tensor:
+    """4 inner corners of the target gate in world frame.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+
+    Returns:
+        Flattened inner corners. Shape: ``(num_envs, 12)``.
+    """
+    cmd_term = env.command_manager.get_term(command_name)
+    return cmd_term.target_gate_inner_corners_w.reshape(env.num_envs, -1)
+
+
+def target_gate_outer_corners_w(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+) -> torch.Tensor:
+    """4 outer corners of the target gate in world frame.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+
+    Returns:
+        Flattened outer corners. Shape: ``(num_envs, 12)``.
+    """
+    cmd_term = env.command_manager.get_term(command_name)
+    return cmd_term.target_gate_outer_corners_w.reshape(env.num_envs, -1)
+
+
+def target_gate_keypoints_b(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """8 keypoints of the target gate in the drone's body frame.
+
+    Useful for sim-to-real gate detection: the body-frame keypoints correspond
+    directly to what a body-mounted camera would observe (modulo projection).
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Flattened keypoints in body frame. Shape: ``(num_envs, 24)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd_term = env.command_manager.get_term(command_name)
+
+    kp_w = cmd_term.target_gate_keypoints_w  # (N, 8, 3)
+    drone_pos = asset.data.root_pos_w        # (N, 3)
+    drone_quat = asset.data.root_quat_w      # (N, 4)
+    drone_quat_inv = math_utils.quat_inv(drone_quat)
+
+    rel_pos = kp_w - drone_pos.unsqueeze(1)  # (N, 8, 3)
+    n = env.num_envs
+    kp_b = math_utils.quat_apply(
+        drone_quat_inv.unsqueeze(1).expand(-1, 8, -1).reshape(-1, 4),
+        rel_pos.reshape(-1, 3),
+    ).reshape(n, 8, 3)
+
+    return kp_b.reshape(n, -1)
+
+
+def target_gate_inner_corners_b(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """4 inner corners of the target gate in the drone's body frame.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Flattened inner corners in body frame. Shape: ``(num_envs, 12)``.
+    """
+    full = target_gate_keypoints_b(env, command_name, asset_cfg)
+    return full[:, :12]
+
+
+def target_gate_outer_corners_b(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """4 outer corners of the target gate in the drone's body frame.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Flattened outer corners in body frame. Shape: ``(num_envs, 12)``.
+    """
+    full = target_gate_keypoints_b(env, command_name, asset_cfg)
+    return full[:, 12:]
+
+
+# ---------------------------------------------------------------------------
+# Camera-projected 2D keypoints  (requires tiled_camera in scene)
+# ---------------------------------------------------------------------------
+
+def target_gate_keypoints_2d(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    camera_name: str = "tiled_camera",
+    hfov_deg: float = 90.0,
+) -> torch.Tensor:
+    """Target gate keypoints projected to normalised camera pixel coordinates.
+
+    Returns ``(u, v)`` pairs normalised to ``[0, 1]`` for each of the
+    8 keypoints (4 inner + 4 outer corners), plus a visibility flag per
+    keypoint. Total output per env: ``8 * 3 = 24`` (``u, v, visible``).
+
+    Points behind the camera or outside the image are marked ``visible=0``
+    and their ``(u, v)`` is clamped to ``[0, 1]``.
+
+    .. note::
+        This observation requires ``tiled_camera`` to be active in the
+        scene. By default, ``_common_post_init`` sets it to ``None``; use
+        a PLAY config (e.g. v5) or override ``__post_init__`` to keep it.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        camera_name: Scene entity key for the tiled camera.
+        hfov_deg: Horizontal field-of-view fallback (degrees).
+
+    Returns:
+        Tensor of shape ``(num_envs, 24)`` — ``[u0, v0, vis0, ..., u7, v7, vis7]``.
+    """
+    import math
+
+    cam = env.scene[camera_name]
+    cam_pos = cam.data.pos_w     # (N, 3)
+    cam_quat = cam.data.quat_w   # (N, 4)
+    w = float(cam.cfg.width)
+    h = float(cam.cfg.height)
+
+    K = None
+    if hasattr(cam.data, "intrinsic_matrices") and cam.data.intrinsic_matrices is not None:
+        K = cam.data.intrinsic_matrices  # (N, 3, 3)
+
+    cmd_term = env.command_manager.get_term(command_name)
+    kp_w = cmd_term.target_gate_keypoints_w  # (N, 8, 3)
+
+    n = env.num_envs
+    R_wc = math_utils.matrix_from_quat(cam_quat)   # (N, 3, 3)
+    R_cw = R_wc.transpose(1, 2)                     # (N, 3, 3)
+
+    kp_rel = kp_w - cam_pos.unsqueeze(1)            # (N, 8, 3)
+    kp_cam = torch.bmm(
+        kp_rel.reshape(n * 8, 1, 3),
+        R_cw.unsqueeze(1).expand(-1, 8, -1, -1).reshape(n * 8, 3, 3).transpose(1, 2),
+    ).reshape(n, 8, 3)
+
+    depth = -kp_cam[:, :, 2]
+    in_front = depth > 0.01
+
+    if K is not None:
+        fx = K[:, 0, 0].unsqueeze(1)  # (N, 1)
+        fy = K[:, 1, 1].unsqueeze(1)
+        cx = K[:, 0, 2].unsqueeze(1)
+        cy = K[:, 1, 2].unsqueeze(1)
+    else:
+        fx_val = (w / 2.0) / math.tan(math.radians(hfov_deg / 2.0))
+        fx = torch.full((n, 1), fx_val, device=kp_cam.device)
+        fy = fx
+        cx = torch.full((n, 1), w / 2.0, device=kp_cam.device)
+        cy = torch.full((n, 1), h / 2.0, device=kp_cam.device)
+
+    z_safe = torch.where(in_front, -kp_cam[:, :, 2], torch.ones_like(depth))
+    u = fx * kp_cam[:, :, 0] / z_safe + cx
+    v = h - (fy * kp_cam[:, :, 1] / z_safe + cy)
+
+    u_norm = (u / w).clamp(0.0, 1.0)
+    v_norm = (v / h).clamp(0.0, 1.0)
+
+    in_bounds = (u >= 0) & (u < w) & (v >= 0) & (v < h)
+    visible = (in_front & in_bounds).float()
+
+    return torch.stack([u_norm, v_norm, visible], dim=2).reshape(n, -1)

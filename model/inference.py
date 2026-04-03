@@ -6,16 +6,16 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
+import argparse
+
 import numpy as np
 import onnxruntime as ort
 
-# Path to your ONNX model
-model_path = (
-    "/home/kousheek/Dev/saxion/isaac_drone_racer/logs/rsl_rl/isaac_drone_racer/2025-07-23_23-37-55/exported/policy.onnx"
-)
+parser = argparse.ArgumentParser(description="ONNX model smoke test: load, inspect, and run dummy inference.")
+parser.add_argument("model_path", nargs="?", default="model/checkpoints/policy.onnx", help="Path to ONNX model file.")
+args = parser.parse_args()
 
-# Create ONNX Runtime session (CPU or GPU)
-session = ort.InferenceSession(model_path)
+session = ort.InferenceSession(args.model_path)
 
 # Print input / output details
 input_name = session.get_inputs()[0].name
