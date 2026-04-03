@@ -109,7 +109,7 @@ help:
 	@echo "  Copy .env.example -> .env and set WANDB_* / HF_* (see file)"
 	@echo ""
 	@echo "ROS 2 unified workspace (vcs import + colcon):"
-	@echo "  make ros2-import        vcs import \$$ROS2_REPOS into ROS2_WS/src"
+	@echo "  make vcs / ros2-import  vcs import \$$ROS2_REPOS into ROS2_WS/src (main_flightstack)"
 	@echo "  make ros2-symlink-bridge  ln -s this repo's ros_bridge into ROS2_WS/src"
 	@echo "  make ros2-import-stack-deps  vcs import main_flightstack/repos/minimal.repos (docs)"
 	@echo "  make ros2-build         colcon build --symlink-install in ROS2_WS"
@@ -118,7 +118,7 @@ help:
 	@echo "  make install-docker-nvidia  Host: Docker Engine + NVIDIA Container Toolkit (sudo, Ubuntu)"
 	@echo "  make docker-gpu-check   nvidia-smi in a CUDA image (verifies --gpus all works)"
 	@echo "  make docker-lab-build   docker compose build (ROS2=1 for ROS in image)"
-	@echo "  make docker-lab-up      compose up (+ GPU via toolkit; mount flightstack)"
+	@echo "  make docker-lab-up      compose up (GPU; NVIDIA_VISIBLE_DEVICES / CUDA_VISIBLE_DEVICES; uv caches)"
 	@echo "  make docker-lab-down    compose down"
 	@echo ""
 	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-v0 NUM_ENVS=512"
@@ -375,6 +375,10 @@ ros2-import:
 	@echo "       cd $(ROS2_WS) && rosdep install --from-paths src --ignore-src -r -y"
 	@echo "       make ros2-build ROS2_WS=$(ROS2_WS)"
 
+## Alias for ros2-import (vcs import main_flightstack from ros2.repos)
+.PHONY: vcs
+vcs: ros2-import
+
 ## Symlink this repository's ros_bridge into the colcon workspace (single copy, editable)
 .PHONY: ros2-symlink-bridge
 ros2-symlink-bridge:
@@ -436,7 +440,8 @@ docker-lab-build:
 .PHONY: docker-lab-up
 docker-lab-up:
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
-	ISAAC_RUN_DIR=$(CURDIR)/$(RUN_DIR) HEADLESS=$(HEADLESS) \
+	@NV="$${NVIDIA_VISIBLE_DEVICES:-$${CUDA_VISIBLE_DEVICES:-all}}"; \
+	ISAAC_RUN_DIR=$(CURDIR)/$(RUN_DIR) NVIDIA_VISIBLE_DEVICES="$$NV" HEADLESS=$(HEADLESS) \
 	FLIGHTSTACK_HOST_PATH=$(abspath $(FLIGHTSTACK_DIR)) \
 	$(DOCKER_COMPOSE) up $(ARGS)
 

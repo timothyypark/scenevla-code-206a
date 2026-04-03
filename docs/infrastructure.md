@@ -55,6 +55,14 @@ The ROS bridge README repeats this pattern for `interface_node.py`.
 - **5" / 7" drones**: `assets/drones/five_in/` and `assets/drones/seven_in/` (USD + URDF). The 7" stack uses homogeneous linear scale `s` (`SEVEN_IN_UNIFORM_SCALE`): mesh/colliders via `UsdFileCfg.scale`; mass/inertia via `seven_in_physics`; thrust coefficient and thrust caps scale with `m_7/m_5` so **max thrust/weight** matches five_in (`k_7 = k_5·m_7/m_5` at the same `omega_max`). Mirrored in `_sim.yaml` `drone_physics` and `ControlActionCfg`.
 - **LFS**: Large meshes may use Git LFS; ensure `git lfs pull` after clone if assets are missing.
 
+## Docker (`docker/docker-compose.isaac.yaml`)
+
+- **Base**: NGC `isaac-sim:4.5.0`; project deps are installed at build time with **[uv](https://docs.astral.sh/uv/)** (`uv pip install --system -e .`), consistent with local tooling. BuildKit caches uv’s wheel dir (`RUN --mount=type=cache,target=/root/.cache/uv`).
+- **Run**: `docker compose -f docker/docker-compose.isaac.yaml up` or `make docker-lab-up` (sets `ISAAC_RUN_DIR`, resolves **`NVIDIA_VISIBLE_DEVICES`** as `NVIDIA_VISIBLE_DEVICES` → else `CUDA_VISIBLE_DEVICES` → else `all`).
+- **GPU / cluster**: Export `NVIDIA_VISIBLE_DEVICES` to the index Slurm (or you) assigned. Optional Kit hint when a single GPU is visible: `ISAACSIM_RENDERER_ARGS='--/renderer/multiGpu/enabled=false --/renderer/activeGpu=0'`.
+- **GUI**: `HEADLESS=0`; on the host run `xhost +local:root` (or `+local:docker`). If X11 auth still fails, export `XAUTHORITY=$HOME/.Xauthority` and add a read-only bind mount for that file at the same path in the container.
+- **Caches**: Volumes `isaac-kit-cache`, `isaac-root-cache` (`/root/.cache` — uv, Omniverse, GL shader cache, etc.), and `isaac-nv` (`/root/.nv`). Older per-purpose cache volumes were merged to reduce sprawl; remove stale `docker volume`s manually if you no longer need them.
+
 ## Continuous integration
 
 - **`.github/workflows/pre-commit.yaml`**: Runs [pre-commit](https://pre-commit.com/) on `push` / `pull_request` to `master` (Python setup + `pre-commit/action`). Does **not** install Isaac Sim or run sim tests.

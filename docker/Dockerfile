@@ -1,13 +1,15 @@
+# syntax=docker/dockerfile:1
 # Isaac Sim base + this repo. Requires: docker + NVIDIA Container Toolkit, `docker login nvcr.io`.
 # Compose bind-mounts main_flightstack at /workspace/main_flightstack (see docker-compose.isaac.yaml).
-# GUI: xhost +local:  and pass DISPLAY; set HEADLESS=0 in compose.
 #
 # Build:
 #   docker compose -f docker/docker-compose.isaac.yaml build
 # With ROS 2 Humble in the image (large):
-#   docker compose -f docker/docker-compose.isaac.yaml build --build-arg ROS2=1
+#   ROS2=1 docker compose -f docker/docker-compose.isaac.yaml build
 
 ARG BASE_IMAGE=nvcr.io/nvidia/isaac-sim:4.5.0
+ARG UV_VERSION=0.6.14
+FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
 FROM ${BASE_IMAGE}
 
 ARG ROS2=0
@@ -15,14 +17,18 @@ ENV DEBIAN_FRONTEND=noninteractive
 ENV ACCEPT_EULA=Y
 ENV PRIVACY_CONSENT=Y
 ENV OMNI_KIT_ACCEPT_EULA=Y
+# Reliable wheel installs in slim/NGC images
+ENV UV_LINK_MODE=copy
+ENV UV_COMPILE_BYTECODE=1
 
 USER root
+
+COPY --from=uv /uv /usr/local/bin/uv
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     git \
-    python3-pip \
     && rm -rf /var/lib/apt/lists/*
 
 RUN if [ "$ROS2" = "1" ]; then \
@@ -46,11 +52,11 @@ WORKDIR /workspace/isaac_drone_racer
 # Bake dependencies; runtime bind-mount of repo overrides source for live dev.
 COPY . /workspace/isaac_drone_racer/
 
-RUN pip3 install --no-cache-dir -e ".[tracking]" || pip3 install --no-cache-dir -e .
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system -e ".[tracking]" || uv pip install --system -e .
 
 ENV PYTHONPATH=/workspace/isaac_drone_racer:${PYTHONPATH}
 
-# Default: headless kit; override in compose for live GL.
 ENV HEADLESS=1
 
 CMD ["/bin/bash", "-lc", "echo 'Mount this repo at /workspace/isaac_drone_racer and run: python ros_bridge/interface_node.py ...'"]

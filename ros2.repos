@@ -1,22 +1,12 @@
 # ROS 2 workspace sources (vcstool format).
+# Import:  make vcs   (or  make ros2-import  — clones into ROS2_WS/src, default ../ros2_ws)
+# Then:    make ros2-symlink-bridge   rosdep …   make ros2-build
 #
-# Unified workspace: main_flightstack (stack) + optional symlink to this repo's ros_bridge.
-#
-# Quick path (from isaac_drone_racer_private):
-#   make ros2-import ROS2_WS=../ros2_ws
-#   make ros2-symlink-bridge ROS2_WS=../ros2_ws
-#   make ros2-import-stack-deps ROS2_WS=../ros2_ws   # docs via main_flightstack/repos/minimal.repos
-#   cd ../ros2_ws && source /opt/ros/humble/setup.bash && rosdep install --from-paths src --ignore-src -r -y
-#   make ros2-build ROS2_WS=../ros2_ws
-#
-# Use your fork: copy to ros2.repos.local, edit url/version, then:
-#   make ros2-import ROS2_REPOS=$(pwd)/ros2.repos.local ROS2_WS=../ros2_ws
-#
-# After push: commit on your branch, set `version:` below to that branch name, then vcs import
-# pulls the same commit-ish state as your remote.
+# Pinned to release branch v1.2.0 — https://github.com/airobotics-ucberkeley/main_flightstack/tree/v1.2.0
+# To move tip: set version to `main` or another tag (git ls-remote --tags …/main_flightstack.git).
 
 repositories:
   main_flightstack:
     type: git
-    url: https://github.com/airobotics-ucberkeley/main_flightstack.git
-    version: main
+    url: git@github.com:airobotics-ucberkeley/main_flightstack.git
+    version: v1.2.0
