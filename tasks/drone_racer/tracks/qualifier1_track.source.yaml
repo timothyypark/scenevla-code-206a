@@ -1,0 +1,49 @@
+# Generated from the live AI Grand Prix simulator MAVLink track packets.
+# Frame: proper z-up ENU == the simulator world frame (no mirroring).
+#   gate pos = bottom of the OUTER 2.7 m frame (opening centre = z + 1.36)
+#   gate yaw = heading of the fly-through direction
+# Telemetry converts as: pos_enu = (y, x, -z)_ned; yaw_enu = pi/2 - yaw_ned.
+#
+# z LIVE-PROBE CORRECTED 2026-06-10 (probe_obstacles.py g2hunt): the raw
+# track-packet z is NED DOWN-positive; the course DESCENDS ~26 m into the
+# city canyon (gate 2 credits at z_enu -3.9, refuting the old climbing
+# track that assumed packet z was already up — gate 1 at z~0 masked the
+# sign for every earlier test). z below = -packet_z.
+gate_width: 2.720
+gate_height: 2.720
+# Flyable inner opening (spec VADR-TS-002 3.7: 0.6 m solid band inside the
+# 2.7 m outer frame). Probe-verified 2026-06-10: packet z = frame bottom
+# (gate-1 collisions at z+0.05/+0.28/+2.37, credits at z+0.50..+1.66).
+gate_opening_width: 1.5
+gate_opening_height: 1.5
+track_config_pos_is_bottom_middle: true
+track_config:
+  "1":
+    pos: [-0.400, -23.298, 0.032]
+    yaw: -1.570796
+  "2":
+    pos: [-2.500, -46.894, -5.068]
+    yaw: -1.570796
+  # Gates 3-4 are BOTTOM convention like every other gate. A 'center'
+  # override was tried 2026-06-11 and REFUTED by a deterministic session:
+  # with it, crashes pinned at z=-13.3..-13.5 / dist 0.7 (mid-"opening"
+  # under center — nothing to hit there; exactly the lower solid band
+  # -13.67..-13.06 under bottom), and one attempt crossed at z~-14.3 with
+  # ZERO collision and no credit (clean air BELOW a bottom-convention
+  # frame; impossible under center). The earlier "crossings at -13.4"
+  # were post-crossing telemetry on a descending course, not crossing z.
+  # The real effect at these gates is the drone arriving ~1-1.4 m HIGH on
+  # the steep canyon descent — handled by the per-gate aim trim
+  # (<track>.trims.json), NOT by moving the gate model.
+  "3":
+    pos: [1.200, -74.594, -13.668]
+    yaw: -1.570796
+  "4":
+    pos: [-5.100, -111.494, -24.568]
+    yaw: -1.570796
+  "5":
+    pos: [-0.800, -135.494, -25.356]
+    yaw: -1.570796
+  "6":
+    pos: [-4.400, -159.194, -25.968]
+    yaw: -1.570796

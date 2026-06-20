@@ -16,6 +16,7 @@ Registers the following environments with ``gymnasium``:
 * **Isaac-Drone-Racer-A2RL-cam-v3 / Play-v3** — A2RL with onboard camera observations.
 * **Isaac-Drone-Racer-A2RL-loop-v4 / Play-v4** — A2RL looping-track variant.
 * **Isaac-Drone-Racer-A2RL-full-v5 / Play-v5** — A2RL full-complexity configuration.
+* **Isaac-Drone-Racer-Q1-v6 / Play-v6** — AI Grand Prix Qualifier 1 6-gate track.
 
 Each environment ID has a corresponding ``-Play-`` variant that uses a
 play-specific environment configuration (``*EnvCfg_PLAY``).
@@ -141,6 +142,26 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_v5_full_11gate:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q1-v6",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.qualifier1_6gate:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q1-Play-v6",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.qualifier1_6gate:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
