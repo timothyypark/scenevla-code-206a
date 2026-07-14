@@ -351,6 +351,15 @@ def _post_init_106b(cfg: ManagerBasedRLEnvCfg, *, is_play: bool, disable_dr: boo
         # Deterministic race start (Q1 pad, 23 m behind gate 1), nominal
         # dynamics, clean observations.
         _disable_dynamics_dr(cfg)
+        # BUG FIX (2026-07-14 eval diagnostic): with no reset event, episode 2+
+        # never restored the drone pose — after the first crash the drone stayed
+        # wedged in collision and reset-looped forever (13k collisions/eval).
+        # Zero-range reset returns it to the scene init pose (the pad) each episode.
+        cfg.events.reset_base = EventTerm(
+            func=mdp.reset_root_state_uniform,
+            mode="reset",
+            params={"pose_range": {}, "velocity_range": {}},
+        )
     else:
         # Random-gate curriculum for from-scratch training. The 106B lineage
         # trained WITH a start curriculum first and only disabled it for
