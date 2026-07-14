@@ -76,3 +76,10 @@ _build
 
 # Teleop Recorded Dataset
 datasets
+
+# Local toolchain / editable framework checkouts (rebuilt by setup.sh)
+/env_isaaclab5/
+/IsaacLab/
+
+# Generated multi-size drone USDs (regenerate: assets/generate_drone_family_usd.py)
+/assets/drones/family/

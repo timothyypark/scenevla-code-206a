@@ -1,7 +1,7 @@
 # Copyright (c) 2025, Ai Robotics @ Berkeley
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Gymnasium → DreamerV3 ``embodied.Env`` adapter (vector observations).
 

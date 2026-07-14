@@ -1,5 +1,5 @@
 # Copyright (c) 2025, C.K. Wolfe
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 """On-disk drone bundles (USD + meshes + URDF).
 
 * ``five_in/`` — 5-inch freestyle quad (``5_in_drone.usd``, ``urdf/5_in_drone.urdf``).

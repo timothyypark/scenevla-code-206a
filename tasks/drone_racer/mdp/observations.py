@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -144,7 +144,7 @@ def root_pose_g(
 
     gate_quat_w_inv = math_utils.quat_inv(gate_quat_w)
     rel_pos = drone_pos_w - gate_pos_w
-    drone_pos_g = math_utils.quat_rotate(gate_quat_w_inv, rel_pos)
+    drone_pos_g = math_utils.quat_apply(gate_quat_w_inv, rel_pos)
     drone_quat_g = math_utils.quat_mul(gate_quat_w_inv, drone_quat_w)
 
     return torch.cat([drone_pos_g, drone_quat_g], dim=-1)
@@ -178,7 +178,7 @@ def next_gate_pose_g(
 
     gate_quat_w_inv = math_utils.quat_inv(gate_quat_w)
     rel_pos = next_gate_pos_w - gate_pos_w
-    next_gate_pos_g = math_utils.quat_rotate(gate_quat_w_inv, rel_pos)
+    next_gate_pos_g = math_utils.quat_apply(gate_quat_w_inv, rel_pos)
     next_gate_quat_g = math_utils.quat_mul(gate_quat_w_inv, next_gate_quat_w)
 
     return torch.cat([next_gate_pos_g, next_gate_quat_g], dim=-1)
@@ -214,7 +214,7 @@ def next_gate_pos_g(
 
     gate_quat_w_inv = math_utils.quat_inv(gate_quat_w)
     rel_pos = next_gate_pos_w - gate_pos_w
-    return math_utils.quat_rotate(gate_quat_w_inv, rel_pos)
+    return math_utils.quat_apply(gate_quat_w_inv, rel_pos)
 
 
 def target_pos_b(
@@ -490,3 +490,55 @@ def target_gate_keypoints_2d(
     visible = (in_front & in_bounds).float()
 
     return torch.stack([u_norm, v_norm, visible], dim=2).reshape(n, -1)
+
+
+# ---------------------------------------------------------------------------
+# 106B-ported observation terms (world-frame state + gate geometry)
+#
+# The successful 106B/Q1 PPO policy observes a 27-dim vector:
+#   [lin_vel_w(3) | rotmat body->world, column-major(9) | ang_vel_w(3) |
+#    gate_rpos_b(3) | next_gate_pos_g(3) | gate_rotmat_2col_w(6)]
+# The terms below provide the pieces that did not exist in this repo.
+# ---------------------------------------------------------------------------
+
+def root_lin_vel_w(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Root linear velocity in the world frame. Shape: ``(num_envs, 3)``."""
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return asset.data.root_lin_vel_w
+
+
+def root_ang_vel_w(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Root angular velocity in the world frame. Shape: ``(num_envs, 3)``."""
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return asset.data.root_ang_vel_w
+
+
+def root_rotmat_cols_w(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Body→world rotation matrix flattened COLUMN-major: ``[col0 | col1 | col2]``.
+
+    This matches the 106B ``MultirotorBase.get_rotation_matrix`` layout that
+    the ported Q1 policy (and its deployment bridge) expect — do not change
+    to row-major independently. Shape: ``(num_envs, 9)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    rotmat = math_utils.matrix_from_quat(asset.data.root_quat_w)  # (N, 3, 3)
+    return rotmat.transpose(-2, -1).reshape(-1, 9)
+
+
+def target_gate_rotmat_2col_w(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+) -> torch.Tensor:
+    """First two columns of the target gate's rotation matrix in world frame.
+
+    The gate's local x- and y-axes expressed in world coordinates, flattened
+    to a 6-vector — the 106B ``next_gate_rot_mat_2col`` observation.
+    Shape: ``(num_envs, 6)``.
+    """
+    gate_quat_w = env.command_manager.get_term(command_name).command[:, 3:7]
+    n = gate_quat_w.shape[0]
+    e_x = torch.tensor([1.0, 0.0, 0.0], device=gate_quat_w.device).expand(n, 3)
+    e_y = torch.tensor([0.0, 1.0, 0.0], device=gate_quat_w.device).expand(n, 3)
+    col0 = math_utils.quat_apply(gate_quat_w, e_x)
+    col1 = math_utils.quat_apply(gate_quat_w, e_y)
+    return torch.cat([col0, col1], dim=-1)

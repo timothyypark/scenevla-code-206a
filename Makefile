@@ -21,13 +21,13 @@ SHELL := /bin/bash
 .ONESHELL:
 .SHELLFLAGS := -c
 
-VENV_DIR     := env_isaaclab
+VENV_DIR     := env_isaaclab5
 VENV_PYTHON  := $(VENV_DIR)/bin/python
 VENV_PIP     := $(VENV_DIR)/bin/pip
 VENV_ACTIVATE := source $(VENV_DIR)/bin/activate
 
 # Isaac Sim / IsaacLab versions
-ISAACSIM_VERSION := 4.5.0
+ISAACSIM_VERSION := 5.1.0
 TORCH_VERSION    := 2.7.0
 TORCH_VISION     := 0.22.0
 CUDA_TAG         := cu128
@@ -47,6 +47,14 @@ BRIDGE_ENVS  ?= 1
 
 # Flightstack workspace (sibling directory)
 FLIGHTSTACK_DIR ?= ../main_flightstack
+# ROS 2 pairing for Isaac Sim 5.1 (extension: isaacsim.ros2.bridge):
+#   * Humble on Ubuntu 22.04 (this box) / Jazzy on 24.04. Iron is EOL and
+#     NOT supported by the 5.1 bridge — never pair /opt/ros/iron.
+#   * Do NOT source ROS_SETUP into the sim venv's shell: system Humble's
+#     rclpy is built for CPython 3.10 and cannot import in the py3.11 venv.
+#     Isaac Sim 5.1 bundles its own Humble (py3.11 rclpy) that loads when no
+#     system ROS is sourced. ROS_SETUP below is for EXTERNAL nodes only
+#     (flightstack, isaac_ros_bridge_node) in a separate shell; DDS bridges.
 ROS_SETUP       ?= /opt/ros/humble/setup.bash
 # After humble, source flightstack install when present (autonomy_msgs, isaac_sim_bridge, etc.)
 SOURCE_FLIGHTSTACK_WS ?= 1

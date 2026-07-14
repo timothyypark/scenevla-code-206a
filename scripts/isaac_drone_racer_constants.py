@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Shared constants for the isaac_drone_racer project.
 

@@ -5,7 +5,7 @@
   <version>0.0.1</version>
   <description>Custom autonomy interfaces for isaac_drone_racer ROS bridge.</description>
   <maintainer email="noreply@example.com">isaac_drone_racer</maintainer>
-  <license>BSD-3-Clause</license>
+  <license>Proprietary</license>
 
   <buildtool_depend>ament_cmake_auto</buildtool_depend>
   <build_depend>rosidl_default_generators</build_depend>

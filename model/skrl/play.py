@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -92,7 +92,9 @@ if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     exit()
 
 if args_cli.ml_framework.startswith("torch"):
-    from skrl.utils.runner.torch import Runner
+    # Runner106B resolves the custom 106B LayerNorm model classes and falls
+    # back to stock skrl behaviour for standard configs.
+    from model.skrl.runner_106b import Runner106B as Runner
 elif args_cli.ml_framework.startswith("jax"):
     from skrl.utils.runner.jax import Runner
 

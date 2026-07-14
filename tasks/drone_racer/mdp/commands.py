@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -75,6 +75,7 @@ class GateTargetingCommand(CommandTerm):
         self.next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
         self._next_next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
         self._gates_passed_count = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
+        self._track_completed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
         iw = cfg.gate_inner_half_width
         ih = cfg.gate_inner_half_height
@@ -151,6 +152,11 @@ class GateTargetingCommand(CommandTerm):
         return self._gates_passed_count
 
     @property
+    def track_completed(self) -> torch.Tensor:
+        """True once the last gate has been passed (non-looping tracks only)."""
+        return self._track_completed
+
+    @property
     def target_gate_keypoints_w(self) -> torch.Tensor:
         """8 keypoints of the current target gate in world frame.
 
@@ -199,6 +205,7 @@ class GateTargetingCommand(CommandTerm):
             self.out = cv2.VideoWriter(f"fpv_{self.video_id}.mp4", self.fourcc, 100, (1000, 1000))
 
         self._gates_passed_count[env_ids] = 0
+        self._track_completed[env_ids] = False
 
         if self.cfg.randomise_start is None:
             self.next_gate_idx[env_ids] = 0
@@ -211,33 +218,32 @@ class GateTargetingCommand(CommandTerm):
             else:
                 self.next_gate_idx[env_ids] = 1
 
-            gate_indices = self.next_gate_idx - 1
+            if self.cfg.loop_track:
+                gate_indices = self.next_gate_idx - 1
+                forward_offset = 1.0
+            else:
+                # Point-to-point: a start at gate 0 spawns BEHIND gate 0 (start
+                # leg) instead of wrapping to the last gate, which would place
+                # the drone ~a full track away from its target and trip the
+                # flyaway termination immediately.
+                gate_indices = (self.next_gate_idx - 1).clamp(min=0)
+                forward_offset = torch.where(
+                    self.next_gate_idx == 0,
+                    torch.full_like(self.next_gate_idx, -3.0, dtype=torch.float32),
+                    torch.ones_like(self.next_gate_idx, dtype=torch.float32),
+                )
             gate_positions = self.track.data.object_com_pos_w[self.env_ids, gate_indices]
             gate_orientations = self.track.data.object_quat_w[self.env_ids, gate_indices]
             gate_w = torch.cat([gate_positions, gate_orientations], dim=1)
 
-            # TODO: Pose/velocity sampling ranges are hardcoded; move to config.
             reset_after_prev_gate(
                 env=self._env,
                 env_ids=env_ids,
                 gate_pose=gate_w,
-                pose_range={
-                    "x": (-0.5, 0.5),
-                    "y": (-0.5, 0.5),
-                    "z": (-0.5, 0.5),
-                    "roll": (-torch.pi / 4, torch.pi / 4),
-                    "pitch": (-torch.pi / 4, torch.pi / 4),
-                    "yaw": (-torch.pi / 4, torch.pi / 4),
-                },
-                velocity_range={
-                    "x": (0.0, 0.0),
-                    "y": (0.0, 0.0),
-                    "z": (0.0, 0.0),
-                    "roll": (0.0, 0.0),
-                    "pitch": (0.0, 0.0),
-                    "yaw": (0.0, 0.0),
-                },
+                pose_range=self.cfg.reset_pose_range,
+                velocity_range=self.cfg.reset_velocity_range,
                 asset_cfg_name=self.cfg.asset_name,
+                forward_offset=forward_offset,
             )
 
     def _update_command(self) -> None:
@@ -258,32 +264,41 @@ class GateTargetingCommand(CommandTerm):
         next_gate_orientations = self.track.data.object_quat_w[self.env_ids, self.next_gate_idx]
         self.next_gate_w = torch.cat([next_gate_positions, next_gate_orientations], dim=1)
 
-        next_next_idx = (self.next_gate_idx + 1) % self.num_gates
+        if self.cfg.loop_track:
+            next_next_idx = (self.next_gate_idx + 1) % self.num_gates
+        else:
+            # 106B convention: no wrap-around — at the last gate the lookahead
+            # points at the last gate itself (relative position becomes zero).
+            next_next_idx = (self.next_gate_idx + 1).clamp(max=self.num_gates - 1)
         nn_positions = self.track.data.object_com_pos_w[self.env_ids, next_next_idx]
         nn_orientations = self.track.data.object_quat_w[self.env_ids, next_next_idx]
         self._next_next_gate_w = torch.cat([nn_positions, nn_orientations], dim=1)
 
-        (roll, pitch, yaw) = math_utils.euler_xyz_from_quat(self.next_gate_w[:, 3:7])
-        normal = torch.stack([torch.cos(yaw), torch.sin(yaw)], dim=1)
-        pos_old_projected = (self.prev_robot_pos_w[:, 0] - self.next_gate_w[:, 0]) * normal[:, 0] + (
-            self.prev_robot_pos_w[:, 1] - self.next_gate_w[:, 1]
-        ) * normal[:, 1]
-        pos_new_projected = (self.robot.data.root_pos_w[:, 0] - self.next_gate_w[:, 0]) * normal[:, 0] + (
-            self.robot.data.root_pos_w[:, 1] - self.next_gate_w[:, 1]
-        ) * normal[:, 1]
-        passed_gate_plane = (pos_old_projected < 0) & (pos_new_projected > 0)
+        # Gate-local pass detection (correct for ANY gate heading, incl.
+        # procedural/tilted gates — the previous world-axis AABB was only valid
+        # for axis-aligned gates). Transform the drone's previous and current
+        # world positions into the gate's local frame, where +x is the
+        # through-axis (travel direction) and y/z span the opening.
+        gate_pos = self.next_gate_w[:, :3]
+        inv_gate_quat = math_utils.quat_inv(self.next_gate_w[:, 3:7])
+        prev_local = math_utils.quat_apply(inv_gate_quat, self.prev_robot_pos_w - gate_pos)
+        curr_local = math_utils.quat_apply(inv_gate_quat, self.robot.data.root_pos_w - gate_pos)
 
-        self._gate_passed = passed_gate_plane & (
-            torch.all(torch.abs(self.robot.data.root_pos_w - self.next_gate_w[:, :3]) < (self.gate_size / 2), dim=1)
+        passed_gate_plane = (prev_local[:, 0] < 0) & (curr_local[:, 0] > 0)
+        inside_opening = (curr_local[:, 1].abs() < self.cfg.gate_inner_half_width) & (
+            curr_local[:, 2].abs() < self.cfg.gate_inner_half_height
         )
-
-        self._gate_missed = passed_gate_plane & (
-            torch.any(torch.abs(self.robot.data.root_pos_w - self.next_gate_w[:, :3]) > (self.gate_size / 2), dim=1)
-        )
+        self._gate_passed = passed_gate_plane & inside_opening
+        self._gate_missed = passed_gate_plane & (~inside_opening)
 
         self._gates_passed_count[self._gate_passed] += 1
+        if not self.cfg.loop_track:
+            self._track_completed |= self._gate_passed & (self.next_gate_idx == self.num_gates - 1)
         self.next_gate_idx[self._gate_passed] += 1
-        self.next_gate_idx = self.next_gate_idx % self.num_gates
+        if self.cfg.loop_track:
+            self.next_gate_idx = self.next_gate_idx % self.num_gates
+        else:
+            self.next_gate_idx = self.next_gate_idx.clamp(max=self.num_gates - 1)
 
         self.prev_robot_pos_w = self.robot.data.root_pos_w
 
@@ -398,6 +413,36 @@ class GateTargetingCommandCfg(CommandTermCfg):
 
     record_fpv: bool = False
     """If True, record FPV camera frames as an MP4 video each episode."""
+
+    loop_track: bool = True
+    """If True (default), the gate sequence wraps around after the last gate
+    (looping track). If False (point-to-point track, e.g. AI-GP Qualifier 1),
+    the target clamps at the last gate and the next-gate lookahead points at
+    the last gate itself — matching the 106B env's no-wrap-around clamping.
+    Pair with a ``track_complete`` termination to end the episode."""
+
+    reset_pose_range: dict = {
+        "x": (-0.5, 0.5),
+        "y": (-0.5, 0.5),
+        "z": (-0.5, 0.5),
+        "roll": (-3.14159 / 4, 3.14159 / 4),
+        "pitch": (-3.14159 / 4, 3.14159 / 4),
+        "yaw": (-3.14159 / 4, 3.14159 / 4),
+    }
+    """Uniform pose offsets applied when repositioning the drone on reset
+    (only used when ``randomise_start`` is not None)."""
+
+    reset_velocity_range: dict = {
+        "x": (0.0, 0.0),
+        "y": (0.0, 0.0),
+        "z": (0.0, 0.0),
+        "roll": (0.0, 0.0),
+        "pitch": (0.0, 0.0),
+        "yaw": (0.0, 0.0),
+    }
+    """Uniform velocity ranges applied when repositioning the drone on reset.
+    The 106B Q1 config uses ±0.5 m/s linear / ±0.2 rad/s angular to cover the
+    deployment takeoff-handover envelope."""
 
     gate_size: float = 1.5
     """Full gate opening size in meters (axis-aligned bounding box half-width

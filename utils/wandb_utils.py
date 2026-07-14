@@ -1,5 +1,5 @@
 # Copyright (c) 2025, C.K. Wolfe
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Weights & Biases helpers with separate *groups* for training, ROS bridge, and deployment.
 

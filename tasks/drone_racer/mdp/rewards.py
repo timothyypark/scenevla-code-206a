@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -216,3 +216,141 @@ def ang_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCf
     """
     asset: RigidObject = env.scene[asset_cfg.name]
     return torch.sum(torch.square(asset.data.root_ang_vel_b), dim=1)
+
+
+# ---------------------------------------------------------------------------
+# 106B-ported reward terms (AI Grand Prix Q1 shaping)
+#
+# These reproduce the reward that trained the successful Q1 policy in the
+# 106B project (cfg/task/DroneRaceQ1.yaml + drone_race.py):
+#   progress (clamped, potential-based) + gate passage scaled by gate index
+#   + upright + spin penalty + effort penalty
+#   + closing-speed-gated alignment + crash/stall penalties (via is_terminated
+#   weights on the corresponding termination terms).
+# ---------------------------------------------------------------------------
+
+def progress_clamped(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    clamp: float = 1.0,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Frame-to-frame progress toward the target gate, clamped to ``±clamp``.
+
+    The clamp bounds the reward spike when the target gate switches after a
+    passage (the distance jump would otherwise leak into progress).
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+    target_pos = cmd.command[:, :3]
+    prev_distance = torch.norm(cmd.previous_pos - target_pos, dim=1)
+    current_distance = torch.norm(asset.data.root_pos_w - target_pos, dim=1)
+    return (prev_distance - current_distance).clamp(-clamp, clamp)
+
+
+def gate_passed_scaled(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+) -> torch.Tensor:
+    """Gate-passage bonus scaled by the 1-indexed count of gates passed.
+
+    Later gates pay more, so finishing the track is strictly the
+    highest-reward event (106B `reward_gate_passage * gate_idx` design).
+    """
+    cmd = env.command_manager.get_term(command_name)
+    passed = cmd.gate_passed.float()
+    return passed * cmd.gates_passed_count.float().clamp_min(1.0)
+
+
+def gate_missed_penalty(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """1.0 on the step the drone crosses the target gate's plane but MISSES the opening.
+
+    Closes the progress-farming escape hatch on descending tracks: without this,
+    a policy can fly toward each gate (earning the potential-based ``progress``
+    reward) and blow past its plane outside the 1.5 m opening at no cost. Pairs
+    with a negative weight so threading the opening (which instead fires the
+    ``gate_passed`` bonus) is strictly preferred to skimming past it.
+    """
+    return env.command_manager.get_term(command_name).gate_missed.float()
+
+
+def upright(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Uprightness shaping: ``up_z + 1`` in ``[0, 2]`` (106B reward_up)."""
+    asset: RigidObject = env.scene[asset_cfg.name]
+    rotmat = math_utils.matrix_from_quat(asset.data.root_quat_w)
+    return rotmat[:, 2, 2] + 1.0
+
+
+def ang_vel_l2_clamped(
+    env: ManagerBasedRLEnv,
+    clamp: float = 20.0,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Squared angular velocity, clamped (106B reward_spin uses clamp 20)."""
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return torch.sum(torch.square(asset.data.root_ang_vel_b), dim=1).clamp_max(clamp)
+
+
+def action_effort_l2(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Mean squared raw action (106B reward_effort)."""
+    return env.action_manager.action.square().mean(dim=-1)
+
+
+def alignment_speed_gated(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    speed_gate: float = 2.0,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Heading alignment toward the gate, gated on closing speed.
+
+    Pays ``cos(angle).clamp_min(0)`` ramped linearly from 0 at standstill to
+    full at ``speed_gate`` m/s of closing speed — hovering aligned pays
+    nothing (the farmable local optimum found in the 106B project).
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+    target_pos = cmd.command[:, :3]
+
+    drone_pos = asset.data.root_pos_w
+    gate_dir = math_utils.normalize(target_pos - drone_pos)
+    x_axis = torch.tensor([1.0, 0.0, 0.0], device=asset.device).expand(env.num_envs, 3)
+    fwd = math_utils.normalize(math_utils.quat_apply(asset.data.root_quat_w, x_axis))
+    alignment = (fwd * gate_dir).sum(dim=1).clamp(-1.0, 1.0).clamp_min(0.0)
+
+    if speed_gate > 0.0:
+        prev_distance = torch.norm(cmd.previous_pos - target_pos, dim=1)
+        current_distance = torch.norm(drone_pos - target_pos, dim=1)
+        closing_speed = (prev_distance - current_distance) / env.step_dt
+        alignment = alignment * (closing_speed / speed_gate).clamp(0.0, 1.0)
+    return alignment
+
+
+def backtrack_penalty(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    behind_eps: float = 0.05,
+    half_width: float = 0.75,
+    half_height: float = 0.75,
+) -> torch.Tensor:
+    """1.0 while loitering in the back-side opening column of the previous gate.
+
+    Punishes the overshoot → U-turn → re-cross pattern (106B
+    reward_backtrack_penalty). Only active once at least one gate has been
+    passed this episode.
+    """
+    cmd = env.command_manager.get_term(command_name)
+    track = cmd.track
+    env_ids = cmd.env_ids
+
+    prev_idx = (cmd.next_gate_idx - 1) % cmd.num_gates
+    prev_gate_pos = track.data.object_com_pos_w[env_ids, prev_idx]
+    prev_gate_quat = track.data.object_quat_w[env_ids, prev_idx]
+
+    drone_pos = cmd.robot.data.root_pos_w
+    rel = math_utils.quat_apply(math_utils.quat_inv(prev_gate_quat), drone_pos - prev_gate_pos)
+
+    has_passed = cmd.gates_passed_count > 0
+    behind = rel[:, 0] < -behind_eps
+    in_column = (rel[:, 1].abs() < half_width) & (rel[:, 2].abs() < half_height)
+    return (has_passed & behind & in_column).float()

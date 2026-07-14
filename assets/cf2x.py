@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -28,7 +28,7 @@ from isaaclab.utils.assets import ISAAC_NUCLEUS_DIR
 _VENDOR_CF2X = os.path.abspath(
     os.path.join(os.path.dirname(__file__), "cf2x_isaac", "cf2x_isaac.usd")
 )
-_CF2X_USD = _VENDOR_CF2X if os.path.isfile(_VENDOR_CF2X) else f"{ISAAC_NUCLEUS_DIR}/Robots/Crazyflie/cf2x.usd"
+_CF2X_USD = _VENDOR_CF2X if os.path.isfile(_VENDOR_CF2X) else f"{ISAAC_NUCLEUS_DIR}/Robots/Bitcraze/Crazyflie/cf2x.usd"
 
 CRAZYFLIE_CFG = ArticulationCfg(
     prim_path="{ENV_REGEX_NS}/Robot",

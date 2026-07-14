@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2025, C.K. Wolfe
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Dry-run every Makefile ``.PHONY`` target and sanity-check ``make help`` / ``export``.
 

@@ -1,5 +1,5 @@
 # Copyright (c) 2025, C.K. Wolfe
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Unit tests for :mod:`makefile_smoke` (tests/makefile_smoke.py)."""
 

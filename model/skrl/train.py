@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # All rights reserved.
 #
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 #
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
@@ -85,7 +85,9 @@ if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     exit()
 
 if args_cli.ml_framework.startswith("torch"):
-    from skrl.utils.runner.torch import Runner
+    # Runner106B resolves the custom 106B LayerNorm model classes and falls
+    # back to stock skrl behaviour for standard configs.
+    from model.skrl.runner_106b import Runner106B as Runner
 elif args_cli.ml_framework.startswith("jax"):
     from skrl.utils.runner.jax import Runner
 
@@ -99,7 +101,17 @@ from isaaclab.envs import (
 )
 from isaaclab.utils.assets import retrieve_file_path
 from isaaclab.utils.dict import print_dict
-from isaaclab.utils.io import dump_pickle, dump_yaml
+from isaaclab.utils.io import dump_yaml
+
+try:  # dump_pickle was removed from isaaclab.utils.io in IsaacLab 2.3
+    from isaaclab.utils.io import dump_pickle
+except ImportError:
+    import pickle
+
+    def dump_pickle(path, data):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(data, f)
 from isaaclab_rl.skrl import SkrlVecEnvWrapper
 from isaaclab_tasks.utils.hydra import hydra_task_config
 
@@ -168,6 +180,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         print("[INFO] Recording videos during training.")
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
+
+    # Optional: stream live per-env poses to a viser viewer (AIGP_VISER_BUS).
+    # No-op unless that env var is set; never affects the training rollout.
+    from model.skrl.viser_publish import maybe_wrap_viser
+
+    env = maybe_wrap_viser(env)
 
     env = SkrlVecEnvWrapper(env, ml_framework=args_cli.ml_framework)
 

@@ -1,0 +1,40 @@
+NOTICE — Third-party attributions
+
+This proprietary software incorporates or is derived from the following
+third-party open-source components. Their license terms continue to apply
+to the respective original portions, and their copyright notices are
+retained here as required.
+
+1. isaac_drone_racer (upstream base of this repository)
+   https://github.com/kousheekc/isaac_drone_racer
+   Copyright (c) 2025, Kousheek Chakraborty
+   License: BSD 3-Clause. Redistribution and use in source and binary
+   forms, with or without modification, are permitted provided that the
+   conditions of the BSD 3-Clause License are met. THIS SOFTWARE IS
+   PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY
+   EXPRESS OR IMPLIED WARRANTIES ARE DISCLAIMED.
+
+2. IsaacLab
+   https://github.com/isaac-sim/IsaacLab
+   Copyright (c) 2022-2025, The Isaac Lab Project Developers.
+   License: BSD 3-Clause.
+
+3. OmniDrones (via EECS106B / 106B-Final-Project)
+   https://github.com/btx0424/OmniDrones
+   Copyright (c) 2023 Botian Xu, Tsinghua University
+   License: MIT. Portions of the training environment design, drone
+   dynamics modelling, domain-randomization scheme, and vendored USD
+   assets (see assets/eecs106b/) are derived from this project.
+
+4. EECS106B / AIGP Q1 training code
+   https://github.com/arplaboratory/EECS106B (MIT License, Copyright (c)
+   2026 ARPL) and the canonical Q1 trainer
+   https://github.com/airobotics-ucberkeley/aigp-isaacsim-training-code-q1
+   (same content as the 106B-Final-Project fork; branch `aigrand`).
+   The PPO reward design, domain-randomization ranges, and the exported
+   Q1 racing policy weights ported into this repository originate there;
+   the exported policy first flew via
+   https://github.com/airobotics-ucberkeley/ai-grand-prix-simulation-qualifier-1.
+
+5. skrl, RSL-RL, DreamerV3 integrations remain subject to their own
+   licenses as installed from PyPI / their upstream repositories.

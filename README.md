@@ -2,7 +2,7 @@
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-4.5.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
 [![Python](https://img.shields.io/badge/python-3.10-blue.svg)](https://docs.python.org/3/whatsnew/3.10.html)
-[![License](https://img.shields.io/badge/license-BSD--3-yellow.svg)](https://opensource.org/licenses/BSD-3-Clause)
+![License](https://img.shields.io/badge/license-Proprietary-red.svg)
 
 **Isaac Drone Racer** is an open-source simulation framework for autonomous drone racing, developed on top of [IsaacLab](https://github.com/isaac-sim/IsaacLab). It is designed for training reinforcement learning policies in realistic racing environments, with a focus on accurate physics and modular design.
 
@@ -43,6 +43,8 @@ Autonomous drone racing is an active area of research. This project builds on in
 | `Isaac-Drone-Racer-A2RL-cam-v3` / `Play-v3` | 5-gate camera variant | Camera observations |
 | `Isaac-Drone-Racer-A2RL-loop-v4` / `Play-v4` | 8-gate loop | Looping track |
 | `Isaac-Drone-Racer-A2RL-full-v5` / `Play-v5` | 11-gate full | Camera enabled in PLAY |
+| `Isaac-Drone-Racer-Q1-v6` / `Play-v6` | 6-gate AI-GP Qualifier 1 | Point-to-point, descending course |
+| `Isaac-Drone-Racer-Q1-106B-v7` / `Play-v7` | 6-gate AI-GP Qualifier 1 | **106B-ported MDP**: CTBR actions, 27-dim obs, Q1 reward, effective DR |
 
 ## Requirements
 
@@ -98,6 +100,29 @@ python3 model/skrl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_en
 > ```bash
 > python3 model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096 env.actions.control_action.use_motor_model=False
 > ```
+
+### The 106B port (Q1 policy + training + DR)
+
+The successful 106B/AI-Grand-Prix Q1 PPO stack is integrated as the
+`Isaac-Drone-Racer-Q1-106B-v7` task: the exact 27-dim observation layout,
+collective-thrust+body-rate actions through an inner rate loop with the
+training plant's closed-loop poles (`tasks/drone_racer/mdp/ctbr_actions.py`),
+the Q1 reward shaping, and the per-episode "effective DR" set (drag, thrust
+authority, inertia, rotor lag, airspeed-thrust, rate-gain scale, action
+latency — see `tasks/drone_racer/env_cfgs/qualifier1_106b.py`).
+
+Train (uses the 106B PPO hyperparameters + LayerNorm networks from
+`tasks/drone_racer/agents/skrl_106b_cfg.yaml`):
+```bash
+python3 model/skrl/train.py --task Isaac-Drone-Racer-Q1-106B-v7 --headless --num_envs 4096
+```
+
+The trained Q1 policy itself ships at `model/checkpoints/q1_policy.npz`.
+Convert it to a skrl checkpoint (also usable as a training warm start):
+```bash
+python3 model/skrl/import_q1_npz.py model/checkpoints/q1_policy.npz -o model/checkpoints/q1_policy_skrl.pt
+python3 model/skrl/play.py --task Isaac-Drone-Racer-Q1-106B-Play-v7 --num_envs 1 --checkpoint model/checkpoints/q1_policy_skrl.pt
+```
 
 ### Training with RSL-RL
 
@@ -161,7 +186,7 @@ source env_isaaclab/bin/activate
 
 ## License
 
-This project is licensed under the BSD 3-Clause License — see the [LICENSE](LICENSE) file for details.
+This project is proprietary software of Ai Robotics @ Berkeley — all rights reserved. See the [LICENSE](LICENSE) file for terms and [NOTICE](NOTICE) for third-party attributions. Do not distribute.
 
 ## Contributors
 

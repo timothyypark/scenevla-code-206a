@@ -1,5 +1,5 @@
 # Copyright (c) 2025, C.K. Wolfe
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Tests for :mod:`model.dreamer_v3.config_helpers` (YAML + optional JAX config)."""
 

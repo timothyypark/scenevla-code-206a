@@ -16,7 +16,7 @@ Guidance for automated or human contributors (Cursor agents, new maintainers). T
 
 ## Conventions
 
-- **Copyright / SPDX**: New Python files should follow the existing header (BSD-3-Clause, Isaac Lab attribution where applicable).
+- **Copyright / SPDX**: New Python files should follow the existing header (LicenseRef-Proprietary, Isaac Lab attribution where applicable); see .github/LICENSE_HEADER.txt.
 - **Imports**: Prefer patterns used in `tasks/drone_racer/` — `from assets.seven_in_drone import SEVEN_IN_DRONE` with `# isort:skip` where already established.
 - **Config**: Env configs use `@configclass` from `isaaclab.utils.configclass`. New Gym IDs must be registered in `tasks/drone_racer/__init__.py` with matching `EnvCfg` / `EnvCfg_PLAY` and `skrl_cfg_entry_point` if training should work out of the box.
 - **RL config**: Default PPO/skrl hyperparameters live in `tasks/drone_racer/agents/skrl_cfg.yaml`. Non-PPO algorithms may need additional YAML entry points referenced by `train.py` (`skrl_*_cfg_entry_point`).

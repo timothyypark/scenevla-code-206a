@@ -83,7 +83,14 @@ def render_gate(
 )
 
 """
-    return header + 'def Xform "Gate"\n{\n' + "".join(bars) + "}\n"
+    root = (
+        'def Xform "Gate" (\n'
+        '    prepend apiSchemas = ["PhysicsRigidBodyAPI"]\n'
+        ')\n{\n'
+        '    bool physics:kinematicEnabled = 1\n'
+        '    bool physics:rigidBodyEnabled = 1\n'
+    )
+    return header + root + "".join(bars) + "}\n"
 
 
 def main() -> int:
