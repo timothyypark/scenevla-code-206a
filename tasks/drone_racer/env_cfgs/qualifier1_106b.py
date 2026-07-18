@@ -217,12 +217,15 @@ class RewardsCfg:
         weight=15.0 * _PER_STEP,
         params={"command_name": "target"},
     )
-    # Anti-farming: penalize crossing a gate plane while MISSING the opening, so
-    # the policy can't harvest the progress reward by skimming past gates on the
-    # descending track without threading them (see q1-port-stall-rootcause).
+    # Miss penalty DISABLED (weight 0, kept for logging): the 106B winning
+    # recipe treated misses as diagnostics only. With a -10 penalty, flying
+    # near gates under exploration noise (std~0.44) is expected-negative
+    # (miss -10 / crash risk) vs safe cruising, so PPO pushes the policy AWAY
+    # from gates — measured as monotonic gate_passed decay in both fine-tune
+    # runs (0.151->0.034 by 25k) while everything else degraded in lockstep.
     gate_missed = RewTerm(
         func=mdp.gate_missed_penalty,
-        weight=-10.0 * _PER_STEP,
+        weight=0.0,
         params={"command_name": "target"},
     )
     upright = RewTerm(func=mdp.upright, weight=0.01 * _PER_STEP)
@@ -340,7 +343,10 @@ def _post_init_106b(cfg: ManagerBasedRLEnvCfg, *, is_play: bool, disable_dr: boo
     cfg.viewer.eye = (-10.0, -30.0, 35.0)
     cfg.viewer.lookat = (0.0, -80.0, 15.0)
 
-    # Q1 gate geometry (1.5 m flyable opening).
+    # Q1 gate geometry (1.5 m flyable opening). Gate centers anchor at prim
+    # origin (frame bottom for grand_prix_gate) + 1.36 m — same numeric center
+    # the COM anchoring gave for this symmetric asset, now asset-independent.
+    cfg.commands.target.gate_center_z_offset = 1.36
     cfg.commands.target.gate_size = 1.5
     cfg.commands.target.gate_inner_half_width = 0.75
     cfg.commands.target.gate_inner_half_height = 0.75

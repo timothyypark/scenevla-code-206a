@@ -344,7 +344,7 @@ def backtrack_penalty(
     env_ids = cmd.env_ids
 
     prev_idx = (cmd.next_gate_idx - 1) % cmd.num_gates
-    prev_gate_pos = track.data.object_com_pos_w[env_ids, prev_idx]
+    prev_gate_pos = cmd._gate_center_w(track.data.object_link_pos_w[env_ids, prev_idx])
     prev_gate_quat = track.data.object_quat_w[env_ids, prev_idx]
 
     drone_pos = cmd.robot.data.root_pos_w

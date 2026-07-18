@@ -49,7 +49,10 @@ class DroneRacerScene13Cfg(InteractiveSceneCfg):
 def _post_init_13gate(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # Reuse the 106B plant fix, CTBR timing, DR wiring, obs corruption toggle.
     q1._post_init_106b(cfg, is_play=is_play)
-    # 13-gate loop specifics.
+    # 13-gate loop specifics. a2rl gate: prim origin at frame bottom, opening
+    # center +1.25 m (its COM is NOT at the opening — anchoring at COM steered
+    # the policy into the frame: 0 gates, immediate collisions).
+    cfg.commands.target.gate_center_z_offset = 1.25
     cfg.commands.target.loop_track = True
     cfg.commands.target.gate_size = 1.25
     cfg.commands.target.gate_inner_half_width = 1.25

@@ -101,6 +101,21 @@ class GateTargetingCommand(CommandTerm):
         self._target_gate_keypoints_w = torch.zeros(self.num_envs, 8, 3, device=self.device)
         self._all_gate_keypoints_w: torch.Tensor | None = None
 
+    def _gate_center_w(self, link_pos_w: torch.Tensor) -> torch.Tensor:
+        """Gate opening-center from prim-origin position(s).
+
+        Adds ``cfg.gate_center_z_offset`` on world +z (gates are yaw-only, so
+        world z == gate-local z). Clones to avoid mutating the sim data view.
+        Anchoring at the prim origin (not the rigid-body COM) makes the gate
+        center independent of the asset's mass geometry — the a2rl gate's COM
+        sits ~1.25 m below the opening, which steered policies into the frame.
+        """
+        if self.cfg.gate_center_z_offset == 0.0:
+            return link_pos_w
+        pos = link_pos_w.clone()
+        pos[..., 2] += self.cfg.gate_center_z_offset
+        return pos
+
     def __str__(self) -> str:
         """Return a human-readable summary of the command generator."""
         msg = "GateTargetingCommand:\n"
@@ -232,7 +247,7 @@ class GateTargetingCommand(CommandTerm):
                     torch.full_like(self.next_gate_idx, -3.0, dtype=torch.float32),
                     torch.ones_like(self.next_gate_idx, dtype=torch.float32),
                 )
-            gate_positions = self.track.data.object_com_pos_w[self.env_ids, gate_indices]
+            gate_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, gate_indices])
             gate_orientations = self.track.data.object_quat_w[self.env_ids, gate_indices]
             gate_w = torch.cat([gate_positions, gate_orientations], dim=1)
 
@@ -260,7 +275,7 @@ class GateTargetingCommand(CommandTerm):
             image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
             self.out.write(image)
 
-        next_gate_positions = self.track.data.object_com_pos_w[self.env_ids, self.next_gate_idx]
+        next_gate_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, self.next_gate_idx])
         next_gate_orientations = self.track.data.object_quat_w[self.env_ids, self.next_gate_idx]
         self.next_gate_w = torch.cat([next_gate_positions, next_gate_orientations], dim=1)
 
@@ -270,7 +285,7 @@ class GateTargetingCommand(CommandTerm):
             # 106B convention: no wrap-around — at the last gate the lookahead
             # points at the last gate itself (relative position becomes zero).
             next_next_idx = (self.next_gate_idx + 1).clamp(max=self.num_gates - 1)
-        nn_positions = self.track.data.object_com_pos_w[self.env_ids, next_next_idx]
+        nn_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, next_next_idx])
         nn_orientations = self.track.data.object_quat_w[self.env_ids, next_next_idx]
         self._next_next_gate_w = torch.cat([nn_positions, nn_orientations], dim=1)
 
@@ -333,7 +348,7 @@ class GateTargetingCommand(CommandTerm):
         Returns:
             ``(num_gates, 8, 3)`` tensor of keypoints.
         """
-        pos = self.track.data.object_com_pos_w[0]       # (G, 3)
+        pos = self._gate_center_w(self.track.data.object_link_pos_w[0])  # (G, 3)
         quat = self.track.data.object_quat_w[0]         # (G, 4)
         return self._compute_keypoints_w(pos, quat)
 
@@ -382,7 +397,7 @@ class GateTargetingCommand(CommandTerm):
         self.drone_visualizer.visualize(self.robot.data.root_pos_w, self.robot.data.root_quat_w)
 
         if hasattr(self, "_gate_frame_markers"):
-            all_gate_pos = self.track.data.object_com_pos_w[0]
+            all_gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[0])
             all_gate_quat = self.track.data.object_quat_w[0]
             self._gate_frame_markers.visualize(all_gate_pos, all_gate_quat)
 
@@ -447,6 +462,14 @@ class GateTargetingCommandCfg(CommandTermCfg):
     gate_size: float = 1.5
     """Full gate opening size in meters (axis-aligned bounding box half-width
     used to classify pass vs. miss)."""
+
+    gate_center_z_offset: float = 0.0
+    """Vertical offset (m, world +z) from each gate prim's LINK origin to the
+    flyable opening center. Gate poses are anchored at the prim origin plus
+    this offset — never at the rigid-body COM, whose location depends on the
+    asset's mass geometry (the a2rl gate's COM sits ~1.25 m below the opening,
+    which steered the policy into the frame). grand_prix gate: 1.36 (origin at
+    frame bottom); a2rl gate: 1.25."""
 
     gate_inner_half_width: float = 0.75
     """Half-width of the inner gate opening in meters (local Y)."""

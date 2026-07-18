@@ -48,6 +48,13 @@ class DecoupledActorCriticPPO(PPO):
         except Exception:
             self._action_dim = 1
         self._separate_opt = False
+        # Critic warm-up: freeze the actor for the first N updates so a
+        # freshly-initialized value net (e.g. warm-starting from the npz-
+        # imported q1_policy, which carries NO critic) can learn meaningful
+        # values before its garbage advantages wreck the pretrained actor
+        # (observed: warm-start gate_passed 0.118 -> 0.039 within 9k steps).
+        self._critic_warmup_updates = int(self.cfg.get("critic_warmup_updates", 0))
+        self._updates_done = 0
 
     def init(self, trainer_cfg=None) -> None:
         super().init(trainer_cfg)
@@ -144,10 +151,13 @@ class DecoupledActorCriticPPO(PPO):
                     value_loss = self._value_loss_scale * F.mse_loss(sampled_returns, predicted_values)
 
                 # 106B: separate optimizers + separate grad-norm clips (actor not
-                # starved by the critic's larger gradient).
+                # starved by the critic's larger gradient). During critic warm-up
+                # only the value net trains; the (pretrained) actor is frozen.
+                warmup = self._updates_done < self._critic_warmup_updates
                 self.policy_optimizer.zero_grad()
                 self.value_optimizer.zero_grad()
-                self.scaler.scale(policy_loss + entropy_loss + value_loss).backward()
+                loss = value_loss if warmup else policy_loss + entropy_loss + value_loss
+                self.scaler.scale(loss).backward()
 
                 if config.torch.is_distributed:
                     self.policy.reduce_parameters()
@@ -155,12 +165,14 @@ class DecoupledActorCriticPPO(PPO):
                         self.value.reduce_parameters()
 
                 if self._grad_norm_clip > 0:
-                    self.scaler.unscale_(self.policy_optimizer)
+                    if not warmup:
+                        self.scaler.unscale_(self.policy_optimizer)
+                        nn.utils.clip_grad_norm_(self.policy.parameters(), self._grad_norm_clip)
                     self.scaler.unscale_(self.value_optimizer)
-                    nn.utils.clip_grad_norm_(self.policy.parameters(), self._grad_norm_clip)
                     nn.utils.clip_grad_norm_(self.value.parameters(), self._grad_norm_clip)
 
-                self.scaler.step(self.policy_optimizer)
+                if not warmup:
+                    self.scaler.step(self.policy_optimizer)
                 self.scaler.step(self.value_optimizer)
                 self.scaler.update()
 
@@ -178,6 +190,8 @@ class DecoupledActorCriticPPO(PPO):
                     self.scheduler.step(kl.item())
                 else:
                     self.scheduler.step()
+
+        self._updates_done += 1
 
         # track data
         n = self._learning_epochs * self._mini_batches

@@ -221,6 +221,7 @@ def target_pos_b(
     env: ManagerBasedRLEnv,
     command_name: str | None = None,
     target_pos: list | None = None,
+    z_trim: float | list[float] = 0.0,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
     """Target position expressed in the drone's body frame.
@@ -231,6 +232,12 @@ def target_pos_b(
             Required when ``target_pos`` is ``None``.
         target_pos: Optional fixed target ``[x, y, z]`` in local env frame.
             When provided, overrides the command-based target.
+        z_trim: Vertical aim-trim (m) added to the observed target — the sim
+            counterpart of policy_pilot's per-gate ``aim_trim``. Scalar applies
+            to all gates; a list gives one trim per gate index (deployment used
+            exactly this to compensate the policy's slope-proportional glide
+            undershoot, which otherwise clips the opening's bottom bar on
+            steep descending legs).
         asset_cfg: Scene entity configuration identifying the robot asset.
 
     Returns:
@@ -239,8 +246,16 @@ def target_pos_b(
     asset: RigidObject = env.scene[asset_cfg.name]
 
     if target_pos is None:
-        target_pos = env.command_manager.get_term(command_name).command[:, :3]
-        target_pos_tensor = target_pos[:, :3]
+        cmd = env.command_manager.get_term(command_name)
+        target_pos_tensor = cmd.command[:, :3]
+        if isinstance(z_trim, (list, tuple)):
+            trims = torch.tensor(z_trim, dtype=torch.float32, device=asset.device)
+            idx = cmd.next_gate_idx.long().clamp(max=len(z_trim) - 1)
+            target_pos_tensor = target_pos_tensor.clone()
+            target_pos_tensor[:, 2] += trims[idx]
+        elif z_trim != 0.0:
+            target_pos_tensor = target_pos_tensor.clone()
+            target_pos_tensor[:, 2] += z_trim
     else:
         target_pos_tensor = (
             torch.tensor(target_pos, dtype=torch.float32, device=asset.device).repeat(env.num_envs, 1)
