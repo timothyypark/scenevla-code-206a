@@ -19,6 +19,12 @@ Registers the following environments with ``gymnasium``:
 * **Isaac-Drone-Racer-Q1-v6 / Play-v6** — AI Grand Prix Qualifier 1 6-gate track.
 * **Isaac-Drone-Racer-Q1-106B-v7 / Play-v7** — Q1 track with the 106B-ported MDP
   (CTBR actions, 27-dim obs, Q1 reward shaping, effective domain randomization).
+* **Isaac-Drone-Racer-13gate-v7 / Play-v7** — 13-gate winding loop (the track
+  q1_policy.npz was trained on) with the 106B-ported MDP.
+* **Isaac-Drone-Racer-A2RL-13gate-v8 / Play-v8** — rohan v6 13-gate A2RL track
+  (rebuilt gate asset) with the 106B-ported MDP and the "a2rl" vehicle spec.
+* **Isaac-Drone-Racer-Q2-16gate-v8 / Play-v8** — COLMAP-reconstructed Q2 track
+  (16 gates, metric) with the 106B-ported MDP and the "aigp" vehicle spec.
 
 Each environment ID has a corresponding ``-Play-`` variant that uses a
 play-specific environment configuration (``*EnvCfg_PLAY``).
@@ -214,6 +220,46 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.env_cfgs.qualifier1_106b:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-A2RL-13gate-v8",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_13gate:DroneRacerEnvCfg_A2RL13",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-A2RL-13gate-Play-v8",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.a2rl_13gate:DroneRacerEnvCfg_A2RL13_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-16gate-v8",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.q2_16gate:DroneRacerEnvCfg_Q2",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-16gate-Play-v8",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.q2_16gate:DroneRacerEnvCfg_Q2_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
     },
 )

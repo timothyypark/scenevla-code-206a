@@ -19,7 +19,7 @@ Training runs still write under `logs/skrl/drone_racer/...` by default (see `tas
 
 ## Pretrained (Nucleus / Isaac Lab)
 
-For tasks that publish a pretrained skrl or RSL-RL checkpoint, use `--use_pretrained_checkpoint` on `model/skrl/play.py` or `model/rsl_rl/play.py` instead of `--checkpoint`. If none is published for that task ID, the script prints a short message and exits.
+For tasks that publish a pretrained skrl checkpoint, use `--use_pretrained_checkpoint` on `model/skrl/play.py` instead of `--checkpoint`. If none is published for that task ID, the script prints a short message and exits.
 
 Large files in this directory are ignored by git (see `.gitignore` next to this file).
 

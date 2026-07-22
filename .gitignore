@@ -1,7 +1,13 @@
 # Drone USD/meshes: tracked under assets/drones/ (do not gitignore *.usd)
 assets/floors/hangar_concrete_floor_4k.blend
-env_isaaclab/
 external/
+
+# Docker bind-mountpoints a container run can recreate as root-owned dirs
+/sim/
+/AIGP_3379_real/
+
+# Dataset capture output (scripts/record_gate_detection_data.py)
+/data/
 
 # C++
 **/cmake-build*/
@@ -77,9 +83,8 @@ _build
 # Teleop Recorded Dataset
 datasets
 
-# Local toolchain / editable framework checkouts (rebuilt by setup.sh)
-/env_isaaclab5/
-/IsaacLab/
+# Vendored toolchain (IsaacLab checkout + venv; rebuilt by setup.sh)
+/vendor/
 
 # Generated multi-size drone USDs (regenerate: assets/generate_drone_family_usd.py)
 /assets/drones/family/

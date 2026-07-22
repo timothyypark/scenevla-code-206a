@@ -8,17 +8,9 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 - [x] **Setup vs README**: Aligned README badge and text to Isaac Sim **4.5.0** to match `setup.sh`.
 - [ ] **IsaacLab install path**: Document or automate explicit IsaacLab (`isaaclab_tasks`, `isaaclab_rl`) installation if `isaacsim` alone is insufficient after `setup.sh`.
 
-## Recent work (2026-03)
-
-- [x] DreamerV3 wrapper and training script
-- [x] Policy export pipeline (JAX to PyTorch)
-- [ ] Camera-based DreamerV3 training (use `Isaac-Drone-Racer-A2RL-cam-v3` task)
-
----
-
 ## Dead code / cleanup
 
-- [ ] **`assets/cf2x.py`**: `CRAZYFLIE_CFG` is never imported; either wire an env variant that uses Crazyflie or remove / move to an examples folder to avoid confusion.
+- [x] Removed unused RL stacks (`model/rsl_rl/`, `model/dreamer_v3/`), the Crazyflie asset (`assets/cf2x.py`), and vendored duplicate gate USDs (2026-07-21 reorg).
 - [ ] **`ros_bridge/sitl.py`**: Standalone SITL bridge; ensure README cross-link or package as an optional `console_scripts` entry if it should be first-class.
 
 ## Documentation & DX

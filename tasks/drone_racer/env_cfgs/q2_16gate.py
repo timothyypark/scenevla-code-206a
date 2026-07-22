@@ -1,0 +1,105 @@
+# Copyright (c) 2026, Ai Robotics @ Berkeley
+# All rights reserved.
+#
+# SPDX-License-Identifier: LicenseRef-Proprietary
+#
+# This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
+# which is licensed under the BSD-3-Clause License.
+
+"""AI Grand Prix Qualifier 2 — 16-gate reconstructed track, 106B MDP.
+
+The track geometry is the authoritative COLMAP reconstruction of the real Q2
+hangar course (``tracks/q2_16gate.yaml``; 17 race indices, index 13
+unrecovered). This is the *state-teacher* configuration: same CTBR actions,
+27-dim observations, rewards and DR as the Q1 106B line, so a policy trained
+here overfits the reconstructed Q2 layout with privileged state. The
+vision/keypoint observation groups (``docs/q2_vision_plan.md`` §4.2) layer on
+top of this env once the virtual-camera terms land.
+
+Known caveats, inherited from the reconstruction (do not "fix" here):
+
+* ``robot_init_pos`` is provisional — 15 m behind gate 1 on its approach
+  heading; replace with the logged start pad from the first training flight.
+* Gates 7–12/14 cluster within ~2 m around (5, 11): dense multi-pass region
+  of the course. Legs 1→2 (37 m) and 3→4 (44 m) are long out-and-backs.
+"""
+
+from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
+from isaaclab.envs import ManagerBasedRLEnvCfg
+from isaaclab.scene import InteractiveSceneCfg
+from isaaclab.sensors import ContactSensorCfg
+from isaaclab.utils import configclass
+import isaaclab.sim as sim_utils
+
+from .base_track import build_scene_cfg
+from . import qualifier1_106b as q1
+from assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+
+_TRACK, _ROBOT_POS, _META = build_scene_cfg("q2_16gate.yaml")
+
+
+@configclass
+class DroneRacerSceneQ2Cfg(InteractiveSceneCfg):
+    """Scene for the reconstructed Q2 16-gate track."""
+
+    ground = AssetBaseCfg(prim_path="/World/Ground", spawn=sim_utils.GroundPlaneCfg())
+    track: RigidObjectCollectionCfg = _TRACK
+    robot: ArticulationCfg = SEVEN_IN_DRONE.replace(
+        prim_path="{ENV_REGEX_NS}/Robot",
+        init_state=SEVEN_IN_DRONE.init_state.replace(pos=_ROBOT_POS),
+    )
+    collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
+    dome_light = AssetBaseCfg(
+        prim_path="/World/Light",
+        spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
+    )
+
+
+def _post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
+    # Reuse the 106B plant fix, CTBR timing, DR wiring, obs corruption toggle,
+    # and the grand-prix gate geometry (1.36 m centre offset, 1.5 m opening).
+    q1._post_init_106b(cfg, is_play=is_play)
+    # AIGP program vehicle (Neros hardware); system-id's plant.yaml re-centers
+    # the CTBR config for this line when it lands.
+    cfg.events.set_body_physics.params["spec_name"] = "aigp"
+    # Spawn facing gate 1's approach heading (1.1467 rad) instead of the Q1
+    # -y heading baked into _post_init_106b.
+    import math
+
+    h = 1.1467 / 2.0
+    cfg.scene.robot.init_state.rot = (math.cos(h), 0.0, 0.0, math.sin(h))
+    cfg.viewer.eye = (-30.0, -50.0, 25.0)
+    cfg.viewer.lookat = (-4.0, -8.0, 1.0)
+    cfg.episode_length_s = 60  # 16 gates with two ~40 m shuttle legs
+
+
+@configclass
+class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
+    """Training config on the reconstructed Q2 track (state teacher)."""
+
+    scene: DroneRacerSceneQ2Cfg = DroneRacerSceneQ2Cfg(num_envs=4096, env_spacing=0.0)
+    observations: q1.ObservationsCfg = q1.ObservationsCfg()
+    actions: q1.ActionsCfg = q1.ActionsCfg()
+    commands: q1.CommandsCfg = q1.CommandsCfg()
+    events: q1.EventCfg = q1.EventCfg()
+    rewards: q1.RewardsCfg = q1.RewardsCfg()
+    terminations: q1.TerminationsCfg = q1.TerminationsCfg()
+
+    def __post_init__(self) -> None:
+        _post_init_q2(self, is_play=False)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_PLAY(ManagerBasedRLEnvCfg):
+    """Eval config on the reconstructed Q2 track."""
+
+    scene: DroneRacerSceneQ2Cfg = DroneRacerSceneQ2Cfg(num_envs=4096, env_spacing=0.0)
+    observations: q1.ObservationsCfg = q1.ObservationsCfg()
+    actions: q1.ActionsCfg = q1.ActionsCfg()
+    commands: q1.CommandsCfg = q1.CommandsCfg()
+    events: q1.EventCfg = q1.EventCfg()
+    rewards: q1.RewardsCfg = q1.RewardsCfg()
+    terminations: q1.TerminationsCfg = q1.TerminationsCfg()
+
+    def __post_init__(self) -> None:
+        _post_init_q2(self, is_play=True)

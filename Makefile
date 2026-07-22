@@ -12,8 +12,9 @@
 #   make sim            # same with GUI (no --headless)
 #
 # Prerequisites:
-#   - Ubuntu 22.04, Python 3.10, NVIDIA GPU (CUDA 12+)
+#   - Ubuntu 22.04, NVIDIA GPU (CUDA 12+); Python 3.11 is provisioned by uv
 #   - uv (curl -LsSf https://astral.sh/uv/install.sh | sh)
+#   Toolchain versions live in setup.sh (single source of truth).
 #
 ############################################################################################################
 
@@ -21,20 +22,18 @@ SHELL := /bin/bash
 .ONESHELL:
 .SHELLFLAGS := -c
 
-VENV_DIR     := env_isaaclab5
+# Vendored toolchain: IsaacLab checkout + venv live under vendor/ (gitignored,
+# rebuilt by setup.sh; relocate an old flat layout with `make vendor-migrate`).
+VENDOR_DIR   := vendor
+ISAACLAB_DIR := $(VENDOR_DIR)/IsaacLab
+VENV_DIR     := $(VENDOR_DIR)/env_isaaclab5
 VENV_PYTHON  := $(VENV_DIR)/bin/python
 VENV_PIP     := $(VENV_DIR)/bin/pip
 VENV_ACTIVATE := source $(VENV_DIR)/bin/activate
 
-# Isaac Sim / IsaacLab versions
-ISAACSIM_VERSION := 5.1.0
-TORCH_VERSION    := 2.7.0
-TORCH_VISION     := 0.22.0
-CUDA_TAG         := cu128
-
-# Training defaults
-TASK         ?= Isaac-Drone-Racer-A2RL-full-v5
-PLAY_TASK    ?= Isaac-Drone-Racer-A2RL-full-Play-v5
+# Training defaults (106B-ported Q1 line; A2RL line: Isaac-Drone-Racer-A2RL-13gate-v8)
+TASK         ?= Isaac-Drone-Racer-Q1-106B-v7
+PLAY_TASK    ?= Isaac-Drone-Racer-Q1-106B-Play-v7
 NUM_ENVS     ?= 4096
 PLAY_ENVS    ?= 1
 CHECKPOINT   ?=
@@ -77,21 +76,14 @@ help:
 	@echo "  Isaac Drone Racer — Makefile"
 	@echo "════════════════════════════════════════════════════════════"
 	@echo ""
-	@echo "Setup:"
-	@echo "  make setup              Full first-time setup (venv + all deps)"
-	@echo "  make setup-venv         Create venv only"
-	@echo "  make setup-isaacsim     Install Isaac Sim into venv"
-	@echo "  make setup-torch        Install PyTorch into venv"
-	@echo "  make setup-project      Install this project (editable) into venv"
-	@echo "  make setup-dreamerv3    Import DreamerV3 via VCS"
+	@echo "Setup (toolchain lives in $(VENDOR_DIR)/; train/play/test auto-run it when missing):"
+	@echo "  make setup              Full setup via setup.sh (Isaac Sim 5.1 + IsaacLab $(ISAACLAB_DIR) + venv $(VENV_DIR))"
+	@echo "  make vendor-migrate     Relocate an old flat IsaacLab/ + env_isaaclab5/ into $(VENDOR_DIR)/ (no reinstall)"
 	@echo "  make check              Verify installation"
 	@echo ""
 	@echo "Training:"
 	@echo "  make train              Train PPO (TASK=$(TASK), NUM_ENVS=$(NUM_ENVS))"
-	@echo "  make train-dreamer      Train DreamerV3 (TASK=$(TASK))"
-	@echo "  make play-dreamer       Play DreamerV3 (CHECKPOINT=..., PLAY_TASK=$(PLAY_TASK))"
 	@echo "  make play               Evaluate policy (PLAY_TASK=$(PLAY_TASK))"
-	@echo "  make export             (placeholder — no exporter script in-repo)"
 	@echo ""
 	@echo "Simulation:"
 	@echo "  make sim                Isaac + ROS bridge (GUI; sources ROS_SETUP + PYTHONPATH)"
@@ -137,74 +129,58 @@ help:
 # Setup
 ############################################################################################################
 
-## Full first-time setup: venv + isaacsim + torch + isaaclab + project
+## Full setup — one source of truth: setup.sh (Isaac Sim 5.1 pip + IsaacLab
+## v2.3.1 editable + torch cu128 + skrl 1.4.3 + this project). Idempotent:
+## skips if the venv already imports isaaclab; FORCE=1 rebuilds from scratch.
 .PHONY: setup
-setup: setup-venv setup-isaacsim setup-torch setup-project
+setup:
+	@if [ "$(FORCE)" != "1" ] && [ -x "$(VENV_PYTHON)" ] && \
+		"$(VENV_PYTHON)" -c "import isaaclab, isaac_drone_racer" 2>/dev/null; then \
+		echo "Toolchain OK at $(VENV_DIR) (FORCE=1 to rebuild)."; \
+	else \
+		./setup.sh; \
+	fi
 	@echo ""
 	@echo "════════════════════════════════════════════════════════════"
 	@echo "  Setup complete. Activate with:  source $(VENV_DIR)/bin/activate"
 	@echo "════════════════════════════════════════════════════════════"
 
-## Create Python 3.10 venv (installs uv if needed)
-.PHONY: setup-venv
-setup-venv:
-	@if ! command -v uv &> /dev/null; then \
-		echo "Installing uv..."; \
-		curl -LsSf https://astral.sh/uv/install.sh | sh; \
-		export PATH="$$HOME/.cargo/bin:$$PATH"; \
-	fi
-	@if [ ! -d "$(VENV_DIR)" ]; then \
-		echo "Creating venv at $(VENV_DIR)..."; \
-		uv venv --python 3.10 --seed "$(VENV_DIR)"; \
-	else \
-		echo "Venv $(VENV_DIR) already exists."; \
-	fi
+# Autosetup guard: any target that needs the venv order-depends on this.
+# Missing venv -> full setup.sh run; present venv -> zero cost.
+$(VENV_PYTHON):
+	./setup.sh
+.PHONY: ensure-env
+ensure-env: | $(VENV_PYTHON)
 
-## Install Isaac Sim (pip) into venv
-.PHONY: setup-isaacsim
-setup-isaacsim: setup-venv
-	$(VENV_ACTIVATE) && \
-	pip install --upgrade pip && \
-	uv pip install 'isaacsim[all,extscache]==$(ISAACSIM_VERSION)' \
-		--extra-index-url https://pypi.nvidia.com
-	@echo "Isaac Sim $(ISAACSIM_VERSION) installed."
-
-## Install PyTorch (CUDA) into venv
-.PHONY: setup-torch
-setup-torch: setup-venv
-	$(VENV_ACTIVATE) && \
-	uv pip install torch==$(TORCH_VERSION) torchvision==$(TORCH_VISION) \
-		--index-url https://download.pytorch.org/whl/$(CUDA_TAG)
-	@echo "PyTorch $(TORCH_VERSION) ($(CUDA_TAG)) installed."
-
-## Install this project (editable) into venv
-.PHONY: setup-project
-setup-project: setup-venv
-	$(VENV_ACTIVATE) && uv pip install -e .
-	@echo "isaac-drone-racer installed (editable)."
+## Relocate a pre-vendor flat layout (./IsaacLab, ./env_isaaclab5) into
+## vendor/ without reinstalling: moves both dirs, then rewrites the absolute
+## paths baked into the venv (script shebangs, editable .pth/egg-link,
+## direct_url.json, RECORD) from the old locations to the new ones.
+.PHONY: vendor-migrate
+vendor-migrate:
+	@set -e; \
+	mkdir -p $(VENDOR_DIR); \
+	[ -d IsaacLab ] && mv IsaacLab $(ISAACLAB_DIR) && echo "moved IsaacLab -> $(ISAACLAB_DIR)" || true; \
+	[ -d env_isaaclab5 ] && mv env_isaaclab5 $(VENV_DIR) && echo "moved env_isaaclab5 -> $(VENV_DIR)" || true; \
+	old_lab="$(CURDIR)/IsaacLab"; new_lab="$(CURDIR)/$(ISAACLAB_DIR)"; \
+	old_venv="$(CURDIR)/env_isaaclab5"; new_venv="$(CURDIR)/$(VENV_DIR)"; \
+	grep -rlZ --binary-files=without-match -e "$$old_lab" -e "$$old_venv" \
+		"$(VENV_DIR)/bin" "$(VENV_DIR)"/lib/python*/site-packages 2>/dev/null \
+		| xargs -0 -r sed -i "s|$$old_lab|$$new_lab|g; s|$$old_venv|$$new_venv|g"; \
+	"$(VENV_PYTHON)" -c "import isaaclab, skrl, torch, utils" \
+		&& echo "vendor-migrate OK: venv imports isaaclab + skrl + project from $(VENDOR_DIR)/" \
+		|| { echo "vendor-migrate: import check FAILED — run ./setup.sh"; exit 1; }
+	@$(MAKE) --no-print-directory test ARGS="-q"
 
 ## Optional W&B + Hugging Face Hub + python-dotenv
 .PHONY: setup-tracking
-setup-tracking: setup-venv
+setup-tracking: ensure-env
 	$(VENV_ACTIVATE) && uv pip install -e ".[tracking]"
 	@echo "Tracking extras installed."
 
-## Import DreamerV3 via VCS
-.PHONY: setup-dreamerv3
-setup-dreamerv3:
-	@if [ ! -f training.repos ]; then \
-		echo "ERROR: training.repos not found."; exit 1; \
-	fi
-	@if command -v vcs &> /dev/null; then \
-		vcs import . < training.repos; \
-	else \
-		echo "vcstool not found. Install: pip install vcstool"; exit 1; \
-	fi
-	@echo "DreamerV3 imported to external/dreamerv3/"
-
 ## Verify installation works
 .PHONY: check
-check:
+check: ensure-env
 	@echo "Checking installation..."
 	@$(VENV_ACTIVATE) && python -c "import isaaclab; print(f'  isaaclab: {isaaclab.__file__}')" && \
 	$(VENV_ACTIVATE) && python -c "import torch; print(f'  torch: {torch.__version__} cuda={torch.cuda.is_available()}')" && \
@@ -218,7 +194,7 @@ check:
 
 ## Train PPO policy (headless by default)
 .PHONY: train
-train:
+train: ensure-env
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
@@ -229,33 +205,9 @@ train:
 		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
 		$(ARGS)
 
-## Train DreamerV3 policy
-.PHONY: train-dreamer
-train-dreamer:
-	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
-	$(VENV_ACTIVATE) && \
-	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python model/dreamer_v3/train.py \
-		--task $(TASK) \
-		--headless \
-		--num_envs $(NUM_ENVS) \
-		$(ARGS)
-
-## Play DreamerV3 checkpoint (needs CHECKPOINT=path)
-.PHONY: play-dreamer
-play-dreamer:
-	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
-	$(VENV_ACTIVATE) && \
-	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python model/dreamer_v3/play.py \
-		--task $(PLAY_TASK) \
-		--num_envs $(PLAY_ENVS) \
-		--checkpoint $(CHECKPOINT) \
-		$(ARGS)
-
 ## Evaluate / play trained policy (GUI)
 .PHONY: play
-play:
+play: ensure-env
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
@@ -264,13 +216,6 @@ play:
 		--num_envs $(PLAY_ENVS) \
 		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
 		$(ARGS)
-
-## Export DreamerV3 policy (no exporter script in-repo; placeholder)
-.PHONY: export
-export:
-	@echo "No DreamerV3 export script ships in this repository yet."
-	@echo "Add your own JAX→Torch/ONNX exporter or use your flight stack’s tooling."
-	@exit 1
 
 ############################################################################################################
 # Simulation — Isaac Sim with ROS bridge
@@ -314,13 +259,13 @@ endef
 ## Launch Isaac Sim with ROS bridge (for flightstack integration)
 .PHONY: sim
 sim: SIM_HEADLESS_FLAG :=
-sim:
+sim: ensure-env
 	$(call _sim_ros_bridge)
 
 ## Launch Isaac Sim headless with ROS bridge
 .PHONY: sim-headless
 sim-headless: SIM_HEADLESS_FLAG := --headless
-sim-headless:
+sim-headless: ensure-env
 	$(call _sim_ros_bridge)
 
 ############################################################################################################
@@ -463,15 +408,15 @@ docker-lab-down:
 
 ## Run unit tests
 .PHONY: test
-test:
+test: ensure-env
 	$(VENV_ACTIVATE) && PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests/ -v $(ARGS)
 
 ## Run smoke test (zero-action env check)
 .PHONY: test-smoke
-test-smoke:
+test-smoke: ensure-env
 	$(VENV_ACTIVATE) && python tests/smoke_test.py --headless $(ARGS)
 
-## Dry-run every phony Makefile target; check help text and export placeholder (no venv/Isaac)
+## Dry-run every phony Makefile target; check help text (no venv/Isaac)
 .PHONY: smoke-makefile
 smoke-makefile:
 	@python3 tests/makefile_smoke.py $(ARGS)

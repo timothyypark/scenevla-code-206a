@@ -41,7 +41,7 @@ def test_parse_phony_matches_repo_makefile():
     makefile = (root / "Makefile").read_text(encoding="utf-8")
     names = parse_phony_targets(makefile)
     assert "smoke-makefile" in names
-    assert "train-dreamer" in names
+    assert "train" in names
     assert "_check-flightstack" in names
     assert "ros2-import" in names
     assert "docker-lab-up" in names

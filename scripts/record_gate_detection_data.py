@@ -65,7 +65,7 @@ parser = argparse.ArgumentParser(
 )
 parser.add_argument(
     "--task", type=str,
-    default="Isaac-Drone-Racer-A2RL-full-Play-v5",
+    default="Isaac-Drone-Racer-A2RL-13gate-Play-v8",
     help="Isaac Lab task ID (must have tiled_camera enabled in PLAY config).",
 )
 parser.add_argument("--num_frames", type=int, default=1000, help="Number of frames to capture.")
@@ -101,6 +101,7 @@ import isaaclab_tasks  # noqa: F401
 import tasks  # noqa: F401
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
 from isaaclab_tasks.utils import parse_env_cfg
+from assets.cameras import A2RL_CAMERA
 from utils.gate_keypoint_projector import GateKeypointProjector
 
 
@@ -173,7 +174,14 @@ def main():
 
     dirs = _setup_dirs(args.output_dir, args.format, args.save_annotated)
 
-    projector = GateKeypointProjector(width=cam_w, height=cam_h, hfov_deg=args.hfov)
+    spec = A2RL_CAMERA
+    assert (cam_w, cam_h) == (spec.width, spec.height), (
+        f"scene camera {cam_w}x{cam_h} != A2RL_CAMERA {spec.width}x{spec.height}"
+    )
+    projector = GateKeypointProjector(
+        fx=spec.fx, fy=spec.fy, cx=spec.cx, cy=spec.cy,
+        width=spec.width, height=spec.height,
+    )
 
     obs, _ = env.reset()
     obs_t = obs[next(iter(obs))] if isinstance(obs, dict) else obs
@@ -236,7 +244,6 @@ def main():
             cmd_term,
             camera_pos_w=cam_pos,
             camera_quat_w=cam_quat,
-            intrinsic_matrix=K,
             env_id=0,
             image=image_np if args.save_annotated else None,
             all_gates=args.all_gates,

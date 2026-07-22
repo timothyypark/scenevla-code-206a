@@ -2,7 +2,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""Dry-run every Makefile ``.PHONY`` target and sanity-check ``make help`` / ``export``.
+"""Dry-run every Makefile ``.PHONY`` target and sanity-check ``make help``.
 
 Does not run Isaac Sim, training, or destructive clean targets — only ``make -n``.
 
@@ -101,8 +101,6 @@ def main(argv: list[str] | None = None) -> int:
     help_out = proc.stdout
     for needle in (
         "make train",
-        "make train-dreamer",
-        "make play-dreamer",
         "make play",
         "make sim",
         "make test",
@@ -112,22 +110,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"ERROR: make help output missing `{needle}`", file=sys.stderr)
             return 1
 
-    proc = subprocess.run(
-        [args.make, "-C", str(REPO_ROOT), "export"],
-        capture_output=True,
-        text=True,
-        timeout=30,
-    )
-    # GNU make typically exits with status 2 when a recipe command fails (here: `exit 1`).
-    if proc.returncode == 0:
-        print("ERROR: expected `make export` to fail (placeholder target)", file=sys.stderr)
-        return 1
-    low = proc.stdout.lower()
-    if "export" not in low and "exporter" not in low:
-        print("ERROR: `make export` stdout should mention export/exporter", file=sys.stderr)
-        return 1
-
-    print(f"OK: {len(targets)} phony targets dry-run, help text, export placeholder.")
+    print(f"OK: {len(targets)} phony targets dry-run, help text.")
     return 0
 
 

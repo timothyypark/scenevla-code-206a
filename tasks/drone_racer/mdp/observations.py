@@ -14,6 +14,7 @@ reference frames (world, body, gate-relative) for the RL policy.
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
@@ -22,6 +23,7 @@ from isaaclab.assets import RigidObject
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.sensors import ContactSensorCfg, ImuCfg, TiledCameraCfg
 
+from utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
 from utils.logger import log
 
 if TYPE_CHECKING:
@@ -454,8 +456,6 @@ def target_gate_keypoints_2d(
     Returns:
         Tensor of shape ``(num_envs, 24)`` — ``[u0, v0, vis0, ..., u7, v7, vis7]``.
     """
-    import math
-
     cam = env.scene[camera_name]
     cam_pos = cam.data.pos_w     # (N, 3)
     cam_quat = cam.data.quat_w   # (N, 4)
@@ -479,32 +479,59 @@ def target_gate_keypoints_2d(
         R_cw.unsqueeze(1).expand(-1, 8, -1, -1).reshape(n * 8, 3, 3).transpose(1, 2),
     ).reshape(n, 8, 3)
 
-    depth = -kp_cam[:, :, 2]
-    in_front = depth > 0.01
-
     if K is not None:
         fx = K[:, 0, 0].unsqueeze(1)  # (N, 1)
         fy = K[:, 1, 1].unsqueeze(1)
         cx = K[:, 0, 2].unsqueeze(1)
         cy = K[:, 1, 2].unsqueeze(1)
     else:
-        fx_val = (w / 2.0) / math.tan(math.radians(hfov_deg / 2.0))
-        fx = torch.full((n, 1), fx_val, device=kp_cam.device)
-        fy = fx
-        cx = torch.full((n, 1), w / 2.0, device=kp_cam.device)
-        cy = torch.full((n, 1), h / 2.0, device=kp_cam.device)
+        fx = fy = (w / 2.0) / math.tan(math.radians(hfov_deg / 2.0))
+        cx, cy = w / 2.0, h / 2.0
 
-    z_safe = torch.where(in_front, -kp_cam[:, :, 2], torch.ones_like(depth))
-    u = fx * kp_cam[:, :, 0] / z_safe + cx
-    v = h - (fy * kp_cam[:, :, 1] / z_safe + cy)
+    # Projection convention (incl. the v = cy - fy*Y/d sign) documented in
+    # utils/gate_keypoint_projector.py.
+    return pinhole_project_norm(kp_cam, fx, fy, cx, cy, w, h).reshape(n, -1)
 
-    u_norm = (u / w).clamp(0.0, 1.0)
-    v_norm = (v / h).clamp(0.0, 1.0)
 
-    in_bounds = (u >= 0) & (u < w) & (v >= 0) & (v < h)
-    visible = (in_front & in_bounds).float()
+def target_gate_keypoints_2d_virtual(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    fx: float,
+    fy: float,
+    cx: float,
+    cy: float,
+    width: int,
+    height: int,
+    tilt_deg: float,
+) -> torch.Tensor:
+    """Target gate keypoints projected through a virtual body-mounted pinhole.
 
-    return torch.stack([u_norm, v_norm, visible], dim=2).reshape(n, -1)
+    Same output layout as :func:`target_gate_keypoints_2d` — 8 keypoints as
+    normalised ``(u, v, visible)`` triples — but computed analytically from the
+    drone root pose and explicit intrinsics: the camera sits at the root
+    origin with its boresight pitched ``tilt_deg`` up from body +X (rotation
+    about body +Y). No scene camera and no renderer, so it runs batched in
+    headless vectorised training.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        fx: Focal length in pixels (horizontal).
+        fy: Focal length in pixels (vertical).
+        cx: Principal point in pixels (horizontal).
+        cy: Principal point in pixels (vertical).
+        width: Image width in pixels.
+        height: Image height in pixels.
+        tilt_deg: Camera up-tilt from the body x-axis, in degrees.
+
+    Returns:
+        Tensor of shape ``(num_envs, 24)`` — ``[u0, v0, vis0, ..., u7, v7, vis7]``.
+    """
+    n = env.num_envs
+    kp_b = target_gate_keypoints_b(env, command_name).reshape(n, 8, 3)
+    R_bc = body_camera_rotation(tilt_deg).to(device=kp_b.device, dtype=kp_b.dtype)
+    kp_cam = kp_b @ R_bc  # row-vector form of p_cam = R_bc.T @ p_body
+    return pinhole_project_norm(kp_cam, fx, fy, cx, cy, width, height).reshape(n, -1)
 
 
 # ---------------------------------------------------------------------------

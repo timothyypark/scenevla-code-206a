@@ -14,3 +14,6 @@ Provides :class:`CSVLogger` for time-series data recording and
 Also: :mod:`utils.run_output` (timestamped ``output/<run>/…``), :mod:`utils.wandb_utils`,
 :mod:`utils.hf_utils`, :mod:`utils.evals`.
 """
+
+SKRL_MIN_VERSION = "1.4.2"
+"""Minimum supported skrl version for training and play scripts."""

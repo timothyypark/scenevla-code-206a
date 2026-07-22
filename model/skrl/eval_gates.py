@@ -25,7 +25,7 @@ import skrl
 import torch
 from packaging import version
 
-from isaac_drone_racer_constants import SKRL_MIN_VERSION
+from utils import SKRL_MIN_VERSION
 
 if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     skrl.logger.error(f"Unsupported skrl version: {skrl.__version__}.")

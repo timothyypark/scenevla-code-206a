@@ -12,10 +12,16 @@ keypoints into ``(u, v)`` pixel coordinates with visibility flags.
 The projector also produces COCO / YOLO compatible annotation dicts and can
 draw keypoint overlays on RGB numpy arrays for debugging and data recording.
 
+Also home to the pure projection math (:func:`pinhole_project`,
+:func:`pinhole_project_norm`, :func:`body_camera_rotation`) shared with the
+MDP observation terms — this module has no Isaac dependencies, so that math
+stays unit-testable on CPU.
+
 Typical usage::
 
-    proj = GateKeypointProjector(env)       # one-time init
-    result = proj.project(cmd_term, env_id=0)
+    from assets.cameras import A2RL_CAMERA as cam
+    proj = GateKeypointProjector(cam.fx, cam.fy, cam.cx, cam.cy, cam.width, cam.height)
+    result = proj.project(cmd_term, camera_pos_w, camera_quat_w, env_id=0)
     # result.pixels_2d  — (8, 2) ndarray of (u, v)
     # result.visible    — (8,) bool, True if in front of cam + inside image
     # result.image_annotated — H×W×3 uint8 with keypoints drawn
@@ -25,13 +31,10 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import numpy as np
 import torch
-
-if TYPE_CHECKING:
-    pass
 
 
 @dataclass
@@ -66,43 +69,107 @@ class ProjectionResult:
     ``pixels_2d``, ``visible``, ``bbox_xyxy``."""
 
 
-# Default intrinsics for the 1000×1000 fisheye camera when the sensor
-# doesn't expose an intrinsic matrix (90° HFOV pinhole fallback).
-_DEFAULT_WIDTH = 1000
-_DEFAULT_HEIGHT = 1000
-_DEFAULT_HFOV_DEG = 90.0
+# Camera / image convention (single source of truth for this repo):
+# Isaac/USD render cameras use the OpenGL frame — +X right, +Y up, -Z forward
+# — so depth along the boresight is d = -Z_cam.  Image coordinates follow the
+# CV convention: u right from the left edge, v DOWN from the top edge.  The CV
+# camera frame is the OpenGL frame with Y and Z negated, so substituting into
+# the standard pinhole model  u = cx + fx*X/Z,  v = cy + fy*Y/Z  gives
+#     u = cx + fx * X_cam / d          v = cy - fy * Y_cam / d.
+# (The old form ``v = height - (fy*Y/d + cy)`` equals this only when
+# ``cy == height/2`` — wrong for any off-centre principal point, e.g. the
+# A2RL camera's cy = 259.95 at height 480.)
 
 
-def _pinhole_K(width: int, height: int, hfov_deg: float) -> np.ndarray:
-    """Build a 3×3 pinhole intrinsic matrix from resolution and horizontal FOV."""
-    fx = (width / 2.0) / math.tan(math.radians(hfov_deg / 2.0))
-    fy = fx
-    cx = width / 2.0
-    cy = height / 2.0
-    return np.array([[fx, 0, cx], [0, fy, cy], [0, 0, 1]], dtype=np.float64)
+def pinhole_project(
+    p_cam: torch.Tensor,
+    fx, fy, cx, cy,
+    width: float,
+    height: float,
+) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+    """Project camera-frame points to pixel coordinates (convention above).
+
+    Args:
+        p_cam: ``(..., 3)`` points in the OpenGL camera frame.
+        fx, fy, cx, cy: Pinhole intrinsics in pixels — floats or tensors
+            broadcastable against ``p_cam[..., 0]``.
+        width: Image width in pixels (visibility test only).
+        height: Image height in pixels (visibility test only).
+
+    Returns:
+        ``(u, v, visible)``: pixel coordinates ``(...,)`` and a bool mask that
+        is ``True`` for points in front of the camera and inside the image.
+        Points behind the camera get a placeholder depth of 1 so ``u, v``
+        stay finite; rely on ``visible`` to mask them.
+    """
+    depth = -p_cam[..., 2]
+    in_front = depth > 0.01
+    d_safe = torch.where(in_front, depth, torch.ones_like(depth))
+    u = fx * p_cam[..., 0] / d_safe + cx
+    v = cy - fy * p_cam[..., 1] / d_safe
+    visible = in_front & (u >= 0) & (u < width) & (v >= 0) & (v < height)
+    return u, v, visible
+
+
+def pinhole_project_norm(
+    p_cam: torch.Tensor,
+    fx, fy, cx, cy,
+    width: float,
+    height: float,
+) -> torch.Tensor:
+    """:func:`pinhole_project` normalised to the observation layout.
+
+    Returns ``(..., 3)`` — ``(u, v, visible)`` per point with ``u, v``
+    normalised and clamped to ``[0, 1]`` and ``visible`` as ``0.0/1.0``.
+    """
+    u, v, visible = pinhole_project(p_cam, fx, fy, cx, cy, width, height)
+    u_norm = (u / width).clamp(0.0, 1.0)
+    v_norm = (v / height).clamp(0.0, 1.0)
+    return torch.stack([u_norm, v_norm, visible.to(u_norm.dtype)], dim=-1)
+
+
+def body_camera_rotation(tilt_deg: float) -> torch.Tensor:
+    """Rotation ``R_bc`` from a body-mounted camera frame to the body frame.
+
+    The camera boresight is the body +X axis pitched up by ``tilt_deg``
+    (rotation about body +Y); at zero tilt the camera looks along body +X
+    with +Y_cam = body +Z (up) and +X_cam = body -Y (right).  Columns of
+    ``R_bc`` are the camera axes expressed in the body frame, so
+    ``p_cam = R_bc.T @ p_body`` (batched: ``p_cam = p_body @ R_bc``).
+
+    Returns:
+        ``(3, 3)`` float32 tensor.
+    """
+    t = math.radians(tilt_deg)
+    c, s = math.cos(t), math.sin(t)
+    return torch.tensor(
+        [[0.0, -s, -c],
+         [-1.0, 0.0, 0.0],
+         [0.0, c, -s]],
+        dtype=torch.float32,
+    )
 
 
 class GateKeypointProjector:
     """Projects gate keypoints from world frame into camera pixel coordinates.
 
-    Reads camera pose and intrinsics from an Isaac Lab ``TiledCamera`` sensor
-    at each call so it stays in sync with the simulation.
+    All intrinsics are explicit and fixed at construction — pass the values
+    of the actual camera (see ``assets/cameras.py``).
 
     Args:
-        width: Image width in pixels (used for visibility and fallback K).
+        fx, fy: Focal lengths in pixels.
+        cx, cy: Principal point in pixels.
+        width: Image width in pixels.
         height: Image height in pixels.
-        hfov_deg: Horizontal field-of-view in degrees (pinhole fallback).
     """
 
-    def __init__(
-        self,
-        width: int = _DEFAULT_WIDTH,
-        height: int = _DEFAULT_HEIGHT,
-        hfov_deg: float = _DEFAULT_HFOV_DEG,
-    ):
+    def __init__(self, fx: float, fy: float, cx: float, cy: float, width: int, height: int):
+        self.fx = fx
+        self.fy = fy
+        self.cx = cx
+        self.cy = cy
         self.width = width
         self.height = height
-        self._K_fallback = _pinhole_K(width, height, hfov_deg)
 
     # --------------------------------------------------------------------- #
     # Public API
@@ -113,7 +180,6 @@ class GateKeypointProjector:
         cmd_term,
         camera_pos_w: np.ndarray,
         camera_quat_w: np.ndarray,
-        intrinsic_matrix: np.ndarray | None = None,
         env_id: int = 0,
         image: np.ndarray | None = None,
         all_gates: bool = False,
@@ -125,8 +191,6 @@ class GateKeypointProjector:
             camera_pos_w: Camera world-frame position ``(3,)``.
             camera_quat_w: Camera world-frame quaternion ``(4,)`` as
                 ``[w, x, y, z]``.
-            intrinsic_matrix: Optional 3×3 intrinsic matrix.  If ``None``,
-                the default pinhole matrix (from *hfov_deg*) is used.
             env_id: Which environment to read keypoints from.
             image: Optional H×W×3 uint8 RGB image for annotation.
             all_gates: If ``True``, also project keypoints for *every* gate.
@@ -134,13 +198,11 @@ class GateKeypointProjector:
         Returns:
             A :class:`ProjectionResult` for the current target gate.
         """
-        K = intrinsic_matrix if intrinsic_matrix is not None else self._K_fallback
-
         kp_w = cmd_term.target_gate_keypoints_w[env_id].detach().cpu().numpy()  # (8, 3)
         gate_idx = int(cmd_term.next_gate_idx[env_id].item())
 
         R_cw, t_cw = self._extrinsics(camera_pos_w, camera_quat_w)
-        pixels, visible, kp_cam, depth = self._project_points(kp_w, K, R_cw, t_cw)
+        pixels, visible, kp_cam, depth = self._project_points(kp_w, R_cw, t_cw)
         bbox = self._bbox(pixels, visible)
 
         annotated = None
@@ -151,7 +213,7 @@ class GateKeypointProjector:
         if all_gates:
             all_kp_w = cmd_term.compute_all_gate_keypoints_w().detach().cpu().numpy()  # (G, 8, 3)
             for gi in range(all_kp_w.shape[0]):
-                px, vis, _, _ = self._project_points(all_kp_w[gi], K, R_cw, t_cw)
+                px, vis, _, _ = self._project_points(all_kp_w[gi], R_cw, t_cw)
                 bb = self._bbox(px, vis)
                 if vis.any():
                     gate_list.append({
@@ -328,7 +390,6 @@ class GateKeypointProjector:
     def _project_points(
         self,
         points_w: np.ndarray,
-        K: np.ndarray,
         R_cw: np.ndarray,
         t_cw: np.ndarray,
     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -342,31 +403,12 @@ class GateKeypointProjector:
             - ``depth`` is ``(N,)`` positive depth along camera -Z
         """
         p_cam = (R_cw @ points_w.T).T + t_cw  # (N, 3)
-
-        # OpenGL camera: forward is -Z, so depth is -z
-        depth = -p_cam[:, 2]
-        in_front = depth > 0.01
-
-        # Pinhole projection: u = fx * X/Z + cx, v = fy * Y/Z + cy
-        # In OpenGL frame: X right, Y up, Z backward → project X / (-Z), Y / (-Z)
-        z_safe = np.where(in_front, -p_cam[:, 2], -1.0)
-        u = K[0, 0] * p_cam[:, 0] / z_safe + K[0, 2]
-        v = K[1, 1] * p_cam[:, 1] / z_safe + K[1, 2]
-
-        # For OpenGL: Y is up, but image Y increases downward, so flip v
-        # Actually in the standard pinhole model with OpenGL, Y-up means
-        # the projected v needs to be flipped: v_pixel = height - v
-        v = self.height - v
-
-        pixels = np.stack([u, v], axis=1)
-
-        in_bounds = (
-            (u >= 0) & (u < self.width) &
-            (v >= 0) & (v < self.height)
+        u, v, visible = pinhole_project(
+            torch.from_numpy(p_cam),
+            self.fx, self.fy, self.cx, self.cy, self.width, self.height,
         )
-        visible = in_front & in_bounds
-
-        return pixels, visible, p_cam, depth
+        pixels = np.stack([u.numpy(), v.numpy()], axis=1)
+        return pixels, visible.numpy(), p_cam, -p_cam[:, 2]
 
     def _bbox(
         self, pixels: np.ndarray, visible: np.ndarray

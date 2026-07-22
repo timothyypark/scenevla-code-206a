@@ -1,4 +1,4 @@
-# User-supplied weights — do not commit
+# Weights are runtime artifacts — never committed (npz warm-start sources are tracked)
 *.pt
 *.pth
 *.ckpt

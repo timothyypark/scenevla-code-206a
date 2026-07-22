@@ -75,7 +75,7 @@ import gymnasium as gym
 import skrl
 from packaging import version
 
-from isaac_drone_racer_constants import SKRL_MIN_VERSION
+from utils import SKRL_MIN_VERSION
 
 if version.parse(skrl.__version__) < version.parse(SKRL_MIN_VERSION):
     skrl.logger.error(
@@ -181,11 +181,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg | DirectRLEnvCfg | DirectMARLEnvCfg, agen
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
-    # Optional: stream live per-env poses to a viser viewer (AIGP_VISER_BUS).
-    # No-op unless that env var is set; never affects the training rollout.
-    from model.skrl.viser_publish import maybe_wrap_viser
-
-    env = maybe_wrap_viser(env)
+    # Optional: stream live per-env poses to a viser viewer. Requires
+    # AIGP_VISER_BUS set and isaac-gsplat-map on PYTHONPATH; else a no-op.
+    if os.environ.get("AIGP_VISER_BUS"):
+        try:
+            from gsplat_map.isaac_pose_publisher import maybe_wrap_viser
+            env = maybe_wrap_viser(env)
+        except ImportError as exc:
+            print(f"[INFO] viser pose streaming disabled ({exc})")
 
     env = SkrlVecEnvWrapper(env, ml_framework=args_cli.ml_framework)
 

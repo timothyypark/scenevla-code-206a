@@ -40,18 +40,16 @@ flowchart TB
 | `tasks/drone_racer/` | Gym registrations, scene + MDP configclasses, track layouts, and `agents/` (skrl YAML). |
 | `tasks/drone_racer/mdp/` | Custom action term (`ControlAction`), commands, observations, rewards, terminations, events. Re-exports `isaaclab.envs.mdp.*`. |
 | `dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
-| `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); optional unused Crazyflie config in `cf2x.py`. |
+| `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); `five_in_drone` legacy reference; drone-family USDs; gate assets. |
 | `utils/` | `CSVLogger`, `plotter`; `run_output` (``output/<run>/`` layout); `wandb_utils`, `hf_utils` (optional); `evals` (deployment JSONL + ACN-style aggregates). |
-| `model/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`. |
-| `model/dreamer_v3/` | `train.py`, `play.py`, `wrapper.py`, `config_helpers.py` — DreamerV3 JAX + `embodied` driver. |
-| `model/rsl_rl/` | RSL-RL train/play. |
+| `model/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`; `decoupled_ppo.py`, `models_106b.py`, `runner_106b.py` (106B recipe); `train_curriculum.py`; `import_q1_npz.py` / `export_policy_npz.py` (flightstack checkpoint format); `eval_gates.py`. |
 | `ros_bridge/scripts/` | **`play_*.py`:** Isaac Lab + **skrl** policy play with ROS telemetry. **`verify_telemetry.py`:** ROS-only topic check (no skrl). |
 | `tests/smoke_test.py` | Zero-action env check (uses `env_cfgs.base_track`, not Gym ID). |
 | `inference/` | Experimental ONNX Runtime sample (`inference/inference.py`). |
 | `ros_bridge/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
 | `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
-| `tests/` | Unit tests (`test_*.py` only; `smoke_test.py` is a runnable script, not collected). Dynamics tests load `allocation`/`motor` via importlib to avoid IsaacLab; Dreamer wrapper/config helpers; `utils.logger`; makefile smoke parser. |
-| `tests/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`), checks `make help`, and the `export` placeholder. Invoked by `make smoke-makefile`. |
+| `tests/` | Unit tests (`test_*.py` only; `smoke_test.py` is a runnable script, not collected). Dynamics tests load `allocation`/`motor` via importlib to avoid IsaacLab; `utils.logger`; makefile smoke parser. |
+| `tests/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`) and checks `make help`. Invoked by `make smoke-makefile`. |
 
 ## Environment model (MDP)
 
@@ -83,8 +81,7 @@ All use `isaaclab.envs:ManagerBasedRLEnv` with `skrl_cfg_entry_point` pointing a
 ## Design trade-offs and duplication
 
 - Multiple `env_cfgs/a2rl_*.py` files duplicate large blocks of scene/MDP config; consolidating shared base classes would reduce drift.
-- `track_generator` hardcodes a relative USD path `assets/gate/gate.usd` (gate mesh not shipped in this tree; see [`infrastructure.md`](infrastructure.md)).
-- `assets/cf2x.py` defines `CRAZYFLIE_CFG` but nothing in the repo imports it (dead asset path).
+- `track_generator` hardcodes a relative USD path `assets/gate/gate.usd`, resolved from the repo root (see [`infrastructure.md`](infrastructure.md)).
 
 ## Related reading
 

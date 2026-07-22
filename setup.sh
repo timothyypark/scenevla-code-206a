@@ -9,12 +9,13 @@
 #
 # Usage:
 #   ./setup.sh
-#   source env_isaaclab5/bin/activate
+#   source vendor/env_isaaclab5/bin/activate
 set -euo pipefail
 
-VENV_DIR="env_isaaclab5"
-ISAACLAB_TAG="v2.3.1"                          # last IsaacLab release targeting Isaac Sim 5.1
-ISAACLAB_DIR="${ISAACLAB_DIR:-$PWD/IsaacLab}"  # in-repo checkout (NOT /tmp — survives reboot)
+VENV_DIR="vendor/env_isaaclab5"
+ISAACLAB_TAG="v2.3.1"                                 # last IsaacLab release targeting Isaac Sim 5.1
+ISAACLAB_DIR="${ISAACLAB_DIR:-$PWD/vendor/IsaacLab}"  # vendored checkout (NOT /tmp — survives reboot)
+mkdir -p vendor
 
 # ── prerequisites ───────────────────────────────────────────────────
 for cmd in uv git; do

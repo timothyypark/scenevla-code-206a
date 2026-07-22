@@ -127,7 +127,18 @@ FIVE_IN = DroneSpec.from_scale("five_in", SCALE_FIVE_IN)
 SEVEN_IN = DroneSpec.from_scale("seven_in", SCALE_SEVEN_IN)
 NINE_IN = DroneSpec.from_scale("nine_in", SCALE_NINE_IN)
 
-DRONE_SPECS: dict[str, DroneSpec] = {s.name: s for s in (FIVE_IN, SEVEN_IN, NINE_IN)}
+# --- Program vehicles --------------------------------------------------------
+# "a2rl" (A2RL 7-inch racing quad) and "aigp" (Neros Technologies AIGP
+# vehicle) are SEPARATE competition airframes that today both start from the
+# seven-inch scaling baseline above. They get distinct named specs so each
+# line tunes independently as measurements land: system-id's plant.yaml
+# (system-id/README.md fit — affine thrust ~4.9 T/W static, ~2.4x realized
+# body rate, per-axis lag/latency) will re-center "aigp" without touching
+# the A2RL line. Camera calibrations live in assets/cameras.py.
+A2RL = DroneSpec.from_scale("a2rl", SCALE_SEVEN_IN)
+AIGP = DroneSpec.from_scale("aigp", SCALE_SEVEN_IN)
+
+DRONE_SPECS: dict[str, DroneSpec] = {s.name: s for s in (FIVE_IN, SEVEN_IN, NINE_IN, A2RL, AIGP)}
 
 
 def interpolate_spec(s: float, name: str = "interp") -> DroneSpec:

@@ -18,14 +18,14 @@ Autonomous drone racing is an active area of research. This project builds on in
 4. **Onboard Sensor Suite** — Includes simulated fisheye camera, IMU and collision detection.
 5. **Track Generator** — Dynamically generate custom race tracks with multiple A2RL configurations.
 6. **ROS 2 Bridge** — Stream camera, IMU, and state data to ROS 2 topics for integration with autonomy stacks.
-7. **Multiple RL Frameworks** — Train with PPO (skrl), RSL-RL, or DreamerV3.
+7. **106B-ported PPO** — Decoupled actor/critic PPO (skrl) with the Q1-winning recipe.
 8. **Logger and Plotter** — Integrated tools for monitoring and visualizing flight behavior.
 
 ## Repository layout
 
 | Path | Purpose |
 |------|---------|
-| `model/skrl/`, `model/rsl_rl/` | Train / play (no ROS). Run from repo root with `PYTHONPATH` or editable install. |
+| `model/skrl/` | Train / play (no ROS). Run from repo root with `PYTHONPATH` or editable install. |
 | `ros_bridge/scripts/` | **`play_*.py`:** skrl policy + ROS topics (Isaac venv + ROS). **`verify_telemetry.py`:** ROS-only bridge check. |
 | `model/README.md` | Long-form training, checkpoints, ROS, and sim-to-real notes. |
 | `ros_bridge/interface_node.py` | Isaac Sim inside ROS 2 for **main_flightstack** integration (see `ros_bridge/README.md`). |
@@ -124,12 +124,6 @@ python3 model/skrl/import_q1_npz.py model/checkpoints/q1_policy.npz -o model/che
 python3 model/skrl/play.py --task Isaac-Drone-Racer-Q1-106B-Play-v7 --num_envs 1 --checkpoint model/checkpoints/q1_policy_skrl.pt
 ```
 
-### Training with RSL-RL
-
-```bash
-python3 model/rsl_rl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
-```
-
 ### Playing Back a Trained Policy
 
 ```bash
@@ -151,24 +145,10 @@ Published topics:
 - `/drone/imu/data` — IMU data
 - `/drone/state` — custom `autonomy_msgs/DroneState`
 
-## DreamerV3 Training
-
-World-model RL training as an alternative to PPO. First import dependencies:
-
-```bash
-vcs import . < training.repos
-```
-
-Then train:
-```bash
-python model/dreamer_v3/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 1
-```
-
-Configuration: `tasks/drone_racer/agents/dreamerv3_cfg.yaml`
-
 ## Policy Export
 
-A dedicated export script for DreamerV3 checkpoints is not included in this repository yet. After training, refer to your deployment stack (for example `main_flightstack`) for the expected checkpoint format, or add a small JAX→Torch export script alongside your training run.
+`model/skrl/export_policy_npz.py` exports a trained skrl checkpoint to the
+flightstack `.npz` layout (the inverse of `model/skrl/import_q1_npz.py`).
 
 ## Next Steps
 

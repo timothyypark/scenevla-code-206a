@@ -6,7 +6,7 @@ This directory contains scripts for training, evaluating, and deploying RL polic
 
 - **Explicit file:** `--checkpoint /abs/or/relative/path/to/agent_50000.pt` on any `play.py` / ROS play script (and for resume on `train.py`). Prefer this when multiple tasks write under the same `logs/skrl/drone_racer/` folder.
 - **Latest in logs:** If you omit `--checkpoint`, play resolves the newest checkpoint under `logs/skrl/<experiment>/` for the current algorithm/framework — easy to pick up the wrong task; specify `--checkpoint` when in doubt.
-- **Published pretrained:** `--use_pretrained_checkpoint` uses Isaac Lab’s published checkpoint for that task (skrl / RSL-RL), when available.
+- **Published pretrained:** `--use_pretrained_checkpoint` uses Isaac Lab’s published checkpoint for that task (skrl), when available.
 - **Your files:** Optional stable layout: drop weights in `model/checkpoints/` and point `--checkpoint` there (see `model/checkpoints/README.md`).
 
 ## Table of Contents
@@ -689,39 +689,6 @@ yaw_gain = 0.2
 | `ros_bridge/launch/play_ros.py` | Alternate ROS play helper (see script header) |
 | `ros_bridge/launch/play_flightstack.py` | Gate planner + topics for **main_flightstack** PID testing |
 | `ros_bridge/interface_node.py` | Full Isaac-in-ROS bridge for stack integration |
-
----
-
-## DreamerV3 Training
-
-In addition to PPO (via skrl), the repo supports DreamerV3 world-model RL training.
-
-### Setup
-
-```bash
-# Import DreamerV3 dependencies (from repository root)
-cd isaac_drone_racer_private
-vcs import . < training.repos
-```
-
-### Training
-
-```bash
-python model/dreamer_v3/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 1
-python model/dreamer_v3/play.py --task Isaac-Drone-Racer-Play-v0 --checkpoint /path/to/checkpoint.ckpt
-```
-
-DreamerV3 is more sample-efficient than PPO but trains slower per step. Prefer `--num_envs 1` (or a small count) unless you add batching in the wrapper. Configuration is in `tasks/drone_racer/agents/dreamerv3_cfg.yaml`. Play merges `params/dreamer_resolved.yaml` from the checkpoint run directory when present.
-
-### Export Pipeline
-
-There is no `model/export/export_dreamer_policy.py` (or top-level export helper) in this tree yet. Plan exports (JAX actor → Torch/ONNX) in your deployment repo or add a script next to your training logs as needed.
-
-| Script | Purpose |
-|--------|---------|
-| `model/dreamer_v3/train.py` | DreamerV3 training with world model |
-| `model/dreamer_v3/play.py` | Load checkpoint and run `embodied.Driver` eval loop |
-| `model/dreamer_v3/wrapper.py` | Gymnasium → `embodied.Env` adapter |
 
 ---
 

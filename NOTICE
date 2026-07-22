@@ -24,7 +24,7 @@ retained here as required.
    Copyright (c) 2023 Botian Xu, Tsinghua University
    License: MIT. Portions of the training environment design, drone
    dynamics modelling, domain-randomization scheme, and vendored USD
-   assets (see assets/eecs106b/) are derived from this project.
+   assets (see assets/assets.md) are derived from this project.
 
 4. EECS106B / AIGP Q1 training code
    https://github.com/arplaboratory/EECS106B (MIT License, Copyright (c)
@@ -36,5 +36,5 @@ retained here as required.
    the exported policy first flew via
    https://github.com/airobotics-ucberkeley/ai-grand-prix-simulation-qualifier-1.
 
-5. skrl, RSL-RL, DreamerV3 integrations remain subject to their own
-   licenses as installed from PyPI / their upstream repositories.
+5. The skrl integration remains subject to its own
+   license as installed from PyPI / its upstream repository.

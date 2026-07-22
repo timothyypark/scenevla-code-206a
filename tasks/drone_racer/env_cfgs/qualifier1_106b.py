@@ -205,47 +205,81 @@ class EventCfg:
 
 @configclass
 class RewardsCfg:
-    """106B Q1 reward shaping (DroneRaceQ1.yaml scales / step_dt)."""
+    """106B Q1 reward shaping — verbatim winning-run scales / step_dt.
 
+    Source of truth (deep audit 2026-07-21, docs/repo_audit_2026-07-21.md):
+    aigp-isaacsim-training-code-q1 branch ``origin/aigrand`` @ 0c92ef6,
+    cfg/task/DroneRaceQ1.yaml + drone_race.py:1931-1939/1999-2006. Every
+    previously suspected divergence resolved in favor of the values below —
+    the 0.02 upright / plain-cos 0.1 alignment / 1.5 crash trio is main-branch
+    LEGACY that the winning run had already replaced. Do not "restore" it.
+    """
+
+    # 2.0 x clamp(prev_dist - dist, ±1); prev_dist re-anchors to the new gate
+    # on passage so no pass-spike leaks in (aigrand:drone_race.py:1802-1803).
     progress = RewTerm(
         func=mdp.progress_clamped,
         weight=2.0 * _PER_STEP,
         params={"command_name": "target", "clamp": 1.0},
     )
+    # 15 x 1-indexed gates-passed count; final gate of the 6-gate track pays
+    # +90 (aigrand:drone_race.py:1820-1827, yaml reward_gate_passage: 15.0).
     gate_passed = RewTerm(
         func=mdp.gate_passed_scaled,
         weight=15.0 * _PER_STEP,
         params={"command_name": "target"},
     )
     # Miss penalty DISABLED (weight 0, kept for logging): the 106B winning
-    # recipe treated misses as diagnostics only. With a -10 penalty, flying
-    # near gates under exploration noise (std~0.44) is expected-negative
-    # (miss -10 / crash risk) vs safe cruising, so PPO pushes the policy AWAY
-    # from gates — measured as monotonic gate_passed decay in both fine-tune
-    # runs (0.151->0.034 by 25k) while everything else degraded in lockstep.
+    # recipe treated misses as diagnostics only — never reward, never terminal
+    # (aigrand:drone_race.py:1985-1997, yaml "Misses are diagnostics"). With a
+    # -10 penalty, flying near gates under exploration noise (std~0.44) is
+    # expected-negative (miss -10 / crash risk) vs safe cruising, so PPO pushes
+    # the policy AWAY from gates — measured as monotonic gate_passed decay in
+    # both fine-tune runs (0.151->0.034 by 25k) while everything else degraded
+    # in lockstep.
     gate_missed = RewTerm(
         func=mdp.gate_missed_penalty,
         weight=0.0,
         params={"command_name": "target"},
     )
+    # 0.01 x (up_z + 1) per DroneRaceQ1.yaml reward_upright_scale: 0.01
+    # (0.02 is main-branch legacy; audit §1 "upright").
     upright = RewTerm(func=mdp.upright, weight=0.01 * _PER_STEP)
+    # -0.005 x clamp_max(sum(w^2), 20), scale hardcoded in the 106B env
+    # (aigrand:drone_race.py:1835-1836).
     spin = RewTerm(func=mdp.ang_vel_l2_clamped, weight=-0.005 * _PER_STEP, params={"clamp": 20.0})
+    # -0.005 x mean(action^2) (aigrand:drone_race.py:1839, yaml
+    # reward_effort_scale: 0.005).
     effort = RewTerm(func=mdp.action_effort_l2, weight=-0.005 * _PER_STEP)
+    # The winning run's alignment IS the speed-gated variant at 0.05, ramping
+    # 0->full at 2 m/s closing speed — zero in hover (aigrand:drone_race.py:
+    # 1854-1865, yaml reward_alignment_scale: 0.05 / alignment_speed_gate: 2.0).
+    # Plain cos at 0.1 (mdp.alignment_cos) is main-branch legacy, kept in
+    # rewards.py only as an ablation alternative.
     alignment = RewTerm(
         func=mdp.alignment_speed_gated,
         weight=0.05 * _PER_STEP,
         params={"command_name": "target", "speed_gate": 2.0},
     )
+    # -0.5 per step loitering behind the previously passed gate (x < -0.05 in
+    # its frame, inside the 0.75 m opening column), after >=1 pass
+    # (aigrand:drone_race.py:1872-1895, yaml reward_backtrack_penalty: 0.5).
     backtrack = RewTerm(
         func=mdp.backtrack_penalty,
         weight=-0.5 * _PER_STEP,
         params={"command_name": "target", "behind_eps": 0.05},
     )
+    # -2.0 once on collision OR >50 m flyaway per yaml reward_crash_penalty:
+    # 2.0 — deliberately raised from the legacy 1.5 for the low-authority
+    # airspeed-thrust plant ("~one gate bonus of risk-shaping"). Height bounds
+    # were diagnostics only, not crashes (aigrand:drone_race.py:1950-1956).
     crash = RewTerm(
         func=mdp.is_terminated_term,
         weight=-2.0 * _PER_STEP,
         params={"term_keys": ["collision", "flyaway"]},
     )
+    # -80.0 once on the 400-step/0.05 m no-progress early stop
+    # (aigrand:drone_race.py:2003-2006, yaml reward_stall_penalty: 80.0).
     stall = RewTerm(
         func=mdp.is_terminated_term,
         weight=-80.0 * _PER_STEP,
@@ -346,6 +380,16 @@ def _post_init_106b(cfg: ManagerBasedRLEnvCfg, *, is_play: bool, disable_dr: boo
     # Q1 gate geometry (1.5 m flyable opening). Gate centers anchor at prim
     # origin (frame bottom for grand_prix_gate) + 1.36 m — same numeric center
     # the COM anchoring gave for this symmetric asset, now asset-independent.
+    #
+    # Pass-credit window is the FULL 0.75 inner half-opening, verbatim 106B:
+    # the yaml's gate_pass_tolerance_fraction 0.85 never gated credit — it
+    # only shaped the gate_deadzone_crossing DIAGNOSTIC (aigrand:
+    # drone_race.py:1455-1471, 1790-1795; audit §2.6). Do not shrink to
+    # 0.85 x 0.75 = 0.638. Known remaining divergence (commands.py, not here):
+    # the port credits on a single-step plane cross with the END-OF-STEP
+    # position inside the opening, while 106B used a two-stage detector
+    # (interpolated crossing point, +0.5 m exit-margin clearance, -0.05 m
+    # cancel, backdoor latch) — see audit §2 items 1-5.
     cfg.commands.target.gate_center_z_offset = 1.36
     cfg.commands.target.gate_size = 1.5
     cfg.commands.target.gate_inner_half_width = 0.75

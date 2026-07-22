@@ -1009,18 +1009,31 @@ class IsaacRosBridge(Node):
         intrinsic_matrix: np.ndarray | None,
     ):
         """Project keypoints to 2D and publish pixel coords + annotated image."""
+        from assets.cameras import A2RL_CAMERA
         from utils.gate_keypoint_projector import GateKeypointProjector
 
         if self._kp_projector is None:
-            w = camera_image.shape[1] if camera_image is not None else 1000
-            h = camera_image.shape[0] if camera_image is not None else 1000
-            self._kp_projector = GateKeypointProjector(width=w, height=h)
+            if intrinsic_matrix is not None and camera_image is not None:
+                # Live sensor intrinsics + frame size from the sim camera.
+                self._kp_projector = GateKeypointProjector(
+                    fx=float(intrinsic_matrix[0, 0]),
+                    fy=float(intrinsic_matrix[1, 1]),
+                    cx=float(intrinsic_matrix[0, 2]),
+                    cy=float(intrinsic_matrix[1, 2]),
+                    width=camera_image.shape[1],
+                    height=camera_image.shape[0],
+                )
+            else:
+                spec = A2RL_CAMERA
+                self._kp_projector = GateKeypointProjector(
+                    fx=spec.fx, fy=spec.fy, cx=spec.cx, cy=spec.cy,
+                    width=spec.width, height=spec.height,
+                )
 
         result = self._kp_projector.project(
             cmd_term,
             camera_pos_w=camera_pos_w,
             camera_quat_w=camera_quat_w,
-            intrinsic_matrix=intrinsic_matrix,
             env_id=0,
             image=camera_image,
             all_gates=True,

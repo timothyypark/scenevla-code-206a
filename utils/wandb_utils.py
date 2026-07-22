@@ -7,7 +7,7 @@ Environment variables (see ``.env.example``)::
 
     WANDB_PROJECT           — project name (default: isaac-drone-racer)
     WANDB_ENTITY            — optional team/user
-    WANDB_GROUP_TRAIN       — group for skrl / Dreamer runs
+    WANDB_GROUP_TRAIN       — group for skrl training runs
     WANDB_GROUP_ROS         — group for ROS bridge + flightstack
     WANDB_GROUP_DEPLOY      — shared deployment / crash diagnostics (HF correlates)
 """
