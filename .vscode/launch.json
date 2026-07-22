@@ -17,7 +17,7 @@
             "type": "debugpy",
             "request": "launch",
             "args" : ["--task", "Isaac-Drone-Racer-v0", "--num_envs", "4096", "--headless"],
-            "program": "${workspaceFolder}/model/skrl/train.py",
+            "program": "${workspaceFolder}/drone_racer/rl/skrl/train.py",
             "console": "integratedTerminal",
         },
         {
@@ -25,7 +25,7 @@
             "type": "debugpy",
             "request": "launch",
             "args" : ["--task", "Isaac-Drone-Racer-Play-v0", "--num_envs", "1"],
-            "program": "${workspaceFolder}/model/skrl/play.py",
+            "program": "${workspaceFolder}/drone_racer/rl/skrl/play.py",
             "console": "integratedTerminal",
         },
         // For script execution inside a Docker
@@ -44,7 +44,7 @@
             "type": "debugpy",
             "request": "launch",
             "args" : ["--task", "Isaac-Drone-Racer-v0", "--num_envs", "4096", "--headless"],
-            "program": "${workspaceFolder}/model/skrl/train.py",
+            "program": "${workspaceFolder}/drone_racer/rl/skrl/train.py",
             "console": "integratedTerminal",
             "env": {
                 "PYTHONPATH": "${env:PYTHONPATH}:${workspaceFolder}"
@@ -55,7 +55,7 @@
             "type": "debugpy",
             "request": "launch",
             "args" : ["--task", "Isaac-Drone-Racer-Play-v0", "--num_envs", "1"],
-            "program": "${workspaceFolder}/model/skrl/play.py",
+            "program": "${workspaceFolder}/drone_racer/rl/skrl/play.py",
             "console": "integratedTerminal",
             "env": {
                 "PYTHONPATH": "${env:PYTHONPATH}:${workspaceFolder}"

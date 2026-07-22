@@ -59,4 +59,4 @@ ENV PYTHONPATH=/workspace/isaac_drone_racer:${PYTHONPATH}
 
 ENV HEADLESS=1
 
-CMD ["/bin/bash", "-lc", "echo 'Mount this repo at /workspace/isaac_drone_racer and run: python ros_bridge/interface_node.py ...'"]
+CMD ["/bin/bash", "-lc", "echo 'Mount this repo at /workspace/isaac_drone_racer and run: python drone_racer/ros/interface_node.py ...'"]

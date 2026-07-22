@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from utils.evals import (
+from drone_racer.utils.evals import (
     DeploymentEventRecorder,
     EpisodeRecord,
     acn_style_score,

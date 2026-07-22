@@ -23,7 +23,7 @@ pkg = EXTENSION_TOML_DATA["package"]
 
 setup(
     name="isaac_drone_racer",
-    packages=find_packages(),
+    packages=find_packages(include=["drone_racer", "drone_racer.*"]),
     author=pkg["author"],
     maintainer=pkg["maintainer"],
     url=pkg["repository"],
@@ -40,7 +40,7 @@ setup(
     ],
     entry_points={
         "console_scripts": [
-            "isaac_ros_bridge_node = ros_bridge.interface_node:main",
+            "isaac_ros_bridge_node = drone_racer.ros.interface_node:main",
         ],
     },
     zip_safe=False,

@@ -1,169 +1,94 @@
-# Copyright (c) 2025, C.K. Wolfe
+# Copyright (c) 2026, Ai Robotics @ Berkeley
 # All rights reserved.
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
-#
-# This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
-# which is licensed under the BSD-3-Clause License.
 
-"""Unit tests for the ``dynamics`` module (:class:`Allocation` and :class:`Motor`).
+"""Unit tests for the pure-torch quadrotor plant (drone_racer.dynamics)."""
 
-Run with::
-
-    pytest tests/test_dynamics.py -v
-"""
-
-import importlib.util
-import sys
-from pathlib import Path
+import math
 
 import pytest
 import torch
 
-# Load ``allocation`` / ``motor`` without importing ``dynamics`` package ``__init__``
-# (which pulls IsaacLab-backed controllers).
-_ROOT = Path(__file__).resolve().parent.parent
+from drone_racer.dynamics import (
+    airspeed_thrust_blend,
+    quadratic_drag_w,
+    rate_loop_torque,
+    rotor_lag_step,
+    x_allocation_matrix,
+)
 
-
-def _load_dynamics_module(name: str, filename: str):
-    path = _ROOT / "dynamics" / filename
-    mod_name = f"_test_dyn_{name}"
-    spec = importlib.util.spec_from_file_location(mod_name, path)
-    mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
-    sys.modules[mod_name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-_allocation = _load_dynamics_module("allocation", "allocation.py")
-_motor = _load_dynamics_module("motor", "motor.py")
-Allocation = _allocation.Allocation
-Motor = _motor.Motor
-
-# TODO(ckwolfe): Parameterise fixtures so tests run across multiple num_envs values.
+ARM = 0.18
+KM_KF = 0.05
 
 
 @pytest.fixture
 def alloc():
-    """Create a 2-env Allocation instance with representative coefficients."""
-    num_envs = 2
-    arm_length = 0.1
-    thrust_coeff = 1e-6
-    drag_coeff = 1e-7
-    a = Allocation(num_envs, arm_length, thrust_coeff, drag_coeff, device="cpu")
-    return a, num_envs
+    return x_allocation_matrix(ARM, KM_KF, torch.device("cpu"))
 
 
-def test_allocation_matrix_shape(alloc):
-    """Allocation matrix should be (num_envs, 4, 4)."""
-    a, num_envs = alloc
-    assert a._allocation_matrix.shape == (num_envs, 4, 4)
+def test_allocation_shape_and_invertible(alloc):
+    assert alloc.shape == (4, 4)
+    eye = alloc @ torch.linalg.inv(alloc)
+    assert torch.allclose(eye, torch.eye(4), atol=1e-5)
 
 
-def test_compute_output_shape(alloc):
-    """Compute should return (num_envs, 4) for thrust + 3 torques."""
-    a, num_envs = alloc
-    omega = torch.ones(num_envs, 4) * 1000.0
-    result = a.compute(omega)
-    assert result.shape == (num_envs, 4)
+def test_equal_thrusts_pure_collective(alloc):
+    f = torch.full((4,), 2.5)
+    wrench = alloc @ f
+    assert wrench[0].item() == pytest.approx(10.0)
+    assert torch.allclose(wrench[1:], torch.zeros(3), atol=1e-6)
 
 
-def test_balanced_spin_positive_thrust(alloc):
-    """Equal rotor speeds must produce positive collective thrust."""
-    a, num_envs = alloc
-    omega = torch.ones(num_envs, 4) * 1000.0
-    result = a.compute(omega)
-    assert torch.all(result[:, 0] > 0)
+def test_asymmetric_thrust_torque_signs(alloc):
+    # rotors 0 and 3 sit at positive-x arms: extra thrust there -> +tau_x only.
+    f = torch.tensor([3.0, 2.0, 2.0, 3.0])
+    wrench = alloc @ f
+    d = ARM / math.sqrt(2.0)
+    assert wrench[1].item() == pytest.approx(2.0 * d)
+    assert wrench[2].item() == pytest.approx(0.0, abs=1e-6)
+    assert wrench[3].item() == pytest.approx(0.0, abs=1e-6)
 
 
-def test_balanced_spin_zero_torques(alloc):
-    """Equal rotor speeds should yield near-zero roll, pitch, and yaw torques."""
-    a, num_envs = alloc
-    omega = torch.ones(num_envs, 4) * 1000.0
-    result = a.compute(omega)
-    mx, my, mz = result[:, 1], result[:, 2], result[:, 3]
-    assert torch.allclose(mx, torch.zeros_like(mx), atol=1e-9)
-    assert torch.allclose(my, torch.zeros_like(my), atol=1e-9)
-    assert torch.allclose(mz, torch.zeros_like(mz), atol=1e-9)
+def test_rate_loop_torque_sign_and_caps():
+    inertia = torch.tensor([0.02, 0.02, 0.04])
+    gain = torch.tensor([[10.0, 10.0, 5.0]])
+    caps = torch.tensor([1.0, 1.0, 0.5])
+    scale = torch.ones(1, 1)
+    # rate below reference -> positive torque toward the reference
+    tau = rate_loop_torque(torch.zeros(1, 3), torch.tensor([[1.0, 0.0, 0.0]]), gain, inertia, caps, scale)
+    assert tau[0, 0] > 0 and tau[0, 1] == 0 and tau[0, 2] == 0
+    # cap binds: acc = 10 rad/s^2 demanded, clamped to 1.0 -> tau = I * 1.0
+    assert tau[0, 0].item() == pytest.approx(0.02 * 1.0)
 
 
-def test_asymmetric_thrust_produces_torque(alloc):
-    """Unequal rotor speeds should produce non-zero body torques."""
-    a, num_envs = alloc
-    omega = torch.tensor([[1000.0, 500.0, 1000.0, 500.0]]).repeat(num_envs, 1)
-    result = a.compute(omega)
-    torques = result[:, 1:]
-    assert torch.any(torch.abs(torques) > 1e-9)
+def test_rotor_lag_converges_and_is_asymmetric():
+    thrusts = torch.zeros(1, 4)
+    cmd = torch.full((1, 4), 4.0)
+    a_up, a_down = torch.full((1, 1), 0.5), torch.full((1, 1), 0.1)
+    for _ in range(30):
+        thrusts = rotor_lag_step(thrusts, cmd, a_up, a_down)
+    assert torch.allclose(thrusts, cmd, atol=1e-3)
+    # spool-down uses the slower alpha
+    one_down = rotor_lag_step(cmd.clone(), torch.zeros(1, 4), a_up, a_down)
+    assert torch.allclose(one_down, cmd * 0.9, atol=1e-6)
 
 
-@pytest.fixture
-def motor():
-    """Create a 2-env Motor with fast time-constant and unconstrained rate limits."""
-    num_envs = 2
-    return Motor(
-        num_envs=num_envs,
-        taus=[0.02, 0.02, 0.02, 0.02],
-        init=[0.0, 0.0, 0.0, 0.0],
-        max_rate=[1e6, 1e6, 1e6, 1e6],
-        min_rate=[-1e6, -1e6, -1e6, -1e6],
-        dt=0.01,
-        use=True,
-        device="cpu",
-    ), num_envs
+def test_airspeed_blend_preserves_differentials():
+    thrusts = torch.tensor([[1.0, 2.0, 3.0, 4.0]])
+    t_as = torch.full((1, 1), 2.5)
+    out = airspeed_thrust_blend(thrusts, torch.full((1, 1), 100.0), t_as, vref=15.0, wmax=1.0)
+    # at full blend the mean is pinned to t_as, differentials preserved
+    assert out.mean().item() == pytest.approx(2.5)
+    assert torch.allclose(out - out.mean(-1, keepdim=True), thrusts - thrusts.mean(-1, keepdim=True))
+    # zero airspeed -> unchanged
+    same = airspeed_thrust_blend(thrusts, torch.zeros(1, 1), t_as, vref=15.0, wmax=1.0)
+    assert torch.allclose(same, thrusts)
 
 
-def test_motor_initial_state(motor):
-    """Motor should initialise at zero angular velocity."""
-    m, num_envs = motor
-    assert m.omega.shape == (num_envs, 4)
-    assert torch.allclose(m.omega, torch.zeros(num_envs, 4))
-
-
-def test_motor_step_towards_reference(motor):
-    """One step should move omega toward the reference but not overshoot."""
-    m, num_envs = motor
-    omega_ref = torch.ones(num_envs, 4) * 1000.0
-    omega_new = m.compute(omega_ref)
-    assert torch.all(omega_new > 0)
-    assert torch.all(omega_new < 1000.0)
-
-
-def test_motor_bypass_dynamics(motor):
-    """With dynamics disabled, output must equal the reference exactly."""
-    m, num_envs = motor
-    m.use = False
-    omega_ref = torch.ones(num_envs, 4) * 500.0
-    omega_new = m.compute(omega_ref)
-    assert torch.allclose(omega_new, omega_ref)
-
-
-def test_motor_reset(motor):
-    """Resetting env 0 should zero its omega while leaving env 1 untouched."""
-    m, num_envs = motor
-    omega_ref = torch.ones(num_envs, 4) * 1000.0
-    m.compute(omega_ref)
-    m.reset(torch.tensor([0]))
-    assert torch.allclose(m.omega[0], torch.zeros(4))
-    assert torch.all(m.omega[1] > 0)
-
-
-def test_motor_rate_limit_clamps_step():
-    """Per-step delta must respect ``max_rate`` and ``min_rate`` clamps."""
-    num_envs = 1
-    m = Motor(
-        num_envs=num_envs,
-        taus=[1.0, 1.0, 1.0, 1.0],
-        init=[0.0, 0.0, 0.0, 0.0],
-        max_rate=[100.0, 100.0, 100.0, 100.0],
-        min_rate=[-100.0, -100.0, -100.0, -100.0],
-        dt=0.01,
-        use=True,
-        device="cpu",
-    )
-    before = m.omega.clone()
-    ref = torch.ones(1, 4) * 1.0e6
-    m.compute(ref)
-    delta = m.omega - before
-    assert torch.all(delta <= 100.0 * 0.01 + 1e-5)
-    assert torch.all(delta >= -100.0 * 0.01 - 1e-5)
+def test_quadratic_drag_opposes_velocity():
+    v = torch.tensor([[3.0, -4.0, 0.0]])
+    f = quadratic_drag_w(v, torch.full((1, 1), 0.045), mass=1.5)
+    assert (f * v).sum() < 0
+    assert f[0, 0].item() == pytest.approx(-0.045 * 1.5 * 5.0 * 3.0)
+    assert f[0, 2].item() == 0.0

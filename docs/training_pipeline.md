@@ -7,7 +7,7 @@ The principled order for producing race policies from this repo, from a cold
 the *how* and the *in what order*.
 
 All commands run from the repo root. `make train` / `make play` wrap
-`model/skrl/train.py` / `play.py` with the venv, run-dir, and PYTHONPATH set up
+`drone_racer/rl/skrl/train.py` / `play.py` with the venv, run-dir, and PYTHONPATH set up
 (defaults: `TASK=Isaac-Drone-Racer-Q1-106B-v7`, `NUM_ENVS=4096`).
 
 ---
@@ -56,7 +56,7 @@ this.**
    ```
 
 2. Write the identified numbers into `RateControlActionCfg`
-   (`tasks/drone_racer/mdp/ctbr_actions.py`: `max_body_rates`,
+   (`drone_racer/mdp/ctbr_actions.py`: `max_body_rates`,
    `thrust_to_weight_max`, thrust affine terms) and re-center every `dr_*`
    range on them.
 
@@ -78,7 +78,7 @@ reference (plan §A1).
 ```bash
 make train TASK=Isaac-Drone-Racer-13gate-v7
 # equivalently:
-# ./vendor/env_isaaclab5/bin/python model/skrl/train.py --task Isaac-Drone-Racer-13gate-v7 --headless --num_envs 4096
+# ./vendor/env_isaaclab5/bin/python drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-13gate-v7 --headless --num_envs 4096
 ```
 
 **Signals:**
@@ -89,7 +89,7 @@ make train TASK=Isaac-Drone-Racer-13gate-v7
 * Completion check on the best checkpoint:
 
   ```bash
-  ./vendor/env_isaaclab5/bin/python model/skrl/eval_gates.py \
+  ./vendor/env_isaaclab5/bin/python drone_racer/rl/skrl/eval_gates.py \
       --task Isaac-Drone-Racer-13gate-Play-v7 --num_envs 64 \
       --checkpoint logs/skrl/drone_racer_106b/<run>/checkpoints/best_agent.pt
   ```
@@ -116,13 +116,13 @@ make train TASK=Isaac-Drone-Racer-Q1-106B-v7
 Warm-starting from the ported Q1 policy instead of from scratch:
 
 ```bash
-./vendor/env_isaaclab5/bin/python model/skrl/import_q1_npz.py \
-    model/checkpoints/q1_policy.npz -o model/checkpoints/q1_policy_skrl.pt
-make train TASK=Isaac-Drone-Racer-Q1-106B-v7 CHECKPOINT=model/checkpoints/q1_policy_skrl.pt
+./vendor/env_isaaclab5/bin/python drone_racer/rl/skrl/import_q1_npz.py \
+    checkpoints/q1_policy.npz -o checkpoints/q1_policy_skrl.pt
+make train TASK=Isaac-Drone-Racer-Q1-106B-v7 CHECKPOINT=checkpoints/q1_policy_skrl.pt
 ```
 
 The warm start is protected by `critic_warmup_updates: 60`
-(`tasks/drone_racer/agents/skrl_106b_cfg.yaml`): `DecoupledActorCriticPPO`
+(`drone_racer/envs/agents/skrl_106b_cfg.yaml`): `DecoupledActorCriticPPO`
 trains only the value net for the first 60 updates so the fresh critic cannot
 wreck the pretrained actor.
 
@@ -139,11 +139,11 @@ Once the frozen-plant policy flies, widen randomization in stages
 ("freeze → randomize", the 106B-lineage recipe):
 
 ```bash
-PYTHONPATH=. ./vendor/env_isaaclab5/bin/python model/skrl/train_curriculum.py \
+PYTHONPATH=. ./vendor/env_isaaclab5/bin/python drone_racer/rl/skrl/train_curriculum.py \
     --num_envs 4096 [--start_stage N] [--checkpoint <warm_start.pt>]
 ```
 
-`model/skrl/train_curriculum.py` runs isolated `train.py` processes, each
+`drone_racer/rl/skrl/train_curriculum.py` runs isolated `train.py` processes, each
 warm-started from the previous stage's `best_agent.pt`:
 
 | Stage | DR | Promotes at |
@@ -157,7 +157,7 @@ warm-started from the previous stage's `best_agent.pt`:
 for deployment (inverse of the import above):
 
 ```bash
-./vendor/env_isaaclab5/bin/python model/skrl/export_policy_npz.py <best_agent.pt> -o <policy.npz>
+./vendor/env_isaaclab5/bin/python drone_racer/rl/skrl/export_policy_npz.py <best_agent.pt> -o <policy.npz>
 ```
 
 ---
@@ -167,8 +167,8 @@ for deployment (inverse of the import above):
 The A2RL vehicle (7" racing quad) and the AIGP/Neros vehicle are separate
 plants that tune independently. The A2RL line runs the same 106B MDP on the
 rohan-`f1203e0` 13-gate layout with the rebuilt gate asset
-(`env_cfgs/a2rl_13gate.py`, `tracks/a2rl_v6_13gate.yaml`,
-`assets/gate/gate_a2rl_rebuilt.usd`):
+(`drone_racer/envs/a2rl_13gate.py`, `drone_racer/tracks/a2rl_v6_13gate.yaml`,
+`drone_racer/assets/gate/gate_a2rl_rebuilt.usd`):
 
 ```bash
 make train TASK=Isaac-Drone-Racer-A2RL-13gate-v8
@@ -179,18 +179,18 @@ Perception dataset capture (feeds `perception-model-training`) defaults to
 this line's camera-enabled play env:
 
 ```bash
-./vendor/env_isaaclab5/bin/python scripts/record_gate_detection_data.py \
+./vendor/env_isaaclab5/bin/python drone_racer/tools/record_gate_detection_data.py \
     --num_frames 5000 --format yolo --output_dir data/gate_detection_yolo
 ```
 
 Stages 0–3 apply to this line unchanged — rerun system-id per vehicle and keep
-per-vehicle plant values in `assets/drone_params/`.
+per-vehicle plant values in `drone_racer/assets/drone_params/`.
 
 ---
 
 ## Stage 5 — Q2 vision policy
 
-Design: plan §4. Track: `env_cfgs/q2_16gate.py` / `tracks/q2_16gate.yaml`
+Design: plan §4. Track: `drone_racer/envs/q2_16gate.py` / `drone_racer/tracks/q2_16gate.yaml`
 (the COLMAP-reconstructed Q2 hangar course) is the *state-teacher* env —
 identical 106B MDP, reconstructed geometry — and the base the vision layers
 stack onto. In order:

@@ -23,7 +23,7 @@ Run from the repository root with ``PYTHONPATH`` including the repo (or after
 import argparse
 
 from isaaclab.app import AppLauncher
-from utils.launcher_cli import add_isaac_launcher_args
+from drone_racer.utils.launcher_cli import add_isaac_launcher_args
 
 parser = argparse.ArgumentParser(description="Test script to run RL environment directly.")
 # TODO(ckwolfe): Make default num_envs configurable via environment variable or config file.
@@ -39,7 +39,7 @@ simulation_app = app_launcher.app
 import torch
 from isaaclab.envs import ManagerBasedRLEnv
 
-from tasks.drone_racer.env_cfgs.base_track import DroneRacerEnvCfg
+from drone_racer.envs.qualifier1_106b import DroneRacerEnvCfg
 
 
 def main():

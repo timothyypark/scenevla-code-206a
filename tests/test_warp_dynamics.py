@@ -23,7 +23,7 @@ import torch
 
 # Load without importing the mdp package __init__ (which pulls IsaacLab).
 _ROOT = Path(__file__).resolve().parent.parent
-_PATH = _ROOT / "tasks" / "drone_racer" / "mdp" / "warp_dynamics.py"
+_PATH = _ROOT / "drone_racer" / "mdp" / "warp_dynamics.py"
 _spec = importlib.util.spec_from_file_location("_test_warp_dynamics", _PATH)
 wd = importlib.util.module_from_spec(_spec)
 sys.modules["_test_warp_dynamics"] = wd

@@ -82,8 +82,10 @@ help:
 	@echo "  make check              Verify installation"
 	@echo ""
 	@echo "Training:"
-	@echo "  make train              Train PPO (TASK=$(TASK), NUM_ENVS=$(NUM_ENVS))"
-	@echo "  make play               Evaluate policy (PLAY_TASK=$(PLAY_TASK))"
+	@echo "  make train              Train PPO with skrl (TASK=$(TASK), NUM_ENVS=$(NUM_ENVS))"
+	@echo "  make play               Evaluate skrl policy (PLAY_TASK=$(PLAY_TASK))"
+	@echo "  make train-rsl          Train recurrent (GRU) PPO with RSL-RL"
+	@echo "  make play-rsl           Evaluate RSL-RL policy"
 	@echo ""
 	@echo "Simulation:"
 	@echo "  make sim                Isaac + ROS bridge (GUI; sources ROS_SETUP + PYTHONPATH)"
@@ -110,7 +112,7 @@ help:
 	@echo ""
 	@echo "ROS 2 unified workspace (vcs import + colcon):"
 	@echo "  make vcs / ros2-import  vcs import \$$ROS2_REPOS into ROS2_WS/src (main_flightstack)"
-	@echo "  make ros2-symlink-bridge  ln -s this repo's ros_bridge into ROS2_WS/src"
+	@echo "  make ros2-symlink-bridge  ln -s this repo's drone_racer/ros into ROS2_WS/src"
 	@echo "  make ros2-import-stack-deps  vcs import main_flightstack/repos/minimal.repos (docs)"
 	@echo "  make ros2-build         colcon build --symlink-install in ROS2_WS"
 	@echo ""
@@ -121,7 +123,7 @@ help:
 	@echo "  make docker-lab-up      compose up (GPU; NVIDIA_VISIBLE_DEVICES / CUDA_VISIBLE_DEVICES; uv caches)"
 	@echo "  make docker-lab-down    compose down"
 	@echo ""
-	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-v0 NUM_ENVS=512"
+	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-Q2-16gate-v8 NUM_ENVS=512"
 	@echo "Run dir:             make sim RUN_DIR=output/manual_run"
 	@echo "Sim + ROS only:      make sim-headless SOURCE_FLIGHTSTACK_WS=0   # skip main_flightstack install"
 
@@ -135,7 +137,7 @@ help:
 .PHONY: setup
 setup:
 	@if [ "$(FORCE)" != "1" ] && [ -x "$(VENV_PYTHON)" ] && \
-		"$(VENV_PYTHON)" -c "import isaaclab, isaac_drone_racer" 2>/dev/null; then \
+		"$(VENV_PYTHON)" -c "import isaaclab, drone_racer" 2>/dev/null; then \
 		echo "Toolchain OK at $(VENV_DIR) (FORCE=1 to rebuild)."; \
 	else \
 		./setup.sh; \
@@ -167,7 +169,7 @@ vendor-migrate:
 	grep -rlZ --binary-files=without-match -e "$$old_lab" -e "$$old_venv" \
 		"$(VENV_DIR)/bin" "$(VENV_DIR)"/lib/python*/site-packages 2>/dev/null \
 		| xargs -0 -r sed -i "s|$$old_lab|$$new_lab|g; s|$$old_venv|$$new_venv|g"; \
-	"$(VENV_PYTHON)" -c "import isaaclab, skrl, torch, utils" \
+	"$(VENV_PYTHON)" -c "import isaaclab, skrl, torch, drone_racer" \
 		&& echo "vendor-migrate OK: venv imports isaaclab + skrl + project from $(VENDOR_DIR)/" \
 		|| { echo "vendor-migrate: import check FAILED — run ./setup.sh"; exit 1; }
 	@$(MAKE) --no-print-directory test ARGS="-q"
@@ -185,7 +187,7 @@ check: ensure-env
 	@$(VENV_ACTIVATE) && python -c "import isaaclab; print(f'  isaaclab: {isaaclab.__file__}')" && \
 	$(VENV_ACTIVATE) && python -c "import torch; print(f'  torch: {torch.__version__} cuda={torch.cuda.is_available()}')" && \
 	$(VENV_ACTIVATE) && python -c "import skrl; print(f'  skrl: {skrl.__version__}')" && \
-	$(VENV_ACTIVATE) && python -c "import isaac_drone_racer; print('  project: OK')" && \
+	$(VENV_ACTIVATE) && python -c "import drone_racer; print('  project: OK')" && \
 	echo "All checks passed."
 
 ############################################################################################################
@@ -198,7 +200,7 @@ train: ensure-env
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python model/skrl/train.py \
+	python drone_racer/rl/skrl/train.py \
 		--task $(TASK) \
 		--headless \
 		--num_envs $(NUM_ENVS) \
@@ -211,7 +213,32 @@ play: ensure-env
 	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
 	$(VENV_ACTIVATE) && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python model/skrl/play.py \
+	python drone_racer/rl/skrl/play.py \
+		--task $(PLAY_TASK) \
+		--num_envs $(PLAY_ENVS) \
+		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
+		$(ARGS)
+
+## Train recurrent (GRU) PPO policy with RSL-RL (headless by default)
+.PHONY: train-rsl
+train-rsl: ensure-env
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
+	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
+	python drone_racer/rl/rsl_rl/train.py \
+		--task $(TASK) \
+		--headless \
+		--num_envs $(NUM_ENVS) \
+		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
+		$(ARGS)
+
+## Evaluate / play RSL-RL trained policy (GUI)
+.PHONY: play-rsl
+play-rsl: ensure-env
+	@mkdir -p $(RUN_DIR)/{logs,wandb,checkpoints,videos,evals,data}
+	$(VENV_ACTIVATE) && \
+	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
+	python drone_racer/rl/rsl_rl/play.py \
 		--task $(PLAY_TASK) \
 		--num_envs $(PLAY_ENVS) \
 		$(if $(CHECKPOINT),--checkpoint $(CHECKPOINT),) \
@@ -245,7 +272,7 @@ define _sim_ros_bridge
 	$(VENV_ACTIVATE) && \
 	export PYTHONPATH="$(CURDIR):$$PYTHONPATH" && \
 	export ISAAC_RUN_DIR="$(CURDIR)/$(RUN_DIR)" WANDB_DIR="$(CURDIR)/$(RUN_DIR)/wandb" && \
-	python ros_bridge/interface_node.py \
+	python drone_racer/ros/interface_node.py \
 		--run-dir "$(CURDIR)/$(RUN_DIR)" \
 		--task $(BRIDGE_TASK) \
 		--num_envs $(BRIDGE_ENVS) \
@@ -332,12 +359,12 @@ ros2-import:
 .PHONY: vcs
 vcs: ros2-import
 
-## Symlink this repository's ros_bridge into the colcon workspace (single copy, editable)
+## Symlink this repository's drone_racer/ros into the colcon workspace (single copy, editable)
 .PHONY: ros2-symlink-bridge
 ros2-symlink-bridge:
 	@mkdir -p $(ROS2_WS)/src
-	ln -sfn "$(CURDIR)/ros_bridge" "$(ROS2_WS)/src/isaac_drone_racer_ros_bridge"
-	@echo "Linked $(ROS2_WS)/src/isaac_drone_racer_ros_bridge -> $(CURDIR)/ros_bridge"
+	ln -sfn "$(CURDIR)/drone_racer/ros" "$(ROS2_WS)/src/isaac_drone_racer_ros_bridge"
+	@echo "Linked $(ROS2_WS)/src/isaac_drone_racer_ros_bridge -> $(CURDIR)/drone_racer/ros"
 
 ## Import main_flightstack minimal.repos (e.g. docs) — requires ros2-import first
 .PHONY: ros2-import-stack-deps

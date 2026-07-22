@@ -1,7 +1,7 @@
 # Copyright (c) 2025, C.K. Wolfe
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""Tests for :mod:`utils.logger` (CSV logging and env metrics helper)."""
+"""Tests for :mod:`drone_racer.utils.logger` (CSV logging and env metrics helper)."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 import torch
 
-from utils.logger import CSVLogger, log
+from drone_racer.utils.logger import CSVLogger, log
 
 
 def test_csv_logger_rejects_missing_folder(tmp_path):
@@ -50,7 +50,7 @@ def test_csv_logger_save_calls_generate_plots(tmp_path):
     mock_gp = MagicMock()
     mock_mod = MagicMock()
     mock_mod.generate_plots = mock_gp
-    with patch.dict(sys.modules, {"utils.plotter": mock_mod}):
+    with patch.dict(sys.modules, {"drone_racer.utils.plotter": mock_mod}):
         logger.save()
     mock_gp.assert_called_once()
     assert not logger.file_initialized

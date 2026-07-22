@@ -1,7 +1,7 @@
 # Isaac Drone Racer
 
-[![IsaacSim](https://img.shields.io/badge/IsaacSim-4.5.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
-[![Python](https://img.shields.io/badge/python-3.10-blue.svg)](https://docs.python.org/3/whatsnew/3.10.html)
+[![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
+[![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
 ![License](https://img.shields.io/badge/license-Proprietary-red.svg)
 
 **Isaac Drone Racer** is an open-source simulation framework for autonomous drone racing, developed on top of [IsaacLab](https://github.com/isaac-sim/IsaacLab). It is designed for training reinforcement learning policies in realistic racing environments, with a focus on accurate physics and modular design.
@@ -23,15 +23,23 @@ Autonomous drone racing is an active area of research. This project builds on in
 
 ## Repository layout
 
+Everything importable lives in the single `drone_racer` package (editable-installed by `setup.sh`):
+
 | Path | Purpose |
 |------|---------|
-| `model/skrl/` | Train / play (no ROS). Run from repo root with `PYTHONPATH` or editable install. |
-| `ros_bridge/scripts/` | **`play_*.py`:** skrl policy + ROS topics (Isaac venv + ROS). **`verify_telemetry.py`:** ROS-only bridge check. |
-| `model/README.md` | Long-form training, checkpoints, ROS, and sim-to-real notes. |
-| `ros_bridge/interface_node.py` | Isaac Sim inside ROS 2 for **main_flightstack** integration (see `ros_bridge/README.md`). |
-| `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py`. |
-| `ros_bridge/scripts/` | `verify_telemetry.py`, `play_policy_telemetry*.py`, `play_minimal*.py`, etc. |
-| [`docs/`](docs/README.md) | [`architecture.md`](docs/architecture.md), [`infrastructure.md`](docs/infrastructure.md), contributor [`agents.md`](docs/agents.md), [`TODO.md`](docs/TODO.md). |
+| `drone_racer/envs/` | Gym registrations (`__init__.py`), env configclasses per track, `agents/` skrl YAMLs. |
+| `drone_racer/mdp/` | Actions (incl. CTBR + warp dynamics), observations, rewards, terminations, events, commands. |
+| `drone_racer/dynamics/` | Motor, allocation, rate/attitude controllers. |
+| `drone_racer/assets/` | Drone articulations + USDs (5"/7" + generated family), gates, `drone_params/` YAMLs. |
+| `drone_racer/tracks/` | Track YAMLs + `track_generator.py` (procedural gate placement). |
+| `drone_racer/rl/skrl/` | `train.py` / `play.py`, 106B decoupled PPO stack, npz import/export, `eval_gates.py`. See `drone_racer/rl/README.md`. |
+| `drone_racer/ros/` | ROS 2 bridge: `interface_node.py` (Isaac inside ROS 2 for **main_flightstack**), `launch/`, `scripts/` (`play_*.py` policy+telemetry, `verify_telemetry.py`). See `drone_racer/ros/README.md`. |
+| `drone_racer/tools/` | Track conversion/export, gate USD generation, gate-detection dataset recording CLIs. |
+| `drone_racer/utils/` | Logger, plotter, run-output layout, evals, optional W&B / HF helpers. |
+| `checkpoints/` | Shipped `.npz` warm starts (tracked); local `.pt` checkpoints (ignored). See `checkpoints/README.md`. |
+| `tests/` | CPU unit tests (`test_*.py`) + runnable smoke scripts. |
+| `vendor/` | Gitignored toolchain built by `setup.sh`: IsaacLab checkout + `env_isaaclab5` venv. |
+| [`docs/`](docs/README.md) | [`architecture.md`](docs/architecture.md), [`infrastructure.md`](docs/infrastructure.md), [`training_pipeline.md`](docs/training_pipeline.md), contributor [`agents.md`](docs/agents.md), [`TODO.md`](docs/TODO.md). |
 
 ## Gym Environments
 
@@ -45,6 +53,10 @@ Autonomous drone racing is an active area of research. This project builds on in
 | `Isaac-Drone-Racer-A2RL-full-v5` / `Play-v5` | 11-gate full | Camera enabled in PLAY |
 | `Isaac-Drone-Racer-Q1-v6` / `Play-v6` | 6-gate AI-GP Qualifier 1 | Point-to-point, descending course |
 | `Isaac-Drone-Racer-Q1-106B-v7` / `Play-v7` | 6-gate AI-GP Qualifier 1 | **106B-ported MDP**: CTBR actions, 27-dim obs, Q1 reward, effective DR |
+| `Isaac-Drone-Racer-Q1-106B-noDR-v7` | 6-gate AI-GP Qualifier 1 | 106B MDP with domain randomization off |
+| `Isaac-Drone-Racer-13gate-v7` / `Play-v7` | 13-gate loop | 106B MDP on the long loop |
+| `Isaac-Drone-Racer-A2RL-13gate-v8` / `Play-v8` | 13-gate A2RL | Current A2RL line |
+| `Isaac-Drone-Racer-Q2-16gate-v8` / `Play-v8` | 16-gate AI-GP Qualifier 2 | Q2 line |
 
 ## Requirements
 
@@ -52,34 +64,33 @@ This framework has been tested on x64 Linux (Ubuntu 22.04).
 
 ### Prerequisites
 - Workstation capable of running Isaac Sim (see [link](https://github.com/isaac-sim/IsaacSim?tab=readme-ov-file#prerequisites-and-environment-setup))
-- **Python 3.10** (isaacsim 4.5.0 ships cp310 wheels only)
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`) — Python 3.11 is provisioned by uv, no system Python needed
 - [Git](https://git-scm.com/downloads) & [Git LFS](https://git-lfs.com)
 
 ## Setup
 
-`setup.sh` creates a self-contained virtual environment (`env_isaaclab/`) with pinned versions of Isaac Sim 4.5.0, IsaacLab, PyTorch 2.7 (CUDA 12.8), and all project dependencies. No separate IsaacLab clone is needed.
+`setup.sh` builds the whole toolchain under `vendor/` (gitignored): a Python 3.11 venv at `vendor/env_isaaclab5/` with pinned Isaac Sim 5.1.0, PyTorch 2.7.0 (CUDA 12.8), skrl 1.4.3, rsl-rl, an editable IsaacLab v2.3.1 checkout at `vendor/IsaacLab/`, and this project (editable). `make setup` runs it idempotently; `make train`/`play`/`test` auto-run it when the venv is missing.
 
 ### Fresh install
 
 ```bash
 git clone git@github.com:airobotics-ucberkeley/isaac_drone_racer_private.git
 cd isaac_drone_racer_private
-./setup.sh
-source env_isaaclab/bin/activate
+make setup          # or ./setup.sh
+source vendor/env_isaaclab5/bin/activate
 ```
 
 ### Rebuild
 
-Re-run the same script — it removes the old venv first:
+`make setup FORCE=1` (or re-run `./setup.sh` — it removes the old venv first):
 
 ```bash
 ./setup.sh
-source env_isaaclab/bin/activate
+source vendor/env_isaaclab5/bin/activate
 ```
 
 > [!TIP]
-> `setup.sh` checks that `uv` and `python3.10` are on your PATH before doing
+> `setup.sh` checks that `uv` and `git` are on your PATH before doing
 > anything. If either is missing it will exit with a clear error message.
 
 ## Usage
@@ -87,18 +98,18 @@ source env_isaaclab/bin/activate
 ### Training a Policy (PPO via skrl)
 
 ```bash
-python3 model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python3 drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 ```
 
 Train on an A2RL track:
 ```bash
-python3 model/skrl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_envs 4096
+python3 drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_envs 4096
 ```
 
 > [!NOTE]
 > You can pass additional CLI arguments supported by the [AppLauncher](https://isaac-sim.github.io/IsaacLab/main/source/tutorials/00_sim/launch_app.html). IsaacLab supports the [Hydra Configuration System](https://isaac-sim.github.io/IsaacLab/main/source/features/hydra.html) for adjusting task parameters from CLI.
 > ```bash
-> python3 model/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096 env.actions.control_action.use_motor_model=False
+> python3 drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096 env.actions.control_action.use_motor_model=False
 > ```
 
 ### The 106B port (Q1 policy + training + DR)
@@ -106,37 +117,37 @@ python3 model/skrl/train.py --task Isaac-Drone-Racer-A2RL-v1 --headless --num_en
 The successful 106B/AI-Grand-Prix Q1 PPO stack is integrated as the
 `Isaac-Drone-Racer-Q1-106B-v7` task: the exact 27-dim observation layout,
 collective-thrust+body-rate actions through an inner rate loop with the
-training plant's closed-loop poles (`tasks/drone_racer/mdp/ctbr_actions.py`),
+training plant's closed-loop poles (`drone_racer/mdp/ctbr_actions.py`),
 the Q1 reward shaping, and the per-episode "effective DR" set (drag, thrust
 authority, inertia, rotor lag, airspeed-thrust, rate-gain scale, action
-latency — see `tasks/drone_racer/env_cfgs/qualifier1_106b.py`).
+latency — see `drone_racer/envs/qualifier1_106b.py`).
 
 Train (uses the 106B PPO hyperparameters + LayerNorm networks from
-`tasks/drone_racer/agents/skrl_106b_cfg.yaml`):
+`drone_racer/envs/agents/skrl_106b_cfg.yaml`):
 ```bash
-python3 model/skrl/train.py --task Isaac-Drone-Racer-Q1-106B-v7 --headless --num_envs 4096
+python3 drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-Q1-106B-v7 --headless --num_envs 4096
 ```
 
-The trained Q1 policy itself ships at `model/checkpoints/q1_policy.npz`.
+The trained Q1 policy itself ships at `checkpoints/q1_policy.npz`.
 Convert it to a skrl checkpoint (also usable as a training warm start):
 ```bash
-python3 model/skrl/import_q1_npz.py model/checkpoints/q1_policy.npz -o model/checkpoints/q1_policy_skrl.pt
-python3 model/skrl/play.py --task Isaac-Drone-Racer-Q1-106B-Play-v7 --num_envs 1 --checkpoint model/checkpoints/q1_policy_skrl.pt
+python3 drone_racer/rl/skrl/import_q1_npz.py checkpoints/q1_policy.npz -o checkpoints/q1_policy_skrl.pt
+python3 drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-Q1-106B-Play-v7 --num_envs 1 --checkpoint checkpoints/q1_policy_skrl.pt
 ```
 
 ### Playing Back a Trained Policy
 
 ```bash
-python3 model/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python3 drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 ```
 
-Use `--checkpoint path/to/agent_N.pt` to load a specific run (recommended when several tasks share the same log directory). For Isaac Lab–published weights for a task, add `--use_pretrained_checkpoint`. You can also keep copies under `model/checkpoints/` (see `model/checkpoints/README.md`). Full CLI notes: `model/README.md`.
+Use `--checkpoint path/to/agent_N.pt` to load a specific run (recommended when several tasks share the same log directory). For Isaac Lab–published weights for a task, add `--use_pretrained_checkpoint`. You can also keep copies under `checkpoints/` (see `checkpoints/README.md`). Full CLI notes: `drone_racer/rl/README.md`.
 
 ### ROS 2 Bridge with Camera Streaming
 
 Stream camera and state data from Isaac Sim to ROS 2:
 ```bash
-python3 ros_bridge/scripts/play_policy_telemetry_flightstack.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python3 drone_racer/ros/scripts/play_policy_telemetry_flightstack.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 ```
 
 Published topics:
@@ -147,8 +158,8 @@ Published topics:
 
 ## Policy Export
 
-`model/skrl/export_policy_npz.py` exports a trained skrl checkpoint to the
-flightstack `.npz` layout (the inverse of `model/skrl/import_q1_npz.py`).
+`drone_racer/rl/skrl/export_policy_npz.py` exports a trained skrl checkpoint to the
+flightstack `.npz` layout (the inverse of `drone_racer/rl/skrl/import_q1_npz.py`).
 
 ## Next Steps
 
@@ -160,7 +171,7 @@ flightstack `.npz` layout (the inverse of `model/skrl/import_q1_npz.py`).
 
 - Activate the venv before running any scripts:
 ```bash
-source env_isaaclab/bin/activate
+source vendor/env_isaaclab5/bin/activate
 ```
 - First launch of Isaac Sim may take up to 10 minutes to load. This is normal.
 

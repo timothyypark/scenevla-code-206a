@@ -11,16 +11,16 @@ flowchart TB
     MDP[MDP managers]
     Env[ManagerBasedRLEnv]
   end
-  subgraph project [This repo]
-    Tasks[tasks/drone_racer]
-    Dyn[dynamics]
-    Assets[assets]
-    Utils[utils]
+  subgraph project [This repo — drone_racer package]
+    Tasks[drone_racer.envs]
+    Dyn[drone_racer.dynamics]
+    Assets[drone_racer.assets]
+    Utils[drone_racer.utils]
   end
   subgraph rl [RL / integration]
     Gym[gymnasium registry]
     Skrl[skrl Runner]
-    ROS[ros_bridge]
+    ROS[drone_racer/ros]
   end
   Assets --> Scene
   Tasks --> MDP
@@ -36,18 +36,19 @@ flowchart TB
 
 | Area | Role |
 |------|------|
-| `tasks/` | IsaacLab task discovery (`import_packages`); **blacklists** `mdp` so only env configs are exposed as subpackages. |
-| `tasks/drone_racer/` | Gym registrations, scene + MDP configclasses, track layouts, and `agents/` (skrl YAML). |
-| `tasks/drone_racer/mdp/` | Custom action term (`ControlAction`), commands, observations, rewards, terminations, events. Re-exports `isaaclab.envs.mdp.*`. |
-| `dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
-| `assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); `five_in_drone` legacy reference; drone-family USDs; gate assets. |
-| `utils/` | `CSVLogger`, `plotter`; `run_output` (``output/<run>/`` layout); `wandb_utils`, `hf_utils` (optional); `evals` (deployment JSONL + ACN-style aggregates). |
-| `model/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`; `decoupled_ppo.py`, `models_106b.py`, `runner_106b.py` (106B recipe); `train_curriculum.py`; `import_q1_npz.py` / `export_policy_npz.py` (flightstack checkpoint format); `eval_gates.py`. |
-| `ros_bridge/scripts/` | **`play_*.py`:** Isaac Lab + **skrl** policy play with ROS telemetry. **`verify_telemetry.py`:** ROS-only topic check (no skrl). |
-| `tests/smoke_test.py` | Zero-action env check (uses `env_cfgs.base_track`, not Gym ID). |
-| `inference/` | Experimental ONNX Runtime sample (`inference/inference.py`). |
-| `ros_bridge/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
-| `ros_bridge/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
+| `drone_racer/envs/` | Gym registrations (`envs/__init__.py`), scene + MDP configclasses, and `agents/` (skrl YAML). |
+| `drone_racer/mdp/` | Custom action term (`ControlAction`), commands, observations, rewards, terminations, events. Re-exports `isaaclab.envs.mdp.*`. |
+| `drone_racer/tracks/` | Track YAMLs + `track_generator.py` (procedural gate placement). |
+| `drone_racer/dynamics/` | `Motor` (first-order rotor lag) and `Allocation` (thrust/torque from spin rates); used by `mdp/actions.py`. |
+| `drone_racer/assets/` | `seven_in_drone` articulation config (URDF-based 7" racing quad, aligned with `main_flightstack`); `five_in_drone` legacy reference; drone-family USDs; gate assets. |
+| `drone_racer/utils/` | `CSVLogger`, `plotter`; `run_output` (``output/<run>/`` layout); `wandb_utils`, `hf_utils` (optional); `evals` (deployment JSONL + ACN-style aggregates). |
+| `drone_racer/tools/` | Track conversion/export, gate asset generation, gate-detection dataset recording CLIs. |
+| `drone_racer/rl/skrl/` | `train.py`, `play.py` — AppLauncher, Hydra, skrl `Runner`, `SkrlVecEnvWrapper`; `decoupled_ppo.py`, `models_106b.py`, `runner_106b.py` (106B recipe); `train_curriculum.py`; `import_q1_npz.py` / `export_policy_npz.py` (flightstack checkpoint format); `eval_gates.py`. |
+| `drone_racer/ros/scripts/` | **`play_*.py`:** Isaac Lab + **skrl** policy play with ROS telemetry. **`verify_telemetry.py`:** ROS-only topic check (no skrl). |
+| `tests/smoke_test.py` | Zero-action env check (uses `drone_racer.envs.qualifier1_106b`, not Gym ID). |
+| `drone_racer/rl/inference.py` | Experimental ONNX Runtime sample. |
+| `drone_racer/ros/` | `interface_node.py` — Isaac env inside ROS 2, telemetry + RC override. |
+| `drone_racer/ros/launch/` | `play_flightstack.py`, `play_ros.py`, `isaac_ros_bridge.launch.py` — flightstack-oriented helpers and packaged launch. |
 | `tests/` | Unit tests (`test_*.py` only; `smoke_test.py` is a runnable script, not collected). Dynamics tests load `allocation`/`motor` via importlib to avoid IsaacLab; `utils.logger`; makefile smoke parser. |
 | `tests/makefile_smoke.py` | Dry-runs every Makefile `.PHONY` target (`make -n`) and checks `make help`. Invoked by `make smoke-makefile`. |
 
@@ -61,31 +62,26 @@ flowchart TB
 
 ## Registered Gym environments
 
-All use `isaaclab.envs:ManagerBasedRLEnv` with `skrl_cfg_entry_point` pointing at `tasks.drone_racer.agents:skrl_cfg.yaml`.
+All use `isaaclab.envs:ManagerBasedRLEnv` with `skrl_cfg_entry_point` pointing at `drone_racer.envs.agents:skrl_cfg.yaml`.
 
 | ID pattern | Config module | Notes |
 |------------|---------------|--------|
-| `Isaac-Drone-Racer-v0` / `-Play-v0` | `env_cfgs.base_track` | Base 7-gate track. |
-| `Isaac-Drone-Racer-A2RL-v1` … `v2` | `env_cfgs.a2rl_v1_absolute_coords`, `a2rl_v2_origin_centered_5gate` | 10-gate A2RL-style layouts; v2 tweaks rewards. |
-| `Isaac-Drone-Racer-A2RL-cam-v3` | `env_cfgs.a2rl_v3_camera_5gate` | Onboard camera observations. |
-| `Isaac-Drone-Racer-A2RL-loop-v4` | `env_cfgs.a2rl_v4_loop_8gate` | Looping track variant. |
-| `Isaac-Drone-Racer-A2RL-full-v5` | `env_cfgs.a2rl_v5_full_11gate` | Full-complexity config (used by ROS bridge docs). |
 
 `*-Play-*` variants swap in `*EnvCfg_PLAY` for evaluation UI / play defaults.
 
 ## Extension metadata
 
 - `extension.toml` — version, title, IsaacLab extension dependencies (`isaaclab`, `isaaclab_tasks`, `isaaclab_rl`, etc.) for Omniverse **Isaac Lab extension** workflows.
-- `setup.py` — setuptools reads `extension.toml`; registers console script `isaac_ros_bridge_node` → `ros_bridge.interface_node:main`.
+- `setup.py` — setuptools reads `extension.toml`; registers console script `isaac_ros_bridge_node` → `drone_racer.ros.interface_node:main`.
 
 ## Design trade-offs and duplication
 
-- Multiple `env_cfgs/a2rl_*.py` files duplicate large blocks of scene/MDP config; consolidating shared base classes would reduce drift.
-- `track_generator` hardcodes a relative USD path `assets/gate/gate.usd`, resolved from the repo root (see [`infrastructure.md`](infrastructure.md)).
+- Multiple `envs/a2rl_*.py` files duplicate large blocks of scene/MDP config; consolidating shared base classes would reduce drift.
+- `track_generator` defaults to the relative USD path `assets/gate/gate.usd`, resolved against the `drone_racer` package directory (see [`infrastructure.md`](infrastructure.md)).
 
 ## Related reading
 
-- [`../tasks/drone_racer/README.md`](../tasks/drone_racer/README.md) — task-specific notes.
-- [`../model/README.md`](../model/README.md) — training / play / ROS 2 CLI for this repo.
+- [`../drone_racer/envs/README.md`](../drone_racer/envs/README.md) — task-specific notes.
+- [`../drone_racer/rl/README.md`](../drone_racer/rl/README.md) — training / play / ROS 2 CLI for this repo.
 - [`main_flightstack` INTERFACING.md](https://github.com/openalpharesearch/main_flightstack/blob/main/src/interfaces/sim/INTERFACING.md) — ROS topic contract vs `isaac_sim_bridge` (authoritative for full stack).
-- [`../ros_bridge/README.md`](../ros_bridge/README.md) — ROS 2 build, `interface_node`, and topics.
+- [`../drone_racer/ros/README.md`](../drone_racer/ros/README.md) — ROS 2 build, `interface_node`, and topics.

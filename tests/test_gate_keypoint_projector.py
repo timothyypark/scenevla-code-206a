@@ -3,7 +3,7 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""Tests for :mod:`utils.gate_keypoint_projector` (pure numpy/torch, no Isaac).
+"""Tests for :mod:`drone_racer.utils.gate_keypoint_projector` (pure numpy/torch, no Isaac).
 
 Frame conventions under test: Isaac/USD cameras use the OpenGL frame
 (+X right, +Y up, -Z forward; depth = -Z_cam), image v runs DOWN from the
@@ -20,8 +20,8 @@ import numpy as np
 import pytest
 import torch
 
-from assets.cameras import A2RL_CAMERA
-from utils.gate_keypoint_projector import GateKeypointProjector, pinhole_project
+from drone_racer.assets.cameras import A2RL_CAMERA
+from drone_racer.utils.gate_keypoint_projector import GateKeypointProjector, pinhole_project
 
 CAM = A2RL_CAMERA  # fx=286.10, fy=379.75, cx=298.69, cy=259.95, 640x480
 

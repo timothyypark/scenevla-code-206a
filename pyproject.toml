@@ -1,6 +1,7 @@
 # Isaac Drone Racer — RL-based drone racing with IsaacLab.
-# Install: ./setup.sh (creates env_isaaclab venv, installs isaacsim + torch + isaaclab + this project).
+# Install: ./setup.sh (creates vendor/env_isaaclab5 venv, installs isaacsim + torch + isaaclab + this project).
 # Heavy deps (isaacsim, torch, isaaclab) are installed by setup.sh via pip install.
+# Packaging (packages = drone_racer, console_scripts) lives in setup.py, driven by extension.toml metadata.
 
 [project]
 name = "isaac-drone-racer"

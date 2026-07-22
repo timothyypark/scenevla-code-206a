@@ -24,7 +24,7 @@ retained here as required.
    Copyright (c) 2023 Botian Xu, Tsinghua University
    License: MIT. Portions of the training environment design, drone
    dynamics modelling, domain-randomization scheme, and vendored USD
-   assets (see assets/assets.md) are derived from this project.
+   assets (see drone_racer/assets/assets.md) are derived from this project.
 
 4. EECS106B / AIGP Q1 training code
    https://github.com/arplaboratory/EECS106B (MIT License, Copyright (c)

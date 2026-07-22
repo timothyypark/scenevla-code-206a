@@ -10,7 +10,7 @@ Exit code 0 on success, non-zero on failure.
 
 Usage::
 
-    python3 scripts/makefile_smoke.py
+    python3 tests/makefile_smoke.py
     make smoke-makefile
 """
 

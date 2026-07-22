@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from utils.run_output import create_run_layout, ensure_run_subdirs, export_run_env
+from drone_racer.utils.run_output import create_run_layout, ensure_run_subdirs, export_run_env
 
 
 def test_create_run_layout_creates_subdirs(tmp_path):
@@ -27,7 +27,7 @@ def test_ensure_run_subdirs_explicit_root(tmp_path):
 def test_export_run_env():
     from pathlib import Path
 
-    from utils.run_output import RunPaths
+    from drone_racer.utils.run_output import RunPaths
 
     p = RunPaths(
         root=Path("/tmp/r"),

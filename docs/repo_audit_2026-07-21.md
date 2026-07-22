@@ -316,3 +316,25 @@ The plan was written 2026-07-21 and is already out of date on three points:
 **Then — decide the Layer-B DR question**
 11. Either delete `randomize_mass`/`randomize_com`/`wind_push` or add an env
     variant that actually enables them and A/B it. Do not leave dead config.
+
+---
+
+## Addendum — 2026-07-21 (post-audit restructure)
+
+The flat layout audited above was restructured the same day (branch
+`q2-stack-rebuild`):
+
+* **Single package.** `tasks/`, `model/`, `utils/`, `dynamics/`, `assets/`,
+  `scripts/`, and `ros_bridge/` were merged into one importable `drone_racer`
+  package: `drone_racer/{envs,mdp,tracks,dynamics,assets,rl,ros,tools,utils}`.
+  `tasks/drone_racer/env_cfgs/*` flattened into `drone_racer/envs/`;
+  `model/skrl/` is now `drone_racer/rl/skrl/`.
+* **rsl-rl re-added** (`rsl-rl-lib` in `setup.sh`) as the Q2 GRU/recurrent
+  training path alongside the skrl 106B stack.
+* **`checkpoints/` at top level** (was `model/checkpoints/`): tracked `.npz`
+  warm starts; local `.pt` weights kept out by its own `.gitignore`.
+* **`vendor/` toolchain**: `setup.sh` builds Isaac Sim 5.1.0 + IsaacLab v2.3.1
+  (editable checkout at `vendor/IsaacLab/`) + the `vendor/env_isaaclab5/` venv;
+  everything under `vendor/` is gitignored and rebuildable.
+
+Paths named earlier in this document refer to the pre-restructure layout.

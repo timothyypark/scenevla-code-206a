@@ -4,25 +4,25 @@ Consolidated backlog from repo audit, README “Next Steps”, and inline `TODO`
 
 ## Critical / correctness
 
-- [ ] **Gate USD asset**: Vendor or document how to obtain `assets/gate/gate.usd` (referenced by `track_generator.py`). Current tree may not include it; runtime failure if missing.
+- [ ] **Gate USD asset**: Vendor or document how to obtain `drone_racer/assets/gate/gate.usd` (referenced by `track_generator.py`). Current tree may not include it; runtime failure if missing.
 - [x] **Setup vs README**: Aligned README badge and text to Isaac Sim **4.5.0** to match `setup.sh`.
 - [ ] **IsaacLab install path**: Document or automate explicit IsaacLab (`isaaclab_tasks`, `isaaclab_rl`) installation if `isaacsim` alone is insufficient after `setup.sh`.
 
 ## Dead code / cleanup
 
 - [x] Removed unused RL stacks (`model/rsl_rl/`, `model/dreamer_v3/`), the Crazyflie asset (`assets/cf2x.py`), and vendored duplicate gate USDs (2026-07-21 reorg).
-- [ ] **`ros_bridge/sitl.py`**: Standalone SITL bridge; ensure README cross-link or package as an optional `console_scripts` entry if it should be first-class.
+- [ ] **`drone_racer/ros/sitl.py`**: Standalone SITL bridge; ensure README cross-link or package as an optional `console_scripts` entry if it should be first-class.
 
 ## Documentation & DX
 
-- [x] **`model/skrl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
-- [x] **`model/skrl/play.py` docstring**: Same ID cleanup as train.
+- [x] **`drone_racer/rl/skrl/train.py` docstring**: Examples updated from `DroneRacer-v0` to `Isaac-Drone-Racer-v0`.
+- [x] **`drone_racer/rl/skrl/play.py` docstring**: Same ID cleanup as train.
 - [ ] **pre-commit workflow**: Runs on branch `master`; confirm default branch name (`main` vs `master`) so CI actually runs.
 
 ## Config / maintainability
 
-- [ ] **Dedupe A2RL configs**: `env_cfgs/a2rl_*.py` share large duplicated blocks; extract a shared base `SceneCfg` / `MDP` mixin to reduce drift.
-- [ ] **Camera resolution**: `env_cfgs/base_track.py` — make tiled camera width/height configurable (noted TODO: 1000×1000 hardcoded).
+- [ ] **Dedupe A2RL configs**: `drone_racer/envs/a2rl_*.py` share large duplicated blocks; extract a shared base `SceneCfg` / `MDP` mixin to reduce drift.
+- [ ] **Camera resolution**: `drone_racer/envs/base_track.py` — make tiled camera width/height configurable (noted TODO: 1000×1000 hardcoded).
 - [ ] **Track generator**: Replace hardcoded gate USD path with config / `retrieve_file_path` or Isaac asset resolver (noted TODO in `track_generator.py`).
 - [ ] **Centralize constants**: `SKRL_VERSION` in train/play (and any duplicates) → small `isaac_drone_racer.constants` or shared module.
 - [ ] **Timezone**: Train script hardcodes `US/Pacific` for log dirs (TODO in `train.py`).

@@ -7,7 +7,7 @@
 ``mdp.observations.target_gate_keypoints_2d_virtual``.
 
 The observation term itself needs a ManagerBasedRLEnv; its math lives in
-:mod:`utils.gate_keypoint_projector` (``body_camera_rotation`` +
+:mod:`drone_racer.utils.gate_keypoint_projector` (``body_camera_rotation`` +
 ``pinhole_project_norm``) and is exercised here directly: the term computes
 body-frame keypoints, maps them to the camera frame via ``kp_b @ R_bc``, and
 projects with ``pinhole_project_norm``.
@@ -20,8 +20,8 @@ import math
 import pytest
 import torch
 
-from assets.cameras import AIGP_CAMERA
-from utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
+from drone_racer.assets.cameras import AIGP_CAMERA
+from drone_racer.utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
 
 CAM = AIGP_CAMERA  # fx=fy=320, cx=320, cy=180, 640x360, tilt 20 deg up
 

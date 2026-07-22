@@ -1,12 +1,12 @@
-# Drone USD/meshes: tracked under assets/drones/ (do not gitignore *.usd)
-assets/floors/hangar_concrete_floor_4k.blend
+# Drone USD/meshes: tracked under drone_racer/assets/drones/ (do not gitignore *.usd)
+drone_racer/assets/floors/hangar_concrete_floor_4k.blend
 external/
 
 # Docker bind-mountpoints a container run can recreate as root-owned dirs
 /sim/
 /AIGP_3379_real/
 
-# Dataset capture output (scripts/record_gate_detection_data.py)
+# Dataset capture output (drone_racer/tools/record_gate_detection_data.py)
 /data/
 
 # C++
@@ -38,7 +38,7 @@ external/
 **/.pytest_cache/
 **/*.pyc
 **/*.pb
-utils/random/*
+drone_racer/utils/random/*
 
 # Docker/Singularity
 **/*.sif
@@ -86,5 +86,5 @@ datasets
 # Vendored toolchain (IsaacLab checkout + venv; rebuilt by setup.sh)
 /vendor/
 
-# Generated multi-size drone USDs (regenerate: assets/generate_drone_family_usd.py)
-/assets/drones/family/
+# Generated multi-size drone USDs (regenerate: drone_racer/assets/generate_drone_family_usd.py)
+/drone_racer/assets/drones/family/

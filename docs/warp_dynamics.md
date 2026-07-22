@@ -1,6 +1,6 @@
 # Warp wind / aerodynamic disturbance model
 
-`tasks/drone_racer/mdp/warp_dynamics.py` replaces the uniform-random
+`drone_racer/mdp/warp_dynamics.py` replaces the uniform-random
 `wind_push` body wrench (audit §4.1: dead code, and physically structureless
 when enabled) with a spatially- and temporally-coherent gust field, evaluated
 per step at each drone's world position by a NVIDIA Warp JIT kernel.
@@ -22,7 +22,7 @@ across a gate approach instead of i.i.d. per push.
 Callers own the env cfgs; from an env cfg `__post_init__`:
 
 ```python
-from tasks.drone_racer.mdp.warp_dynamics import wire_warp_wind
+from drone_racer.mdp.warp_dynamics import wire_warp_wind
 
 wire_warp_wind(cfg, interval_range_s=(0.05, 0.1), mean_speed=(0.0, 4.0),
                gust_amp=(0.5, 2.5), spec_name="seven_in")  # A2RL 7"; use the

@@ -12,4 +12,4 @@ Project guides (moved from the repository root for a cleaner tree). The main ent
 | [`repo_audit_2026-07-21.md`](repo_audit_2026-07-21.md) | Full repo audit (2026-07-21) |
 | [`TODO.md`](TODO.md) | Backlog and audit follow-ups |
 
-Module-specific READMEs stay next to code: [`../model/README.md`](../model/README.md), [`../ros_bridge/README.md`](../ros_bridge/README.md), [`../tasks/drone_racer/README.md`](../tasks/drone_racer/README.md).
+Module-specific READMEs stay next to code: [`../drone_racer/rl/README.md`](../drone_racer/rl/README.md), [`../drone_racer/ros/README.md`](../drone_racer/ros/README.md), [`../drone_racer/envs/README.md`](../drone_racer/envs/README.md).

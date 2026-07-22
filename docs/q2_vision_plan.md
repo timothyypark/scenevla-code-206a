@@ -8,7 +8,7 @@ Sources read for this document:
   (`mavlink_rx.py`, `vision_rx.py`, `controller.py`, `main.py`, `timesync.py`).
 * `aigp-isaacsim-training-code-q1` — the 106B/omni_drones stack whose reward
   produced the working Q1 policy.
-* This repo's `tasks/drone_racer/` (106B port) and
+* This repo's `drone_racer/` (106B port) and
   `perception-model-training/` (GateNet / GatePoseNet).
 
 ---
@@ -120,7 +120,7 @@ This is the cheapest high-information experiment available.
 
 ### A2. Reward divergences from the recipe that worked
 
-Compared `tasks/drone_racer/env_cfgs/qualifier1_106b.py::RewardsCfg` against
+Compared `drone_racer/envs/qualifier1_106b.py::RewardsCfg` against
 `aigp-isaacsim-training-code-q1/omni_drones/envs/drone_race/drone_race.py`
 (lines 1460–1590) + `cfg/task/DroneRace.yaml`:
 
@@ -299,8 +299,8 @@ This is the single highest-leverage sim2real lever available.
 3. Offline: pose-graph / bundle adjustment over gate observations keyed by
    `active_gate_index` → metric gate map (position + yaw per gate).
 4. Emit a `tracks/q2_<n>gate.yaml` in this repo's existing schema and register
-   an env — the toolchain (`scripts/convert_track.py`,
-   `scripts/export_track_config.py`, `build_scene_cfg`) already exists.
+   an env — the toolchain (`drone_racer/tools/convert_track.py`,
+   `drone_racer/tools/export_track_config.py`, `build_scene_cfg`) already exists.
 5. Retrain the time-optimal policy on the reconstructed track.
 
 `num_gates` from track data tells you how many to expect, so you know when the
@@ -345,8 +345,8 @@ perception quality; it controls where it points the camera, which is what
 
 ## 5. Known code issues found while reading
 
-* `utils/gate_keypoint_projector.py:359` and
-  `tasks/drone_racer/mdp/observations.py:499` both compute
+* `drone_racer/utils/gate_keypoint_projector.py:359` and
+  `drone_racer/mdp/observations.py:499` both compute
   `v = height - (fy*Y/Z + cy)`. Correct for a Y-up camera is
   `v = cy - fy*Y/Z`. The two agree **only when `cy == height/2`**. Q2 has
   `cy = 180 = 360/2`, so it is harmless *for Q2* — but it silently breaks for
