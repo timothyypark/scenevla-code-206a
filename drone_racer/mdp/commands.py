@@ -222,6 +222,10 @@ class GateTargetingCommand(CommandTerm):
         self._gates_passed_count[env_ids] = 0
         self._track_completed[env_ids] = False
 
+        if self.cfg.rail_json is not None:
+            self._rail_reset(env_ids)
+            return
+
         if self.cfg.randomise_start is None:
             self.next_gate_idx[env_ids] = 0
 
@@ -260,6 +264,63 @@ class GateTargetingCommand(CommandTerm):
                 asset_cfg_name=self.cfg.asset_name,
                 forward_offset=forward_offset,
             )
+
+    def _rail_lazy_load(self) -> None:
+        if getattr(self, "_rail", None) is not None:
+            return
+        import json as _json
+
+        with open(self.cfg.rail_json) as f:
+            rail = _json.load(f)
+        dev = self.device
+        self._rail = {
+            "tau": torch.tensor(rail["tau"], dtype=torch.float32, device=dev),
+            "p": torch.tensor(rail["p_enu"], dtype=torch.float32, device=dev),
+            "v": torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev),
+            "yaw": torch.tensor(rail["yaw"], dtype=torch.float32, device=dev),
+        }
+        # next Isaac gate index at each rail sample = number of gate credits
+        # with crossing time <= tau (crossings_tau keys are 1-indexed agi)
+        cross = sorted(float(v) for v in rail["meta"]["crossings_tau"].values())
+        tau = self._rail["tau"]
+        nxt = torch.zeros_like(tau, dtype=torch.int32)
+        for tc in cross:
+            nxt += (tau >= tc).int()
+        self._rail["next_gate"] = nxt.clamp(max=self.num_gates - 1)
+
+    def _rail_reset(self, env_ids: Sequence[int]) -> None:
+        """Reference-state initialization along the demonstration rail."""
+        self._rail_lazy_load()
+        import isaaclab.utils.math as math_utils
+
+        n = len(env_ids)
+        dev = self.device
+        rail = self._rail
+        n_samples = rail["tau"].shape[0]
+        idx = torch.randint(0, n_samples, (n,), device=dev)
+        # a fraction restarts at the pad region (first 0.5 s of the rail)
+        pad = torch.rand(n, device=dev) < self.cfg.rail_start_pad_frac
+        idx[pad] = torch.randint(0, max(2, int(0.5 * 50)), (int(pad.sum()),),
+                                 device=dev)
+
+        env_ids_t = torch.as_tensor(env_ids, device=dev)
+        origins = self._env.scene.env_origins[env_ids_t]
+        pos = rail["p"][idx] + origins
+        pos = pos + torch.empty(n, 3, device=dev).uniform_(-0.3, 0.3)
+        pos[:, 2].clamp_(min=0.35)
+        yaw = rail["yaw"][idx] + torch.empty(n, device=dev).uniform_(-0.15, 0.15)
+        zeros = torch.zeros_like(yaw)
+        rp = torch.empty(n, 2, device=dev).uniform_(-0.15, 0.15)
+        quat = math_utils.quat_from_euler_xyz(rp[:, 0], rp[:, 1], yaw)
+        vel = torch.zeros(n, 6, device=dev)
+        vel[:, :3] = rail["v"][idx] * torch.empty(n, 1, device=dev).uniform_(0.85, 1.1)
+        vel[:, :3] += torch.empty(n, 3, device=dev).uniform_(-0.5, 0.5)
+        vel[:, 3:] = torch.empty(n, 3, device=dev).uniform_(-0.2, 0.2)
+
+        asset = self._env.scene[self.cfg.asset_name]
+        asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids_t)
+        asset.write_root_velocity_to_sim(vel, env_ids=env_ids_t)
+        self.next_gate_idx[env_ids_t] = rail["next_gate"][idx]
 
     def _update_command(self) -> None:
         """Update gate command and detect gate passage events.
@@ -458,6 +519,21 @@ class GateTargetingCommandCfg(CommandTermCfg):
     """Uniform velocity ranges applied when repositioning the drone on reset.
     The 106B Q1 config uses ±0.5 m/s linear / ±0.2 rad/s angular to cover the
     deployment takeoff-handover envelope."""
+
+    rail_json: str | None = None
+    """Path to a rail JSON (q2pilot.rail schema: tau/p_enu/v_enu/yaw at a
+    fixed rate + meta.crossings_tau). When set, resets use RAIL
+    REFERENCE-STATE INITIALIZATION: the drone spawns ON the demonstrated
+    trajectory at a uniformly sampled rail time, with the rail velocity and
+    heading (plus small jitter), and the target gate set to the rail's next
+    gate. Dynamically consistent racing states at every course depth -- fixes
+    the fixed-start exposure decay WITHOUT the hover-behind-a-random-gate
+    spawns that collapsed to progress-farming on Q1. Overrides
+    ``randomise_start``."""
+
+    rail_start_pad_frac: float = 0.15
+    """Fraction of rail resets that instead use the fixed start pad (tau<=0
+    region of the rail), so the race start keeps dense coverage too."""
 
     gate_size: float = 1.5
     """Full gate opening size in meters (axis-aligned bounding box half-width

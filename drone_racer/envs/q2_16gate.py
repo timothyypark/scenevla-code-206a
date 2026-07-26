@@ -117,6 +117,31 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
 
 
 @configclass
+class DroneRacerEnvCfg_Q2_RSI(DroneRacerEnvCfg_Q2):
+    """Rail reference-state initialization (RSI) on the Q2 track.
+
+    Fixed-start training plateaued at ~5.9 s mean episode / zero completions:
+    with every episode starting at the pad, exposure to gates 5+ decays
+    geometrically. RSI spawns each episode ON the r003 demonstration rail
+    (q2pilot rail: SLAM backbone + gate-credit anchors) at a random course
+    time with matched velocity/heading, so every segment trains with uniform
+    density while the states remain the coherent racing line (unlike the
+    hover-behind-a-random-gate curriculum that collapsed to progress-farming
+    on Q1). ~15% of resets keep the fixed pad start for race-start coverage.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        import os
+
+        self.commands.target.rail_json = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "tracks",
+            "r003_rail.json",
+        )
+
+
+@configclass
 class DroneRacerEnvCfg_Q2_NOMINAL(DroneRacerEnvCfg_Q2):
     """Stage-1 'no noise' run: identified plant, clean observations, no DR.
     Proves the policy can lap our reconstructed track deterministically

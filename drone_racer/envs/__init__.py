@@ -115,6 +115,17 @@ gym.register(
 )
 
 gym.register(
+    id="Isaac-Drone-Racer-Q2-16gate-RSI-v9",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_16gate:DroneRacerEnvCfg_Q2_RSI",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q216GateGruRunnerCfg",
+    },
+)
+
+gym.register(
     id="Isaac-Drone-Racer-Q2-16gate-EstEmu-v8",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
