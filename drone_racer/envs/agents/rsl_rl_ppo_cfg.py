@@ -79,6 +79,6 @@ class Q1106BGruRunnerCfg(DroneRacerRslRlGruCfg):
 
 @configclass
 class Q216GateGruRunnerCfg(DroneRacerRslRlGruCfg):
-    """Q2 COLMAP-reconstructed 16-gate track (Isaac-Drone-Racer-Q2-16gate-*)."""
+    """Q2 cakeflight r003 17-gate track (Isaac-Drone-Racer-Q2-16gate-*)."""
 
     experiment_name = "drone_racer_q2_gru"

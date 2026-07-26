@@ -6,22 +6,21 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""AI Grand Prix Qualifier 2 — 16-gate reconstructed track, 106B MDP.
+"""AI Grand Prix Qualifier 2 — 17-gate reconstructed track, 106B MDP.
 
-The track geometry is the authoritative COLMAP reconstruction of the real Q2
-hangar course (``tracks/q2_16gate.yaml``; 17 race indices, index 13
-unrecovered). This is the *state-teacher* configuration: same CTBR actions,
-27-dim observations, rewards and DR as the Q1 106B line, so a policy trained
-here overfits the reconstructed Q2 layout with privileged state. The
+The track geometry is the cakeflight pose-graph map of the r003 recorded
+session (``tracks/q2_16gate.yaml``; gates "1"–"17" ↔ race indices 0–16,
+pose-graph RMS 1.62 m; spawn, gate order and gate-1 bearing live-validated by
+the replay pilot). This is the *state-teacher* configuration: same CTBR
+actions, 27-dim observations, rewards and DR as the Q1 106B line, so a policy
+trained here overfits the reconstructed Q2 layout with privileged state. The
 vision/keypoint observation groups (``docs/q2_vision_plan.md`` §4.2) layer on
 top of this env once the virtual-camera terms land.
 
-Known caveats, inherited from the reconstruction (do not "fix" here):
-
-* ``robot_init_pos`` is provisional — 15 m behind gate 1 on its approach
-  heading; replace with the logged start pad from the first training flight.
-* Gates 7–12/14 cluster within ~2 m around (5, 11): dense multi-pass region
-  of the course. Legs 1→2 (37 m) and 3→4 (44 m) are long out-and-backs.
+Known gaps vs the real hangar: the Station 22 slab is modeled (triangulated
+from r003) but its Station 23/24 neighbors and the stands under the elevated
+gates are not, and the live start pad tilts ~17.8° nose-down while spawns
+here are level.
 """
 
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
@@ -48,6 +47,21 @@ class DroneRacerSceneQ2Cfg(InteractiveSceneCfg):
         prim_path="{ENV_REGEX_NS}/Robot",
         init_state=SEVEN_IN_DRONE.init_state.replace(pos=_ROBOT_POS),
     )
+    # "Station 22" signage slab in the gate1->gate2 (agi) corridor,
+    # triangulated from r003 FPV frames: right edge ENU (5.73, 26.80) ±0.5 m,
+    # ~3 m wide, floor-standing; the r003 racing line clears it by 2.5 m and
+    # no other leg overflies its footprint. The known live-crash structure on
+    # this leg; the neighboring Station 23/24 slabs (~7 m pitch due +N) are
+    # farther off-line and not modeled.
+    station22 = AssetBaseCfg(
+        prim_path="/World/Station22",
+        spawn=sim_utils.CuboidCfg(
+            size=(3.0, 0.5, 22.0),
+            collision_props=sim_utils.CollisionPropertiesCfg(),
+            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.12, 0.12, 0.12)),
+        ),
+        init_state=AssetBaseCfg.InitialStateCfg(pos=(4.53, 27.14, 11.0), rot=(0.9902, 0.0, 0.0, -0.1395)),
+    )
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
@@ -59,9 +73,21 @@ def _post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # Reuse the 106B plant fix, CTBR timing, DR wiring, obs corruption toggle,
     # and the grand-prix gate geometry (1.36 m centre offset, 1.5 m opening).
     q1._post_init_106b(cfg, is_play=is_play)
-    # AIGP program vehicle (Neros hardware); system-id's plant.yaml re-centers
-    # the CTBR config for this line when it lands.
     cfg.events.set_body_physics.params["spec_name"] = "aigp"
+    # Identified AIGP plant (system-id/runs/bag/isaac_ratecontrol.json,
+    # 2026-07-22 bag fit; rate loop cross-validated on 5 sessions). dc-gain-1.0
+    # convention: the MAVLink bridge prescales rate commands per axis by
+    # _deployment_rate_comp (0.387/0.388/0.444). airspeed_thrust_tw keeps the
+    # 1.05 default — the bag thrust block is flagged untrustworthy.
+    act = cfg.actions.control_action
+    act.rate_poles = (122.0, 119.6, 42.9)
+    act.rate_acc_caps = (165.3, 114.6, 87.4)
+    act.thrust_to_weight_max = 3.108
+    act.drag_coef = 0.0493
+    if not is_play:
+        # Thrust is the untrusted block (holdout R² −2.09, step-gain spread
+        # ~3x): widen t2w DR to cover it instead of trusting the center.
+        act.dr_t2w_scale = (0.6, 1.5)
     # Spawn facing the bearing to gate 1 (cakeflight r003 map: gate 0 sits
     # ~10.2 m almost due +y of the launch stand) instead of the Q1 -y heading
     # baked into _post_init_106b.

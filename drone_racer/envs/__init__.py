@@ -18,8 +18,8 @@ Registers the following environments with ``gymnasium`` (each with a
   q1_policy.npz was trained on) with the 106B-ported MDP.
 * **Isaac-Drone-Racer-A2RL-13gate-v8** — rohan v6 13-gate A2RL track
   (rebuilt gate asset), "a2rl" vehicle spec.
-* **Isaac-Drone-Racer-Q2-16gate-v8** — COLMAP-reconstructed Q2 track
-  (16 gates, metric), "aigp" vehicle spec.
+* **Isaac-Drone-Racer-Q2-16gate-v8** — cakeflight r003 pose-graph Q2 track
+  (17 gates, metric), "aigp" vehicle spec with the system-id identified plant.
 
 skrl (``skrl_106b_cfg.yaml``, the 106B lineage trainer) is the default;
 Q1-106B and Q2-16gate also carry an ``rsl_rl_cfg_entry_point`` for the

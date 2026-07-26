@@ -112,9 +112,11 @@ def main() -> int:
         "--color",
         type=float,
         nargs=3,
-        default=(0.9, 0.25, 0.1),
+        default=(0.98, 0.04, 0.003),
         metavar=("R", "G", "B"),
-        help="Frame display colour (randomise at episode reset for sim-to-real).",
+        help="Frame display colour, linear RGB. Default is the official sim's gate "
+        "orange, measured from r003 FPV frames (median sRGB 253,55,10). "
+        "Randomise at episode reset for sim-to-real.",
     )
     args = parser.parse_args()
 
