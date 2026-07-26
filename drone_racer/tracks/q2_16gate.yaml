@@ -1,23 +1,23 @@
-# AI Grand Prix Qualifier 2 — 16-gate track, COLMAP-reconstructed (metric).
-# Source of truth: perception-model-training/configs/q2_gate_map.yaml
-#   (<- gsplat-maps/recon_q2/run01_gates_colmap.json, the authoritative
-#    Q2 reconstruction; 17 race indices 0-16, index 13 unrecovered -> 16 gates).
-# Conversions applied here (same conventions as qualifier1_6gate.yaml):
-#   * pos z = opening-centre z (1.350) - 1.36 frame half -> frame bottom.
-#   * yaw stored = racing-line heading - pi/2 (repo gate_yaw_offset re-adds it).
-#   * robot_init_pos is PROVISIONAL: 15 m behind gate 1 along its approach
-#     heading at opening-centre height — the real Q2 start pad is unknown
-#     until a training flight logs it.
-name: "AI Grand Prix Qualifier 2 (16-Gate, reconstructed)"
+# AI Grand Prix Qualifier 2 - 17-gate track (active_gate_index 0-16),
+# cakeflight gate_detector map from clean_runs r003 (2026-07-25).
+# Source: a2rl_perception cakeflight/gate_detector/out/r003_gates.json
+# (pose-graph obs RMS 1.62 m, eval median 24 px, 76% matched<60px;
+#  cross-checked by an independent run_01 solve at the same ~190 m scale).
+# REPLACES the collapsed COLMAP map (10 gates inside an 8 m blob, impossible
+# inter-gate speeds). Conversion NED->ENU: pos=[E, N, -D+lift], lift=0.273 m
+# so gate 0 frame bottom sits at z=0; stored yaw = -heading_ned - pi/2 + pi/2
+#   -> stored yaw = -heading_ned (repo re-adds gate_yaw_offset +pi/2;
+#      final ENU heading = pi/2 - heading_ned).
+name: "AI Grand Prix Qualifier 2 (17-Gate, cakeflight r003)"
 
 origin_offset: [0.0, 0.0]
 gate_yaw_offset: 1.5707963   # +pi/2, repo convention
 
 gate_usd_path: assets/gate/grand_prix_gate.usda
 
-robot_init_pos: [-19.342, -40.591, 1.350]
+# Spawn: r003 map origin (launch stand), camera height ~0.6 m + lift.
+robot_init_pos: [0.0, 0.0, 0.873]
 
-# Pass-detection extent = 1.5 m inner opening; grand-prix 2.72 m outer frame.
 gate_size: 1.5
 gate_inner_half_width:  0.75
 gate_inner_half_height: 0.75
@@ -26,50 +26,53 @@ gate_outer_half_height: 1.36
 
 gates:
   "1":
-    pos: [-13.170, -26.920, -0.010]   # active_gate_index 0
-    yaw: -0.4240963   # heading +1.1467
+    pos: [-0.078, 10.226, 0.000]   # active_gate_index 0, opening z 1.36
+    yaw: -0.1778000   # ENU heading +1.3930
   "2":
-    pos: [2.215, 7.155, -0.010]   # active_gate_index 1
-    yaw: -0.4586963   # heading +1.1121
+    pos: [7.210, 22.056, 3.627]   # active_gate_index 1, opening z 4.99
+    yaw: -0.3265000   # ENU heading +1.2443
   "3":
-    pos: [5.720, 11.329, -0.010]   # active_gate_index 2
-    yaw: -3.5759963   # heading -2.0052
+    pos: [8.251, 26.906, 3.443]   # active_gate_index 2, opening z 4.80
+    yaw: -0.3558000   # ENU heading +1.2150
   "4":
-    pos: [-14.493, -28.859, -0.010]   # active_gate_index 3
-    yaw: -3.6513963   # heading -2.0806
+    pos: [0.984, 37.452, 2.536]   # active_gate_index 3, opening z 3.90
+    yaw: 0.7416000   # ENU heading +2.3124
   "5":
-    pos: [-7.552, -12.407, -0.010]   # active_gate_index 4
-    yaw: -0.5394963   # heading +1.0313
+    pos: [-16.245, 52.693, 1.335]   # active_gate_index 4, opening z 2.70
+    yaw: 0.9116000   # ENU heading +2.4824
   "6":
-    pos: [-5.808, -14.354, -0.010]   # active_gate_index 5
-    yaw: -0.4957963   # heading +1.0750
+    pos: [-27.599, 73.320, 0.504]   # active_gate_index 5, opening z 1.86
+    yaw: 0.3014000   # ENU heading +1.8722
   "7":
-    pos: [5.148, 11.073, -0.010]   # active_gate_index 6
-    yaw: -0.3602963   # heading +1.2105
+    pos: [-28.766, 88.271, 6.253]   # active_gate_index 6, opening z 7.61
+    yaw: -0.2324000   # ENU heading +1.3384
   "8":
-    pos: [3.012, 9.055, -0.010]   # active_gate_index 7
-    yaw: -3.2937963   # heading -1.7230
+    pos: [-12.204, 101.209, 9.163]   # active_gate_index 7, opening z 10.52
+    yaw: -1.1465000   # ENU heading +0.4243
   "9":
-    pos: [5.098, 10.747, -0.010]   # active_gate_index 8
-    yaw: -0.5080963   # heading +1.0627
+    pos: [-1.157, 104.946, 13.742]   # active_gate_index 8, opening z 15.10
+    yaw: -1.2197000   # ENU heading +0.3511
   "10":
-    pos: [4.595, 11.898, -0.010]   # active_gate_index 9
-    yaw: -0.3455963   # heading +1.2252
+    pos: [9.352, 112.577, 15.568]   # active_gate_index 9, opening z 16.93
+    yaw: -0.6474000   # ENU heading +0.9234
   "11":
-    pos: [5.971, 13.172, -0.010]   # active_gate_index 10
-    yaw: -0.6025963   # heading +0.9682
+    pos: [9.013, 122.170, 16.495]   # active_gate_index 10, opening z 17.86
+    yaw: -0.1250000   # ENU heading +1.4458
   "12":
-    pos: [6.341, 14.436, -0.010]   # active_gate_index 11
-    yaw: -2.3831963   # heading -0.8124
+    pos: [6.614, 137.570, 15.372]   # active_gate_index 11, opening z 16.73
+    yaw: -0.0578000   # ENU heading +1.5130
   "13":
-    pos: [7.359, 11.707, -0.010]   # active_gate_index 12
-    yaw: -3.2920963   # heading -1.7213
+    pos: [-4.931, 152.816, 18.517]   # active_gate_index 12, opening z 19.88
+    yaw: 1.1831000   # ENU heading +2.7539
   "14":
-    pos: [6.195, 13.473, -0.010]   # active_gate_index 14
-    yaw: -3.5520963   # heading -1.9813
+    pos: [-9.038, 160.807, 25.021]   # active_gate_index 13, opening z 26.38
+    yaw: -0.7626000   # ENU heading +0.8082
   "15":
-    pos: [3.283, 2.343, -0.010]   # active_gate_index 15
-    yaw: -3.6161963   # heading -2.0454
+    pos: [-1.900, 164.681, 27.976]   # active_gate_index 14, opening z 29.34
+    yaw: -1.0977000   # ENU heading +0.4731
   "16":
-    pos: [-2.769, -3.974, -0.010]   # active_gate_index 16
-    yaw: -3.9055963   # heading -2.3348
+    pos: [10.948, 169.766, 27.279]   # active_gate_index 15, opening z 28.64
+    yaw: -1.2665000   # ENU heading +0.3043
+  "17":
+    pos: [23.325, 187.895, 26.855]   # active_gate_index 16, opening z 28.21
+    yaw: -0.4928000   # ENU heading +1.0780

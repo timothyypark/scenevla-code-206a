@@ -62,11 +62,12 @@ def _post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # AIGP program vehicle (Neros hardware); system-id's plant.yaml re-centers
     # the CTBR config for this line when it lands.
     cfg.events.set_body_physics.params["spec_name"] = "aigp"
-    # Spawn facing gate 1's approach heading (1.1467 rad) instead of the Q1
-    # -y heading baked into _post_init_106b.
+    # Spawn facing the bearing to gate 1 (cakeflight r003 map: gate 0 sits
+    # ~10.2 m almost due +y of the launch stand) instead of the Q1 -y heading
+    # baked into _post_init_106b.
     import math
 
-    h = 1.1467 / 2.0
+    h = 1.5784 / 2.0
     cfg.scene.robot.init_state.rot = (math.cos(h), 0.0, 0.0, math.sin(h))
     cfg.viewer.eye = (-30.0, -50.0, 25.0)
     cfg.viewer.lookat = (-4.0, -8.0, 1.0)
@@ -87,6 +88,73 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
 
     def __post_init__(self) -> None:
         _post_init_q2(self, is_play=False)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_NOMINAL(DroneRacerEnvCfg_Q2):
+    """Stage-1 'no noise' run: identified plant, clean observations, no DR.
+    Proves the policy can lap our reconstructed track deterministically
+    before the noise/DR curriculum (stage 2 = the NOISY task)."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        q1._disable_dynamics_dr(self)
+        self.events.randomize_mass = None
+        self.events.randomize_com = None
+        self.events.wind_push = None
+        self.events.randomize_body = None
+        self.observations.policy.enable_corruption = False
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_ESTEMU(DroneRacerEnvCfg_Q2):
+    """Stage-2 fine-tune against EMULATED deployment-estimator observations:
+    correlated velocity leak/walk between vision anchors, gate-position
+    coasting through the monocular range floor, per-episode map offsets and
+    yaw drift (drone_racer/mdp/estimator_emulation.py). Warm-start from the
+    best full-DR checkpoint; plain Gaussian corruption is disabled in favor
+    of the structured error model."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        from isaaclab.managers import ObservationTermCfg as ObsTerm
+
+        from .. import mdp
+
+        p = self.observations.policy
+        p.enable_corruption = False
+        p.lin_vel_w = ObsTerm(func=mdp.estemu_lin_vel_w)
+        p.rotmat_cols = ObsTerm(func=mdp.estemu_rotmat_cols_w)
+        p.ang_vel_w = ObsTerm(func=mdp.estemu_ang_vel_w)
+        p.gate_rpos_b = ObsTerm(func=mdp.estemu_target_pos_b)
+        p.next_gate_pos_g = ObsTerm(func=mdp.estemu_next_gate_pos_g)
+        p.gate_rotmat_2col = ObsTerm(func=mdp.estemu_gate_rotmat_2col_w)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_NOISY(DroneRacerEnvCfg_Q2):
+    """Deployment-noise fine-tune: obs noise scaled to the MEASURED errors of
+    the Q2 vision/IMU bridge (2026-07-26 live forensics), not the tidy
+    defaults. Resume from a clean-obs checkpoint and fine-tune a few hundred
+    iterations so the policy tolerates estimator-grade observations:
+      lin_vel_w   ~0.8 m/s   (LSQ vision velocity between detections)
+      rotmat      ~0.05      (~3 deg attitude error, small-angle)
+      ang_vel_w   ~0.3 rad/s
+      gate_rpos_b ~0.5 m     (map-anchored tracker error)
+      n2n / cols  ~0.3 / 0.05 (map error)
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        from isaaclab.utils.noise import GaussianNoiseCfg as Gnoise
+
+        p = self.observations.policy
+        p.lin_vel_w.noise = Gnoise(std=0.8)
+        p.rotmat_cols.noise = Gnoise(std=0.05)
+        p.ang_vel_w.noise = Gnoise(std=0.3)
+        p.gate_rpos_b.noise = Gnoise(std=0.5)
+        p.next_gate_pos_g.noise = Gnoise(std=0.3)
+        p.gate_rotmat_2col.noise = Gnoise(std=0.05)
 
 
 @configclass

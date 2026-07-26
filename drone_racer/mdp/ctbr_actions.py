@@ -354,14 +354,14 @@ class RateControlActionCfg(ActionTermCfg):
 
     # --- domain randomization ranges (None disables a term) --------------------
     dr_drag_coef_scale: tuple[float, float] | None = (0.7, 1.3)
-    dr_t2w_scale: tuple[float, float] | None = (0.9, 1.1)
+    dr_t2w_scale: tuple[float, float] | None = (0.85, 1.15)
     dr_inertia_scale: tuple[float, float] | None = (0.8, 1.2)
     dr_tau_up: tuple[float, float] | None = (0.05, 0.3)
     dr_tau_down: tuple[float, float] | None = (0.05, 0.3)
     dr_airspeed_thrust_tw: tuple[float, float] | None = (0.95, 1.15)
     dr_rate_gain_scale: tuple[tuple[float, float], ...] | None = (
-        (0.6, 2.0),
-        (0.6, 2.0),
-        (0.6, 4.0),
+        (0.85, 1.15),
+        (0.85, 1.15),
+        (0.85, 1.15),
     )
-    dr_action_latency: tuple[int, int] | None = (0, 2)
+    dr_action_latency: tuple[int, int] | None = (0, 4)
