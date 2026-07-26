@@ -1,4 +1,5 @@
 env_isaaclab
+vendor
 external
 .git
 **/__pycache__

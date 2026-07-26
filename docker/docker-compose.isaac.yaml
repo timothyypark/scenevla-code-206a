@@ -6,7 +6,7 @@
 # Verify GPU:
 #   docker run --rm --gpus all nvidia/cuda:12.0.0-base-ubuntu22.04 nvidia-smi
 #
-# NGC login (once): docker login nvcr.io
+# Public bases only (no NGC login). Headless by default — no X/VNC needed.
 #
 # Usage:
 #   cd /path/to/isaac_drone_racer_private
@@ -31,13 +31,22 @@ services:
       dockerfile: docker/Dockerfile
       args:
         ROS2: ${ROS2:-0}
-    image: isaac-drone-racer:isaac-sim-4.5
-    gpus: all
+    image: isaac-drone-racer:isaac-sim-5.1
+    # Snap-docker GPU recipe (this box): the NVIDIA toolkit hook fails under
+    # snap dockerd ("missing /usr/bin/nvidia-cuda-mps-control"), so pass the
+    # devices raw and mount the host driver libs — same wiring as the proven
+    # aigp-q2-sim container.
+    runtime: runc
+    devices:
+      - /dev/nvidia0
+      - /dev/nvidiactl
+      - /dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools
+      - /dev/nvidia-modeset
     environment:
-      # GPU (subset for Slurm / multi-GPU nodes: set before `compose up`)
-      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
-      NVIDIA_DRIVER_CAPABILITIES: compute,utility,graphics,display
-      # GL / Vulkan (same idea as EECS106B helpers — fewer Mesa/wrong-ICD surprises on Linux)
+      # GL / Vulkan via the host driver mount (fewer Mesa/wrong-ICD surprises)
+      LD_LIBRARY_PATH: /host_usr_lib
+      VK_ICD_FILENAMES: /host_vulkan/nvidia_icd.json
       __GLX_VENDOR_LIBRARY_NAME: nvidia
       VK_LOADER_LAYERS_DISABLE: VK_LAYER_MESA_device_select
       # Optional Kit args when exactly one GPU is visible (see header)
@@ -46,7 +55,7 @@ services:
       ACCEPT_EULA: "Y"
       PRIVACY_CONSENT: "Y"
       OMNI_KIT_ACCEPT_EULA: "Y"
-      DISPLAY: ${DISPLAY:-:0}
+      DISPLAY: ${DISPLAY:-}
       HEADLESS: ${HEADLESS:-1}
       # XDG: caches land under /root/.cache (volume isaac-root-cache)
       XDG_CACHE_HOME: /root/.cache
@@ -65,7 +74,8 @@ services:
       # One volume for uv pip cache, OV, GL shader cache, etc.
       - isaac-root-cache:/root/.cache
       - isaac-nv:/root/.nv
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /var/lib/snapd/hostfs/usr/lib/x86_64-linux-gnu:/host_usr_lib:ro
+      - ./host_vulkan:/host_vulkan:ro
     network_mode: host
     ipc: host
     ulimits:
