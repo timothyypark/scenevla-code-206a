@@ -141,6 +141,142 @@ class DroneRacerEnvCfg_Q2_RSI(DroneRacerEnvCfg_Q2):
         )
 
 
+def _use_standard_quad(cfg: ManagerBasedRLEnvCfg) -> None:
+    """Drop the sysid-FITTED plant and fly the repo's standard quad instead.
+
+    ``_post_init_q2`` overrides the CTBR plant with the 2026-07-22 bag fit
+    (rate poles 122/119.6/42.9, T/W_max 3.108, drag 0.0493). Two problems:
+    the thrust block of that fit is explicitly untrustworthy (holdout
+    R^2 -2.09, ~3x step-gain spread), and trusting a fitted centre invites
+    exactly the widened ``dr_t2w_scale=(0.6, 1.5)`` that made commanded T/W
+    non-monotonic in achieved acceleration (scripts/hover_probe.py).
+
+    Policy instead: train on the STANDARD quad, and use system identification
+    only to size the DR ranges (see :func:`_set_dr_stage`) -- the sysid
+    METHOD informs uncertainty, it does not define the plant.
+    """
+    from ..mdp.ctbr_actions import RateControlActionCfg
+
+    std = RateControlActionCfg()
+    act = cfg.actions.control_action
+    act.rate_poles = std.rate_poles
+    act.rate_acc_caps = std.rate_acc_caps
+    act.thrust_to_weight_max = std.thrust_to_weight_max
+    act.drag_coef = std.drag_coef
+    act.airspeed_thrust_tw = std.airspeed_thrust_tw
+    cfg.events.set_body_physics.params["spec_name"] = "seven_in"
+
+
+def _set_dr_stage(cfg: ManagerBasedRLEnvCfg, stage: int) -> None:
+    """Staged domain randomization, with each width taken from what system ID
+    could actually RESOLVE on this plant.
+
+    stage 0 -- none. Learn the course on a deterministic plant first.
+    stage 1 -- channels sysid pinned TIGHTLY. The rate loop is the
+        best-identified block: gain 2.489/2.522/2.234 (Q1) vs
+        2.459/2.515/2.301 (Q2), i.e. 1-3%% across builds, held-out
+        R^2 0.91-0.98, delay 20 ms resolvable. So rate gain and latency get
+        narrow ranges, and mass/CoM get their measurable build tolerance.
+    stage 2 -- adds the channels sysid could NOT pin: thrust (holdout
+        R^2 -2.09) and drag, plus gusts. Wide enough to cover the measured
+        disagreement, deliberately NOT the (0.6, 1.5) that broke the
+        thrust channel's monotonicity.
+    """
+    from isaaclab.managers import EventTermCfg as EventTerm
+    from isaaclab.managers import SceneEntityCfg
+
+    act = cfg.actions.control_action
+    if stage <= 0:
+        from . import qualifier1_106b as _q1
+
+        _q1._disable_dynamics_dr(cfg)
+        return
+
+    cfg.observations.policy.enable_corruption = True
+    act.dr_rate_gain_scale = ((0.9, 1.1), (0.9, 1.1), (0.9, 1.1))
+    act.dr_action_latency = (0, 2)
+    act.dr_inertia_scale = (0.9, 1.1)
+    act.dr_tau_up = (0.08, 0.2)
+    act.dr_tau_down = (0.08, 0.2)
+    # airframe build tolerance: measurable, so applied from stage 1
+    cfg.events.randomize_mass = EventTerm(
+        func=mdp.randomize_rigid_body_mass,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="body"),
+            "mass_distribution_params": (0.9, 1.1),
+            "operation": "scale",
+            "distribution": "uniform",
+            "recompute_inertia": True,
+        },
+    )
+    cfg.events.randomize_com = EventTerm(
+        func=mdp.randomize_rigid_body_com,
+        mode="startup",
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="body"),
+            "com_range": {"x": (-0.015, 0.015), "y": (-0.015, 0.015),
+                          "z": (-0.015, 0.015)},
+        },
+    )
+    if stage == 1:
+        act.dr_t2w_scale = None
+        act.dr_drag_coef_scale = None
+        cfg.events.wind_push = None
+        return
+
+    # stage 2: the blocks system ID could not resolve
+    act.dr_t2w_scale = (0.85, 1.2)
+    act.dr_drag_coef_scale = (0.75, 1.3)
+    act.dr_airspeed_thrust_tw = (0.95, 1.15)
+    cfg.events.randomize_mass.params["mass_distribution_params"] = (0.85, 1.15)
+    cfg.events.wind_push = EventTerm(
+        func=mdp.apply_external_force_torque,
+        mode="interval",
+        interval_range_s=(0.4, 1.2),
+        params={
+            "asset_cfg": SceneEntityCfg("robot", body_names="body"),
+            "force_range": (-0.15, 0.15),
+            "torque_range": (-0.02, 0.02),
+        },
+    )
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_STD(DroneRacerEnvCfg_Q2_RSI):
+    """STAGE 0: standard quad, rail RSI, deterministic plant.
+
+    The stable-first rung of the ladder: prove the course is learnable before
+    any randomization. Promote the resulting checkpoint through
+    ``*_STD_DR1`` then ``*_STD_DR2``.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _use_standard_quad(self)
+        _set_dr_stage(self, 0)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_STD_DR1(DroneRacerEnvCfg_Q2_STD):
+    """STAGE 1: + the well-identified channels (rate gain, latency, inertia,
+    rotor lag) and airframe mass/CoM build tolerance."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_dr_stage(self, 1)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_STD_DR2(DroneRacerEnvCfg_Q2_STD):
+    """STAGE 2: + thrust / drag / airspeed / gusts -- the blocks system ID
+    could not resolve, at widths covering the measured disagreement."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_dr_stage(self, 2)
+
+
 @configclass
 class DroneRacerEnvCfg_Q2_RSI_NOMINAL(DroneRacerEnvCfg_Q2_RSI):
     """RSI on the DETERMINISTIC plant (repo Phase-1 methodology).
