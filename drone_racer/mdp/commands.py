@@ -278,6 +278,13 @@ class GateTargetingCommand(CommandTerm):
             "p": torch.tensor(rail["p_enu"], dtype=torch.float32, device=dev),
             "v": torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev),
             "yaw": torch.tensor(rail["yaw"], dtype=torch.float32, device=dev),
+            # full demonstrated attitude / body rates (differential-flatness
+            # reconstruction: consistent with the rail's own position and
+            # velocity, unlike the gyro-only IMU yaw which drifts 130 deg)
+            "quat": torch.tensor(rail["quat_wxyz"], dtype=torch.float32,
+                                 device=dev),
+            "omega": torch.tensor(rail["omega_flu"], dtype=torch.float32,
+                                  device=dev),
         }
         # next Isaac gate index at each rail sample = number of gate credits
         # with crossing time <= tau (crossings_tau keys are 1-indexed agi)
@@ -308,14 +315,21 @@ class GateTargetingCommand(CommandTerm):
         pos = rail["p"][idx] + origins
         pos = pos + torch.empty(n, 3, device=dev).uniform_(-0.3, 0.3)
         pos[:, 2].clamp_(min=0.35)
-        yaw = rail["yaw"][idx] + torch.empty(n, device=dev).uniform_(-0.15, 0.15)
-        zeros = torch.zeros_like(yaw)
-        rp = torch.empty(n, 2, device=dev).uniform_(-0.15, 0.15)
-        quat = math_utils.quat_from_euler_xyz(rp[:, 0], rp[:, 1], yaw)
+        # spawn with the DEMONSTRATED attitude (a 7.6 m/s racing state is
+        # pitched ~23 deg forward; spawning level with rail velocity is
+        # dynamically inconsistent and the policy burns the episode
+        # recovering), jittered by a small random rotation.
+        jit = torch.empty(n, 3, device=dev).uniform_(-0.10, 0.10)
+        dq = math_utils.quat_from_euler_xyz(jit[:, 0], jit[:, 1], jit[:, 2])
+        quat = math_utils.quat_mul(rail["quat"][idx], dq)
         vel = torch.zeros(n, 6, device=dev)
-        vel[:, :3] = rail["v"][idx] * torch.empty(n, 1, device=dev).uniform_(0.85, 1.1)
-        vel[:, :3] += torch.empty(n, 3, device=dev).uniform_(-0.5, 0.5)
-        vel[:, 3:] = torch.empty(n, 3, device=dev).uniform_(-0.2, 0.2)
+        vel[:, :3] = rail["v"][idx] * torch.empty(n, 1, device=dev).uniform_(0.9, 1.05)
+        vel[:, :3] += torch.empty(n, 3, device=dev).uniform_(-0.4, 0.4)
+        # body rates: rail rates rotated into world (IsaacLab expects world
+        # angular velocity in root state), plus jitter
+        w_body = rail["omega"][idx]
+        vel[:, 3:] = math_utils.quat_apply(quat, w_body)
+        vel[:, 3:] += torch.empty(n, 3, device=dev).uniform_(-0.15, 0.15)
 
         asset = self._env.scene[self.cfg.asset_name]
         asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids_t)

@@ -142,6 +142,25 @@ class DroneRacerEnvCfg_Q2_RSI(DroneRacerEnvCfg_Q2):
 
 
 @configclass
+class DroneRacerEnvCfg_Q2_RSI_NOMINAL(DroneRacerEnvCfg_Q2_RSI):
+    """RSI on the DETERMINISTIC plant (repo Phase-1 methodology).
+
+    Probed 2026-07-26: on the DR plant a commanded T/W is non-monotonic in the
+    achieved vertical acceleration, because ``dr_t2w_scale=(0.6, 1.5)``
+    redraws thrust authority every episode -- a 2.5x spread on the one channel
+    a racing policy must trust. On the nominal plant the same probe is clean
+    and monotonic with hover at T/W ~= 1. Learn the course here first, then
+    re-introduce DR from the resulting checkpoint.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        from . import qualifier1_106b as _q1
+
+        _q1._disable_dynamics_dr(self)
+
+
+@configclass
 class DroneRacerEnvCfg_Q2_NOMINAL(DroneRacerEnvCfg_Q2):
     """Stage-1 'no noise' run: identified plant, clean observations, no DR.
     Proves the policy can lap our reconstructed track deterministically
