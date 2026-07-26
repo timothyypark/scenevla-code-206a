@@ -13,7 +13,7 @@ name: "AI Grand Prix Qualifier 2 (17-Gate, cakeflight r003)"
 origin_offset: [0.0, 0.0]
 gate_yaw_offset: 1.5707963   # +pi/2, repo convention
 
-gate_usd_path: assets/gate/aigp_gate.usda
+gate_usd_path: assets/gate/grand_prix_gate.usda  # lean gate for 4096-env training; assets/gate/aigp_gate.usda is the skinned one for render/eval/vision runs
 
 # Spawn: r003 map origin (launch stand), camera height ~0.6 m + lift.
 robot_init_pos: [0.0, 0.0, 0.873]
