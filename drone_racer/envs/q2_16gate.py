@@ -30,11 +30,18 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
+from isaaclab.managers import RewardTermCfg as RewTerm
+
+from .. import mdp
 from ..tracks import build_scene_cfg
 from . import qualifier1_106b as q1
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 _TRACK, _ROBOT_POS, _META = build_scene_cfg("q2_16gate.yaml")
+
+# IsaacLab integrates weight * value * dt; the scales below read per control
+# step (100 Hz), matching how team1's yaml numbers are written.
+_PER_STEP = q1._PER_STEP
 
 
 @configclass
@@ -240,6 +247,95 @@ def _set_dr_stage(cfg: ManagerBasedRLEnvCfg, stage: int) -> None:
             "torque_range": (-0.02, 0.02),
         },
     )
+
+
+@configclass
+class RewardsCfgTeam1:
+    """The EECS106B-team1 winning reward, ported 1:1 (their DroneRace.yaml).
+
+    DEEP-DEBUG 2026-07-26. Our own run's per-episode term breakdown showed the
+    ported "106B" reward is optimising the wrong thing:
+
+        spin    -0.0712      effort  -0.0710      stall  -0.1416
+        progress -0.0356 (NEGATIVE)   gate_passed +0.0280
+
+    The action-cost terms alone (spin + effort = -0.142) outweigh the actual
+    objective by 5x, and progress is net negative -- so the gradient says
+    "hold still and do not crash", which is exactly the behaviour observed:
+    episode length climbing (117 -> 269 steps) while gates stay unpassed.
+
+    team1's scales, which trained a strong policy in ~3 h, differ on the
+    points that matter:
+      * NO spin and NO effort penalty at all -- nothing taxes control
+        authority, so the policy is free to fly aggressively.
+      * gate passage is FLAT +50 per gate, not 15 x gate-index. Index scaling
+        makes late gates worth 16x early ones, so the advantage estimate is
+        dominated by how far a rollout happened to get.
+      * misses COST (-30 for going around the gate). The port disabled this
+        (weight 0.0) and left progress as the only threading incentive.
+      * crashes are expensive relative to a gate: -40 vs +50 (ratio 0.8),
+        where the port had -2 vs +15..240 (ratio up to 120) -- crashing was
+        nearly free.
+      * a small living cost (-0.05/step) makes dawdling strictly worse than
+        progressing, replacing the port's -80 stall cliff.
+    """
+
+    # 4.0 x (prev_dist - dist), re-anchored on passage. team1: reward_progress_scale
+    progress = RewTerm(
+        func=mdp.progress_clamped,
+        weight=4.0 * _PER_STEP,
+        params={"command_name": "target", "clamp": 1.0},
+    )
+    # FLAT +50 through the opening, -50 across the plane but outside it
+    # (mdp.gate_passed returns +1/-1/0). team1: reward_gate_passage 50 /
+    # punishment_around_gate 30.
+    gate = RewTerm(
+        func=mdp.gate_passed,
+        weight=50.0 * _PER_STEP,
+        params={"command_name": "target"},
+    )
+    # team1: reward_uprightness_scale 0.007
+    upright = RewTerm(func=mdp.upright, weight=0.007 * _PER_STEP)
+    # team1: punishment_living 0.05 per step
+    living = RewTerm(func=mdp.is_alive, weight=-0.05 * _PER_STEP)
+    # team1: punishment_backward 20
+    backtrack = RewTerm(
+        func=mdp.backtrack_penalty,
+        weight=-20.0 * _PER_STEP,
+        params={"command_name": "target", "behind_eps": 0.05},
+    )
+    # team1: punishment_ground_crash / gate_crash / end_far ~ 20-40
+    crash = RewTerm(
+        func=mdp.is_terminated_term,
+        weight=-40.0 * _PER_STEP,
+        params={"term_keys": ["collision", "flyaway"]},
+    )
+    stall = RewTerm(
+        func=mdp.is_terminated_term,
+        weight=-40.0 * _PER_STEP,
+        params={"term_keys": ["stalled"]},
+    )
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_T1(DroneRacerEnvCfg_Q2_RSI):
+    """Standard quad + rail RSI + the team1 reward, no DR (stage 0)."""
+
+    rewards: RewardsCfgTeam1 = RewardsCfgTeam1()
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _use_standard_quad(self)
+        _set_dr_stage(self, 0)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_T1_DR1(DroneRacerEnvCfg_Q2_T1):
+    """team1 reward + the well-identified DR channels."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_dr_stage(self, 1)
 
 
 @configclass
