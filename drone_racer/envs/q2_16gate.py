@@ -319,7 +319,13 @@ class RewardsCfgTeam1:
 
 @configclass
 class DroneRacerEnvCfg_Q2_T1(DroneRacerEnvCfg_Q2_RSI):
-    """Standard quad + rail RSI + the team1 reward, no DR (stage 0)."""
+    """Standard quad + team1 reward + BC-seeded state replay buffer, no DR.
+
+    Spawns are half self-generated (the replay buffer, seeded at init from the
+    r003 BC demonstration so it is useful from iteration 0) and half the rail
+    RSI. The buffer's ring overwrites the demo states with the policy's own
+    surviving states as it earns them.
+    """
 
     rewards: RewardsCfgTeam1 = RewardsCfgTeam1()
 
@@ -327,6 +333,7 @@ class DroneRacerEnvCfg_Q2_T1(DroneRacerEnvCfg_Q2_RSI):
         super().__post_init__()
         _use_standard_quad(self)
         _set_dr_stage(self, 0)
+        self.commands.target.replay_buffer_frac = 0.5
 
 
 @configclass

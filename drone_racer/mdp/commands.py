@@ -222,9 +222,16 @@ class GateTargetingCommand(CommandTerm):
         self._gates_passed_count[env_ids] = 0
         self._track_completed[env_ids] = False
 
-        if self.cfg.rail_json is not None:
-            self._rail_reset(env_ids)
+        env_ids_t = torch.as_tensor(env_ids, device=self.device)
+        from_rb = self._replay_reset(env_ids_t)
+        remaining = env_ids_t[~from_rb] if from_rb is not None else env_ids_t
+        if remaining.numel() == 0:
             return
+
+        if self.cfg.rail_json is not None:
+            self._rail_reset(remaining)
+            return
+        env_ids = remaining
 
         if self.cfg.randomise_start is None:
             self.next_gate_idx[env_ids] = 0
@@ -264,6 +271,127 @@ class GateTargetingCommand(CommandTerm):
                 asset_cfg_name=self.cfg.asset_name,
                 forward_offset=forward_offset,
             )
+
+    def _rb_init(self) -> None:
+        if getattr(self, "_rb_pos", None) is not None:
+            return
+        G, S = self.num_gates, int(self.cfg.replay_states_per_gate)
+        dev = self.device
+        self._rb_pos = torch.zeros((G, S, 3), device=dev)
+        self._rb_quat = torch.zeros((G, S, 4), device=dev)
+        self._rb_quat[..., 0] = 1.0
+        self._rb_vel = torch.zeros((G, S, 6), device=dev)
+        self._rb_ptr = torch.zeros(G, dtype=torch.long, device=dev)
+        self._rb_size = torch.zeros(G, dtype=torch.long, device=dev)
+        self._rb_seed_from_rail()
+
+    def _rb_seed_from_rail(self) -> None:
+        """Seed every gate bucket from the BC demonstration (the rail).
+
+        An empty buffer is useless for the first thousand iterations -- there
+        is nothing to respawn from until the policy has already earned states,
+        which is exactly when it needs the help least. The r003 rail IS a
+        behaviour-cloning dataset of the whole course: 50 Hz position,
+        velocity and differential-flatness attitude, with the gate each sample
+        was flying at known from its crossing schedule. Scatter it into the
+        buckets at init, so from iteration 0 the replay sampler already has
+        every gate covered by states a real flight actually visited. The ring
+        buffer then overwrites them with the policy's own surviving states as
+        training earns them -- demo first, self-generated later, no switch.
+        """
+        if self.cfg.rail_json is None:
+            return
+        import isaaclab.utils.math as math_utils
+
+        self._rail_lazy_load()
+        rail = self._rail
+        p, q = rail["p"], rail["quat"]
+        v, w_b = rail["v"], rail["omega"]
+        gi = rail["next_gate"].long().clamp(0, self.num_gates - 1)
+        w_w = math_utils.quat_apply(q, w_b)
+        vel6 = torch.cat([v, w_w], dim=-1)
+        S = self._rb_pos.shape[1]
+        for g in torch.unique(gi).tolist():
+            m = gi == g
+            n = int(m.sum().item())
+            if n == 0:
+                continue
+            n = min(n, S)
+            self._rb_pos[g, :n] = p[m][:n]
+            self._rb_quat[g, :n] = q[m][:n]
+            self._rb_vel[g, :n] = vel6[m][:n]
+            self._rb_ptr[g] = n % S
+            self._rb_size[g] = n
+        print(f"[replay] seeded from BC rail: "
+              f"{int(self._rb_size.sum().item())} states across "
+              f"{int((self._rb_size > 0).sum().item())} gate buckets",
+              flush=True)
+
+    def _replay_bank(self) -> None:
+        """Bank a random sample of surviving upright states, per target gate."""
+        if self.cfg.replay_buffer_frac <= 0.0:
+            return
+        self._rb_init()
+        asset = self._env.scene[self.cfg.asset_name]
+        quat = asset.data.root_quat_w
+        # body-z axis dotted with world z == R[2,2], from the quaternion
+        upright = 1.0 - 2.0 * (quat[:, 1] ** 2 + quat[:, 2] ** 2)
+        valid = upright > self.cfg.replay_min_upright
+        # skip envs that just reset (their state is the spawn, not earned)
+        if hasattr(self._env, "episode_length_buf"):
+            valid &= self._env.episode_length_buf > 5
+        take = valid & (torch.rand(self.num_envs, device=self.device)
+                        < self.cfg.replay_add_prob)
+        if not bool(take.any()):
+            return
+        origins = self._env.scene.env_origins
+        pos_local = asset.data.root_pos_w - origins        # env-local: reusable
+        vel = torch.cat([asset.data.root_lin_vel_w,
+                         asset.data.root_ang_vel_w], dim=-1)
+        gi = self.next_gate_idx.long().clamp(0, self.num_gates - 1)
+        for g in torch.unique(gi[take]).tolist():
+            m = take & (gi == g)
+            n = int(m.sum().item())
+            if n == 0:
+                continue
+            ptr = int(self._rb_ptr[g].item())
+            idx = (torch.arange(n, device=self.device) + ptr) % self._rb_pos.shape[1]
+            self._rb_pos[g, idx] = pos_local[m]
+            self._rb_quat[g, idx] = quat[m]
+            self._rb_vel[g, idx] = vel[m]
+            self._rb_ptr[g] = (ptr + n) % self._rb_pos.shape[1]
+            self._rb_size[g] = min(int(self._rb_size[g].item()) + n,
+                                   self._rb_pos.shape[1])
+
+    def _replay_reset(self, env_ids: torch.Tensor):
+        """Respawn a fraction of resetting envs from banked states."""
+        if self.cfg.replay_buffer_frac <= 0.0:
+            return None
+        self._rb_init()
+        n = env_ids.numel()
+        use = torch.rand(n, device=self.device) < self.cfg.replay_buffer_frac
+        valid_gates = torch.nonzero(self._rb_size > 0, as_tuple=False).flatten()
+        if valid_gates.numel() == 0 or not bool(use.any()):
+            return torch.zeros(n, dtype=torch.bool, device=self.device)
+        sel = env_ids[use]
+        k = sel.numel()
+        # uniform over gates the policy has REACHED (not over stored states),
+        # so the sparse frontier gates are not drowned out by the easy ones
+        g = valid_gates[torch.randint(0, valid_gates.numel(), (k,),
+                                      device=self.device)]
+        sizes = self._rb_size[g]
+        i = (torch.rand(k, device=self.device) * sizes).long().clamp(max=self._rb_pos.shape[1] - 1)
+        origins = self._env.scene.env_origins[sel]
+        pos = self._rb_pos[g, i] + origins
+        pos = pos + torch.empty(k, 3, device=self.device).uniform_(-0.2, 0.2)
+        quat = self._rb_quat[g, i]
+        vel = self._rb_vel[g, i].clone()
+        vel[:, :3] += torch.empty(k, 3, device=self.device).uniform_(-0.3, 0.3)
+        asset = self._env.scene[self.cfg.asset_name]
+        asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=sel)
+        asset.write_root_velocity_to_sim(vel, env_ids=sel)
+        self.next_gate_idx[sel] = g.to(self.next_gate_idx.dtype)
+        return use
 
     def _rail_lazy_load(self) -> None:
         if getattr(self, "_rail", None) is not None:
@@ -391,6 +519,8 @@ class GateTargetingCommand(CommandTerm):
             self.next_gate_idx = self.next_gate_idx.clamp(max=self.num_gates - 1)
 
         self.prev_robot_pos_w = self.robot.data.root_pos_w
+
+        self._replay_bank()
 
         self._target_gate_keypoints_w = self._compute_keypoints_w(
             self.next_gate_w[:, :3], self.next_gate_w[:, 3:7]
@@ -544,6 +674,27 @@ class GateTargetingCommandCfg(CommandTermCfg):
     the fixed-start exposure decay WITHOUT the hover-behind-a-random-gate
     spawns that collapsed to progress-farming on Q1. Overrides
     ``randomise_start``."""
+
+    replay_buffer_frac: float = 0.0
+    """Fraction of resets drawn from the SELF-GENERATED state replay buffer
+    (EECS106B-team1's design; their history singles it out as the change that
+    "helped a lot"). Every step, surviving upright states are banked into a
+    bucket keyed by the gate the drone was flying at. On reset this fraction
+    of envs respawns from a uniformly-sampled bucket, so every gate the policy
+    can actually REACH gets equal spawn share regardless of how rare reaching
+    it is -- an automatic curriculum that tracks the policy's own frontier,
+    made of states the current policy demonstrably survives. Remaining resets
+    fall through to the rail / fixed-start path. 0.0 disables."""
+
+    replay_states_per_gate: int = 3000
+    """Ring-buffer depth per gate (team1: 50000 // num_gates)."""
+
+    replay_add_prob: float = 0.05
+    """Per-step probability that a valid state is banked (team1: 0.05)."""
+
+    replay_min_upright: float = 0.5
+    """Bank only states with body-z world-z above this (team1: uprightness
+    > 0.5), so tumbling states never become spawn points."""
 
     rail_start_pad_frac: float = 0.15
     """Fraction of rail resets that instead use the fixed start pad (tau<=0
