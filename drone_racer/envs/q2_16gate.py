@@ -174,6 +174,36 @@ def _use_standard_quad(cfg: ManagerBasedRLEnvCfg) -> None:
     cfg.events.set_body_physics.params["spec_name"] = "seven_in"
 
 
+def _apply_bc_fitted_plant(cfg: ManagerBasedRLEnvCfg) -> None:
+    """Scale the standard quad until the BC demonstration is FLYABLE here.
+
+    Measured by scripts/tune_plant_to_bc.py: 2048 candidate plants per
+    rollout, every env carrying different thrust / rate-gain / drag scales,
+    all replaying the r003 command tape open-loop from the same rail state,
+    scored on rail tracking. Three CEM rounds:
+
+        default standard quad      48.9 m rail RMSE   (cannot fly the demo)
+        best candidate             2.46 m rail RMSE
+
+    a 20x improvement, which is the quantitative version of "open-loop replay
+    in Isaac never reaches gate 1". Elite thrust scale was stable at
+    1.268 / 1.269 / 1.284 across all three rounds -- and independently, the
+    rail's own kinematics demand a median T/W of 1.21 peaking near 1.8, which
+    the stock 1.61 ceiling cannot deliver. Two methods, one conclusion: the
+    binding constraint is thrust authority.
+
+    Rate gain lands near 1.0 (the stock rate loop is already about right) and
+    drag was still drifting upward at round 3 (1.09 -> 1.33 -> 1.66), so it is
+    applied but is the least converged of the three -- re-run the tuner, or
+    the like-for-like identification in system-id/scripts/fit_isaac.py, before
+    trusting it far.
+    """
+    act = cfg.actions.control_action
+    act.thrust_to_weight_max = act.thrust_to_weight_max * 1.284
+    act.rate_poles = tuple(p * 1.129 for p in act.rate_poles)
+    act.drag_coef = act.drag_coef * 1.662
+
+
 def _set_dr_stage(cfg: ManagerBasedRLEnvCfg, stage: int) -> None:
     """Staged domain randomization, with each width taken from what system ID
     could actually RESOLVE on this plant.
@@ -332,6 +362,7 @@ class DroneRacerEnvCfg_Q2_T1(DroneRacerEnvCfg_Q2_RSI):
     def __post_init__(self) -> None:
         super().__post_init__()
         _use_standard_quad(self)
+        _apply_bc_fitted_plant(self)
         _set_dr_stage(self, 0)
         self.commands.target.replay_buffer_frac = 0.5
 
