@@ -1,0 +1,93 @@
+# Watchable Isaac in a container: the Q2 track, in a browser.
+#
+# Build (the training image first, then this thin layer on top):
+#   docker compose -f docker/docker-compose.isaac.yaml build isaac-lab
+#   docker compose -f docker/docker-compose.viz.yaml build
+#
+# Run:
+#   docker compose -f docker/docker-compose.viz.yaml up isaac-viz
+#     -> http://localhost:8082/          rendered track (MJPEG, orbit)
+#     -> http://localhost:6080/vnc.html  noVNC desktop (X tooling)
+#
+#   VIEW_MODE=webrtc docker compose -f docker/docker-compose.viz.yaml up isaac-viz
+#     -> http://localhost:8211/streaming/webrtc-client   interactive viewport
+#
+#   VIEW_ARGS="--mode tour --speed 0.5" ...   fly the r003 rail instead of orbiting
+#
+# GPU wiring is the snap-docker recipe proven by the aigp-q2-sim container:
+# raw /dev/nvidia* + runtime runc + the host driver libs bind-mounted at
+# /host_usr_lib + an ICD that points into that mount. If Kit dies at startup
+# with ERROR_INCOMPATIBLE_DRIVER, the ICD's api_version no longer matches the
+# host driver -- copy the host's /usr/share/vulkan/icd.d/nvidia_icd.json into
+# docker/host_vulkan/ and rewrite library_path to /host_usr_lib/libGLX_nvidia.so.0.
+#
+# network_mode: host is used (like the training service) so WebRTC's UDP
+# ports need no enumeration; the ports below are documentation.
+
+services:
+  isaac-viz:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.viz
+      args:
+        BASE_IMAGE: isaac-drone-racer:isaac-sim-5.1
+    image: isaac-drone-racer:viz
+    runtime: runc
+    devices:
+      - /dev/nvidia0
+      - /dev/nvidiactl
+      - /dev/nvidia-uvm
+      - /dev/nvidia-uvm-tools
+      - /dev/nvidia-modeset
+    environment:
+      LD_LIBRARY_PATH: /host_usr_lib
+      VK_ICD_FILENAMES: /host_vulkan/nvidia_icd.json
+      __GLX_VENDOR_LIBRARY_NAME: nvidia
+      VK_LOADER_LAYERS_DISABLE: VK_LAYER_MESA_device_select
+      NVIDIA_VISIBLE_DEVICES: ${NVIDIA_VISIBLE_DEVICES:-all}
+      NVIDIA_DRIVER_CAPABILITIES: all
+      ACCEPT_EULA: "Y"
+      PRIVACY_CONSENT: "Y"
+      OMNI_KIT_ACCEPT_EULA: "Y"
+      XDG_CACHE_HOME: /root/.cache
+      XDG_CONFIG_HOME: /root/.config
+      XDG_DATA_HOME: /root/.local/share
+      XDG_RUNTIME_DIR: /tmp/runtime-isaac
+      # viewer knobs
+      MJPEG_PORT: ${MJPEG_PORT:-8082}
+      NOVNC_PORT: ${NOVNC_PORT:-6080}
+      VNC_DISPLAY: ${VNC_DISPLAY:-:77}
+      NOVNC: ${NOVNC:-1}
+      VIEW_ARGS: ${VIEW_ARGS:---mode orbit}
+      PYTHONUNBUFFERED: "1"
+    volumes:
+      - ..:/workspace/isaac_drone_racer:rw
+      # Kit's shader cache: without this every container start recompiles the
+      # RTX pipeline and the first frame is minutes away instead of seconds.
+      - isaac-kit-cache:/isaac-sim/kit/cache
+      - isaac-root-cache:/root/.cache
+      - isaac-nv:/root/.nv
+      - /var/lib/snapd/hostfs/usr/lib/x86_64-linux-gnu:/host_usr_lib:ro
+      - ./host_vulkan:/host_vulkan:ro
+    network_mode: host
+    ipc: host
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    stdin_open: true
+    tty: true
+    working_dir: /workspace/isaac_drone_racer
+    command: ["${VIEW_MODE:-mjpeg}"]
+
+# Shared with docker-compose.isaac.yaml (same compose project dir -> the
+# "docker_" prefix), so a warmed shader cache carries over between the two.
+volumes:
+  isaac-kit-cache:
+    name: docker_isaac-kit-cache
+    external: true
+  isaac-root-cache:
+    name: docker_isaac-root-cache
+    external: true
+  isaac-nv:
+    name: docker_isaac-nv
+    external: true

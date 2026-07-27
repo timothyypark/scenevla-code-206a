@@ -1,0 +1,41 @@
+# syntax=docker/dockerfile:1
+# Watchable Isaac: the headless training image plus the three ways to see it
+# from a browser.
+#
+#   MJPEG    Kit renders offscreen (Vulkan, no window, no X) and the viewer
+#            script serves frames over HTTP. Nothing to install, nothing to
+#            present to -- the mode that works wherever RTX works.
+#   WebRTC   Kit's own livestream extension: interactive viewport in a tab.
+#   noVNC    a real X desktop (Xvfb + x11vnc + noVNC).
+#
+# The X desktop is REQUIRED, not optional. With this GPU wiring the NVIDIA
+# Vulkan ICD will not create an instance unless DISPLAY resolves to a live X
+# server -- headless it fails with ERROR_INCOMPATIBLE_DRIVER, which is what
+# made the training image state-only. Xvfb satisfies that check. It cannot
+# also PRESENT the RTX viewport (software GL, GLXBadFBConfig), so the pixels
+# still leave over MJPEG or WebRTC.
+#
+# Built on top of the training image so this is a small, fast layer:
+#   docker compose -f docker/docker-compose.isaac.yaml build isaac-lab
+#   docker compose -f docker/docker-compose.viz.yaml build
+
+ARG BASE_IMAGE=isaac-drone-racer:isaac-sim-5.1
+FROM ${BASE_IMAGE}
+
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        xvfb x11vnc novnc websockify x11-utils xauth vulkan-tools \
+        libgl1 libglx-mesa0 \
+    && rm -rf /var/lib/apt/lists/*
+
+# novnc's landing page is vnc.html; make "/" go straight to the viewer.
+RUN ln -sf /usr/share/novnc/vnc.html /usr/share/novnc/index.html
+
+COPY docker/viz_entrypoint.sh /usr/local/bin/viz_entrypoint.sh
+RUN chmod +x /usr/local/bin/viz_entrypoint.sh
+
+EXPOSE 6080 8082 8211 49100
+
+ENTRYPOINT ["/usr/local/bin/viz_entrypoint.sh"]
+CMD ["mjpeg"]

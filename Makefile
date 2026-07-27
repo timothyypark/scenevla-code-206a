@@ -430,6 +430,43 @@ docker-lab-down:
 	$(DOCKER_COMPOSE) down $(ARGS)
 
 ############################################################################################################
+# Track viewer — look at every gate, from a browser
+############################################################################################################
+
+VIEW_TASK   ?= Isaac-Drone-Racer-Q2-16gate-Play-v8
+VIEW_MODE   ?= orbit
+MJPEG_PORT  ?= 8082
+DOCKER_COMPOSE_VIZ := docker compose -f docker/docker-compose.viz.yaml
+
+## Render the track offscreen, serve it at http://localhost:$(MJPEG_PORT)/ (VIEW_MODE=orbit|tour)
+# DISPLAY is unset deliberately: with a software X server in the environment
+# Kit takes the GLX path and dies with GLXBadFBConfig before reaching RTX.
+.PHONY: view-track
+view-track: ensure-env
+	env -u DISPLAY OMNI_KIT_ACCEPT_EULA=YES $(VENV_PYTHON) -u scripts/view_track.py \
+		--task $(VIEW_TASK) --mode $(VIEW_MODE) --mjpeg $(MJPEG_PORT) $(ARGS)
+
+## Same scene through Kit's interactive WebRTC viewport (http://localhost:8211)
+.PHONY: view-track-webrtc
+view-track-webrtc: ensure-env
+	env -u DISPLAY OMNI_KIT_ACCEPT_EULA=YES $(VENV_PYTHON) -u scripts/view_track.py \
+		--task $(VIEW_TASK) --mode $(VIEW_MODE) --livestream 2 $(ARGS)
+
+.PHONY: docker-viz-build
+docker-viz-build:
+	$(DOCKER_COMPOSE_VIZ) build $(ARGS)
+
+## Containerised viewer: MJPEG on $(MJPEG_PORT), noVNC desktop on 6080
+.PHONY: docker-viz-up
+docker-viz-up:
+	VIEW_ARGS="--mode $(VIEW_MODE)" MJPEG_PORT=$(MJPEG_PORT) \
+	$(DOCKER_COMPOSE_VIZ) up $(ARGS)
+
+.PHONY: docker-viz-down
+docker-viz-down:
+	$(DOCKER_COMPOSE_VIZ) down $(ARGS)
+
+############################################################################################################
 # Test & lint
 ############################################################################################################
 
