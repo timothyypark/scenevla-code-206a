@@ -169,10 +169,14 @@ print(f"[view] orbit at {orbit_r:.0f} m (fov {np.degrees(_fov):.0f} deg)")
 if not args_cli.no_markers:
     from isaaclab.markers import VisualizationMarkers, VisualizationMarkersCfg
 
+    # Beads sized for the camera that will see them: from the orbit distance
+    # a thin line vanishes, but the same bead flown past at chase range fills
+    # the frame and hides the gate you are trying to look at.
+    bead_r = 0.10 if args_cli.mode == "tour" else 0.25
     rail_markers = VisualizationMarkers(VisualizationMarkersCfg(
         prim_path="/World/RailLine",
         markers={"p": sim_utils.SphereCfg(
-            radius=0.25,
+            radius=bead_r,
             visual_material=sim_utils.PreviewSurfaceCfg(
                 diffuse_color=(0.05, 0.65, 1.0), emissive_color=(0.02, 0.3, 0.6)),
         )},
@@ -190,7 +194,7 @@ if not args_cli.no_markers:
     order_markers = VisualizationMarkers(VisualizationMarkersCfg(
         prim_path="/World/GateOrder",
         markers={"p": sim_utils.SphereCfg(
-            radius=0.22,
+            radius=0.9 * bead_r,
             visual_material=sim_utils.PreviewSurfaceCfg(
                 diffuse_color=(1.0, 0.85, 0.1), emissive_color=(0.5, 0.4, 0.05)),
         )},
@@ -310,7 +314,12 @@ def _tour_camera(t: float, p: np.ndarray) -> None:
     fwd = ahead - p
     n = float(np.linalg.norm(fwd))
     fwd = fwd / n if n > 1e-3 else np.array([0.0, 1.0, 0.0])
-    eye = p - fwd * 7.0 + np.array([0.0, 0.0, 2.5])
+    # Sit behind, above, and a little to the side: dead astern puts the rail
+    # itself down the middle of the frame, over the gate being approached.
+    left = np.array([-fwd[1], fwd[0], 0.0])
+    n_l = float(np.linalg.norm(left))
+    left = left / n_l if n_l > 1e-3 else np.array([1.0, 0.0, 0.0])
+    eye = p - fwd * 7.0 + left * 2.5 + np.array([0.0, 0.0, 2.5])
     _look_at(eye, p + fwd * 6.0)
 
 
