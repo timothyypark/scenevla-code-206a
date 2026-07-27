@@ -98,6 +98,10 @@ class RateControlAction(ActionTerm):
         self._acc_caps = torch.tensor(cfg.rate_acc_caps, device=dev)
         self._max_body_rates = torch.tensor(cfg.max_body_rates, device=dev)
         self._max_total_thrust_0 = float(cfg.thrust_to_weight_max) * self._weight
+        # (c2, c1, c0) of T/W over the normalized collective. Default is the
+        # linear Iris map, so an unset curve reproduces the ported Q1 plant bit
+        # for bit; thrust_to_weight_max stays the rotor SATURATION cap.
+        self._thrust_curve = cfg.thrust_curve or (0.0, float(cfg.thrust_to_weight_max), 0.0)
         self._f_rotor_max_0 = self._max_total_thrust_0 / 4.0
 
         # X-configuration allocation: [T, tau_x, tau_y, tau_z] = A @ f_rotors.
@@ -217,7 +221,12 @@ class RateControlAction(ActionTerm):
 
         # Same scaled→raw mapping as OmniDrones RateController.scaled_to_raw.
         rate_ref = act[:, :3] * self._max_body_rates
-        thrust_cmd = ((act[:, 3:4] + 1.0) / 2.0).clamp_min(0.0) * self._max_total_thrust_0
+        # Collective through the airframe's thrust curve: T/W = c2*u^2+c1*u+c0
+        # over the normalized stick u. Iris is linear (c2=0, c1=t2w_max), the
+        # AIGP airframe is measurably quadratic — see thrust_curve on the cfg.
+        u = ((act[:, 3:4] + 1.0) / 2.0).clamp(0.0, 1.0)
+        c2, c1, c0 = self._thrust_curve
+        thrust_cmd = (c2 * u * u + c1 * u + c0).clamp_min(0.0) * self._weight
 
         self._processed_actions = torch.cat([rate_ref, thrust_cmd], dim=-1)
 
@@ -335,7 +344,15 @@ class RateControlActionCfg(ActionTermCfg):
     max_body_rates: tuple[float, float, float] = (3.0, 3.0, 3.0)
     """Body-rate command limits (rad/s); iris.yaml max_body_rates."""
     thrust_to_weight_max: float = 1.61
-    """Full-stick collective = this × weight; Iris max_total_thrust / (m g)."""
+    """Rotor saturation cap, as a multiple of weight. With the default (linear)
+    thrust curve this is also the full-stick collective."""
+    thrust_curve: tuple[float, float, float] | None = None
+    """(c2, c1, c0) giving T/W = c2·u² + c1·u + c0 over the normalized collective
+    u ∈ [0, 1]. ``None`` means the linear Iris map (0, thrust_to_weight_max, 0).
+    The AIGP airframe is quadratic: identified on 11 racing laps (33k airborne
+    samples), a quadratic fits the binned thrust map at R²=0.9997 against 0.981
+    for a straight line, and the real drone reaches T/W 3.6 where the linear
+    Iris plant caps out well below it."""
     rate_poles: tuple[float, float, float] = (14.961, 11.331, 2.559)
     """Closed-loop rate poles (1/s) = K/I of the training plant
     (rate_gains [0.52, 0.52, 0.25] over the Iris inertia)."""

@@ -1,0 +1,88 @@
+# AI Grand Prix Qualifier 2 - 17-gate track, CONSOLIDATED from 11 independent MegaSaM reconstructions.
+# 
+# Each source run is a complete lap flown by a different attempt; the runs
+# were reconstructed independently and then averaged, so the per-gate
+# spread below is a real repeatability error bar - not a solver residual.
+# 
+# SHAPE and SCALE are determined to very different precision, and the
+# per-gate numbers below are shape only:
+#   shape  - cross-run agreement 1.47 m mean, 3.65 m worst (scale-free alignment).
+#   scale  - 5.775 +/- 0.116 m/unit (2.0%), pooled over
+#            ~3k PnP gate ranges (the 2.7 m gate) measured in this frame. An
+#            independent IMU-gravity anchor gives 5.66, agreeing to ~2%.
+#            Scale is a UNIFORM stretch, so it displaces far gates most.
+# 
+# Yaw is inferred from flight direction through each gate (MegaSaM gives
+# position, not gate orientation) - treat it as approximate.
+# 
+# Frame: ENU, z = frame bottom, launch pad at the origin (robot_init_pos),
+# orientation borrowed from the old map (rotation only - scale-invariant).
+# NOTE the old cakeflight map implies 6.94 m/unit against our 5.80: its gate
+# polyline is 219.9 m where ours is 186.9 m, ~18% larger. Both of our anchors
+# rest on different physics and agree with each other, so the 'vs old'
+# distances below are dominated by that scale gap, not by shape - they grow
+# monotonically along the course, which is the scale signature.
+name: "AI Grand Prix Q2 (17-gate, MegaSaM consensus of 11 runs)"
+
+origin_offset: [0.0, 0.0]
+gate_yaw_offset: 1.5707963   # +pi/2, repo convention
+
+gate_usd_path: assets/gate/grand_prix_gate.usda
+
+robot_init_pos: [0.0, 0.0, 0.873]
+
+gate_size: 1.5
+gate_inner_half_width:  0.75
+gate_inner_half_height: 0.75
+gate_outer_half_width:  1.36
+gate_outer_half_height: 1.36
+
+gates:
+  "1":
+    pos: [2.627, 9.205, 2.447]   # agi 0, opening z 3.53
+    yaw: -0.4687010   # ENU heading +1.1021  | spread 1.53 m (worst 2.90), vs old map 3.8 m
+  "2":
+    pos: [13.121, 19.596, 8.164]   # agi 1, opening z 9.25
+    yaw: -0.7469955   # ENU heading +0.8238  | spread 1.11 m (worst 2.44), vs old map 7.8 m
+  "3":
+    pos: [16.166, 25.749, 9.180]   # agi 2, opening z 10.27
+    yaw: -0.0159527   # ENU heading +1.5548  | spread 1.34 m (worst 3.20), vs old map 9.8 m
+  "4":
+    pos: [9.570, 36.559, 8.657]   # agi 3, opening z 9.74
+    yaw: 0.6486882   # ENU heading +2.2195  | spread 1.36 m (worst 3.29), vs old map 10.6 m
+  "5":
+    pos: [-5.123, 57.853, 8.510]   # agi 4, opening z 9.60
+    yaw: 0.4891425   # ENU heading +2.0599  | spread 1.18 m (worst 2.43), vs old map 14.2 m
+  "6":
+    pos: [-8.425, 79.003, 11.306]   # agi 5, opening z 12.39
+    yaw: -0.0837829   # ENU heading +1.4870  | spread 1.81 m (worst 3.65), vs old map 22.7 m
+  "7":
+    pos: [-7.138, 87.291, 16.168]   # agi 6, opening z 17.25
+    yaw: -0.3095922   # ENU heading +1.2612  | spread 1.77 m (worst 3.10), vs old map 23.8 m
+  "8":
+    pos: [0.527, 91.366, 18.316]   # agi 7, opening z 19.40
+    yaw: -1.5692095   # ENU heading +0.0016  | spread 1.57 m (worst 2.84), vs old map 18.5 m
+  "9":
+    pos: [7.207, 92.099, 19.199]   # agi 8, opening z 20.29
+    yaw: -1.3608639   # ENU heading +0.2099  | spread 1.50 m (worst 2.88), vs old map 16.3 m
+  "10":
+    pos: [14.303, 95.301, 20.474]   # agi 9, opening z 21.56
+    yaw: -0.7125565   # ENU heading +0.8582  | spread 1.63 m (worst 3.00), vs old map 18.6 m
+  "11":
+    pos: [14.029, 101.600, 20.996]   # agi 10, opening z 22.08
+    yaw: 0.1890960   # ENU heading +1.7599  | spread 1.61 m (worst 3.03), vs old map 21.6 m
+  "12":
+    pos: [12.509, 113.347, 20.585]   # agi 11, opening z 21.67
+    yaw: 0.2616079   # ENU heading +1.8324  | spread 1.34 m (worst 2.97), vs old map 25.5 m
+  "13":
+    pos: [2.011, 126.681, 22.952]   # agi 12, opening z 24.04
+    yaw: 0.9209602   # ENU heading +2.4918  | spread 1.32 m (worst 2.48), vs old map 27.4 m
+  "14":
+    pos: [-4.091, 136.596, 23.401]   # agi 13, opening z 24.49
+    yaw: -0.2845038   # ENU heading +1.2863  | spread 1.36 m (worst 2.65), vs old map 24.8 m
+  "15":
+    pos: [3.808, 143.614, 25.673]   # agi 14, opening z 26.76
+    yaw: -1.0421345   # ENU heading +0.5287  | spread 1.34 m (worst 2.80), vs old map 21.9 m
+  "16":
+    pos: [12.960, 150.942, 27.004]   # agi 15, opening z 28.09
+    yaw: -0.5276164   # ENU heading +1.0432  | spread 1.69 m (worst 2.98), vs old map 18.9 m

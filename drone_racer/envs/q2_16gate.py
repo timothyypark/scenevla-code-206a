@@ -89,8 +89,17 @@ def _post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     act = cfg.actions.control_action
     act.rate_poles = (122.0, 119.6, 42.9)
     act.rate_acc_caps = (165.3, 114.6, 87.4)
-    act.thrust_to_weight_max = 3.108
     act.drag_coef = 0.0493
+    # AIGP thrust curve, identified on the 11 q2data3 racing laps (33k airborne
+    # samples, pad-seated prefix removed): T/W = 7.435u^2 + 1.537u - 0.024,
+    # R^2 0.9997 on binned medians vs 0.981 for the best straight line, hover
+    # stick 0.28. The old linear t2w 3.108 could not reach the T/W 3.6 these
+    # demonstrations actually use, so the expert trajectories were not flyable
+    # in sim even in principle. Cap set just above the observed maximum rather
+    # than at the quadratic's unobserved full-stick extrapolation (cmd never
+    # exceeds 0.65 in the data).
+    act.thrust_curve = (7.435, 1.537, -0.024)
+    act.thrust_to_weight_max = 4.5
     if not is_play:
         # Thrust is the untrusted block (holdout R² −2.09, step-gain spread
         # ~3x): widen t2w DR to cover it instead of trusting the center.

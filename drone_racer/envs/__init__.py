@@ -20,6 +20,8 @@ Registers the following environments with ``gymnasium`` (each with a
   (rebuilt gate asset), "a2rl" vehicle spec.
 * **Isaac-Drone-Racer-Q2-16gate-v8** — cakeflight r003 pose-graph Q2 track
   (17 gates, metric), "aigp" vehicle spec with the system-id identified plant.
+* **Isaac-Drone-Racer-Q2-MSAM-v9** — same MDP on the MegaSaM map amalgamated
+  from 10 complete laps; the A/B against the cakeflight geometry above.
 
 skrl (``skrl_106b_cfg.yaml``, the 106B lineage trainer) is the default;
 Q1-106B and Q2-16gate also carry an ``rsl_rl_cfg_entry_point`` for the
@@ -186,6 +188,28 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.q2_16gate:DroneRacerEnvCfg_Q2_RSI_NOMINAL",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q216GateGruRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-MSAM-v9",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_msam:DroneRacerEnvCfg_Q2_MSAM",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q216GateGruRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-MSAM-Play-v9",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_msam:DroneRacerEnvCfg_Q2_MSAM_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q216GateGruRunnerCfg",
     },
