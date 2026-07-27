@@ -219,6 +219,10 @@ class GateTargetingCommand(CommandTerm):
             # TODO: FPS (100) and resolution (1000x1000) are hardcoded; make configurable.
             self.out = cv2.VideoWriter(f"fpv_{self.video_id}.mp4", self.fourcc, 100, (1000, 1000))
 
+        if self.cfg.replay_buffer_frac > 0.0:
+            self._rb_init()
+            done_gates = float(self._gates_passed_count[env_ids].float().mean())
+            self._competence = 0.99 * self._competence + 0.01 * done_gates
         self._gates_passed_count[env_ids] = 0
         self._track_completed[env_ids] = False
 
@@ -283,6 +287,15 @@ class GateTargetingCommand(CommandTerm):
         self._rb_vel = torch.zeros((G, S, 6), device=dev)
         self._rb_ptr = torch.zeros(G, dtype=torch.long, device=dev)
         self._rb_size = torch.zeros(G, dtype=torch.long, device=dev)
+        # BC demonstration states live in their OWN immutable arrays so the
+        # policy's ring can never overwrite them; the mix between the two is
+        # annealed by measured competence instead.
+        self._bc_pos = torch.zeros((G, S, 3), device=dev)
+        self._bc_quat = torch.zeros((G, S, 4), device=dev)
+        self._bc_quat[..., 0] = 1.0
+        self._bc_vel = torch.zeros((G, S, 6), device=dev)
+        self._bc_size = torch.zeros(G, dtype=torch.long, device=dev)
+        self._competence = 0.0
         self._rb_seed_from_rail()
 
     def _rb_seed_from_rail(self) -> None:
@@ -317,14 +330,13 @@ class GateTargetingCommand(CommandTerm):
             if n == 0:
                 continue
             n = min(n, S)
-            self._rb_pos[g, :n] = p[m][:n]
-            self._rb_quat[g, :n] = q[m][:n]
-            self._rb_vel[g, :n] = vel6[m][:n]
-            self._rb_ptr[g] = n % S
-            self._rb_size[g] = n
+            self._bc_pos[g, :n] = p[m][:n]
+            self._bc_quat[g, :n] = q[m][:n]
+            self._bc_vel[g, :n] = vel6[m][:n]
+            self._bc_size[g] = n
         print(f"[replay] seeded from BC rail: "
-              f"{int(self._rb_size.sum().item())} states across "
-              f"{int((self._rb_size > 0).sum().item())} gate buckets",
+              f"{int(self._bc_size.sum().item())} states across "
+              f"{int((self._bc_size > 0).sum().item())} gate buckets",
               flush=True)
 
     def _replay_bank(self) -> None:
@@ -340,6 +352,10 @@ class GateTargetingCommand(CommandTerm):
         # skip envs that just reset (their state is the spawn, not earned)
         if hasattr(self._env, "episode_length_buf"):
             valid &= self._env.episode_length_buf > 5
+        # only bank states the policy EARNED (already through a gate this
+        # episode) -- otherwise a flailing policy poisons its own buffer
+        if self.cfg.replay_min_gates_to_bank > 0:
+            valid &= self._gates_passed_count >= self.cfg.replay_min_gates_to_bank
         take = valid & (torch.rand(self.num_envs, device=self.device)
                         < self.cfg.replay_add_prob)
         if not bool(take.any()):
@@ -370,22 +386,53 @@ class GateTargetingCommand(CommandTerm):
         self._rb_init()
         n = env_ids.numel()
         use = torch.rand(n, device=self.device) < self.cfg.replay_buffer_frac
-        valid_gates = torch.nonzero(self._rb_size > 0, as_tuple=False).flatten()
+        pool = (self._rb_size > 0) | (self._bc_size > 0)
+        valid_gates = torch.nonzero(pool, as_tuple=False).flatten()
         if valid_gates.numel() == 0 or not bool(use.any()):
             return torch.zeros(n, dtype=torch.bool, device=self.device)
         sel = env_ids[use]
         k = sel.numel()
-        # uniform over gates the policy has REACHED (not over stored states),
-        # so the sparse frontier gates are not drowned out by the easy ones
-        g = valid_gates[torch.randint(0, valid_gates.numel(), (k,),
-                                      device=self.device)]
-        sizes = self._rb_size[g]
-        i = (torch.rand(k, device=self.device) * sizes).long().clamp(max=self._rb_pos.shape[1] - 1)
+        # BC vs self-generated: anneal from all-demonstration to mostly-own
+        # states as measured competence rises (see cfg.replay_bc_wean_gates)
+        p_bc = 1.0 - self._competence / max(self.cfg.replay_bc_wean_gates, 1e-6)
+        p_bc = float(min(1.0, max(self.cfg.replay_bc_floor, p_bc)))
+        use_bc = torch.rand(k, device=self.device) < p_bc
+        has_self = self._rb_size > 0
+        if not bool(has_self.any()):
+            use_bc[:] = True
+        elif not bool((self._bc_size > 0).any()):
+            use_bc[:] = False
+
+        pos = torch.zeros(k, 3, device=self.device)
+        quat = torch.zeros(k, 4, device=self.device)
+        quat[:, 0] = 1.0
+        vel = torch.zeros(k, 6, device=self.device)
+        g = torch.zeros(k, dtype=torch.long, device=self.device)
+        for is_bc, sizes_all, P, Q, V in (
+            (True, self._bc_size, self._bc_pos, self._bc_quat, self._bc_vel),
+            (False, self._rb_size, self._rb_pos, self._rb_quat, self._rb_vel),
+        ):
+            m = use_bc if is_bc else ~use_bc
+            n = int(m.sum().item())
+            if n == 0:
+                continue
+            gates_ok = torch.nonzero(sizes_all > 0, as_tuple=False).flatten()
+            if gates_ok.numel() == 0:
+                continue
+            # uniform over gates the policy has REACHED (not over stored
+            # states), so sparse frontier gates are not drowned out
+            gg = gates_ok[torch.randint(0, gates_ok.numel(), (n,),
+                                        device=self.device)]
+            ii = (torch.rand(n, device=self.device)
+                  * sizes_all[gg]).long().clamp(max=P.shape[1] - 1)
+            pos[m] = P[gg, ii]
+            quat[m] = Q[gg, ii]
+            vel[m] = V[gg, ii]
+            g[m] = gg
         origins = self._env.scene.env_origins[sel]
-        pos = self._rb_pos[g, i] + origins
+        pos = pos + origins
         pos = pos + torch.empty(k, 3, device=self.device).uniform_(-0.2, 0.2)
-        quat = self._rb_quat[g, i]
-        vel = self._rb_vel[g, i].clone()
+        vel = vel.clone()
         vel[:, :3] += torch.empty(k, 3, device=self.device).uniform_(-0.3, 0.3)
         asset = self._env.scene[self.cfg.asset_name]
         asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=sel)
@@ -691,6 +738,23 @@ class GateTargetingCommandCfg(CommandTermCfg):
 
     replay_add_prob: float = 0.05
     """Per-step probability that a valid state is banked (team1: 0.05)."""
+
+    replay_bc_floor: float = 0.15
+    """Once the policy is competent, the share of replay spawns still drawn
+    from the immutable BC demonstration. Never 0: the demo keeps a foothold on
+    parts of the course the policy has not yet earned."""
+
+    replay_bc_wean_gates: float = 3.0
+    """Competence (mean gates passed per episode, EMA) at which the BC share
+    has annealed all the way from 1.0 down to ``replay_bc_floor``. The wean is
+    driven by MEASURED competence, not an iteration schedule, so a policy that
+    plateaus keeps its demonstrations instead of being cut loose on time."""
+
+    replay_min_gates_to_bank: int = 1
+    """Quality bar for banking a SELF-generated state: the episode must
+    already have passed this many gates. Without it a flailing policy banks
+    its own mediocre-but-upright states, they become spawn points, and the
+    buffer trains the policy on its own bad habits."""
 
     replay_min_upright: float = 0.5
     """Bank only states with body-z world-z above this (team1: uprightness
