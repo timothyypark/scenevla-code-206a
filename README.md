@@ -95,6 +95,24 @@ source vendor/env_isaaclab5/bin/activate
 
 ## Usage
 
+### Looking at a track
+
+Training is headless and uses the lean gate mesh, so nobody ever sees the
+course. `scripts/view_track.py` renders one environment with the skinned
+AI-GP gate, the recorded racing line, and per-gate order markers, and serves
+it to a browser:
+
+```bash
+make view-track                      # http://localhost:8082/  (orbit)
+make view-track VIEW_MODE=tour       # chase cam along the r003 rail
+make docker-viz-up                   # containerised: MJPEG 8082, noVNC 6080
+```
+
+See [docs/viewing_the_track.md](docs/viewing_the_track.md). Read the DISPLAY
+section before debugging a render failure: the host needs `DISPLAY` **unset**
+(else Kit dies with `GLXBadFBConfig`) and the container needs it **set** (else
+the NVIDIA Vulkan ICD returns `ERROR_INCOMPATIBLE_DRIVER`).
+
 ### Training a Policy (PPO via skrl)
 
 ```bash
