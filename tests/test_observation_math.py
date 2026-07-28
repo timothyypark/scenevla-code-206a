@@ -4,12 +4,12 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
 """Tests for the virtual body-camera keypoint math behind
-``mdp.observations.target_gate_keypoints_2d_virtual``.
+``mdp.observations.gate_corners_image``.
 
 The observation term itself needs a ManagerBasedRLEnv; its math lives in
 :mod:`drone_racer.utils.gate_keypoint_projector` (``body_camera_rotation`` +
 ``pinhole_project_norm``) and is exercised here directly: the term computes
-body-frame keypoints, maps them to the camera frame via ``kp_b @ R_bc``, and
+body-frame corners, maps them to the camera frame via ``kp_b @ R_bc``, and
 projects with ``pinhole_project_norm``.
 """
 
@@ -93,6 +93,16 @@ def test_behind_camera_invisible_and_clamped():
     assert (obs[..., :2] >= 0.0).all() and (obs[..., :2] <= 1.0).all()
 
 
+def test_behind_camera_clips_to_the_side_it_is_on():
+    # A point behind and to the LEFT of the drone (body +y) must clip to the
+    # left border, not drift toward the centre -- this is what the real
+    # detector does when it clips its quad, and what a policy reading the
+    # corner must be able to trust.
+    obs = virtual_obs(torch.tensor([[[-5.0, 3.0, 0.0], [-5.0, -3.0, 0.0]]]), 0.0)
+    assert obs[0, 0, 0].item() == 0.0
+    assert obs[0, 1, 0].item() == 1.0
+
+
 def test_batched_shapes_and_ranges():
     torch.manual_seed(0)
     kp_b = torch.randn(7, 8, 3) * 5.0  # random keypoints, some behind
@@ -106,8 +116,8 @@ def test_batched_shapes_and_ranges():
 
 
 def test_per_env_intrinsics_broadcast():
-    # target_gate_keypoints_2d passes (N, 1) intrinsic tensors from the
-    # sensor's intrinsic_matrices; the projection must broadcast them.
+    # Per-env (N, 1) intrinsics must broadcast, so a scene camera's
+    # intrinsic_matrices can drive the same projection.
     n = 3
     p_cam = torch.tensor([0.1, -0.2, -2.0]).expand(n, 8, 3)
     fx = torch.full((n, 1), 320.0)

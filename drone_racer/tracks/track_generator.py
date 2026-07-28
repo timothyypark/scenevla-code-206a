@@ -6,17 +6,22 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""Procedural race-track generation from gate configuration dictionaries or YAML files.
+"""Race-track scene construction from gate configuration dictionaries or YAML files.
 
 Converts a dictionary of gate placements (position + yaw) into an IsaacLab
 :class:`RigidObjectCollectionCfg` that can be added to a scene.  Track layouts
 can be defined inline (Python dicts) or loaded from standalone YAML files via
 :func:`load_track_from_yaml`.
+
+This builds the SCENE -- how many gates there are, which asset they use, where
+they start. Where the gates go at run time is a separate question: courses
+sampled from the eleven-lap leg statistics live in
+:mod:`drone_racer.utils.procedural_track` and are written into the collection
+built here at every reset.
 """
 
 from __future__ import annotations
 
-import math
 import os
 from typing import Any
 
@@ -162,88 +167,6 @@ def generate_track(
             for gate_id, gate_config in track_config.items()
         }
     )
-
-
-def generate_procedural_track(
-    num_gates: int = 6,
-    start_pos: tuple[float, float, float] = (0.0, 0.0, 2.0),
-    start_yaw: float = -math.pi / 2,
-    spacing_range: tuple[float, float] = (18.0, 30.0),
-    turn_range: tuple[float, float] = (0.0, 0.6),
-    pitch_range: tuple[float, float] = (-0.25, 0.25),
-    z_floor: float = 1.0,
-    z_ceiling: float = 40.0,
-    spawn_back_distance: float = 23.0,
-    seed: int | None = None,
-    name: str = "procedural",
-) -> dict[str, Any]:
-    """Procedurally generate a flyable, winding/descending race track.
-
-    Walks gate-to-gate from ``start_pos`` along a heading that turns by a
-    bounded random amount each leg (``turn_range``, random sign) and climbs/
-    descends by a bounded pitch (``pitch_range``), spacing gates by a random
-    distance in ``spacing_range``. Each gate faces along the local travel
-    heading (``yaw`` = heading), so gate-local +x is the through-axis — matching
-    the pass detector. Heights are clamped to ``[z_floor, z_ceiling]``.
-
-    Bounds default to the Q1 envelope (~18-30 m legs, ≤0.6 rad turns) so the
-    course stays within the CTBR plant's reach. Widen via the training
-    curriculum. Returns the same structure as :func:`load_track_from_yaml`.
-
-    Args:
-        num_gates: Number of gates on the course.
-        seed: RNG seed for reproducibility (None → nondeterministic).
-
-    Returns:
-        Dict with ``track_config`` (``{id: {pos, yaw}}``), ``robot_init_pos``,
-        ``name``, and passthrough geometry keys (None → use env defaults).
-    """
-    import numpy as np
-
-    rng = np.random.RandomState(seed)
-    track_config: dict[str, dict[str, Any]] = {}
-
-    x, y, z = start_pos
-    heading = start_yaw
-    for i in range(num_gates):
-        if i > 0:
-            heading += rng.uniform(*turn_range) * rng.choice([-1.0, 1.0])
-            dist = rng.uniform(*spacing_range)
-            pitch = rng.uniform(*pitch_range)
-            x += dist * math.cos(heading)
-            y += dist * math.sin(heading)
-            z = float(np.clip(z + dist * math.sin(pitch), z_floor, z_ceiling))
-        track_config[str(i + 1)] = {"pos": (float(x), float(y), float(z)), "yaw": float(heading)}
-
-    # Robot spawns spawn_back_distance behind gate 1 along -heading.
-    g1 = track_config["1"]
-    bx = g1["pos"][0] - spawn_back_distance * math.cos(start_yaw)
-    by = g1["pos"][1] - spawn_back_distance * math.sin(start_yaw)
-    robot_init_pos = (float(bx), float(by), float(g1["pos"][2]))
-
-    return {
-        "track_config": track_config,
-        "robot_init_pos": robot_init_pos,
-        "gate_usd_path": DEFAULT_GATE_USD_PATH,
-        "name": name,
-        "episode_length_s": None,
-        "gate_size": None,
-        "gate_geometry": {},
-    }
-
-
-def save_track_to_yaml(meta: dict[str, Any], yaml_path: str) -> None:
-    """Persist a generated track (from :func:`generate_procedural_track`) to YAML.
-
-    Writes the ``gates`` mapping and ``robot_init_pos`` in the schema
-    :func:`load_track_from_yaml` reads back (yaw already baked in, so no
-    ``gate_yaw_offset``).
-    """
-    gates = {gid: {"pos": list(g["pos"]), "yaw": g["yaw"]} for gid, g in meta["track_config"].items()}
-    out = {"name": meta.get("name", "procedural"), "gates": gates, "robot_init_pos": list(meta["robot_init_pos"])}
-    os.makedirs(os.path.dirname(os.path.abspath(yaml_path)), exist_ok=True)
-    with open(yaml_path, "w") as f:
-        yaml.safe_dump(out, f, sort_keys=False)
 
 
 def generate_track_from_yaml(yaml_path: str) -> tuple[RigidObjectCollectionCfg, dict[str, Any]]:

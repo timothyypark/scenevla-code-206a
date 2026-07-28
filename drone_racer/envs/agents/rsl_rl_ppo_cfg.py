@@ -6,16 +6,17 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
-"""RSL-RL recurrent PPO configuration — the Q2 GRU training path.
+"""RSL-RL PPO configurations.
 
-Per ``docs/q2_vision_plan.md`` §4.3, the recurrent core is non-negotiable:
-a GRU(128) carries the policy through the blind final metres before each gate
-and the ~1 s inter-gate gaps where nothing is visible. RSL-RL's
-``ActorCriticRecurrent`` provides that memory/sequence plumbing out of the box
-(skrl would need it hand-rolled), so RSL-RL is the recurrent trainer while
-skrl remains the default / 106B-lineage trainer.
+Two runners, and the difference between them is a measurement.
+:class:`DroneRacerRslRlGruCfg` is the recurrent path RSL-RL was brought in for
+(``ActorCriticRecurrent`` gives the memory/sequence plumbing skrl would need
+hand-rolled), and the Q1 tracks still use it. :class:`Q2RunnerCfg` is
+feed-forward, because the "blind through every turn" premise the GRU answers
+turned out to be false on eleven laps of real detector output — see its
+docstring.
 
-PPO hyperparameters mirror the 106B recipe (``skrl_106b_cfg.yaml``) where
+The GRU's PPO hyperparameters mirror the 106B recipe (``skrl_106b_cfg.yaml``) where
 RSL-RL exposes them: clip 0.15, entropy 0.006, gamma 0.99, GAE lambda 0.95,
 grad-norm clip 5.0, value loss 1.0, 128-step rollouts, 4 epochs x 5
 mini-batches. The KL guard becomes RSL-RL's adaptive-LR schedule
@@ -79,26 +80,20 @@ class Q1106BGruRunnerCfg(DroneRacerRslRlGruCfg):
 
 
 @configclass
-class Q216GateGruRunnerCfg(DroneRacerRslRlGruCfg):
-    """Q2 cakeflight r003 17-gate track (Isaac-Drone-Racer-Q2-16gate-*)."""
-
-    experiment_name = "drone_racer_q2_gru"
-
-
-@configclass
-class Q2E2ERunnerCfg(RslRlOnPolicyRunnerCfg):
-    """Q2 end-to-end 17-gate task — EECS106B-team1's PPO, not the GRU default.
+class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
+    """Q2 17-gate task (Isaac-Drone-Racer-Q2-v11) — EECS106B-team1's PPO.
 
     Every hyperparameter here is team1's (``cfg/algo/DroneRace.yaml`` over
     ``cfg/algo/ppo.yaml``), because their run reached all gates in a few hours
     and this repo's GRU runs have not. Three of the differences are load-bearing:
 
-    * **Feed-forward, not recurrent.** team1 trained a plain 3x512 MLP. The GRU
-      in :class:`DroneRacerRslRlGruCfg` exists for the VISION policy, which
-      goes blind through each turn and needs memory to bridge it. This task is
-      a state teacher that reads the current AND next gate's corners out of
-      physics every step, so it is never blind — the memory buys nothing here
-      and costs a much harder optimization problem.
+    * **Feed-forward, not recurrent.** team1 trained a plain 3x512 MLP, and
+      the GRU this repo was built around answers a premise that measurement
+      refuted: the detector reports corners in 99.4% of real in-race frames,
+      with the longest blind gap in eleven laps 0.13 s and P(detection) flat
+      at 0.985-1.000 from 0 to 3 s after a gate change. There is nothing to
+      bridge, so the memory buys nothing and costs a much harder optimization
+      problem.
     * **gamma 0.995, not 0.99.** At 100 Hz control, 0.99 is a ~1 s effective
       horizon. Q2's legs take 1-2 s to fly, so a gate bonus one leg away is
       discounted into the noise and the value function cannot see far enough to
@@ -115,18 +110,15 @@ class Q2E2ERunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 128
     max_iterations = 6000
     save_interval = 50
-    experiment_name = "drone_racer_q2_e2e"
+    experiment_name = "drone_racer_q2"
     obs_groups = {"policy": ["policy"], "critic": ["policy"]}
     policy = RslRlPpoActorCriticCfg(
         init_noise_std=1.0,
         noise_std_type="log",
-        # NOT team1's setting, and the one place copying them was wrong. Their
-        # track fits in about 20 x 30 m, so raw metres reach O(10) and an MLP
-        # eats them happily. Q2 is 186 m end to end: map-frame position hits
-        # 181 m and a far gate's corners are tens of metres out in body frame,
-        # so the same network sees inputs two orders of magnitude outside what
-        # its initialization assumes. Empirical normalization is what makes
-        # team1's architecture transfer to a course this size.
+        # NOT team1's setting. The image-corner observation is already O(1),
+        # but body velocity reaches 14.8 m/s and body rates 1.6 rad/s on the
+        # measured laps, so empirical normalization still earns its keep by
+        # putting every channel on the same scale the initialization assumes.
         actor_obs_normalization=True,
         critic_obs_normalization=True,
         actor_hidden_dims=[512, 512, 512],

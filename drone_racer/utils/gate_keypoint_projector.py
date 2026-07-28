@@ -99,12 +99,14 @@ def pinhole_project(
     Returns:
         ``(u, v, visible)``: pixel coordinates ``(...,)`` and a bool mask that
         is ``True`` for points in front of the camera and inside the image.
-        Points behind the camera get a placeholder depth of 1 so ``u, v``
-        stay finite; rely on ``visible`` to mask them.
+        Depth is floored at 1 cm, so a point behind the camera projects far
+        outside the frame on the side it actually lies — clamping ``u, v`` then
+        puts it on that border, which is what a detector clipping its quad
+        reports. ``visible`` is still ``False`` for it.
     """
     depth = -p_cam[..., 2]
     in_front = depth > 0.01
-    d_safe = torch.where(in_front, depth, torch.ones_like(depth))
+    d_safe = depth.clamp(min=0.01)
     u = fx * p_cam[..., 0] / d_safe + cx
     v = cy - fy * p_cam[..., 1] / d_safe
     visible = in_front & (u >= 0) & (u < width) & (v >= 0) & (v < height)

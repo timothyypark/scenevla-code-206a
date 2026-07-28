@@ -447,7 +447,7 @@ def worst_crash_penalty(
 
     The around-gate cost is read from the COMMAND term, not the termination
     manager, because going around a gate is no longer terminal — it still costs,
-    but it no longer ends the episode (see TerminationsCfgTeam1).
+    but it no longer ends the episode (see the Q2 TerminationsCfg).
 
     Args:
         env: The RL environment instance.

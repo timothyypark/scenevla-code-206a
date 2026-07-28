@@ -58,7 +58,9 @@ Other measured envelopes, for DR and for sanity limits:
 
 Train across tracks sampled from the 11-lap leg statistics rather than on one
 reconstruction, so the real course is a draw from the training distribution and
-the map error stops being a question:
+the map error stops being a question. Implemented in
+`utils/procedural_track.py` (`sample_tracks`, pure tensor work, no Isaac) and
+applied per environment at every reset by `mdp.events.sample_procedural_track`:
 
 | per-leg quantity | mean | std | min | max |
 |---|---|---|---|---|
@@ -69,19 +71,23 @@ the map error stops being a question:
 17 gates, monotone climb (+30.1 m over 212.6 m), point-to-point, turn signs
 balanced 8 left / 8 right.
 
-## Observation (33 dims today, 8-dim image-corner variant next)
+## Observation (33 dims)
 
-Current, on branch: `gravity_b (3) | gyro_b (3) | vel_b (3) | gate corners in
-body frame (12) | next gate corners in body frame (12)`.
+`gravity_b (3) | gyro_b (3) | vel_b (3) | target gate as 4 image corners,
+(u, v, visible) each (12) | next gate, same (12)`.
 
 Gravity replaces the rotation matrix because a rotation matrix carries yaw and
 yaw needs a datum; gravity is gravity everywhere and roll/pitch is all a rate
 controller needs. Heading is implicit in where the gate is.
 
-Next step, from the dropout analysis: replace the metric body-frame corners with
-normalized image-plane corners (`mdp.target_gate_keypoints_2d_virtual` already
-exists) so the observation matches what the detector reports and survives the
-close-in PnP dropout.
+The corners are normalized image coordinates through a virtual pinhole at the
+drone root (`mdp.gate_corners_image`, 640x360, fx=fy=320, 20 deg up-tilt; no
+renderer), not metric body-frame points, because that is what survives the
+close-in PnP dropout. Corners outside the frame keep a clamped `(u, v)` on the
+border they left by — what the real detector reports when it clips its quad —
+and only lose their visibility flag. Detector noise is in the term: bearing as
+one small rotation of the whole quad (1.5 mrad under 20 m, 32 mrad beyond),
+apparent size as a scale about the quad's centre (1.2% / 7.5%).
 
 ## Fixed on this branch
 
@@ -99,20 +105,25 @@ close-in PnP dropout.
 * Rewards scaled /10. rsl_rl has no value normalization and clips actor and
   critic gradients as one vector, so O(1e2) value targets let the critic eat the
   whole 5.0 clip budget.
-* Observation normalization on — position and body-frame corners reach 181 m raw
-  on a 186 m course, into a network initialized for O(1) inputs.
+* Observation normalization on — body velocity reaches 14.8 m/s on the measured
+  laps, into a network initialized for O(1) inputs.
+* The image-corner observation, with its detector noise model (above).
+* The config zoo is gone. Fourteen `DroneRacerEnvCfg_Q2_*` classes expressing
+  one task with knobs, plus the `_set_dr_stage` / `_set_gate_dr` /
+  `_use_team1_initialization` staging helpers that existed to service them, are
+  now one training task (`Isaac-Drone-Racer-Q2-v11`) and one eval task
+  (`-Play-v11`): one observation, one reward, one plant.
+* The GRU is gone with them. It answered a premise the eleven laps refute —
+  detections are present 99.4% of frames, longest gap 0.13 s — so the Q2 runner
+  is team1's feed-forward 3x512 MLP.
 
 ## Not yet done
 
-1. Image-plane corner observation (above).
-2. Procedural track generation from the leg table (`tracks/track_generator.py`).
-3. Detector noise model from the tables above: range noise by distance, the
-   clipped-quad range dropout, corner identity jumps.
-4. Collapse the config zoo. There are fourteen `DroneRacerEnvCfg_Q2_*` classes
-   expressing one task with knobs, plus `_set_dr_stage` / `_set_gate_dr` /
-   `_use_team1_initialization` staging helpers that exist to service them. One
-   task, one observation, one reward.
-5. Export + deploy adapter in the qualifier repo, consuming corners + AHRS only.
+1. Wire `sample_procedural_track` into the training task (eval keeps
+   `tracks/q2_17gate_msam.yaml`, the best guess at the real course).
+2. The two detector effects not yet modeled: the clipped-quad range dropout
+   (moot while the observation carries no range) and corner identity jumps.
+3. Export + deploy adapter in the qualifier repo, consuming corners + AHRS only.
 
 ## Reference numbers to judge against
 

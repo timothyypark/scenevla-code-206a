@@ -252,7 +252,7 @@ class GateTargetingCommand(CommandTerm):
         # geometric reasons that have nothing to do with flying, so without
         # this the first step of an episode can book a passage, a miss, or a
         # reverse crossing. Cheap while those were shaping terms; fatal once
-        # a miss or a reverse crossing ENDS the episode (RewardsCfgTeam1Full).
+        # a miss or a reverse crossing ENDS the episode (the Q2 RewardsCfg).
         self.prev_robot_pos_w[env_ids_t] = self.robot.data.root_pos_w[env_ids_t]
 
     def _respawn(self, env_ids: torch.Tensor) -> None:

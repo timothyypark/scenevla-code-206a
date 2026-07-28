@@ -276,6 +276,48 @@ def apply_gate_overrides(
     track.write_object_link_pose_to_sim(state, env_ids=env_ids)
 
 
+def sample_procedural_track(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    asset_cfg_name: str = "track",
+) -> None:
+    """Rebuild the whole course, per environment, from the eleven laps' statistics.
+
+    :func:`randomize_gate_poses` perturbs one reconstruction by its own error
+    bars. This replaces it: at every reset each environment gets a course
+    freshly sampled from the measured per-leg distribution (see
+    :mod:`drone_racer.utils.procedural_track`), so the policy never sees the
+    same track twice and the real course is a draw from the training
+    distribution rather than the thing being memorised. The map disagreeing
+    with its own demonstration rail by ~1 m then stops being a question worth
+    answering.
+
+    The scene still needs a gate collection to write into, so build it from
+    ``tracks/q2_17gate_msam.yaml`` as before -- the YAML's gate count, asset and
+    opening geometry are what this uses; only its positions are replaced, and
+    they are replaced before the first physics step of every episode.
+
+    Nothing else may assume the nominal map: the demonstration-rail RSI and the
+    ``station22`` slab are both expressed in reconstruction coordinates and are
+    meaningless on a sampled course. Gate-relative initialization
+    (``gate_lineup_distance`` / the replay buffer) is what pairs with this.
+
+    Args:
+        env: The simulation environment.
+        env_ids: Indices of environments to reset.
+        asset_cfg_name: Scene key for the gate collection.
+    """
+    from ..utils.procedural_track import Q2_LEG_STATS, sample_tracks
+
+    track = env.scene[asset_cfg_name]
+    assert track.num_objects == Q2_LEG_STATS.num_gates, (
+        f"scene has {track.num_objects} gates, statistics describe {Q2_LEG_STATS.num_gates}"
+    )
+    positions, orientations = sample_tracks(Q2_LEG_STATS, len(env_ids), track.device)
+    positions = positions + env.scene.env_origins[env_ids].unsqueeze(1)
+    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+
+
 def randomize_gate_poses(
     env: ManagerBasedEnv,
     env_ids: torch.Tensor,

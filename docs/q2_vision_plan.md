@@ -309,7 +309,7 @@ map is complete.
 ### 4.6 Two policies, one env
 
 **(a) Visual-servo policy — track-agnostic.** Procedural tracks
-(`track_generator.generate_procedural_track`), heavy geometry DR, no map: obs
+(`utils.procedural_track.sample_tracks`), heavy geometry DR, no map: obs
 carries only the current gate's perceived pose plus IMU. Purpose: fly an
 unknown track safely enough to collect the reconstruction data, and act as the
 fallback if reconstruction fails. Reactive, robust, not fast.

@@ -14,14 +14,12 @@ reference frames (world, body, gate-relative) for the RL policy.
 
 from __future__ import annotations
 
-import math
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.assets import RigidObject
 from isaaclab.managers import SceneEntityCfg
-from isaaclab.sensors import ContactSensorCfg, ImuCfg, TiledCameraCfg
 
 from drone_racer.utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
 from drone_racer.utils.logger import log
@@ -314,61 +312,8 @@ def uprightness(
 
 
 # ---------------------------------------------------------------------------
-# Gate keypoint observations
+# Gate observations
 # ---------------------------------------------------------------------------
-
-def target_gate_keypoints_w(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-) -> torch.Tensor:
-    """8 keypoints (4 inner + 4 outer corners) of the target gate in world frame.
-
-    Flat layout: ``[ix0, iy0, iz0, ..., ix3, iy3, iz3, ox0, oy0, oz0, ..., ox3, oy3, oz3]``.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-
-    Returns:
-        Flattened keypoints. Shape: ``(num_envs, 24)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return cmd_term.target_gate_keypoints_w.reshape(env.num_envs, -1)
-
-
-def target_gate_inner_corners_w(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-) -> torch.Tensor:
-    """4 inner corners of the target gate in world frame.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-
-    Returns:
-        Flattened inner corners. Shape: ``(num_envs, 12)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return cmd_term.target_gate_inner_corners_w.reshape(env.num_envs, -1)
-
-
-def target_gate_outer_corners_w(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-) -> torch.Tensor:
-    """4 outer corners of the target gate in world frame.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-
-    Returns:
-        Flattened outer corners. Shape: ``(num_envs, 12)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return cmd_term.target_gate_outer_corners_w.reshape(env.num_envs, -1)
-
 
 def points_to_body_frame(
     env: ManagerBasedRLEnv,
@@ -395,174 +340,10 @@ def points_to_body_frame(
     ).reshape(n, k * 3)
 
 
-def target_gate_keypoints_b(
+def gate_corners_image(
     env: ManagerBasedRLEnv,
     command_name: str,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-) -> torch.Tensor:
-    """8 keypoints of the target gate in the drone's body frame.
-
-    Useful for sim-to-real gate detection: the body-frame keypoints correspond
-    directly to what a body-mounted camera would observe (modulo projection).
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-        asset_cfg: Scene entity configuration identifying the robot asset.
-
-    Returns:
-        Flattened keypoints in body frame. Shape: ``(num_envs, 24)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return points_to_body_frame(env, cmd_term.target_gate_keypoints_w, asset_cfg)
-
-
-def target_gate_inner_corners_b(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-) -> torch.Tensor:
-    """The target gate's opening, as its four corners in the drone's body frame.
-
-    This is the gate's ground-truth SQUARE rather than a point: where a centre
-    plus a rotation matrix says "aim here, the gate is turned like so", four
-    corners say the same thing in the coordinates the drone must actually
-    thread, and say it in the same form the deployment gate detector reports
-    (``corners`` in the Q2 perception tuple). Size, aspect and skew of the
-    quadrilateral carry range and bearing implicitly, so nothing is lost by
-    dropping the separate centre/orientation terms.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-        asset_cfg: Scene entity configuration identifying the robot asset.
-
-    Returns:
-        Flattened inner corners in body frame. Shape: ``(num_envs, 12)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return points_to_body_frame(env, cmd_term.target_gate_inner_corners_w, asset_cfg)
-
-
-def next_gate_inner_corners_b(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-) -> torch.Tensor:
-    """The LOOK-AHEAD gate's opening as four body-frame corners.
-
-    Same square as :func:`target_gate_inner_corners_b`, one gate further along.
-    The Q2 failure mode this addresses is specific and measured: through the
-    turn after each gate the following gate leaves the field of view for 1-2 s
-    (docs/CONTINUE_HERE.md in the qualifier repo), and a policy that only ever
-    saw the current gate has nothing to fly toward across that gap. Carrying
-    the next square lets the turn be planned while the current gate is still
-    the target.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the gate poses.
-        asset_cfg: Scene entity configuration identifying the robot asset.
-
-    Returns:
-        Flattened inner corners in body frame. Shape: ``(num_envs, 12)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return points_to_body_frame(env, cmd_term.next_gate_inner_corners_w, asset_cfg)
-
-
-def target_gate_outer_corners_b(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
-) -> torch.Tensor:
-    """4 outer corners of the target gate in the drone's body frame.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-        asset_cfg: Scene entity configuration identifying the robot asset.
-
-    Returns:
-        Flattened outer corners in body frame. Shape: ``(num_envs, 12)``.
-    """
-    cmd_term = env.command_manager.get_term(command_name)
-    return points_to_body_frame(env, cmd_term.target_gate_outer_corners_w, asset_cfg)
-
-
-# ---------------------------------------------------------------------------
-# Camera-projected 2D keypoints  (requires tiled_camera in scene)
-# ---------------------------------------------------------------------------
-
-def target_gate_keypoints_2d(
-    env: ManagerBasedRLEnv,
-    command_name: str,
-    camera_name: str = "tiled_camera",
-    hfov_deg: float = 90.0,
-) -> torch.Tensor:
-    """Target gate keypoints projected to normalised camera pixel coordinates.
-
-    Returns ``(u, v)`` pairs normalised to ``[0, 1]`` for each of the
-    8 keypoints (4 inner + 4 outer corners), plus a visibility flag per
-    keypoint. Total output per env: ``8 * 3 = 24`` (``u, v, visible``).
-
-    Points behind the camera or outside the image are marked ``visible=0``
-    and their ``(u, v)`` is clamped to ``[0, 1]``.
-
-    .. note::
-        This observation requires ``tiled_camera`` to be active in the
-        scene. By default, ``_common_post_init`` sets it to ``None``; use
-        a PLAY config (e.g. v5) or override ``__post_init__`` to keep it.
-
-    Args:
-        env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
-        camera_name: Scene entity key for the tiled camera.
-        hfov_deg: Horizontal field-of-view fallback (degrees).
-
-    Returns:
-        Tensor of shape ``(num_envs, 24)`` — ``[u0, v0, vis0, ..., u7, v7, vis7]``.
-    """
-    cam = env.scene[camera_name]
-    cam_pos = cam.data.pos_w     # (N, 3)
-    cam_quat = cam.data.quat_w   # (N, 4)
-    w = float(cam.cfg.width)
-    h = float(cam.cfg.height)
-
-    K = None
-    if hasattr(cam.data, "intrinsic_matrices") and cam.data.intrinsic_matrices is not None:
-        K = cam.data.intrinsic_matrices  # (N, 3, 3)
-
-    cmd_term = env.command_manager.get_term(command_name)
-    kp_w = cmd_term.target_gate_keypoints_w  # (N, 8, 3)
-
-    n = env.num_envs
-    R_wc = math_utils.matrix_from_quat(cam_quat)   # (N, 3, 3)
-    R_cw = R_wc.transpose(1, 2)                     # (N, 3, 3)
-
-    kp_rel = kp_w - cam_pos.unsqueeze(1)            # (N, 8, 3)
-    kp_cam = torch.bmm(
-        kp_rel.reshape(n * 8, 1, 3),
-        R_cw.unsqueeze(1).expand(-1, 8, -1, -1).reshape(n * 8, 3, 3).transpose(1, 2),
-    ).reshape(n, 8, 3)
-
-    if K is not None:
-        fx = K[:, 0, 0].unsqueeze(1)  # (N, 1)
-        fy = K[:, 1, 1].unsqueeze(1)
-        cx = K[:, 0, 2].unsqueeze(1)
-        cy = K[:, 1, 2].unsqueeze(1)
-    else:
-        fx = fy = (w / 2.0) / math.tan(math.radians(hfov_deg / 2.0))
-        cx, cy = w / 2.0, h / 2.0
-
-    # Projection convention (incl. the v = cy - fy*Y/d sign) documented in
-    # utils/gate_keypoint_projector.py.
-    return pinhole_project_norm(kp_cam, fx, fy, cx, cy, w, h).reshape(n, -1)
-
-
-def target_gate_keypoints_2d_virtual(
-    env: ManagerBasedRLEnv,
-    command_name: str,
+    gate_attr: str,
     fx: float,
     fy: float,
     cx: float,
@@ -570,19 +351,50 @@ def target_gate_keypoints_2d_virtual(
     width: int,
     height: int,
     tilt_deg: float,
+    bearing_mrad: tuple[float, float],
+    range_frac: tuple[float, float],
+    far_range_m: float,
 ) -> torch.Tensor:
-    """Target gate keypoints projected through a virtual body-mounted pinhole.
+    """A gate's opening as the gate detector reports it: four image corners.
 
-    Same output layout as :func:`target_gate_keypoints_2d` — 8 keypoints as
-    normalised ``(u, v, visible)`` triples — but computed analytically from the
-    drone root pose and explicit intrinsics: the camera sits at the root
-    origin with its boresight pitched ``tilt_deg`` up from body +X (rotation
-    about body +Y). No scene camera and no renderer, so it runs batched in
-    headless vectorised training.
+    This is the primitive the deployed perception stack actually produces, and
+    the reason it is the observation is measured. Over 10,253 in-race frames of
+    eleven complete laps (``data/q2data3``) the detector's ``corners`` are
+    present in **99.4%** of frames — 14 blind gaps in eleven laps, the longest
+    0.13 s — while the metric ``pnp`` range is present in only **60.9%**, and
+    the law governing the dropout is apparent size, not time:
+    ``P(pnp | quad clipped by the image border) = 0.000`` (n=2990) against
+    0.868 unclipped. Range dies exactly when the gate is CLOSE. So metric
+    body-frame corners are an input the drone cannot have on final approach,
+    and image corners are one it essentially always has. Nothing is lost:
+    apparent size encodes range (max side x range = 880 px*m for the 2.70 m
+    outer frame), the network can read it, and it degrades the way the sensor
+    does instead of vanishing.
+
+    The projection is analytic through a virtual pinhole at the drone root
+    (:func:`~drone_racer.utils.gate_keypoint_projector.body_camera_rotation`
+    plus ``pinhole_project_norm``; intrinsics from ``assets.cameras``) — no renderer, so it runs batched and
+    headless. Corners outside the frame are NOT dropped: their ``(u, v)`` is
+    clamped to the border, which is what the real detector reports when it
+    clips the quad, and only their visibility flag goes to zero.
+
+    Two noise channels, both taken from the same eleven laps and both scaled by
+    the range to the gate (below/above ``far_range_m``):
+
+    * **bearing** — 1-2 mrad under 20 m, 20-45 mrad beyond. Applied as one
+      small rotation of the whole quad about the camera's elevation and
+      azimuth axes, because a bearing error moves every corner together.
+    * **range / apparent size** — 0.8-1.6% under 20 m, 6-9% beyond. Applied as
+      a scale of the quad about its own centre, which is exactly how a range
+      error shows up in an image: the gate looks nearer or farther, but not
+      elsewhere.
 
     Args:
         env: The RL environment instance.
-        command_name: Name of the command term providing the target gate pose.
+        command_name: Name of the command term providing the gate poses.
+        gate_attr: Which square to project — the command term attribute holding
+            world-frame corners, ``"target_gate_inner_corners_w"`` or
+            ``"next_gate_inner_corners_w"``.
         fx: Focal length in pixels (horizontal).
         fy: Focal length in pixels (vertical).
         cx: Principal point in pixels (horizontal).
@@ -590,15 +402,34 @@ def target_gate_keypoints_2d_virtual(
         width: Image width in pixels.
         height: Image height in pixels.
         tilt_deg: Camera up-tilt from the body x-axis, in degrees.
+        bearing_mrad: Bearing noise sigma in milliradians, ``(near, far)``.
+        range_frac: Apparent-size noise sigma as a fraction, ``(near, far)``.
+        far_range_m: Range splitting ``near`` from ``far``, in metres.
 
     Returns:
-        Tensor of shape ``(num_envs, 24)`` — ``[u0, v0, vis0, ..., u7, v7, vis7]``.
+        Tensor of shape ``(num_envs, 12)`` — ``[u0, v0, vis0, ..., u3, v3,
+        vis3]`` with ``u, v`` normalised to ``[0, 1]`` and ``vis`` in
+        ``{0.0, 1.0}``.
     """
     n = env.num_envs
-    kp_b = target_gate_keypoints_b(env, command_name).reshape(n, 8, 3)
-    R_bc = body_camera_rotation(tilt_deg).to(device=kp_b.device, dtype=kp_b.dtype)
-    kp_cam = kp_b @ R_bc  # row-vector form of p_cam = R_bc.T @ p_body
-    return pinhole_project_norm(kp_cam, fx, fy, cx, cy, width, height).reshape(n, -1)
+    corners_w = getattr(env.command_manager.get_term(command_name), gate_attr)
+    corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
+    R_bc = body_camera_rotation(tilt_deg).to(device=corners_b.device, dtype=corners_b.dtype)
+    p_cam = corners_b @ R_bc  # row-vector form of p_cam = R_bc.T @ p_body
+
+    centre = p_cam.mean(dim=1, keepdim=True)  # (N, 1, 3)
+    far = (centre.norm(dim=-1, keepdim=True) > far_range_m).to(p_cam.dtype)
+    size_sigma = range_frac[0] + far * (range_frac[1] - range_frac[0])
+    bearing_sigma = 1e-3 * (bearing_mrad[0] + far * (bearing_mrad[1] - bearing_mrad[0]))
+    p_cam = centre + (p_cam - centre) * (1.0 + size_sigma * torch.randn_like(size_sigma))
+    # Small rotation about the camera x (elevation) and y (azimuth) axes, to
+    # first order p + w x p; the z component stays zero because roll about the
+    # boresight is not a bearing error.
+    axis = torch.zeros_like(centre)
+    axis[..., :2] = bearing_sigma * torch.randn_like(centre[..., :2])
+    p_cam = p_cam + torch.linalg.cross(axis.expand_as(p_cam), p_cam, dim=-1)
+
+    return pinhole_project_norm(p_cam, fx, fy, cx, cy, width, height).reshape(n, -1)
 
 
 # ---------------------------------------------------------------------------
