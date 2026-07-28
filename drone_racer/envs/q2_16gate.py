@@ -115,7 +115,7 @@ class DroneRacerSceneQ2Cfg(InteractiveSceneCfg):
 
 @configclass
 class ObservationsCfg:
-    """33 dims, every one of which the deployed drone can actually measure.
+    """33 dims the deployed drone can measure, plus 23 the critic may cheat with.
 
     Attitude enters as GRAVITY IN THE BODY FRAME, not a body-to-world rotation
     matrix. A rotation matrix carries yaw, and yaw is only meaningful against a
@@ -148,6 +148,22 @@ class ObservationsCfg:
     gate_uv           12  detector corners            in the term itself
     next_gate_uv      12  detector corners            in the term itself
     =============  =====  ==========================  ==================
+
+    The CRITIC is not the actor, and giving it the same 33 dims is the most
+    reproduced negative result in this literature: Geles et al. (RSS 2024,
+    Table I) measure 0.00% success on all three tracks under a symmetric
+    actor-critic against 93.75-100% asymmetric, with the symmetric run's reward
+    flat for 400 M steps; Xing et al. (CoRL 2024) report 0% from scratch on
+    corner observations without one. The reason is not subtle: the value
+    function is being asked to predict the return of a state it cannot see,
+    so identical observations from a metre short of a gate and a metre past it
+    get one value, the advantage estimate is noise, and there is nothing for
+    the gradient to follow. The critic is discarded at deploy, so it may read
+    whatever the simulator knows — here the metric gate-frame geometry and the
+    clean velocities the actor only ever sees as image corners and a mis-scaled
+    speedometer. The ACTOR stays egocentric and map-free; that separation is
+    the whole design, and it is why the privileged terms live in their own
+    group rather than being appended to the policy's.
     """
 
     @configclass
@@ -169,7 +185,29 @@ class ObservationsCfg:
             self.enable_corruption = True
             self.concatenate_terms = True
 
+    @configclass
+    class CriticCfg(ObsGroup):
+        """23 privileged dims, appended to the policy's 33 for the critic only.
+
+        Everything the actor is denied and the value function needs: where the
+        drone actually is relative to the gate it is being scored on, where the
+        gate after it actually is, and how fast it is actually going. All of it
+        noise-free — a critic that has to fly through the actor's sensor error
+        is estimating the value of a state it still cannot resolve.
+        """
+
+        root_pos_g = ObsTerm(func=mdp.root_pos_g)
+        pose_in_gate = ObsTerm(func=mdp.root_pose_g, params={"command_name": "target"})
+        next_gate_in_gate = ObsTerm(func=mdp.next_gate_pose_g, params={"command_name": "target"})
+        vel_w = ObsTerm(func=mdp.root_lin_vel_w)
+        ang_vel_w = ObsTerm(func=mdp.root_ang_vel_w)
+
+        def __post_init__(self) -> None:
+            self.enable_corruption = False
+            self.concatenate_terms = True
+
     policy: PolicyCfg = PolicyCfg()
+    critic: CriticCfg = CriticCfg()
 
 
 @configclass
@@ -276,13 +314,18 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # exceeds 0.65 in the data).
     act.thrust_curve = (7.435, 1.537, -0.024)
     act.thrust_to_weight_max = 4.5
-    # The Q1 gate asset anchors its prim at the frame BOTTOM, so Q1 adds 1.36 m
-    # to reach the opening. The MegaSaM map does not: its gate positions were fit
-    # so that the pilot's measured crossing point IS the stored position. Keeping
-    # Q1's offset put the credited opening 1.36 m above where eleven human laps
-    # actually flew -- only 5.9% of their real crossings landed inside it, against
-    # 52.9% at zero offset (182 crossings).
-    cfg.commands.target.gate_center_z_offset = 0.0
+    # gate_center_z_offset describes the ASSET, and the asset is not ambiguous:
+    # grand_prix_gate.usda anchors its prim at the frame bottom and its side
+    # bars span z in [0.61, 2.11], so the flyable opening is centred 1.36 m up.
+    # It was briefly set to 0.0 here to absorb a disagreement about what the
+    # MegaSaM map's z means, and that put the credited 1.5 m box at the prim
+    # origin -- straddling the solid bottom bar (z in [0, 0.61], the full
+    # width of the frame), with the only creditable path being UNDER the gate.
+    # The lineup spawn then aimed every episode at the bar and the task scored
+    # exactly zero gates. A map-convention question is fixed in the map; on a
+    # procedurally sampled course there is no map, and what has to hold is that
+    # the credited opening IS the physical one. q1._post_init_106b already sets
+    # the asset's 1.36, so this is deliberately not overridden.
     # Deterministic plant and fixed track. The policy reads gate corners through
     # a camera model, so a randomized gate would be fully observed and cost
     # nothing to fly — what it would remove is the option of memorizing one

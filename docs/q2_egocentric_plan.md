@@ -131,3 +131,63 @@ team1's committed wandb (`scripts/wandb/goat-run-3-512-13.30/`): 3.5 gates at
 **16 M frames**, 5.1 gates at 40 M, 0.968 success at 581 M after a 228 M warm
 start (14.5 h). The claim of "2-3 hours from scratch" is not supported by their
 own logs — but 3.5 gates by 16 M frames is, and that is the bar.
+
+## The zero-gate run, and what it was — Q2-v11, 16384 envs
+
+At iteration 41 `Episode_Reward/gate` was **exactly 0.0000** — not small, zero —
+with `flyaway` (>50 m from the target gate) taking 50% of episodes, `floor` 27%,
+and a mean episode of 240 steps. A random policy spawning 1.5 m in front of a
+gate stumbles through one occasionally, so zero was a signal, not slow learning.
+
+`scripts/check_q2_spawn_geometry.py` separates the three places it could come
+from without training anything: (A) how far the spawn is from the gate it will
+be scored on, (B) which way it faces and which side of the plane it is on, and
+(C) whether a drone carried kinematically down the gate's own axis, through the
+centre of the opening, is credited. It found two independent geometric faults; a
+third, in the learning setup rather than the geometry, came out of a parallel
+review of the racing literature.
+
+**The credited opening was not the gate.** `grand_prix_gate.usda` anchors its
+prim at the frame bottom and its side bars span z ∈ [0.61, 2.11], so the flyable
+opening is centred 1.36 m above the prim origin — which is what
+`gate_center_z_offset` is for and what every other task sets it to. Q2 set it to
+**0.0**, to absorb a disagreement about what the MegaSaM map's z means. That put
+the credited 1.5 m box at the prim origin, straddling the solid bottom bar
+(z ∈ [0, 0.61], the full width of the frame): the only creditable path through
+the box was UNDER the gate, and the lineup spawn aimed every single episode at
+the bar. Check C measured it directly — 0% credited, and the sweep terminated on
+`collision`. A map-convention question is answered in the map; the invariant the
+task cannot break is that the credited opening IS the physical one.
+
+**The replay buffer described a course that no longer existed.** With
+`sample_procedural_track` the whole track is resampled at every reset, but the
+buffer banked states as map positions and replayed them as map positions. A
+state earned at gate 7 of one course, replayed into an environment that had just
+drawn a different course, is an arbitrary point in space tens of metres from
+*its* gate 7 — a flyaway on the episode's first step. `replay_buffer_frac` is
+0.5 and flyaway was 50% of episodes, which is the whole coincidence. States are
+now stored in the target gate's own frame ("1.2 m short, 3 m/s down the axis"),
+which mentions the course nowhere and so survives the rebuild.
+
+A third, latent: `prev_robot_pos_w` aliased the live root-pose buffer instead of
+copying it. Harmless while only the sim writes that buffer, fatal for anything
+that teleports the drone — which is what check C does.
+
+**And the critic was as blind as the actor.** `Q2RunnerCfg.obs_groups` pointed
+both sets at `["policy"]`, so the value function was asked to predict the return
+of a state the 33 egocentric dims do not identify — a metre short of a gate and
+a metre past it look alike, so they get one value and the advantage estimate is
+noise. This is the most reproduced negative result in the racing literature
+(Geles et al., RSS 2024, Table I: 0.00% success symmetric on all three tracks
+against 93.75-100% asymmetric, reward flat for 400 M steps; Xing et al., CoRL
+2024: 0% from scratch on corner observations). It is not what made the counter
+read zero — a pass is counted by geometry, not by the critic, and check C
+measured 0% credit for a perfect fly-through before any of this — but it is what
+would have kept the number at zero after the geometry was fixed. The critic now
+reads its own privileged group (`ObservationsCfg.CriticCfg`): metric pose in the
+target gate's frame, the look-ahead gate in that frame, map position and clean
+velocities, all noise-free. The actor is untouched.
+
+The reset ordering, incidentally, was never the problem: IsaacLab's `_reset_idx`
+runs `event_manager.apply(mode="reset")` before `command_manager.reset()`, so
+the track is rebuilt before the spawn reads it.

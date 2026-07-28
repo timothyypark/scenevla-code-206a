@@ -111,7 +111,13 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
     max_iterations = 6000
     save_interval = 50
     experiment_name = "drone_racer_q2"
-    obs_groups = {"policy": ["policy"], "critic": ["policy"]}
+    # ASYMMETRIC. The actor gets what the drone can measure; the critic gets
+    # that plus the simulator's metric gate geometry (q2_16gate.ObservationsCfg
+    # .CriticCfg). Pointing both at ["policy"] is the configuration the racing
+    # literature measures at 0% success on every track it was tried on, and it
+    # is not a tuning question — a value function cannot estimate the return of
+    # a state the observation does not identify.
+    obs_groups = {"policy": ["policy"], "critic": ["policy", "critic"]}
     policy = RslRlPpoActorCriticCfg(
         init_noise_std=1.0,
         noise_std_type="log",

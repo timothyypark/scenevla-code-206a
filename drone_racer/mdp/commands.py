@@ -309,9 +309,10 @@ class GateTargetingCommand(CommandTerm):
 
         :func:`~drone_racer.mdp.events.randomize_gate_poses` may scale the
         whole track about the launch pad, differently in each environment and
-        afresh at every reset. Anything else expressed in nominal map
-        coordinates — the RSI rail, the replay buffer — has to be stretched by
-        the same factor or it describes a course that is no longer there.
+        afresh at every reset. The RSI rail is expressed in nominal map
+        coordinates and has to be stretched by the same factor or it describes
+        a course that is no longer there. (The replay buffer needs none of
+        this: it is gate-relative, so a stretch cannot reach it.)
 
         Ones when the track is not randomized, so callers multiply
         unconditionally rather than branching on whether DR is configured.
@@ -340,6 +341,44 @@ class GateTargetingCommand(CommandTerm):
             velocity_range=self.cfg.reset_velocity_range,
             asset_cfg_name=self.cfg.asset_name,
             forward_offset=-self.cfg.gate_lineup_distance,
+        )
+
+    def _to_gate_frame(
+        self, gate_idx: torch.Tensor, pos_w: torch.Tensor, quat_w: torch.Tensor, vel_w: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Express a world-frame state relative to the gate it is flying at.
+
+        Everything the replay buffer stores goes through here, and that is what
+        makes the buffer survive a course that is rebuilt at every reset
+        (:func:`~drone_racer.mdp.events.sample_procedural_track`). A state
+        banked as a MAP position describes a place on the course it was flown
+        on; replayed into an environment whose course was resampled since, it
+        is an arbitrary point in empty space, tens of metres from the gate it
+        is labelled with -- which is a flyaway on the episode's first step.
+        "1.2 m short of the gate, 3 m/s down its axis" survives the rebuild
+        because it never mentions the course at all.
+        """
+        gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, gate_idx])
+        gate_quat = self.track.data.object_quat_w[self.env_ids, gate_idx]
+        inv = math_utils.quat_inv(gate_quat)
+        pos = math_utils.quat_apply(inv, pos_w - gate_pos)
+        quat = math_utils.quat_mul(inv, quat_w)
+        vel = torch.cat([math_utils.quat_apply(inv, vel_w[:, :3]), math_utils.quat_apply(inv, vel_w[:, 3:])], dim=-1)
+        return pos, quat, vel
+
+    def _from_gate_frame(
+        self, env_ids: torch.Tensor, gate_idx: torch.Tensor, pos: torch.Tensor, quat: torch.Tensor, vel: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        """Inverse of :meth:`_to_gate_frame`, onto THIS episode's course."""
+        gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[env_ids, gate_idx])
+        gate_quat = self.track.data.object_quat_w[env_ids, gate_idx]
+        vel_w = torch.cat(
+            [math_utils.quat_apply(gate_quat, vel[:, :3]), math_utils.quat_apply(gate_quat, vel[:, 3:])], dim=-1
+        )
+        return (
+            gate_pos + math_utils.quat_apply(gate_quat, pos),
+            math_utils.quat_mul(gate_quat, quat),
+            vel_w,
         )
 
     def _rb_init(self) -> None:
@@ -377,27 +416,32 @@ class GateTargetingCommand(CommandTerm):
         every gate covered by states a real flight actually visited. The ring
         buffer then overwrites them with the policy's own surviving states as
         training earns them -- demo first, self-generated later, no switch.
+
+        The rail was flown on the NOMINAL map, so it is referred to the nominal
+        gate poses; from there it is gate-relative like everything else in the
+        buffer and replays onto whatever course an environment draws.
         """
         if self.cfg.rail_json is None:
             return
-        import isaaclab.utils.math as math_utils
 
         self._rail_lazy_load()
         rail = self._rail
         p, q = rail["p"], rail["quat"]
         v, w_b = rail["v"], rail["omega"]
         gi = rail["next_gate"].long().clamp(0, self.num_gates - 1)
-        w_w = math_utils.quat_apply(q, w_b)
-        vel6 = torch.cat([v, w_w], dim=-1)
+        nominal = self.track.data.default_object_state[0, gi, :7]
+        inv = math_utils.quat_inv(nominal[:, 3:7])
+        p_rel = math_utils.quat_apply(inv, p - self._gate_center_w(nominal[:, :3]))
+        q_rel = math_utils.quat_mul(inv, q)
+        vel6 = torch.cat(
+            [math_utils.quat_apply(inv, v), math_utils.quat_apply(inv, math_utils.quat_apply(q, w_b))], dim=-1
+        )
         S = self._rb_pos.shape[1]
         for g in torch.unique(gi).tolist():
             m = gi == g
-            n = int(m.sum().item())
-            if n == 0:
-                continue
-            n = min(n, S)
-            self._bc_pos[g, :n] = p[m][:n]
-            self._bc_quat[g, :n] = q[m][:n]
+            n = min(int(m.sum().item()), S)
+            self._bc_pos[g, :n] = p_rel[m][:n]
+            self._bc_quat[g, :n] = q_rel[m][:n]
             self._bc_vel[g, :n] = vel6[m][:n]
             self._bc_size[g] = n
         print(f"[replay] seeded from BC rail: "
@@ -426,15 +470,13 @@ class GateTargetingCommand(CommandTerm):
                         < self.cfg.replay_add_prob)
         if not bool(take.any()):
             return
-        origins = self._env.scene.env_origins
-        # Bank in NOMINAL map coordinates, undoing this episode's course
-        # stretch, so a state earned on a 3%-long track is replayable on any
-        # other draw — and so the two pools agree, the BC pool being seeded
-        # from the rail, which is nominal by construction.
-        pos_local = (asset.data.root_pos_w - origins) / self._course_scale()
-        vel = torch.cat([asset.data.root_lin_vel_w,
-                         asset.data.root_ang_vel_w], dim=-1)
         gi = self.next_gate_idx.long().clamp(0, self.num_gates - 1)
+        pos_rel, quat_rel, vel_rel = self._to_gate_frame(
+            gi,
+            asset.data.root_pos_w,
+            quat,
+            torch.cat([asset.data.root_lin_vel_w, asset.data.root_ang_vel_w], dim=-1),
+        )
         for g in torch.unique(gi[take]).tolist():
             m = take & (gi == g)
             n = int(m.sum().item())
@@ -442,9 +484,9 @@ class GateTargetingCommand(CommandTerm):
                 continue
             ptr = int(self._rb_ptr[g].item())
             idx = (torch.arange(n, device=self.device) + ptr) % self._rb_pos.shape[1]
-            self._rb_pos[g, idx] = pos_local[m]
-            self._rb_quat[g, idx] = quat[m]
-            self._rb_vel[g, idx] = vel[m]
+            self._rb_pos[g, idx] = pos_rel[m]
+            self._rb_quat[g, idx] = quat_rel[m]
+            self._rb_vel[g, idx] = vel_rel[m]
             self._rb_ptr[g] = (ptr + n) % self._rb_pos.shape[1]
             self._rb_size[g] = min(int(self._rb_size[g].item()) + n,
                                    self._rb_pos.shape[1])
@@ -499,10 +541,11 @@ class GateTargetingCommand(CommandTerm):
             quat[m] = Q[gg, ii]
             vel[m] = V[gg, ii]
             g[m] = gg
-        origins = self._env.scene.env_origins[sel]
-        pos = pos * self._course_scale()[sel] + origins
+        # The buffer holds gate-relative states, so they land on whatever
+        # course THIS environment was just given, at the same geometry to the
+        # gate they were earned at.
+        pos, quat, vel = self._from_gate_frame(sel, g, pos, quat, vel)
         pos = pos + torch.empty(k, 3, device=self.device).uniform_(-0.2, 0.2)
-        vel = vel.clone()
         vel[:, :3] += torch.empty(k, 3, device=self.device).uniform_(-0.3, 0.3)
         asset = self._env.scene[self.cfg.asset_name]
         asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=sel)
@@ -652,7 +695,11 @@ class GateTargetingCommand(CommandTerm):
         else:
             self.next_gate_idx = self.next_gate_idx.clamp(max=self.num_gates - 1)
 
-        self.prev_robot_pos_w = self.robot.data.root_pos_w
+        # A snapshot, not a view: ``root_pos_w`` slices a buffer that
+        # ``write_root_pose_to_sim`` mutates IN PLACE, so an un-cloned alias
+        # silently follows every teleport and the segment this compares against
+        # collapses to a point.
+        self.prev_robot_pos_w = self.robot.data.root_pos_w.clone()
 
         self._replay_bank()
 
@@ -833,12 +880,14 @@ class GateTargetingCommandCfg(CommandTermCfg):
     """Fraction of resets drawn from the SELF-GENERATED state replay buffer
     (EECS106B-team1's design; their history singles it out as the change that
     "helped a lot"). Every step, surviving upright states are banked into a
-    bucket keyed by the gate the drone was flying at. On reset this fraction
-    of envs respawns from a uniformly-sampled bucket, so every gate the policy
-    can actually REACH gets equal spawn share regardless of how rare reaching
-    it is -- an automatic curriculum that tracks the policy's own frontier,
-    made of states the current policy demonstrably survives. Remaining resets
-    fall through to the rail / fixed-start path. 0.0 disables."""
+    bucket keyed by the gate the drone was flying at, IN THAT GATE'S FRAME. On
+    reset this fraction of envs respawns from a uniformly-sampled bucket, so
+    every gate the policy can actually REACH gets equal spawn share regardless
+    of how rare reaching it is -- an automatic curriculum that tracks the
+    policy's own frontier, made of states the current policy demonstrably
+    survives. Storing states gate-relative rather than as map positions is what
+    lets it coexist with a course that is rebuilt at every reset. Remaining
+    resets fall through to the rail / fixed-start path. 0.0 disables."""
 
     replay_states_per_gate: int = 3000
     """Ring-buffer depth per gate (team1: 50000 // num_gates)."""
