@@ -22,7 +22,7 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--tape", required=True, help="control_log.csv to replay")
 parser.add_argument("--task", default="Isaac-Drone-Racer-Q2-16gate-Play-v8")
-parser.add_argument("--rail", default="drone_racer/tracks/r003_rail.json")
+parser.add_argument("--rail", default="drone_racer/tracks/q2_msam_rail.json")
 parser.add_argument("--seconds", type=float, default=45.0)
 parser.add_argument("--rate-scale", type=float, default=1.0,
                     help="multiply tape body-rate commands (sim-to-sim gain)")

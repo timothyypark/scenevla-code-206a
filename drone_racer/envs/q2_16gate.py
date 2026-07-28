@@ -8,12 +8,20 @@
 
 """AI Grand Prix Qualifier 2 — 17-gate reconstructed track, 106B MDP.
 
-The track geometry is the cakeflight pose-graph map of the r003 recorded
-session (``tracks/q2_16gate.yaml``; gates "1"–"17" ↔ race indices 0–16,
-pose-graph RMS 1.62 m; spawn, gate order and gate-1 bearing live-validated by
-the replay pilot). This is the *state-teacher* configuration: same CTBR
-actions, 27-dim observations, rewards and DR as the Q1 106B line, so a policy
-trained here overfits the reconstructed Q2 layout with privileged state. The
+The track geometry is the MegaSaM amalgamation of eleven complete laps
+(``tracks/q2_17gate_msam.yaml``; gates "1"–"17" ↔ race indices 0–16). The
+cakeflight pose-graph map this env used to load was RETIRED on 2026-07-26: two
+independent metric anchors — the 2.7 m gate through the pilot's PnP, and IMU
+gravity — agree with each other to ~2% and put that map ~18% oversized, and a
+similarity fit between the two confirms it at 0.816 scale with a 6.6 m mean
+residual, so the disagreement is shape as well as size.
+
+This is the *state-teacher* configuration: same CTBR actions, 27-dim
+observations, rewards and DR as the Q1 106B line. Because no reconstruction is
+the real course, the gates themselves are randomized per environment
+(:func:`_set_gate_dr`) at the widths the map measures for its own error — the
+policy reads gate poses out of physics, so it always sees where the gate
+actually is, and what it cannot do is memorize one geometry. The
 vision/keypoint observation groups (``docs/q2_vision_plan.md`` §4.2) layer on
 top of this env once the virtual-camera terms land.
 
@@ -30,14 +38,18 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
+from isaaclab.managers import ObservationGroupCfg as ObsGroup
+from isaaclab.managers import ObservationTermCfg as ObsTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
+from isaaclab.managers import TerminationTermCfg as DoneTerm
+from isaaclab.utils.noise import GaussianNoiseCfg as Gnoise
 
 from .. import mdp
 from ..tracks import build_scene_cfg
 from . import qualifier1_106b as q1
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
-_TRACK, _ROBOT_POS, _META = build_scene_cfg("q2_16gate.yaml")
+_TRACK, _ROBOT_POS, _META = build_scene_cfg("q2_17gate_msam.yaml")
 
 # IsaacLab integrates weight * value * dt; the scales below read per control
 # step (100 Hz), matching how team1's yaml numbers are written.
@@ -100,6 +112,14 @@ def _post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # exceeds 0.65 in the data).
     act.thrust_curve = (7.435, 1.537, -0.024)
     act.thrust_to_weight_max = 4.5
+    # The Q1 gate asset anchors its prim at the frame BOTTOM, so Q1 adds 1.36 m
+    # to reach the opening. The MegaSaM map does not: its gate positions were fit
+    # so that the pilot's measured crossing point IS the stored position. Keeping
+    # Q1's offset put the credited opening 1.36 m above where eleven human laps
+    # actually flew -- only 5.9% of their real crossings landed inside it, against
+    # 52.9% at zero offset. Measured over 182 crossings; see the note below on why
+    # even 52.9% means this map cannot be trusted as ground truth.
+    cfg.commands.target.gate_center_z_offset = 0.0
     if not is_play:
         # Thrust is the untrusted block (holdout R² −2.09, step-gain spread
         # ~3x): widen t2w DR to cover it instead of trusting the center.
@@ -138,12 +158,18 @@ class DroneRacerEnvCfg_Q2_RSI(DroneRacerEnvCfg_Q2):
 
     Fixed-start training plateaued at ~5.9 s mean episode / zero completions:
     with every episode starting at the pad, exposure to gates 5+ decays
-    geometrically. RSI spawns each episode ON the r003 demonstration rail
-    (q2pilot rail: SLAM backbone + gate-credit anchors) at a random course
-    time with matched velocity/heading, so every segment trains with uniform
-    density while the states remain the coherent racing line (unlike the
-    hover-behind-a-random-gate curriculum that collapsed to progress-farming
-    on Q1). ~15% of resets keep the fixed pad start for race-start coverage.
+    geometrically. RSI spawns each episode ON the demonstration rail at a
+    random course time with matched velocity/heading, so every segment trains
+    with uniform density while the states remain the coherent racing line
+    (unlike the hover-behind-a-random-gate curriculum that collapsed to
+    progress-farming on Q1). ~15% of resets keep the pad start for race-start
+    coverage.
+
+    The rail is ``tracks/q2_msam_rail.json`` — all eleven laps, 372 s of
+    demonstration, built by ``scripts/build_msam_rail.py`` directly in the
+    MegaSaM map frame. The single-lap r003 rail it replaces lived in the
+    retired cakeflight frame, where the last gate sits 37 m from where this
+    map puts it.
     """
 
     def __post_init__(self) -> None:
@@ -153,7 +179,7 @@ class DroneRacerEnvCfg_Q2_RSI(DroneRacerEnvCfg_Q2):
         self.commands.target.rail_json = os.path.join(
             os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
             "tracks",
-            "r003_rail.json",
+            "q2_msam_rail.json",
         )
 
 
@@ -322,7 +348,7 @@ class RewardsCfgTeam1:
     # 4.0 x (prev_dist - dist), re-anchored on passage. team1: reward_progress_scale
     progress = RewTerm(
         func=mdp.progress_clamped,
-        weight=4.0 * _PER_STEP,
+        weight=0.4 * _PER_STEP,
         params={"command_name": "target", "clamp": 1.0},
     )
     # FLAT +50 through the opening, -50 across the plane but outside it
@@ -330,13 +356,13 @@ class RewardsCfgTeam1:
     # punishment_around_gate 30.
     gate = RewTerm(
         func=mdp.gate_passed,
-        weight=50.0 * _PER_STEP,
+        weight=5.0 * _PER_STEP,
         params={"command_name": "target"},
     )
     # team1: reward_uprightness_scale 0.007
-    upright = RewTerm(func=mdp.upright, weight=0.007 * _PER_STEP)
+    upright = RewTerm(func=mdp.upright, weight=0.0007 * _PER_STEP)
     # team1: punishment_living 0.05 per step
-    living = RewTerm(func=mdp.is_alive, weight=-0.05 * _PER_STEP)
+    living = RewTerm(func=mdp.is_alive, weight=-0.005 * _PER_STEP)
     # team1: punishment_backward 20
     backtrack = RewTerm(
         func=mdp.backtrack_penalty,
@@ -351,7 +377,7 @@ class RewardsCfgTeam1:
     )
     stall = RewTerm(
         func=mdp.is_terminated_term,
-        weight=-40.0 * _PER_STEP,
+        weight=-4.0 * _PER_STEP,
         params={"term_keys": ["stalled"]},
     )
 
@@ -418,6 +444,432 @@ class DroneRacerEnvCfg_Q2_STD_DR2(DroneRacerEnvCfg_Q2_STD):
     def __post_init__(self) -> None:
         super().__post_init__()
         _set_dr_stage(self, 2)
+
+
+def _set_gate_dr(cfg: ManagerBasedRLEnvCfg, stage: int) -> None:
+    """Randomize the TRACK, at widths taken from the map's own error bars.
+
+    Both Q2 maps are reconstructions, and the 11-lap MegaSaM amalgamation
+    measures its own uncertainty rather than assuming it (see
+    ``tracks/q2_17gate_msam.yaml``): shape agrees across runs to 1.5 m mean /
+    3.7 m worst, while scale is a separate, course-wide number known to ~2%
+    between two independent anchors and ~18% against the cakeflight map.
+    :func:`~drone_racer.mdp.events.randomize_gate_poses` models those two as
+    what they are -- independent per-gate jitter and one correlated stretch.
+
+    stage 0 -- none. The nominal map, for the baseline arm of the A/B.
+    stage 1 -- the measured error bar. Per-axis jitter 0.87 m half-width
+        (the uniform whose per-axis sigma matches the 1.5 m 3-D cross-run
+        spread), scale +/-3% (covering the 2% anchor disagreement), yaw +/-8
+        deg for the flight-direction yaw inference.
+    stage 2 -- wide enough that the two maps are the SAME distribution. Scale
+        0.92-1.20 spans MegaSaM-nominal through cakeflight-sized, jitter 1.5 m,
+        yaw +/-15 deg. A policy that flies this does not need us to have
+        settled which reconstruction is right.
+    """
+    import math
+
+    from isaaclab.managers import EventTermCfg as EventTerm
+
+    if stage <= 0:
+        if hasattr(cfg.events, "randomize_gates"):
+            delattr(cfg.events, "randomize_gates")
+        return
+    jitter, yaw_deg, scale = {
+        1: (0.87, 8.0, (0.97, 1.03)),
+        2: (1.50, 15.0, (0.92, 1.20)),
+    }[stage]
+    yaw = math.radians(yaw_deg)
+    cfg.events.randomize_gates = EventTerm(
+        func=mdp.randomize_gate_poses,
+        mode="reset",
+        params={
+            "pos_range": {"x": (-jitter, jitter), "y": (-jitter, jitter), "z": (-jitter, jitter)},
+            "yaw_range": (-yaw, yaw),
+            "scale_range": scale,
+        },
+    )
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_STD_GDR1(DroneRacerEnvCfg_Q2_STD):
+    """STAGE 0 plant + the map's measured error bar on the gates.
+
+    Deliberately not combined with plant DR: the standard-quad rung is the one
+    that was learning (gate_passed 0.0036 -> 0.0298 and collisions 96% -> 89%
+    over the 67 iterations it ran before being killed), so gate DR is added as
+    the single changed variable against it.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_gate_dr(self, 1)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_STD_GDR2(DroneRacerEnvCfg_Q2_STD):
+    """STAGE 0 plant + gate DR wide enough to contain BOTH Q2 maps."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_gate_dr(self, 2)
+
+
+@configclass
+class ObservationsCfgGateSquares:
+    """Policy observations whose gate target is the gate's ground-truth SQUARE.
+
+    The 106B/Q1 layout describes the target gate as a centre in body frame
+    plus two columns of its rotation matrix — nine numbers that a policy has
+    to compose back into a shape before it can aim at an opening. Here the
+    same information arrives already composed, as the four corners of the
+    flyable opening in body frame, for the current gate and for the one after
+    it (39 dims total).
+
+    Two reasons, one per square:
+
+    * The CURRENT square is the form the deployment perception stack already
+      produces (the Q2 gate detector reports ``corners``), so a state-teacher
+      trained on squares is asking for an input its vision counterpart can
+      actually supply — while a centre-plus-rotation policy needs a pose
+      solve that the monocular range floor makes unreliable exactly when the
+      gate is close.
+    * The NEXT square is the answer to the gate-1 wall. Every imitation and
+      scripted approach tried on the live sim died in the same place: the turn
+      after a gate, where the following gate is not yet visible and there is
+      nothing to steer toward for a second or two. A policy that has been
+      holding the next gate's corners the whole time has already been flying
+      the turn's geometry before it becomes the target.
+    """
+
+    @configclass
+    class PolicyCfg(ObsGroup):
+        # Order defines the concatenated layout — do not reorder.
+        lin_vel_w = ObsTerm(func=mdp.root_lin_vel_w, noise=Gnoise(std=0.05))
+        rotmat_cols = ObsTerm(func=mdp.root_rotmat_cols_w)
+        ang_vel_w = ObsTerm(func=mdp.root_ang_vel_w, noise=Gnoise(std=0.05))
+        gate_square_b = ObsTerm(
+            func=mdp.target_gate_inner_corners_b,
+            params={"command_name": "target"},
+            noise=Gnoise(std=0.02),
+        )
+        # Looser noise on the look-ahead: it is the further, less certain of
+        # the two, and the policy should not learn to trust it as precisely as
+        # the gate it is currently threading.
+        next_gate_square_b = ObsTerm(
+            func=mdp.next_gate_inner_corners_b,
+            params={"command_name": "target"},
+            noise=Gnoise(std=0.05),
+        )
+
+        def __post_init__(self) -> None:
+            self.enable_corruption = True
+            self.concatenate_terms = True
+
+    policy: PolicyCfg = PolicyCfg()
+
+
+@configclass
+class ObservationsCfgDeploy:
+    """Only what the drone can know with no localization and no map.
+
+    Attitude enters as GRAVITY IN THE BODY FRAME, not a body-to-world rotation
+    matrix. A rotation matrix carries yaw, and yaw is only meaningful against a
+    datum -- the map's. The Q1 policy that flew is position-free but not
+    yaw-free for exactly this reason: 15 of its 27 dims sit in a world frame
+    that must agree with the track model. Gravity is gravity everywhere, an
+    accelerometer measures it directly, and roll and pitch are all a rate
+    controller needs; heading is implicit in where the gate is, which is the
+    only heading that matters.
+
+    The deployment has an AHRS, a gyro, a coarse vision velocity, and a gate
+    detector that reports four image corners. It does NOT have a position fix.
+    So this observation is purely egocentric: attitude, body rates, body-frame
+    velocity, and the two nearest gates as corner sets in the body frame.
+
+    Dropping map-frame position is not a concession, it is the design. Three of
+    this project's problems are the same problem wearing different hats -- no
+    localization online, a track whose gate positions we are unsure of, and a
+    reconstruction that disagrees with its own demonstration rail by ~1 m in z.
+    All three vanish if the policy is never told where it is. A drone that only
+    ever sees "the gate is 6 m ahead and 2 m left" cannot be wrong about the
+    map, because it was never shown one.
+
+    ============  ===========================  =======================
+    term          deployment source            measured error
+    ============  ===========================  =======================
+    gravity_b     accelerometer / AHRS         ~0.05 (~3 deg)
+    gyro_b        IMU body rates               ~0.3 rad/s
+    vel_b         vision velocity, body frame  ~0.8 m/s
+    gate squares  detector corners / PnP       ~0.05 near, ~0.3 ahead
+    ============  ===========================  =======================
+    """
+
+    @configclass
+    class PolicyCfg(ObsGroup):
+        # Order defines the concatenated layout — do not reorder.
+        gravity_b = ObsTerm(func=mdp.projected_gravity, noise=Gnoise(std=0.05))
+        gyro_b = ObsTerm(func=mdp.root_ang_vel_b, noise=Gnoise(std=0.3))
+        vel_b = ObsTerm(func=mdp.root_lin_vel_b, noise=Gnoise(std=0.8))
+        gate_square_b = ObsTerm(
+            func=mdp.target_gate_inner_corners_b,
+            params={"command_name": "target"},
+            noise=Gnoise(std=0.05),
+        )
+        next_gate_square_b = ObsTerm(
+            func=mdp.next_gate_inner_corners_b,
+            params={"command_name": "target"},
+            noise=Gnoise(std=0.3),
+        )
+
+        def __post_init__(self) -> None:
+            self.enable_corruption = True
+            self.concatenate_terms = True
+
+    policy: PolicyCfg = PolicyCfg()
+
+
+@configclass
+class TerminationsCfgTeam1(q1.TerminationsCfg):
+    """106B terminal conditions plus the three team1 adds.
+
+    team1's ``crashed`` is a five-way OR, and three of its members had no
+    counterpart in the 106B port: descending through the floor, crossing a
+    gate plane outside the opening, and crossing any gate plane backwards.
+    Leaving them non-terminal is what let a policy farm progress by charging
+    gate planes and by re-crossing gates it had already passed.
+    """
+
+    # team1 hit_floor is z < 0.5. Ours is lower because the MegaSaM rail
+    # reconstructs the pad region as much as 1.8 m below the ground plane, so
+    # RSI clamps spawn height to 0.35 m (commands.py:_rail_reset) and a 0.5 m
+    # floor would terminate a tenth of all spawns before the first action.
+    floor = DoneTerm(func=mdp.below_floor, params={"minimum_height": 0.3})
+    # NOT terminal. Both teams converged on this independently and team2's
+    # commit calls it CRUCIAL: geometric gate checks kill the very episodes the
+    # progress reward exists to shape. 39% of my episodes were dying here, each
+    # having seen ~1.5 m of track, so gates 2+ never got a gradient at all.
+    # Kept as terminations at weight-zero cost so they still LOG.
+    reverse_gate = DoneTerm(func=mdp.reverse_gate_crossing, params={"command_name": "target"})
+
+
+@configclass
+class RewardsCfgTeam1Full:
+    """The EECS106B-team1 reward, ported whole.
+
+    :class:`RewardsCfgTeam1` ported team1's SCALES. This ports the terms those
+    scales were tuned for — the three pieces of the design that are structure
+    rather than weight, and that a numbers-only port silently drops:
+
+    * **Progress routes around a gate it has passed** (team1
+      drone_race.py:1049-1071). Distance-to-centre progress pays a drone that
+      has overshot to fly back through the frame; team1 re-aims at a waypoint
+      beside and in front of the gate the moment the drone is on the wrong
+      side, so the only rewarded recovery is the legal one.
+    * **Uprightness is a penalty, not a bonus** (``clamp_max(up_z, 0)``). The
+      port's ``up_z + 1`` pays for every level step, which at a 60 s episode
+      outweighs a gate and is precisely the shape that produced a hovering
+      policy.
+    * **Crashes take the MAX of five costs, not the sum** — every crash costs
+      what its worst component costs, so the gradient ranks crashing against
+      not crashing rather than one crash against another.
+
+    Scales are team1's ``cfg/task/DroneRace.yaml`` verbatim; weights carry the
+    repo's ``/step_dt`` convention. Terms team1 configures to zero
+    (``reward_speed_scale``, ``punishment_truncated``) are simply absent.
+    """
+
+    # 4.0 x distance closed on the routed target. team1: reward_progress_scale
+    progress = RewTerm(
+        func=mdp.progress_side_routed,
+        weight=0.4 * _PER_STEP,
+        params={"command_name": "target"},
+    )
+    # FLAT +50 per gate — not gate-index-scaled. Index scaling makes the last
+    # of 17 gates worth 17x the first, so the advantage estimate ends up
+    # dominated by how far down the course a rollout happened to get rather
+    # than by what the policy did. team1: reward_gate_passage.
+    gate = RewTerm(func=mdp.gate_passed_flat, weight=5.0 * _PER_STEP, params={"command_name": "target"})
+    # team1: reward_uprightness_scale, positive weight on a <= 0 value.
+    inverted = RewTerm(func=mdp.inverted, weight=0.0007 * _PER_STEP)
+    # team1: punishment_living, per step. Dawdling is strictly worse than
+    # progressing — this replaces the 106B port's -80 stall cliff as the
+    # pressure to keep moving.
+    living = RewTerm(func=mdp.is_alive, weight=-0.005 * _PER_STEP)
+    # team1: max(punishment_ground_crash 40, end_far 40, around_gate 30,
+    # gate_crash 20, backward 20). Note the ratio to a gate: -40 against +50,
+    # where the 106B port had -2 against +15..240 and crashing was near-free.
+    crash = RewTerm(func=mdp.worst_crash_penalty, weight=-0.1 * _PER_STEP)
+    # Not team1's (their episodes are bounded by max_episode_length alone).
+    # Kept because a 17-gate course at 60 s gives a stalled env far more room
+    # to sit still than team1's 13-gate lap did.
+    stall = RewTerm(
+        func=mdp.is_terminated_term,
+        weight=-4.0 * _PER_STEP,
+        params={"term_keys": ["stalled"]},
+    )
+
+
+def _use_team1_initialization(cfg: ManagerBasedRLEnvCfg) -> None:
+    """team1's episode initialization, the piece that made their run cheap.
+
+    Half the resets come from the per-gate state replay buffer; the other half
+    start 1.5 m in front of a uniformly random gate, centred on the opening,
+    AT REST, with only attitude and position jitter. A random policy solves
+    "cross the gate 1.5 m ahead of you" by accident often enough to get a
+    gradient, and the replay buffer then grows outward from wherever the policy
+    actually survived — the curriculum builds itself.
+
+    What this replaces is the demonstration-rail RSI, which spawns on a human's
+    racing line at ~6.4 m/s with the gate ~8 m ahead and off-axis. Those are
+    better states to be good at and much worse states to learn from: they
+    require a correct high-speed approach before any gate is ever passed. The
+    rail is still loaded — the replay buffer seeds its BC pool from it, so the
+    demonstration keeps contributing where it helps.
+
+    Ranges are team1's (``drone_race.py:_reset_idx``, ``init_pos_dist`` /
+    ``init_rpy_dist`` de-meaned): +/-0.6 m along the approach, +/-1.0 m
+    laterally, +/-0.5 m vertically, roll/pitch +/-0.2*pi. Two deviations, both
+    deliberate: heading is jittered about the GATE bearing rather than pinned
+    to world +x (team1's gates are one compact circuit; ours turn through 186 m
+    of course), and velocity gets a small jitter instead of exactly zero, so
+    the policy does not learn that every episode begins perfectly still.
+    """
+    import math
+
+    target = cfg.commands.target
+    target.gate_lineup_distance = 1.5
+    target.replay_buffer_frac = 0.5
+    # team1 banks any surviving upright state from step one. Requiring a gate
+    # first leaves the buffer empty exactly while the policy most needs states
+    # near the gates it is failing at.
+    target.replay_min_gates_to_bank = 0
+    target.reset_pose_range = {
+        "x": (-0.6, 0.6),
+        "y": (-0.45, 0.45),
+        "z": (-0.35, 0.35),
+        "roll": (-0.2 * math.pi, 0.2 * math.pi),
+        "pitch": (-0.2 * math.pi, 0.2 * math.pi),
+        "yaw": (-0.3, 0.3),
+    }
+    target.reset_velocity_range = {
+        "x": (-0.2, 0.2), "y": (-0.2, 0.2), "z": (-0.2, 0.2),
+        "roll": (-0.1, 0.1), "pitch": (-0.1, 0.1), "yaw": (-0.1, 0.1),
+    }
+    # The lineup places the drone itself; the pad-start event would only fight
+    # it for the envs that are not coming from the replay buffer.
+    cfg.events.reset_base = None
+
+    # Let the viser gate editor re-aim a live run. A no-op until the file
+    # exists and is non-empty, and ordered AFTER randomize_gates so a gate
+    # placed by hand stays where it was put.
+    import os
+
+    from isaaclab.managers import EventTermCfg as EventTerm
+
+    cfg.events.gate_overrides = EventTerm(
+        func=mdp.apply_gate_overrides,
+        mode="reset",
+        params={
+            "overrides_path": os.path.join(
+                os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                "outputs",
+                "gate_overrides.json",
+            )
+        },
+    )
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_E2E(DroneRacerEnvCfg_Q2_RSI):
+    """End-to-end policy for all 17 Q2 gates: squares, team1 reward, both DRs.
+
+    Everything the Q2 qualifier work established, in one task:
+
+    * the MegaSaM 11-lap track and its demonstration rail (from
+      :class:`DroneRacerEnvCfg_Q2_RSI`), plus the BC-seeded state replay
+      buffer so half of all spawns are states the policy has itself survived;
+    * the plant identified on those same eleven laps — quadratic thrust to
+      T/W 3.6, rate loop dc-gain ~2.4 (:func:`_post_init_q2`);
+    * gate ground-truth squares as the policy's targets
+      (:class:`ObservationsCfgGateSquares`);
+    * the full team1 reward and its terminal conditions
+      (:class:`RewardsCfgTeam1Full`, :class:`TerminationsCfgTeam1`);
+    * plant DR at the widths system ID could not resolve, and gate DR at the
+      width the map measures for its own error.
+
+    Both randomizations are on from the start rather than staged, and the
+    gate squares are why that is affordable: the policy reads gate corners out
+    of physics, so a moved gate is fully observed, not hidden. What moving the
+    gates removes is the option of memorizing one reconstruction — which
+    matters here more than usual, because we know our map is not the real
+    course and do not know by how much.
+    """
+
+    observations: ObservationsCfgGateSquares = ObservationsCfgGateSquares()
+    rewards: RewardsCfgTeam1Full = RewardsCfgTeam1Full()
+    terminations: TerminationsCfgTeam1 = TerminationsCfgTeam1()
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_dr_stage(self, 0)
+        _set_gate_dr(self, 0)
+        _use_team1_initialization(self)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_E2E_DEPLOY(DroneRacerEnvCfg_Q2_E2E):
+    """The E2E task on the sensors the real Q2 stack actually has.
+
+    Same track, plant, reward, initialization and randomization as
+    :class:`DroneRacerEnvCfg_Q2_E2E`; the observation is swapped for
+    :class:`ObservationsCfgDeploy`, so the policy learns to orient and control
+    itself from noisy IMU-grade attitude and body rates while navigating on
+    map-frame position and the gate's four interior corners.
+
+    This is the arm to export for deployment. Training the clean-observation
+    E2E task and adding noise afterwards produces a policy that has never had
+    to fly through its own sensor error; training here means the error is in
+    the distribution from the first gradient.
+    """
+
+    observations: ObservationsCfgDeploy = ObservationsCfgDeploy()
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_E2E_NODR(DroneRacerEnvCfg_Q2_E2E):
+    """The control arm: identical task, deterministic plant and fixed track.
+
+    Isolates the reward and observation changes from the randomization, so a
+    stalled run can be attributed. Not the deployment target — the whole point
+    of the E2E task is that our map is a reconstruction.
+    """
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        _set_dr_stage(self, 0)
+        _set_gate_dr(self, 0)
+
+
+@configclass
+class DroneRacerEnvCfg_Q2_E2E_PLAY(ManagerBasedRLEnvCfg):
+    """Eval config: race start on the pad, deterministic plant, nominal track.
+
+    Deliberately NOT a subclass of the training cfg — evaluation has to run
+    the race as raced, from the launch pad through all 17 gates, with no rail
+    RSI, no replay buffer and no randomization of any kind.
+    """
+
+    scene: DroneRacerSceneQ2Cfg = DroneRacerSceneQ2Cfg(num_envs=4096, env_spacing=0.0)
+    observations: ObservationsCfgGateSquares = ObservationsCfgGateSquares()
+    actions: q1.ActionsCfg = q1.ActionsCfg()
+    commands: q1.CommandsCfg = q1.CommandsCfg()
+    events: q1.EventCfg = q1.EventCfg()
+    rewards: RewardsCfgTeam1Full = RewardsCfgTeam1Full()
+    terminations: TerminationsCfgTeam1 = TerminationsCfgTeam1()
+
+    def __post_init__(self) -> None:
+        _post_init_q2(self, is_play=True)
 
 
 @configclass

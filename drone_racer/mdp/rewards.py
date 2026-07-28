@@ -325,3 +325,148 @@ def backtrack_penalty(
     behind = rel[:, 0] < -behind_eps
     in_column = (rel[:, 1].abs() < half_width) & (rel[:, 2].abs() < half_height)
     return (has_passed & behind & in_column).float()
+
+
+# ---------------------------------------------------------------------------
+# EECS106B-team1 reward terms
+#
+# The winning team1 run (airobotics-ucberkeley/EECS106B-team1,
+# omni_drones/envs/drone_race/drone_race.py:1024-1146 + cfg/task/DroneRace.yaml)
+# is not the 106B/aigrand scheme with different numbers -- three of its terms
+# have no counterpart above, and those three are the ones this repo's Q2 runs
+# were missing. Same per-step convention: the env cfg divides each weight by
+# step_dt to cancel IsaacLab's ``weight * value * dt``.
+# ---------------------------------------------------------------------------
+
+def progress_side_routed(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    approach_distance: float = 2.0,
+    drone_half_width: float = 0.25,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Progress toward the gate, or toward a way AROUND it when past its plane.
+
+    team1's progress term aims at the gate centre only while the drone is on
+    the approach side. Once it is through or beyond the plane without a credit
+    (gate-frame ``x > 0``), the target becomes a routing waypoint: one gate
+    half-width clear of the frame laterally, ``approach_distance`` in front of
+    the plane, on whichever side of the gate the drone is nearer. Distance to
+    THAT is what progress pays for.
+
+    This is the term that makes overshoots recoverable. Aiming a
+    monotonically-decreasing-distance reward at the centre of a gate the drone
+    has already sailed past pays it to fly back through the frame -- exactly
+    the U-turn that :func:`backtrack_penalty` then has to tax. The routing
+    point instead pays for the only legal recovery there is: get out to the
+    side, get back in front, re-approach.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        approach_distance: How far in front of the gate plane the routing
+            waypoint sits, in meters (team1: 2.0).
+        drone_half_width: Half the drone's width, added to the gate's outer
+            half-width so the waypoint clears the frame (team1: 0.25).
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Per-step distance closed on the routed target. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+    gate_pos, gate_quat = cmd.command[:, :3], cmd.command[:, 3:7]
+    drone_pos = asset.data.root_pos_w
+
+    local = math_utils.quat_apply(math_utils.quat_inv(gate_quat), drone_pos - gate_pos)
+    lateral = cmd.cfg.gate_outer_half_width + drone_half_width
+    # Both candidate waypoints, in the gate frame then in world.
+    offsets = torch.tensor(
+        [[-approach_distance, lateral, 0.0], [-approach_distance, -lateral, 0.0]],
+        device=drone_pos.device,
+    ).expand(env.num_envs, -1, -1)
+    waypoints = gate_pos.unsqueeze(1) + math_utils.quat_apply(
+        gate_quat.unsqueeze(1).expand(-1, 2, -1).reshape(-1, 4), offsets.reshape(-1, 3)
+    ).reshape(env.num_envs, 2, 3)
+    nearer = torch.norm(drone_pos.unsqueeze(1) - waypoints, dim=-1).argmin(dim=1)
+    routing_point = waypoints[torch.arange(env.num_envs, device=drone_pos.device), nearer]
+
+    past_plane = (local[:, 0] > 0.0).unsqueeze(-1)
+    target = torch.where(past_plane, routing_point, gate_pos)
+    return torch.norm(cmd.previous_pos - target, dim=1) - torch.norm(drone_pos - target, dim=1)
+
+
+def gate_passed_flat(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """1.0 on the step a gate is threaded, 0 otherwise — passes only.
+
+    team1's ``gate_reward`` pays for passages and says nothing about misses;
+    the cost of going around a gate is ``punishment_around_gate``, delivered
+    once, inside :func:`worst_crash_penalty`'s max. Using the ±1
+    :func:`gate_passed` here instead would charge a miss twice, at -50 from
+    this term on top of the -30 from that one, which both overstates the cost
+    and breaks the max-not-sum rule the crash penalties are built on.
+    """
+    return env.command_manager.get_term(command_name).gate_passed.float()
+
+
+def inverted(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """``min(up_z, 0)``: zero while upright, down to -1 fully inverted.
+
+    team1's uprightness term is ``clamp_max(up_z, 0.0)`` -- a penalty for being
+    upside-down and nothing else. It is NOT :func:`upright`'s ``up_z + 1``,
+    which pays a standing bonus for every level step; at team1's 0.007 scale
+    that bonus would be worth more over a long episode than a gate, and paying
+    to stay level is the reward shape that produces a hovering policy. Applied
+    with a POSITIVE weight, since the value it returns is already negative.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    rotmat = math_utils.matrix_from_quat(asset.data.root_quat_w)
+    return rotmat[:, 2, 2].clamp_max(0.0)
+
+
+def worst_crash_penalty(
+    env: ManagerBasedRLEnv,
+    floor: float = 40.0,
+    flyaway: float = 40.0,
+    around_gate: float = 30.0,
+    gate_crash: float = 20.0,
+    backward: float = 20.0,
+) -> torch.Tensor:
+    """The single most expensive crash of the step, as a positive magnitude.
+
+    team1 stacks its five crash punishments and takes the ``max``, not the sum
+    (drone_race.py:1141-1146). The distinction is real: a drone that clips the
+    frame on its way into the ground triggers both, and summing would make
+    that compound failure cost 60 while either alone costs 40 -- a gradient
+    that ranks ways of crashing rather than crashing against not crashing.
+    Every crash costs what the worst part of it costs.
+
+    Magnitudes are team1's ``punishment_*`` scales. Apply with a NEGATIVE
+    weight. Reads the termination manager, which IsaacLab computes before
+    rewards in the same step, so the flags are current.
+
+    The around-gate cost is read from the COMMAND term, not the termination
+    manager, because going around a gate is no longer terminal — it still costs,
+    but it no longer ends the episode (see TerminationsCfgTeam1).
+
+    Args:
+        env: The RL environment instance.
+        floor: Cost of descending through the floor plane.
+        flyaway: Cost of ending the episode too far from the target gate.
+        around_gate: Cost of crossing the gate plane outside its opening.
+        gate_crash: Cost of a contact collision.
+        backward: Cost of crossing any gate plane in reverse.
+
+    Returns:
+        Penalty magnitude, ``0`` where nothing crashed. Shape: ``(num_envs,)``.
+    """
+    terminations = env.termination_manager
+    return torch.stack(
+        [
+            floor * terminations.get_term("floor").float(),
+            flyaway * terminations.get_term("flyaway").float(),
+            around_gate * env.command_manager.get_term("target").gate_missed.float(),
+            gate_crash * terminations.get_term("collision").float(),
+            backward * terminations.get_term("reverse_gate").float(),
+        ]
+    ).max(dim=0).values

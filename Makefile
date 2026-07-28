@@ -38,6 +38,8 @@ NUM_ENVS     ?= 4096
 PLAY_ENVS    ?= 1
 CHECKPOINT   ?=
 RENDERER     ?= RayTracedLighting
+VISER_BUS    ?= /dev/shm/aigp_q2.bus
+VISER_PORT   ?= 7007
 
 # ROS bridge defaults
 GO_DELAY     ?= 10
@@ -515,3 +517,16 @@ clean-venv:
 purge: clean clean-venv
 	rm -rf external/
 	@echo "Purged all generated files."
+
+## Train the Q2 end-to-end deploy-matched policy, publishing poses for the viewer
+.PHONY: train-e2e-viz
+train-e2e-viz: ensure-env
+	$(VENV_ACTIVATE) && \
+	AIGP_VISER_BUS=$(VISER_BUS) OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH=.:scripts \
+	python drone_racer/rl/rsl_rl/train.py \
+		--task Isaac-Drone-Racer-Q2-E2E-Deploy-v10 --headless --num_envs $(NUM_ENVS) $(ARGS)
+
+## Browser view of a running headless job (physics in Isaac, drawing client-side)
+.PHONY: view-live
+view-live:
+	vendor/env_viser/bin/python -m drone_racer.viz.app --bus $(VISER_BUS) --port $(VISER_PORT) $(ARGS)

@@ -223,3 +223,131 @@ def randomize_ctbr_dynamics(
             "CTBR domain randomization; use RateControlAction."
         )
     term.resample_randomization(env_ids)
+
+
+def apply_gate_overrides(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    overrides_path: str,
+    asset_cfg_name: str = "track",
+) -> None:
+    """Move gates to poses written by the viser gate editor, if any.
+
+    Lets a running job be re-aimed from the browser: the editor writes
+    ``{gate_index: {pos, quat}}`` and this reads it at reset, so "move the gate
+    and retry" is an experiment against the live policy rather than a preview.
+    The file is re-read on modification only — a reset happens thousands of
+    times a second across the batch and parsing JSON on each would cost more
+    than the physics.
+
+    Runs AFTER :func:`randomize_gate_poses` when both are configured, so an
+    explicitly placed gate stays where it was put rather than being jittered
+    off it. Poses are in the environment-local (map) frame, matching the track
+    YAML and the pose bus.
+
+    Args:
+        env: The simulation environment.
+        env_ids: Indices of environments to reset.
+        overrides_path: JSON file the viewer writes.
+        asset_cfg_name: Scene key for the gate collection.
+    """
+    import json
+    import os
+
+    path = overrides_path
+    stamp = os.path.getmtime(path) if os.path.exists(path) else None
+    cache = getattr(env, "_gate_override_cache", (None, {}))
+    if cache[0] != stamp:
+        loaded = json.loads(open(path).read() or "{}") if stamp is not None else {}
+        cache = (stamp, loaded)
+        env._gate_override_cache = cache
+        if loaded:
+            print(f"[viser] gate overrides applied: {sorted(loaded)}", flush=True)
+    overrides = cache[1]
+    if not overrides:
+        return
+
+    track = env.scene[asset_cfg_name]
+    state = track.data.object_link_pose_w[env_ids].clone()
+    origins = env.scene.env_origins[env_ids].unsqueeze(1)
+    for index, pose in overrides.items():
+        state[:, int(index), :3] = torch.tensor(pose["pos"], device=track.device) + origins[:, 0]
+        state[:, int(index), 3:7] = torch.tensor(pose["quat"], device=track.device)
+    track.write_object_link_pose_to_sim(state, env_ids=env_ids)
+
+
+def randomize_gate_poses(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    pos_range: dict[str, tuple[float, float]] | None = None,
+    yaw_range: tuple[float, float] = (0.0, 0.0),
+    scale_range: tuple[float, float] = (1.0, 1.0),
+    asset_cfg_name: str = "track",
+) -> None:
+    """Give every environment its own copy of the track, perturbed at reset.
+
+    The map we train on is a reconstruction, and its error is not one number:
+    the 11-lap MegaSaM amalgamation resolves SHAPE and SCALE to very different
+    precision, and the two behave differently.
+
+    * **Shape** — where each gate sits relative to its neighbours. Cross-run
+      agreement is 1.5 m mean / 3.7 m worst, and the disagreements are roughly
+      independent gate to gate. That is ``pos_range``: an independent draw per
+      gate per environment.
+    * **Scale** — one number stretching the whole course about the launch pad.
+      Our two metric anchors (the 2.7 m gate through PnP, and IMU gravity)
+      agree to ~2% with each other and disagree with the cakeflight map by
+      ~18%. Scale error is perfectly correlated across gates and grows with
+      distance from the pad, so independent jitter cannot represent it — it
+      gets its own scalar per environment, ``scale_range``.
+    * **Yaw** — MegaSaM gives gate positions, not gate orientations; the yaws
+      in the track YAML are inferred from the direction the pilot flew through
+      each gate. ``yaw_range`` covers that inference.
+
+    Randomizing here is not only robustness insurance. The policy reads gate
+    poses out of the physics state (see
+    :meth:`~drone_racer.mdp.commands.GateTargetingCommand._update_command`), so
+    it always observes where the gate ACTUALLY is — moving gates does not make
+    the task ambiguous, it makes a memorized trajectory worthless and forces a
+    gate-relative flying policy. That is the behaviour that survives the real
+    course differing from our reconstruction.
+
+    Args:
+        env: The simulation environment.
+        env_ids: Indices of environments to reset.
+        pos_range: Per-axis uniform bounds (m) on each gate's independent
+            position offset. Keys: ``x, y, z``; missing axes do not move.
+        yaw_range: Uniform bounds (rad) on each gate's yaw offset about world
+            +z.
+        scale_range: Uniform bounds on the course-wide scale factor. Applied
+            about the environment origin, which every Q2 map places at the
+            launch pad (``robot_init_pos`` is ``[0, 0, z]``).
+        asset_cfg_name: Scene key for the gate collection.
+    """
+    from ..utils.gate_perturbation import perturb_gate_poses
+
+    track = env.scene[asset_cfg_name]
+    device = track.device
+
+    # default_object_state is stored in the env-LOCAL frame, so the pad sits at
+    # its origin and a plain multiply is a stretch about the pad.
+    default = track.data.default_object_state[env_ids, :, :7]
+    positions, orientations, scale = perturb_gate_poses(
+        default[..., :3],
+        default[..., 3:7],
+        pos_bounds=tuple((pos_range or {}).get(key, (0.0, 0.0)) for key in ("x", "y", "z")),
+        yaw_bounds=yaw_range,
+        scale_bounds=scale_range,
+    )
+
+    positions = positions + env.scene.env_origins[env_ids].unsqueeze(1)
+    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+
+    # The RSI demonstration rail is expressed in NOMINAL map coordinates, so a
+    # stretched course would spawn the drone off its own racing line — by 7.5 m
+    # at the last gate for a 5% stretch. Publish the factor; the command term's
+    # rail reset stretches spawn positions to match (velocities are left alone:
+    # a longer course does not make the drone faster).
+    if not hasattr(env, "gate_scale"):
+        env.gate_scale = torch.ones(env.num_envs, device=device)
+    env.gate_scale[env_ids] = scale

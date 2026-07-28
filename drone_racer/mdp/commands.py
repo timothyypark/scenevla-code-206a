@@ -196,6 +196,18 @@ class GateTargetingCommand(CommandTerm):
         """
         return self._target_gate_keypoints_w[:, 4:]
 
+    @property
+    def next_gate_inner_corners_w(self) -> torch.Tensor:
+        """4 inner corners of the LOOK-AHEAD gate in world frame.
+
+        The same square :attr:`target_gate_inner_corners_w` gives for the
+        current target, one gate further along, so a policy fed both can see
+        the turn out of the current gate before it stops seeing the gate.
+
+        Shape: ``(num_envs, 4, 3)``.
+        """
+        return self._compute_keypoints_w(self._next_next_gate_w[:, :3], self._next_next_gate_w[:, 3:7])[:, :4]
+
     def _update_metrics(self) -> None:
         """Update internal metrics (no-op for this command term)."""
         pass
@@ -229,13 +241,29 @@ class GateTargetingCommand(CommandTerm):
         env_ids_t = torch.as_tensor(env_ids, device=self.device)
         from_rb = self._replay_reset(env_ids_t)
         remaining = env_ids_t[~from_rb] if from_rb is not None else env_ids_t
-        if remaining.numel() == 0:
+        if remaining.numel() > 0:
+            self._respawn(remaining)
+
+        # Re-anchor the previous-position memory on wherever the drone now is.
+        # Every reset path above teleports it, while prev_robot_pos_w still
+        # holds last episode's position — and _update_command reads a passage
+        # off the segment between the two. That segment runs from somewhere
+        # else on the course to the new spawn and crosses gate planes for
+        # geometric reasons that have nothing to do with flying, so without
+        # this the first step of an episode can book a passage, a miss, or a
+        # reverse crossing. Cheap while those were shaping terms; fatal once
+        # a miss or a reverse crossing ENDS the episode (RewardsCfgTeam1Full).
+        self.prev_robot_pos_w[env_ids_t] = self.robot.data.root_pos_w[env_ids_t]
+
+    def _respawn(self, env_ids: torch.Tensor) -> None:
+        """Place the drone and pick its target gate, by the configured scheme."""
+        if self.cfg.gate_lineup_distance is not None:
+            self._lineup_reset(env_ids)
             return
 
         if self.cfg.rail_json is not None:
-            self._rail_reset(remaining)
+            self._rail_reset(env_ids)
             return
-        env_ids = remaining
 
         if self.cfg.randomise_start is None:
             self.next_gate_idx[env_ids] = 0
@@ -275,6 +303,44 @@ class GateTargetingCommand(CommandTerm):
                 asset_cfg_name=self.cfg.asset_name,
                 forward_offset=forward_offset,
             )
+
+    def _course_scale(self) -> torch.Tensor:
+        """Per-environment course stretch from gate DR. Shape ``(num_envs, 1)``.
+
+        :func:`~drone_racer.mdp.events.randomize_gate_poses` may scale the
+        whole track about the launch pad, differently in each environment and
+        afresh at every reset. Anything else expressed in nominal map
+        coordinates — the RSI rail, the replay buffer — has to be stretched by
+        the same factor or it describes a course that is no longer there.
+
+        Ones when the track is not randomized, so callers multiply
+        unconditionally rather than branching on whether DR is configured.
+        """
+        scale = getattr(self._env, "gate_scale", None)
+        if scale is None:
+            return torch.ones(self.num_envs, 1, device=self.device)
+        return scale.unsqueeze(-1)
+
+    def _lineup_reset(self, env_ids: torch.Tensor) -> None:
+        """team1's initialization: lined up on a random gate, one hop away, at rest."""
+        self.next_gate_idx[env_ids] = torch.randint(
+            0, self.num_gates, (env_ids.numel(),), device=self.device, dtype=torch.int32
+        )
+        gate_pos = self._gate_center_w(
+            self.track.data.object_link_pos_w[self.env_ids, self.next_gate_idx]
+        )
+        gate_quat = self.track.data.object_quat_w[self.env_ids, self.next_gate_idx]
+        # Negative offset: the gate frame's +x is the through-axis, so the
+        # approach side — where the drone must start — is x < 0.
+        reset_after_prev_gate(
+            env=self._env,
+            env_ids=env_ids,
+            gate_pose=torch.cat([gate_pos, gate_quat], dim=1),
+            pose_range=self.cfg.reset_pose_range,
+            velocity_range=self.cfg.reset_velocity_range,
+            asset_cfg_name=self.cfg.asset_name,
+            forward_offset=-self.cfg.gate_lineup_distance,
+        )
 
     def _rb_init(self) -> None:
         if getattr(self, "_rb_pos", None) is not None:
@@ -361,7 +427,11 @@ class GateTargetingCommand(CommandTerm):
         if not bool(take.any()):
             return
         origins = self._env.scene.env_origins
-        pos_local = asset.data.root_pos_w - origins        # env-local: reusable
+        # Bank in NOMINAL map coordinates, undoing this episode's course
+        # stretch, so a state earned on a 3%-long track is replayable on any
+        # other draw — and so the two pools agree, the BC pool being seeded
+        # from the rail, which is nominal by construction.
+        pos_local = (asset.data.root_pos_w - origins) / self._course_scale()
         vel = torch.cat([asset.data.root_lin_vel_w,
                          asset.data.root_ang_vel_w], dim=-1)
         gi = self.next_gate_idx.long().clamp(0, self.num_gates - 1)
@@ -430,7 +500,7 @@ class GateTargetingCommand(CommandTerm):
             vel[m] = V[gg, ii]
             g[m] = gg
         origins = self._env.scene.env_origins[sel]
-        pos = pos + origins
+        pos = pos * self._course_scale()[sel] + origins
         pos = pos + torch.empty(k, 3, device=self.device).uniform_(-0.2, 0.2)
         vel = vel.clone()
         vel[:, :3] += torch.empty(k, 3, device=self.device).uniform_(-0.3, 0.3)
@@ -461,14 +531,26 @@ class GateTargetingCommand(CommandTerm):
             "omega": torch.tensor(rail["omega_flu"], dtype=torch.float32,
                                   device=dev),
         }
-        # next Isaac gate index at each rail sample = number of gate credits
-        # with crossing time <= tau (crossings_tau keys are 1-indexed agi)
-        cross = sorted(float(v) for v in rail["meta"]["crossings_tau"].values())
         tau = self._rail["tau"]
-        nxt = torch.zeros_like(tau, dtype=torch.int32)
-        for tc in cross:
-            nxt += (tau >= tc).int()
+        if "next_gate" in rail:
+            # Multi-run rails (scripts/build_msam_rail.py concatenates eleven
+            # laps) have no single monotonic tau, so they carry the gate index
+            # per sample instead of a crossing-time table.
+            nxt = torch.tensor(rail["next_gate"], dtype=torch.int32, device=dev)
+        else:
+            # next Isaac gate index at each rail sample = number of gate credits
+            # with crossing time <= tau (crossings_tau keys are 1-indexed agi)
+            cross = sorted(float(v) for v in rail["meta"]["crossings_tau"].values())
+            nxt = torch.zeros_like(tau, dtype=torch.int32)
+            for tc in cross:
+                nxt += (tau >= tc).int()
         self._rail["next_gate"] = nxt.clamp(max=self.num_gates - 1)
+        # Which samples count as a race start. A single-run rail begins on the
+        # pad, so its first half-second is the pad; a multi-run rail says so.
+        if "pad_idx" in rail:
+            self._rail["pad_idx"] = torch.tensor(rail["pad_idx"], dtype=torch.long, device=dev)
+        else:
+            self._rail["pad_idx"] = torch.arange(max(2, int(0.5 * 50)), dtype=torch.long, device=dev)
 
     def _rail_reset(self, env_ids: Sequence[int]) -> None:
         """Reference-state initialization along the demonstration rail."""
@@ -480,14 +562,19 @@ class GateTargetingCommand(CommandTerm):
         rail = self._rail
         n_samples = rail["tau"].shape[0]
         idx = torch.randint(0, n_samples, (n,), device=dev)
-        # a fraction restarts at the pad region (first 0.5 s of the rail)
+        # a fraction restarts on the launch pad, for race-start coverage
         pad = torch.rand(n, device=dev) < self.cfg.rail_start_pad_frac
-        idx[pad] = torch.randint(0, max(2, int(0.5 * 50)), (int(pad.sum()),),
-                                 device=dev)
+        pad_idx = self._rail["pad_idx"]
+        idx[pad] = pad_idx[torch.randint(0, len(pad_idx), (int(pad.sum()),), device=dev)]
 
         env_ids_t = torch.as_tensor(env_ids, device=dev)
         origins = self._env.scene.env_origins[env_ids_t]
-        pos = rail["p"][idx] + origins
+        # If the gates were stretched about the pad this reset
+        # (mdp.events.randomize_gate_poses), stretch the rail the same way --
+        # otherwise RSI spawns the drone on the nominal racing line while its
+        # target gate has moved. Velocities are NOT scaled: a longer course
+        # does not make the drone faster.
+        pos = rail["p"][idx] * self._course_scale()[env_ids_t] + origins
         pos = pos + torch.empty(n, 3, device=dev).uniform_(-0.3, 0.3)
         pos[:, 2].clamp_(min=0.35)
         # spawn with the DEMONSTRATED attitude (a 7.6 m/s racing state is
@@ -676,6 +763,26 @@ class GateTargetingCommandCfg(CommandTermCfg):
     - ``None``: always start at gate 0.
     - ``False``: always start at gate 1.
     - ``True``: uniformly sample a random starting gate.
+    """
+
+    gate_lineup_distance: float | None = None
+    """Spawn this far in FRONT of the target gate, lined up on it, at rest (m).
+
+    EECS106B-team1's initialization, and the single largest reason their run
+    reached all gates in a few hours: every episode that does not come from the
+    replay buffer starts 1.5 m from a uniformly random gate, centred on the
+    opening, stationary, with only attitude and position jitter
+    (``drone_race.py:_reset_idx``, ``offset_local = [-1.5, 0, height/2]``,
+    velocities zeroed). One gate from a standstill is a problem a random policy
+    solves by accident often enough to get a gradient; the replay buffer then
+    grows outward from wherever the policy actually survived.
+
+    Contrast the demonstration rail (:attr:`rail_json`), which spawns on a
+    human's racing line at ~6.4 m/s with the gate ~8 m ahead and off-axis. That
+    is a better distribution of states to be GOOD at, and a much worse one to
+    LEARN from: it demands a correct approach be flown before any gate is ever
+    passed. Takes precedence over ``rail_json`` for placement when set; the
+    rail is still loaded, because the replay buffer seeds its BC pool from it.
     """
 
     record_fpv: bool = False

@@ -115,6 +115,27 @@ def root_pos_w(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCf
     return position
 
 
+def root_pos_g(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    """Root position in the MAP frame — the deployment's global position feedback.
+
+    World position minus the environment origin, which every Q2 map anchors at
+    the launch pad. That is the same quantity the deployment pilot publishes as
+    ``est.p``: a map-frame position from the vision/map anchor, not a world
+    coordinate the drone could never know. Using it here rather than
+    :func:`root_pos_w` is what lets a policy trained in sim read its live
+    counterpart at deploy time without a frame conversion.
+
+    Args:
+        env: The RL environment instance.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Position ``[x, y, z]`` in the map frame. Shape: ``(num_envs, 3)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return asset.data.root_pos_w - env.scene.env_origins
+
+
 def root_pose_g(
     env: ManagerBasedRLEnv,
     command_name: str,
@@ -349,6 +370,31 @@ def target_gate_outer_corners_w(
     return cmd_term.target_gate_outer_corners_w.reshape(env.num_envs, -1)
 
 
+def points_to_body_frame(
+    env: ManagerBasedRLEnv,
+    points_w: torch.Tensor,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Express a batch of world-frame points in the drone's body frame.
+
+    Args:
+        env: The RL environment instance.
+        points_w: World-frame points. Shape: ``(num_envs, num_points, 3)``.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Flattened body-frame points. Shape: ``(num_envs, num_points * 3)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    n, k = points_w.shape[0], points_w.shape[1]
+    quat_inv = math_utils.quat_inv(asset.data.root_quat_w)
+    rel_pos = points_w - asset.data.root_pos_w.unsqueeze(1)
+    return math_utils.quat_apply(
+        quat_inv.unsqueeze(1).expand(-1, k, -1).reshape(-1, 4),
+        rel_pos.reshape(-1, 3),
+    ).reshape(n, k * 3)
+
+
 def target_gate_keypoints_b(
     env: ManagerBasedRLEnv,
     command_name: str,
@@ -367,22 +413,8 @@ def target_gate_keypoints_b(
     Returns:
         Flattened keypoints in body frame. Shape: ``(num_envs, 24)``.
     """
-    asset: RigidObject = env.scene[asset_cfg.name]
     cmd_term = env.command_manager.get_term(command_name)
-
-    kp_w = cmd_term.target_gate_keypoints_w  # (N, 8, 3)
-    drone_pos = asset.data.root_pos_w        # (N, 3)
-    drone_quat = asset.data.root_quat_w      # (N, 4)
-    drone_quat_inv = math_utils.quat_inv(drone_quat)
-
-    rel_pos = kp_w - drone_pos.unsqueeze(1)  # (N, 8, 3)
-    n = env.num_envs
-    kp_b = math_utils.quat_apply(
-        drone_quat_inv.unsqueeze(1).expand(-1, 8, -1).reshape(-1, 4),
-        rel_pos.reshape(-1, 3),
-    ).reshape(n, 8, 3)
-
-    return kp_b.reshape(n, -1)
+    return points_to_body_frame(env, cmd_term.target_gate_keypoints_w, asset_cfg)
 
 
 def target_gate_inner_corners_b(
@@ -390,7 +422,15 @@ def target_gate_inner_corners_b(
     command_name: str,
     asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
 ) -> torch.Tensor:
-    """4 inner corners of the target gate in the drone's body frame.
+    """The target gate's opening, as its four corners in the drone's body frame.
+
+    This is the gate's ground-truth SQUARE rather than a point: where a centre
+    plus a rotation matrix says "aim here, the gate is turned like so", four
+    corners say the same thing in the coordinates the drone must actually
+    thread, and say it in the same form the deployment gate detector reports
+    (``corners`` in the Q2 perception tuple). Size, aspect and skew of the
+    quadrilateral carry range and bearing implicitly, so nothing is lost by
+    dropping the separate centre/orientation terms.
 
     Args:
         env: The RL environment instance.
@@ -400,8 +440,35 @@ def target_gate_inner_corners_b(
     Returns:
         Flattened inner corners in body frame. Shape: ``(num_envs, 12)``.
     """
-    full = target_gate_keypoints_b(env, command_name, asset_cfg)
-    return full[:, :12]
+    cmd_term = env.command_manager.get_term(command_name)
+    return points_to_body_frame(env, cmd_term.target_gate_inner_corners_w, asset_cfg)
+
+
+def next_gate_inner_corners_b(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """The LOOK-AHEAD gate's opening as four body-frame corners.
+
+    Same square as :func:`target_gate_inner_corners_b`, one gate further along.
+    The Q2 failure mode this addresses is specific and measured: through the
+    turn after each gate the following gate leaves the field of view for 1-2 s
+    (docs/CONTINUE_HERE.md in the qualifier repo), and a policy that only ever
+    saw the current gate has nothing to fly toward across that gap. Carrying
+    the next square lets the turn be planned while the current gate is still
+    the target.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the gate poses.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Flattened inner corners in body frame. Shape: ``(num_envs, 12)``.
+    """
+    cmd_term = env.command_manager.get_term(command_name)
+    return points_to_body_frame(env, cmd_term.next_gate_inner_corners_w, asset_cfg)
 
 
 def target_gate_outer_corners_b(
@@ -419,8 +486,8 @@ def target_gate_outer_corners_b(
     Returns:
         Flattened outer corners in body frame. Shape: ``(num_envs, 12)``.
     """
-    full = target_gate_keypoints_b(env, command_name, asset_cfg)
-    return full[:, 12:]
+    cmd_term = env.command_manager.get_term(command_name)
+    return points_to_body_frame(env, cmd_term.target_gate_outer_corners_w, asset_cfg)
 
 
 # ---------------------------------------------------------------------------

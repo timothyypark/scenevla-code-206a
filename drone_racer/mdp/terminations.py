@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.assets import RigidObject
 from isaaclab.managers import ManagerTermBase, SceneEntityCfg, TerminationTermCfg
@@ -143,3 +144,75 @@ def track_complete(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
     env's ``track_completed`` terminal condition.
     """
     return env.command_manager.get_term(command_name).track_completed
+
+
+def below_floor(
+    env: ManagerBasedRLEnv,
+    minimum_height: float,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Terminate when the drone sinks below a floor plane.
+
+    team1's ``hit_floor`` (``drone_pos[..., 2] < 0.5``) is a pure height test,
+    deliberately independent of contact: it fires as the drone descends into
+    the ground rather than on the bounce, so the episode ends on the mistake
+    and not on its aftermath. Height is measured in the environment-local
+    frame, which every Q2 map anchors at the launch pad.
+
+    Args:
+        env: The RL environment instance.
+        minimum_height: Floor height in meters, in the env-local frame.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Boolean tensor of shape ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    height = asset.data.root_pos_w[:, 2] - env.scene.env_origins[:, 2]
+    return height < minimum_height
+
+
+def gate_missed(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """Terminate when the drone crosses the target gate's plane OUTSIDE its opening.
+
+    In team1's design going around a gate is a crash, not a diagnostic
+    (``passed_gate_outside`` is a member of ``crashed``), and it is the second
+    most expensive one at -30. That closes the escape hatch the 106B reward
+    leaves open, where progress can be farmed by charging the gate plane and
+    blowing past the frame; the 106B lineage could afford to leave misses
+    unpunished only because its ``progress`` term was the sole threading
+    incentive on a 6-gate descent.
+    """
+    return env.command_manager.get_term(command_name).gate_missed
+
+
+def reverse_gate_crossing(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+    """Terminate when the drone crosses ANY gate's plane backwards.
+
+    team1's ``went_backward``: for every gate on the track, fire if the drone
+    was in front of its plane last step and behind it this step while inside
+    the frame's span. Checking all gates rather than only the last one passed
+    is what makes an overshoot-and-return unprofitable everywhere on the
+    course, not just at the gate that happens to be current -- the U-turn
+    pattern that :func:`~drone_racer.mdp.rewards.backtrack_penalty` can only
+    tax per-step, this ends outright.
+    """
+    cmd = env.command_manager.get_term(command_name)
+    gate_pos = cmd._gate_center_w(cmd.track.data.object_link_pos_w[cmd.env_ids])  # (N, G, 3)
+    gate_quat = cmd.track.data.object_quat_w[cmd.env_ids]                         # (N, G, 4)
+    n, num_gates = gate_pos.shape[0], gate_pos.shape[1]
+
+    # Previous and current positions transform through the same inverse gate
+    # rotations, so stack them and pay for one quat_apply over 2*N*G points.
+    quat_inv = math_utils.quat_inv(gate_quat.reshape(-1, 4))
+    rel = torch.stack([cmd.previous_pos, cmd.robot.data.root_pos_w]).unsqueeze(2) - gate_pos
+    local = math_utils.quat_apply(
+        quat_inv.expand(2, -1, -1).reshape(-1, 4), rel.reshape(-1, 3)
+    ).reshape(2, n, num_gates, 3)
+    prev_local, curr_local = local[0], local[1]
+
+    crossed_back = (prev_local[..., 0] > 0.0) & (curr_local[..., 0] < 0.0)
+    within_frame = (curr_local[..., 1].abs() < cmd.cfg.gate_outer_half_width) & (
+        curr_local[..., 2].abs() < cmd.cfg.gate_outer_half_height
+    )
+    return (crossed_back & within_frame).any(dim=1)

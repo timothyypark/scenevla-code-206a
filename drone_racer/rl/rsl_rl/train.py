@@ -139,14 +139,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
-    # Optional: stream live per-env poses to a viser viewer. Requires
-    # AIGP_VISER_BUS set and isaac-gsplat-map on PYTHONPATH; else a no-op.
-    if os.environ.get("AIGP_VISER_BUS"):
-        try:
-            from gsplat_map.isaac_pose_publisher import maybe_wrap_viser
-            env = maybe_wrap_viser(env)
-        except ImportError as exc:
-            print(f"[INFO] viser pose streaming disabled ({exc})")
+    # Optional: stream live per-env poses to a viser viewer (drone_racer.viz).
+    # No-op unless AIGP_VISER_BUS names a bus path.
+    from drone_racer.viz.publisher import maybe_wrap
+
+    env = maybe_wrap(env)
 
     env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 

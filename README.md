@@ -57,6 +57,80 @@ Everything importable lives in the single `drone_racer` package (editable-instal
 | `Isaac-Drone-Racer-13gate-v7` / `Play-v7` | 13-gate loop | 106B MDP on the long loop |
 | `Isaac-Drone-Racer-A2RL-13gate-v8` / `Play-v8` | 13-gate A2RL | Current A2RL line |
 | `Isaac-Drone-Racer-Q2-16gate-v8` / `Play-v8` | 16-gate AI-GP Qualifier 2 | Q2 line |
+| `Isaac-Drone-Racer-Q2-E2E-v10` / `noDR-v10` / `Play-v10` | 17-gate AI-GP Qualifier 2 | **End-to-end Q2**: gate ground-truth squares as targets, full EECS106B-team1 reward, plant + gate randomization |
+
+### The end-to-end Q2 task
+
+`Isaac-Drone-Racer-Q2-E2E-v10` trains one policy through all 17 Qualifier 2
+gates, assembled from what the qualifier work established rather than from
+defaults:
+
+- **Targets are gate squares, not gate points.** The policy observes the four
+  corners of the current gate's opening in body frame, plus the four corners of
+  the gate after it (39-dim obs). The look-ahead square is aimed at the gate-1
+  wall — the turn after each gate where the next one is out of view for a
+  second or more and every feed-forward approach lost the course.
+- **The complete team1 reward** (`RewardsCfgTeam1Full`), including the three
+  structural pieces a scales-only port drops: progress that re-routes around a
+  gate once the drone is past its plane, uprightness as a penalty rather than a
+  standing bonus, and crash costs taken as a max rather than a sum. Misses,
+  reverse crossings and floor strikes are terminal, as they are in team1.
+- **The plant identified on the eleven recorded laps** — quadratic thrust to
+  T/W 3.6, rate-loop dc-gain ~2.4 — with reference-state initialization along
+  the 11-lap demonstration rail and a BC-seeded state replay buffer.
+- **Both randomizations on from the start**: plant DR at the widths system ID
+  could not resolve, and per-environment gate jitter, yaw and course-wide scale
+  at the widths the MegaSaM map measures for its own error. Randomizing the
+  track is affordable precisely because the policy reads gate corners out of
+  physics, so a moved gate is observed rather than hidden — what it removes is
+  the option of memorizing a reconstruction we know is not the real course.
+
+```bash
+python3 drone_racer/rl/rsl_rl/train.py --task Isaac-Drone-Racer-Q2-E2E-v10 --headless --num_envs 4096
+```
+
+Use the RSL-RL entry point: the runner config is the recurrent GRU actor-critic
+(`Q2E2EGruRunnerCfg`), and the memory is what carries the policy through the
+blind window in each turn. `noDR-v10` is the control arm (deterministic plant,
+fixed track) for attributing a stalled run; `Play-v10` evaluates from the
+launch pad through all 17 gates with no RSI, replay buffer or randomization.
+
+`Isaac-Drone-Racer-Q2-E2E-Deploy-v10` is the arm to export: same task on the
+sensors the Q2 stack actually has — AHRS-grade attitude (~3°), IMU body rates
+(~0.3 rad/s), estimator velocity (~0.8 m/s), map-frame position (~0.5 m, the
+deployment's `est.p`) and the gate's four interior corners. Attitude and rates
+orient and control the drone; position and corners tell it where to go, which
+is the division of labour the deployment hardware imposes.
+
+### Watching a headless run in the browser
+
+Isaac renders nothing; the browser draws the scene client-side from a
+shared-memory pose bus, so the GPU spends all its time on physics and the view
+survives an SSH tunnel. Gate and drone geometry are read from the same assets
+the simulator loads (`drone_racer/viz/assets.py`), so what you see is the
+2.72 m gate and the 0.51 m airframe, not stand-in boxes.
+
+```bash
+make train-e2e-viz     # training with AIGP_VISER_BUS set
+make view-live         # http://localhost:7007
+```
+
+The **gate editor** in the viewer closes the loop the other way: drag a gate's
+transform control, hit *Apply to sim*, and the pose is written to
+`outputs/gate_overrides.json`, which the running job applies at its next reset
+(`mdp.events.apply_gate_overrides`). Moving a gate and watching the policy
+re-fly it is a live experiment against the current weights — the direct way to
+ask whether it learned the course or memorised our reconstruction of it.
+
+The viewer runs from its own light venv (`vendor/env_viser`, built from the
+vendored `vendor/viser` checkout) and needs neither Isaac nor a GPU.
+
+`scripts/check_e2e_terms.py` checks the geometry the training log cannot: that
+the progress term's routing branch is the exception rather than the rule (a
+flipped gate-frame sign would make it the rule), that the observed square is
+the size of the flyable opening at a plausible range, that a reset is not read
+as a gate crossing, and that gate DR really does give every environment a
+different track.
 
 ## Requirements
 

@@ -34,7 +34,7 @@ _HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 parser = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--task", default="Isaac-Drone-Racer-Q2-16gate-Play-v8")
-parser.add_argument("--rail", default="drone_racer/tracks/r003_rail.json")
+parser.add_argument("--rail", default="drone_racer/tracks/q2_msam_rail.json")
 parser.add_argument("--gate-usd", default="assets/gate/aigp_gate.usda",
                     help="skinned AI-GP gate by default; pass "
                          "assets/gate/grand_prix_gate.usda for the lean one")

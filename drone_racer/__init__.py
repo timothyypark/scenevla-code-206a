@@ -20,6 +20,16 @@ environments (see :mod:`drone_racer.envs`). Subpackages:
 * :mod:`drone_racer.ros` — ROS 2 bridge node, launch helpers, play scripts.
 * :mod:`drone_racer.utils` — logging, plotting, W&B/HF, eval layout helpers.
 * :mod:`drone_racer.tools` — track conversion and dataset-generation CLIs.
+* :mod:`drone_racer.viz` — browser visualisation of a headless run.
+
+Registration needs gymnasium and IsaacLab, which the viser viewer deliberately
+does not install — it runs from its own light venv and talks to the sim over a
+memory-mapped pose bus. So importing this package without a simulator gets you
+everything that does not need one, and :mod:`drone_racer.viz` is importable on
+a machine that could not launch Isaac at all.
 """
 
-from . import envs  # noqa: F401  (registers gym environments)
+try:
+    from . import envs  # noqa: F401  (registers gym environments)
+except ImportError:
+    pass

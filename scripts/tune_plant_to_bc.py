@@ -26,7 +26,7 @@ from isaaclab.app import AppLauncher
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--tape", required=True)
 parser.add_argument("--task", default="Isaac-Drone-Racer-Q2-16gate-STD-v9")
-parser.add_argument("--rail", default="drone_racer/tracks/r003_rail.json")
+parser.add_argument("--rail", default="drone_racer/tracks/q2_msam_rail.json")
 parser.add_argument("--seconds", type=float, default=6.0)
 parser.add_argument("--rounds", type=int, default=3,
                     help="CEM-style refinement rounds around the best plant")

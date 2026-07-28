@@ -86,3 +86,6 @@ gates:
   "16":
     pos: [12.960, 150.942, 27.004]   # agi 15, opening z 28.09
     yaw: -0.5276164   # ENU heading +1.0432  | spread 1.69 m (worst 2.98), vs old map 18.9 m
+  "17":
+    pos: [16.615, 167.133, 29.907]   # agi 16, the FINISH gate
+    yaw: -0.1580096   # ENU heading +1.4128  | spread 1.43 m (worst 2.07), from 7/11 runs
