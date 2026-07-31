@@ -66,6 +66,13 @@ DEADLINES = [30.0, 22.0, 18.0, 15.0, 13.5, 12.5, 12.0]
 # and waiting for reliability at a loose deadline wastes the budget that
 # reliability at a tight one needs.
 ADVANCE_FRAC = 0.25
+# DR is widened FIRST, at a loose deadline, and only then is the deadline
+# tightened. Doing both at once was what made stage 0 unreadable: a regression
+# could have been the plant spread or the clock and there was no way to tell.
+DR_LADDER = [0.0, 0.3, 0.6, 1.0]
+# A DR rung is earned by matching the incumbent's gate count, not beating it:
+# tolerating a wider plant for the same performance IS the improvement.
+DR_HOLD_FRAC = 0.9
 ENV = {
     **os.environ,
     "OMNI_KIT_ACCEPT_EULA": "YES",
@@ -105,7 +112,7 @@ def load_state() -> dict:
     if os.path.exists(STATE):
         with open(STATE) as f:
             return json.load(f)
-    return {"stage": 0, "best": None, "history": []}
+    return {"stage": 0, "dr": 0, "best": None, "history": []}
 
 
 def save_state(state: dict) -> None:
@@ -131,7 +138,48 @@ def newest_checkpoint(run_dir: str) -> str | None:
     return os.path.join(run_dir, max(cks, key=lambda f: int(re.findall(r"\d+", f)[0])))
 
 
-def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: str) -> str | None:
+def dr_overrides(scale: float) -> list[str]:
+    """Hydra overrides that dial every DR channel from nominal to full.
+
+    Domain randomization has to be RAMPED, not switched on, and this campaign
+    learned that the expensive way. The seed was trained on a T/W 4.5 plant with
+    no DR and clean sensors; stage 0 handed it T/W 8, the full plant DR spread,
+    action latency and sensor noise at once, and 400 iterations took it from
+    2.09 pad-start gates to 0.45. The pad-start fix alone (0.00 -> 0.45) did not
+    rescue it, because that was only one of the several distributions that had
+    moved under it simultaneously.
+
+    ``scale`` is the fraction of each range's full width, about its nominal
+    value: 0.0 is the deterministic plant the seed knows, 1.0 is the fleet the
+    goal asks for. Every channel widens together so a stage is one step in one
+    direction, which is the only way a regression identifies its own cause.
+
+    Sensor noise is deliberately NOT on this ladder. It is not domain
+    randomization — it is what the drone's IMU and detector report — and it is
+    orthogonal to flying an 8:1 airframe. It stays off for the campaign, as in
+    the recipe that produced the best measured policy, and is re-introduced
+    when the deployment observation is (v13), not here.
+    """
+    s = max(0.0, min(1.0, scale))
+
+    def about(center: float, half_width: float) -> str:
+        return f"[{center - half_width * s},{center + half_width * s}]"
+
+    return [
+        f"env.actions.control_action.dr_t2w_scale={about(1.0, 0.2)}",
+        f"env.actions.control_action.dr_drag_coef_scale={about(1.0, 0.3)}",
+        f"env.actions.control_action.dr_inertia_scale={about(1.0, 0.2)}",
+        f"env.actions.control_action.dr_tau_up={about(0.175, 0.125)}",
+        f"env.actions.control_action.dr_tau_down={about(0.175, 0.125)}",
+        f"env.actions.control_action.dr_airspeed_thrust_tw={about(1.05, 0.10)}",
+        f"env.actions.control_action.dr_action_latency=[0,{int(round(4 * s))}]",
+        f"env.events.randomize_mass.params.mass_distribution_params={about(1.0, 0.1)}",
+        f"env.observations.policy.enable_corruption=false",
+    ]
+
+
+def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: str,
+          dr_scale: float = 1.0) -> str | None:
     """Run one training stage; return the newest checkpoint it produced."""
     exp_root = os.path.join(REPO, "logs/rsl_rl/drone_racer_q2_fast8")
     before = set(os.listdir(exp_root)) if os.path.isdir(exp_root) else set()
@@ -144,8 +192,10 @@ def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: 
         "--max_iterations", str(iterations),
         "--checkpoint", seed_ckpt,
         f"env.episode_length_s={deadline}",
+        *dr_overrides(dr_scale),
     ]
-    log(f"train {tag}: {iterations} iters, deadline {deadline} s -> {os.path.basename(logfile)}")
+    log(f"train {tag}: {iterations} iters, deadline {deadline} s, DR {dr_scale:.2f} "
+        f"-> {os.path.basename(logfile)}")
     with open(logfile, "w") as f:
         subprocess.run(cmd, cwd=REPO, env=ENV, stdout=f, stderr=subprocess.STDOUT)
 
@@ -218,10 +268,11 @@ def main() -> int:
         # More exploration after a stage that failed to beat the incumbent:
         # the usual reason a stage stalls is that its seed had annealed too
         # far, and the fix is noise, not iterations.
+        dr_scale = DR_LADDER[min(state.get("dr", 0), len(DR_LADDER) - 1)]
         std = (0.12, 0.12, 0.08, 0.10) if stale == 0 else (0.20, 0.20, 0.14, 0.15)
         seed = rewarm(BEST, os.path.join(REPO, f"checkpoints/q2_fast8_seed_{tag}.pt"), std)
 
-        ck = train(seed, args.iters, deadline, args.num_envs, tag)
+        ck = train(seed, args.iters, deadline, args.num_envs, tag, dr_scale)
         if ck is None:
             log("stage produced no checkpoint; retrying")
             stale += 1
@@ -236,9 +287,10 @@ def main() -> int:
             continue
 
         res["deadline_s"] = deadline
+        res["dr_scale"] = dr_scale
         res["stage"] = state["stage"]
         state["history"].append(res)
-        log(f"{tag} @ {deadline}s: mean {res['mean_gates']:.2f} gates, best {res['best_gates']}, "
+        log(f"{tag} @ {deadline}s DR{dr_scale:.2f}: mean {res['mean_gates']:.2f} gates, best {res['best_gates']}, "
             f"{100 * res['frac_complete']:.1f}% complete, "
             f"lap {res['best_lap_s'] if res['best_lap_s'] else '-'}")
 
@@ -251,9 +303,17 @@ def main() -> int:
             stale += 1
             log(f"no improvement (stale {stale}); incumbent kept")
 
-        # Tighten only on a completed-lap rate, and only from the incumbent's
-        # own measurement — a one-off good stage does not move the ladder.
-        if state["best"]["frac_complete"] >= ADVANCE_FRAC and state["stage"] < len(DEADLINES) - 1:
+        # Widen the plant spread first: a policy that cannot hold its gate
+        # count at this rung has no business being given a tighter clock too.
+        if state.get("dr", 0) < len(DR_LADDER) - 1:
+            if res["mean_gates"] >= DR_HOLD_FRAC * state["best"]["mean_gates"]:
+                state["dr"] = state.get("dr", 0) + 1
+                stale = 0
+                log(f"DR widened -> {DR_LADDER[state['dr']]:.2f} "
+                    f"(held {res['mean_gates']:.2f} gates)")
+        # Tighten only on a completed-lap rate, and only once the plant spread
+        # is full — a fast lap on a nominal plant is not the goal.
+        elif state["best"]["frac_complete"] >= ADVANCE_FRAC and state["stage"] < len(DEADLINES) - 1:
             state["stage"] += 1
             stale = 0
             log(f"deadline tightened -> {DEADLINES[state['stage']]} s")
