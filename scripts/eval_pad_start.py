@@ -30,6 +30,8 @@ parser = argparse.ArgumentParser(description="Evaluate a Q2 checkpoint from the 
 parser.add_argument("--num_envs", type=int, default=128, help="Parallel race attempts.")
 parser.add_argument("--task", type=str, default="Isaac-Drone-Racer-Q2-Play-v12", help="Play task id.")
 parser.add_argument("--laps", type=int, default=1, help="Episodes to run per environment.")
+parser.add_argument("--json_out", type=str, default=None,
+                    help="Also write the summary JSON to this path.")
 parser.add_argument("--noise", action="store_true", default=False,
                     help="Keep deployment sensor noise on. Off by default so the number "
                          "isolates the policy; turn it on to predict the live run.")
@@ -49,6 +51,7 @@ if not args_cli.checkpoint:
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
+import json  # noqa: E402
 import os  # noqa: E402
 
 import gymnasium as gym  # noqa: E402
@@ -129,6 +132,27 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         print(f"  under 12 s    : {100.0 * (finished < 12.0).float().mean():.1f}% of finishers")
     else:
         print("  finished      : none — no attempt completed all 17 gates")
+
+    # One machine-readable line, so an orchestrator can gate a curriculum on
+    # the pad-start result instead of on the training curve — which is the
+    # mistake that let a regressing run continue for 420 iterations.
+    summary = {
+        "checkpoint": resume_path,
+        "task": args_cli.task,
+        "attempts": int(args_cli.num_envs),
+        "noise": bool(args_cli.noise),
+        "mean_gates": float(gates.float().mean()),
+        "median_gates": int(gates.median()),
+        "best_gates": int(gates.max()),
+        "frac_complete": float((gates >= num_gates).float().mean()),
+        "finishers": int(finished.numel()),
+        "best_lap_s": float(finished.min()) if finished.numel() else None,
+        "mean_lap_s": float(finished.mean()) if finished.numel() else None,
+    }
+    print("PADEVAL_JSON " + json.dumps(summary), flush=True)
+    if args_cli.json_out:
+        with open(args_cli.json_out, "w") as f:
+            json.dump(summary, f, indent=2)
 
     env.close()
 

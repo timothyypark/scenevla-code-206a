@@ -257,10 +257,12 @@ class RewardsCfg:
     # team1: punishment_living, per step. Dawdling is strictly worse than
     # progressing — this is the pressure to keep moving.
     living = RewTerm(func=mdp.is_alive, weight=-0.005 * PER_STEP)
-    # team1: max(punishment_ground_crash 40, end_far 40, around_gate 30,
-    # gate_crash 20, backward 20). Note the ratio to a gate: -40 against +50,
-    # where the 106B port had -2 against +15..240 and crashing was near-free.
-    crash = RewTerm(func=mdp.worst_crash_penalty, weight=-0.1 * PER_STEP)
+    # A full race cannot trade a few gates for a terminal impact. The team1
+    # ratio (-40 crash / +50 gate) still made two fast gates followed by a
+    # crash profitable on this 17-gate task: fixed-pad PPO drove collision
+    # termination to 67% by iteration 7. Scale the existing worst-component
+    # cost to -200 against +50 per gate, so surviving to later gates dominates.
+    crash = RewTerm(func=mdp.worst_crash_penalty, weight=-0.5 * PER_STEP)
     # Not team1's (their episodes are bounded by max_episode_length alone).
     # Kept because a 17-gate course at 60 s gives a stalled env far more room
     # to sit still than team1's 13-gate lap did.

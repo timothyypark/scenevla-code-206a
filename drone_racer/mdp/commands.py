@@ -324,8 +324,15 @@ class GateTargetingCommand(CommandTerm):
 
     def _lineup_reset(self, env_ids: torch.Tensor) -> None:
         """team1's initialization: lined up on a random gate, one hop away, at rest."""
+        gate_low, configured_gate_high = self.cfg.gate_lineup_range
+        gate_high = min(configured_gate_high, self.num_gates)
+        assert 0 <= gate_low < gate_high
         self.next_gate_idx[env_ids] = torch.randint(
-            0, self.num_gates, (env_ids.numel(),), device=self.device, dtype=torch.int32
+            gate_low,
+            gate_high,
+            (env_ids.numel(),),
+            device=self.device,
+            dtype=torch.int32,
         )
         gate_pos = self._gate_center_w(
             self.track.data.object_link_pos_w[self.env_ids, self.next_gate_idx]
@@ -830,6 +837,14 @@ class GateTargetingCommandCfg(CommandTermCfg):
     LEARN from: it demands a correct approach be flown before any gate is ever
     passed. Takes precedence over ``rail_json`` for placement when set; the
     rail is still loaded, because the replay buffer seeds its BC pool from it.
+    """
+
+    gate_lineup_range: tuple[int, int] = (0, 1_000_000)
+    """Half-open target-gate range used by lineup resets.
+
+    The upper bound is clamped to the track's gate count. Restricting this
+    range supports frontier curricula without changing the ordered course or
+    fabricating gate geometry.
     """
 
     record_fpv: bool = False

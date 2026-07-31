@@ -44,11 +44,35 @@ COLD_START="${COLD_START-}"
 LOGDIR="logs/runlogs"
 mkdir -p "$LOGDIR"
 
-# Highest iteration checkpoint anywhere in the experiment, by the number in its
-# name rather than by mtime — a resumed run rewrites early files, so mtime lies.
+# Highest-iteration checkpoint from THIS supervision session only.
+#
+# Scanning the whole experiment directory was wrong and quietly so: several
+# runs share one experiment name, so a fresh launch would "resume" from the
+# highest-numbered checkpoint of some unrelated earlier run and silently ignore
+# the COLD_START it was given. That happened — a run meant to start from an
+# evaluated best-of-three checkpoint resumed from a stale model_150 instead.
+#
+# The rule now: crash-resume only ever picks up a run directory this supervisor
+# created, so a restart continues THIS run and nothing else. Before the first
+# attempt succeeds there is no such directory, so COLD_START is what is used.
+SESSION_RUNS=()
 latest_checkpoint() {
-    find "logs/rsl_rl/${EXPERIMENT}" -name 'model_*.pt' 2>/dev/null \
-        | sed 's/.*model_\([0-9]*\)\.pt/\1 &/' | sort -rn | head -1 | cut -d' ' -f2-
+    local dir
+    for dir in "${SESSION_RUNS[@]:-}"; do
+        [[ -d "$dir" ]] || continue
+        find "$dir" -name 'model_*.pt' 2>/dev/null
+    done | sed 's/.*model_\([0-9]*\)\.pt/\1 &/' | sort -rn | head -1 | cut -d' ' -f2-
+}
+
+# The run directory the trainer will create is timestamped at ITS startup, so
+# record whatever appeared after this attempt began rather than guessing it.
+record_session_run() {
+    local newest
+    newest="$(find "logs/rsl_rl/${EXPERIMENT}" -maxdepth 1 -mindepth 1 -type d -newermt "@$1" 2>/dev/null | sort | tail -1)"
+    if [[ -n "$newest" ]] && [[ ! " ${SESSION_RUNS[*]:-} " == *" ${newest} "* ]]; then
+        SESSION_RUNS+=("$newest")
+        echo "[supervisor] this session's run directory: ${newest}"
+    fi
 }
 latest_iter() {
     local ck="$1"
@@ -75,6 +99,7 @@ for (( attempt = 0; attempt <= MAX_RESTARTS; attempt++ )); do
 
     log="${LOGDIR}/${EXPERIMENT}_$(date +%Y%m%d-%H%M%S).log"
     echo "[supervisor] attempt ${attempt}: ${remaining} iterations -> ${log}"
+    started_at=$(date +%s)
 
     OMNI_KIT_ACCEPT_EULA=YES \
     PYTHONPATH=.:scripts \
@@ -85,8 +110,10 @@ for (( attempt = 0; attempt <= MAX_RESTARTS; attempt++ )); do
         --num_envs "${NUM_ENVS}" \
         --max_iterations "${remaining}" \
         ${ck:+--checkpoint "${ck}"} \
+        ${EXTRA_ARGS:-} \
         > "${log}" 2>&1
     status=$?
+    record_session_run "$started_at"
 
     if (( status == 0 )); then
         echo "[supervisor] training exited cleanly at $(date -Is)."

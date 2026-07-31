@@ -109,7 +109,7 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
     seed = 1
     num_steps_per_env = 128
     max_iterations = 6000
-    save_interval = 50
+    save_interval = 5
     # Separate from the v11 runs' ``drone_racer_q2``: same task, different
     # track, and a --resume that silently picked up a checkpoint trained on the
     # reconstruction would be the hardest kind of mistake to notice.
@@ -210,6 +210,47 @@ class Q2DeployRunnerCfg(Q2RunnerCfg):
         gamma=0.995,
         lam=0.95,
         entropy_coef=2.5e-3,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.2,
+    )
+
+
+@configclass
+class Q2Fast8RunnerCfg(Q2RunnerCfg):
+    """Q2 v14 — the 8:1, sub-13-second task (Isaac-Drone-Racer-Q2-Fast8-v14).
+
+    One change from :class:`Q2RunnerCfg`, and it is the lesson of the run that
+    preceded this one: **entropy 5e-3, and never a deterministic policy.**
+
+    The v12 full-track run trained from a checkpoint whose action noise had
+    been driven to std 0.00. Over 420 iterations its pad-start score went
+    2.38 -> 2.18 mean gates and its best attempt 10 -> 6: training actively
+    destroyed the policy. The mechanism is not subtle. PPO's objective is a
+    likelihood ratio, and at std ~ 0 the action density is a spike, so any
+    parameter step sends the ratio far outside the clip range on every sample;
+    the surrogate pins to the clip boundary (measured: 0.25, flat for 400
+    iterations) and what reaches the weights is noise. Deterministic is a fine
+    way to EVALUATE a policy and a broken way to train one.
+
+    So the exploration floor is raised rather than lowered, and the run below
+    re-warms its warm start to a real per-axis std before starting.
+    """
+
+    experiment_name = "drone_racer_q2_fast8"
+    # The campaign only ever reads the newest checkpoint of a stage, and disk
+    # here is at 98%. save_interval 5 (inherited) would write ~80 files a stage.
+    save_interval = 25
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=5.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=5.0e-3,
         desired_kl=0.008,
         max_grad_norm=5.0,
         value_loss_coef=1.0,
