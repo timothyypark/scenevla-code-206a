@@ -222,6 +222,15 @@ def dr_overrides(scale: float) -> list[str]:
     when the deployment observation is (v13), not here.
     """
     s = max(0.0, scale)   # deliberately unbounded above: see DR_LADDER
+    # Perception error and the airframe family ride a SEPARATE ramp that is
+    # zero until the plant spread is at its identified width, then opens from
+    # there. Measured why: switching them on at DR 1.0 alongside everything
+    # else took completion 93.8% -> 3.9% in one stage — the same "several
+    # distributions moved at once" failure this ladder exists to prevent, made
+    # by widening what DR 1.0 MEANS underneath a policy that had already earned
+    # it. DR 1.0 stays exactly what system ID measured; beyond-identified error
+    # belongs beyond 1.0.
+    p = max(0.0, min(1.0, (s - 1.0) / 2.0))
 
     def about(center: float, half_width: float, floor: float = 0.15) -> str:
         """A range about `center`, widened by `s`, kept physical.
@@ -246,7 +255,7 @@ def dr_overrides(scale: float) -> list[str]:
         # Deployment sensors, phased in with the plant. Below full spread the
         # policy is still learning to fly; past it, the remaining sim-to-real
         # gap is what the drone MEASURES, not just what it is made of.
-        f"env.observations.policy.enable_corruption={'true' if s > 1.0 else 'false'}",
+        f"env.observations.policy.enable_corruption={'true' if p > 0.5 else 'false'}",
         # Wind is the one disturbance with no identified value at all, so it
         # scales hardest — an unknown hangar has drafts we have not modelled.
         f"env.events.wind_push.params.force_range=[{-0.2 * s},{0.2 * s}]",
@@ -262,20 +271,20 @@ def dr_overrides(scale: float) -> list[str]:
         # not a relabelling. 1.45 is the seven-inch baseline; at ladder 3.0 the
         # span is the whole family.
         f"env.events.randomize_body.params.scale_range="
-        f"[{round(max(1.0, 1.45 - 0.15 * s), 3)},{round(min(1.86, 1.45 + 0.14 * s), 3)}]",
+        f"[{round(max(1.0, 1.45 - 0.45 * p), 3)},{round(min(1.86, 1.45 + 0.41 * p), 3)}]",
         # --- the PERCEPTION MODEL, which is not accurate -----------------------
         # Per-corner error, because the detector regresses corners separately:
         # independent jitter, corners dropping out, whole detections missed,
         # and corner-identity permutation (measured in 3-30% of real frames).
         # A policy trained only against rigid quad error learns to trust the
         # quad's shape, which is the thing an inaccurate detector gets wrong.
-        f"env.observations.policy.gate_uv.params.corner_jitter_px={round(6.0 * s, 2)}",
-        f"env.observations.policy.gate_uv.params.corner_dropout={round(min(0.30, 0.06 * s), 3)}",
-        f"env.observations.policy.gate_uv.params.detection_dropout={round(min(0.20, 0.03 * s), 3)}",
-        f"env.observations.policy.gate_uv.params.corner_swap={round(min(0.30, 0.08 * s), 3)}",
-        f"env.observations.policy.next_gate_uv.params.corner_jitter_px={round(10.0 * s, 2)}",
-        f"env.observations.policy.next_gate_uv.params.corner_dropout={round(min(0.40, 0.10 * s), 3)}",
-        f"env.observations.policy.next_gate_uv.params.detection_dropout={round(min(0.50, 0.12 * s), 3)}",
+        f"env.observations.policy.gate_uv.params.corner_jitter_px={round(6.0 * p, 2)}",
+        f"env.observations.policy.gate_uv.params.corner_dropout={round(0.06 * p, 3)}",
+        f"env.observations.policy.gate_uv.params.detection_dropout={round(0.03 * p, 3)}",
+        f"env.observations.policy.gate_uv.params.corner_swap={round(0.08 * p, 3)}",
+        f"env.observations.policy.next_gate_uv.params.corner_jitter_px={round(10.0 * p, 2)}",
+        f"env.observations.policy.next_gate_uv.params.corner_dropout={round(0.10 * p, 3)}",
+        f"env.observations.policy.next_gate_uv.params.detection_dropout={round(0.12 * p, 3)}",
         f"env.observations.policy.next_gate_uv.params.corner_swap={round(min(0.30, 0.08 * s), 3)}",
     ]
 
