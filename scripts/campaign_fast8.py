@@ -73,6 +73,12 @@ DR_LADDER = [0.0, 0.3, 0.6, 1.0]
 # A DR rung is earned by matching the incumbent's gate count, not beating it:
 # tolerating a wider plant for the same performance IS the improvement.
 DR_HOLD_FRAC = 0.9
+# ...but a rung is only offered once the policy is actually competent at the
+# current one. Widening the plant spread while the policy still sits at its
+# starting gate count just makes an unsolved task harder; the first rung was
+# granted on a statistical tie (1.99 vs 1.85) under the old rule, which is
+# not evidence of anything.
+DR_MIN_GATES = 2.5
 ENV = {
     **os.environ,
     "OMNI_KIT_ACCEPT_EULA": "YES",
@@ -119,6 +125,16 @@ def save_state(state: dict) -> None:
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
     with open(STATE, "w") as f:
         json.dump(state, f, indent=2)
+
+
+def action_std(ckpt: str) -> float:
+    """Smallest per-axis action noise in a checkpoint, or 0.0 if unreadable."""
+    try:
+        import torch
+        sd = torch.load(ckpt, map_location="cpu", weights_only=False)["model_state_dict"]
+        return float(sd["log_std"].exp().min())
+    except Exception:
+        return 0.0
 
 
 def rewarm(src: str, dst: str, std: tuple[float, ...]) -> str:
@@ -178,8 +194,33 @@ def dr_overrides(scale: float) -> list[str]:
     ]
 
 
+def focus_override(worst_gate: int | None, num_gates: int = 17) -> list[str]:
+    """Aim the lineup spawns at the leg that is actually killing attempts.
+
+    Measured survival from the pad: g1 100%, g2 82%, g3 27%, g4 1%. Between a
+    half and three quarters of every attempt ends on the gate 2->3 leg, which
+    is the shortest on the course (8.7 m, so almost no time to line up a 1.5 m
+    opening) followed immediately by its sharpest early turn (60.5 deg into
+    gate 4).
+
+    A uniform lineup spends 1/17 of its spawns there — about 4% of training on
+    the leg that ends 60% of races. This narrows the lineup to a window around
+    the measured cliff, so the policy practises the thing it is failing at.
+    Nothing is forgotten by narrowing: only 1% of attempts currently reach gate
+    5 at all, so there is no competence downstream to lose.
+
+    The window is re-derived from each stage's measurement, so it follows the
+    frontier forward instead of being pinned to today's wall.
+    """
+    if not worst_gate:
+        return []
+    lo = max(0, worst_gate - 2)
+    hi = min(num_gates, worst_gate + 3)
+    return [f"env.commands.target.gate_lineup_range=[{lo},{hi}]"]
+
+
 def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: str,
-          dr_scale: float = 1.0) -> str | None:
+          dr_scale: float = 1.0, focus: list[str] | None = None) -> str | None:
     """Run one training stage; return the newest checkpoint it produced."""
     exp_root = os.path.join(REPO, "logs/rsl_rl/drone_racer_q2_fast8")
     before = set(os.listdir(exp_root)) if os.path.isdir(exp_root) else set()
@@ -193,9 +234,10 @@ def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: 
         "--checkpoint", seed_ckpt,
         f"env.episode_length_s={deadline}",
         *dr_overrides(dr_scale),
+        *(focus or []),
     ]
-    log(f"train {tag}: {iterations} iters, deadline {deadline} s, DR {dr_scale:.2f} "
-        f"-> {os.path.basename(logfile)}")
+    log(f"train {tag}: {iterations} iters, deadline {deadline} s, DR {dr_scale:.2f}"
+        f"{' focus ' + focus[0].split('=')[1] if focus else ''} -> {os.path.basename(logfile)}")
     with open(logfile, "w") as f:
         subprocess.run(cmd, cwd=REPO, env=ENV, stdout=f, stderr=subprocess.STDOUT)
 
@@ -222,16 +264,30 @@ def race(ckpt: str, deadline: float, attempts: int = 128) -> dict | None:
     return None
 
 
+# Repeated evaluations of the SAME policy came back 2.09, 2.03, 2.04 and 1.85
+# gates, so ~0.15 is this measurement's noise floor at 128 attempts and any
+# comparison finer than that is a coin flip. An incumbent that moves on coin
+# flips does a random walk and calls it progress.
+GATE_MARGIN = 0.30
+
+
 def better(new: dict, old: dict | None) -> bool:
-    """Gates first, then lap time. A faster policy that finishes less often is
-    not an improvement — the goal is a completed lap under 13 s, and a lap that
-    does not complete has no time."""
+    """Gates first, then lap time, and only outside the measurement noise.
+
+    A faster policy that finishes less often is not an improvement: the goal is
+    a completed lap under 13 s, and a lap that does not complete has no time.
+    """
     if old is None:
         return True
-    if new["frac_complete"] != old["frac_complete"]:
-        return new["frac_complete"] > old["frac_complete"]
-    if new["mean_gates"] != old["mean_gates"]:
-        return new["mean_gates"] > old["mean_gates"]
+    if new["frac_complete"] > old["frac_complete"] + 0.02:
+        return True
+    if new["frac_complete"] < old["frac_complete"] - 0.02:
+        return False
+    if new["mean_gates"] > old["mean_gates"] + GATE_MARGIN:
+        return True
+    if new["mean_gates"] < old["mean_gates"] - GATE_MARGIN:
+        return False
+    # Statistically tied on gates — let lap time break it, if both have one.
     if new["best_lap_s"] and old["best_lap_s"]:
         return new["best_lap_s"] < old["best_lap_s"]
     return False
@@ -269,16 +325,27 @@ def main() -> int:
         # the usual reason a stage stalls is that its seed had annealed too
         # far, and the fix is noise, not iterations.
         dr_scale = DR_LADDER[min(state.get("dr", 0), len(DR_LADDER) - 1)]
-        std = (0.12, 0.12, 0.08, 0.10) if stale == 0 else (0.20, 0.20, 0.14, 0.15)
-        seed = rewarm(BEST, os.path.join(REPO, f"checkpoints/q2_fast8_seed_{tag}.pt"), std)
+        # Re-warm only a policy that has actually stopped exploring. A stage
+        # that ends at a healthy std has nothing to gain from having its noise
+        # reset, and resetting it discards the exploration schedule PPO's
+        # adaptive-KL controller just spent 400 iterations tuning.
+        seed = BEST
+        cur = action_std(BEST)
+        if cur < 0.05 or stale > 0:
+            std = (0.12, 0.12, 0.08, 0.10) if stale == 0 else (0.20, 0.20, 0.14, 0.15)
+            seed = rewarm(BEST, os.path.join(REPO, f"checkpoints/q2_fast8_seed_{tag}.pt"), std)
+            log(f"re-warmed (std was {cur:.3f}) -> {std}")
+        else:
+            log(f"seed keeps its own exploration (std {cur:.3f})")
 
-        ck = train(seed, args.iters, deadline, args.num_envs, tag, dr_scale)
+        focus = focus_override((state.get("best") or {}).get("worst_gate"))
+        ck = train(seed, args.iters, deadline, args.num_envs, tag, dr_scale, focus)
         if ck is None:
             log("stage produced no checkpoint; retrying")
             stale += 1
             continue
 
-        if os.path.exists(seed) and seed != BEST:
+        if seed != BEST and os.path.exists(seed):
             os.remove(seed)  # consumed; the incumbent is the thing worth keeping
         res = race(ck, deadline, args.attempts)
         if res is None:
@@ -306,7 +373,8 @@ def main() -> int:
         # Widen the plant spread first: a policy that cannot hold its gate
         # count at this rung has no business being given a tighter clock too.
         if state.get("dr", 0) < len(DR_LADDER) - 1:
-            if res["mean_gates"] >= DR_HOLD_FRAC * state["best"]["mean_gates"]:
+            if (res["mean_gates"] >= DR_MIN_GATES
+                    and res["mean_gates"] >= DR_HOLD_FRAC * state["best"]["mean_gates"]):
                 state["dr"] = state.get("dr", 0) + 1
                 stale = 0
                 log(f"DR widened -> {DR_LADDER[state['dr']]:.2f} "
