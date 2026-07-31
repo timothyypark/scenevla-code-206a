@@ -45,6 +45,7 @@ the pad-start gate count earns it.
 import math
 
 from isaaclab.managers import EventTermCfg as EventTerm
+from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.managers import SceneEntityCfg
 from isaaclab.utils import configclass
 
@@ -118,6 +119,39 @@ def _apply_fast8(cfg, *, is_play: bool) -> None:
 
 
 @configclass
+class Fast8RewardsCfg(q2.RewardsCfg):
+    """team1's reward, with the crash penalty back at team1's value.
+
+    The v12 lineage raised this to -200 (weight -0.5) because at -40 a policy
+    good enough to reach gate 2 could still profit from two fast gates and a
+    crash. That is a real failure mode and it is not this one. At -200, with
+    the exploration noise PPO actually needs, the arithmetic inverts:
+
+        hover for a 30 s episode : -0.5/s living                 = -15
+        fly, pass 2 gates, crash : +100 gates -200 crash -2.5    = -102
+
+    Doing nothing is seven times better than trying, so the policy learns to do
+    nothing — and that is exactly what 400 iterations produced. Episode length
+    grew 120 -> 670 steps, the crash term fell -0.40 -> -0.14, collisions fell
+    to 9%, mean reward improved -21 -> -11, and the pad-start score went from
+    2.03 gates to 0.00 with the progress term NEGATIVE throughout: a policy
+    that had learned to survive by drifting away from the course.
+
+    At team1's -40 the same comparison reads +57 for the attempt against -15
+    for the hover, so trying wins, which is the only way a gate is ever found.
+    The -200 setting was safe in its original context because that policy was
+    near-deterministic (std 1e-4) and never explored into a crash. It is not
+    safe with the exploration this campaign requires, and exploration is not
+    negotiable — PPO cannot train a deterministic policy at all.
+
+    Time pressure does not come from here. It comes from the episode deadline,
+    where it cannot trade against the crash cost.
+    """
+
+    crash = RewTerm(func=mdp.worst_crash_penalty, weight=-0.1 * q2.PER_STEP)
+
+
+@configclass
 class DroneRacerEnvCfg_Q2Fast8(q2.DroneRacerEnvCfg_Q2):
     """Training: 8:1 airframe, full DR, and a lap deadline that tightens.
 
@@ -125,6 +159,8 @@ class DroneRacerEnvCfg_Q2Fast8(q2.DroneRacerEnvCfg_Q2):
     the only thing stopping a policy with this much thrust authority from
     memorising one trajectory and flying it open-loop.
     """
+
+    rewards: Fast8RewardsCfg = Fast8RewardsCfg()
 
     def __post_init__(self) -> None:
         super().__post_init__()

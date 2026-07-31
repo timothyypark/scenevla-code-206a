@@ -73,6 +73,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     env_cfg.observations.policy.enable_corruption = bool(args_cli.noise)
 
     env = gym.make(args_cli.task, cfg=env_cfg)
+    # Stream poses to the viser viewer when AIGP_VISER_BUS names a bus; a no-op
+    # otherwise. Watching a pad-start race is the fastest way to tell a policy
+    # that misses gates from one that never had the altitude to reach them.
+    from drone_racer.viz.publisher import maybe_wrap
+    env = maybe_wrap(env)
     env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 
     resume_path = os.path.abspath(args_cli.checkpoint)
@@ -98,12 +103,33 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     steps_alive = torch.zeros(args_cli.num_envs, dtype=torch.long, device=device)
     finish_step = torch.full((args_cli.num_envs,), -1, dtype=torch.long, device=device)
 
+    # What ENDED each attempt. "2.03 gates" says how far the policy gets and
+    # nothing about why it stops, and those have different fixes: a policy
+    # sinking into the floor needs thrust trim, one clipping frames needs
+    # precision, one flying away needs to be pointed at the gate at all.
+    term_names = list(unwrapped.termination_manager.active_terms)
+    cause = torch.zeros(args_cli.num_envs, dtype=torch.long, device=device)  # 0 = unfinished
+    speed_sum = torch.zeros(args_cli.num_envs, device=device)
+    speed_max = torch.zeros(args_cli.num_envs, device=device)
+    alt_min = torch.full((args_cli.num_envs,), 1e9, device=device)
+    alt_max = torch.full((args_cli.num_envs,), -1e9, device=device)
+    robot = unwrapped.scene["robot"]
+
     obs = env.get_observations()
     for step in range(horizon * args_cli.laps):
         with torch.inference_mode():
             obs, _, dones, _ = env.step(policy(obs))
 
         live = ~settled
+        spd = torch.norm(robot.data.root_lin_vel_w, dim=-1)
+        alt = robot.data.root_pos_w[:, 2] - unwrapped.scene.env_origins[:, 2]
+        speed_sum = torch.where(live, speed_sum + spd, speed_sum)
+        speed_max = torch.where(live, torch.maximum(speed_max, spd), speed_max)
+        alt_min = torch.where(live, torch.minimum(alt_min, alt), alt_min)
+        alt_max = torch.where(live, torch.maximum(alt_max, alt), alt_max)
+        for i, name in enumerate(term_names, start=1):
+            fired = live & unwrapped.termination_manager.get_term(name) & (cause == 0)
+            cause = torch.where(fired, torch.full_like(cause, i), cause)
         passed = command.gates_passed_count.long()
         # Record the finish the step it happens, before a reset zeroes the count.
         newly_done = live & (finish_step < 0) & (passed >= num_gates)
@@ -140,6 +166,18 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         f"g{k}:{100 * loss:.0f}%" for k, loss in losses if loss >= 0.02
     ) or "    (none above 2%)")
     print(f"  worst leg     : gate {cliff_gate}, {100 * cliff_loss:.1f}% of all attempts end there")
+
+    cause_c = cause.cpu()
+    print("  how attempts ended:")
+    for i, name in enumerate(["(still flying)"] + term_names):
+        n = int((cause_c == i).sum())
+        if n:
+            print(f"    {name:16s} {100.0 * n / args_cli.num_envs:5.1f}%")
+    mean_speed = (speed_sum / steps_alive.clamp_min(1)).cpu()
+    print(f"  speed         : mean {mean_speed.mean():.1f} m/s, peak {speed_max.max():.1f} m/s "
+          f"(a 12 s lap needs 21.3 m/s mean along the gate polyline)")
+    print(f"  altitude      : {alt_min.min():.1f} .. {alt_max.max():.1f} m "
+          f"(gate opening centres span 1.36 .. 7.05 m)")
     if finished.numel():
         print(f"  finished      : {finished.numel()} attempts, "
               f"lap {finished.min():.2f} s (best) / {finished.mean():.2f} s (mean)")
