@@ -76,7 +76,7 @@ LOGDIR = os.path.join(REPO, "logs/runlogs")
 # policy.
 GOAL_LAP_S = 12.0
 MAX_DEADLINE_S = 30.0
-HEADROOM = 1.15
+HEADROOM = 1.30
 
 
 def deadline_for(best: dict | None) -> float:
@@ -89,6 +89,12 @@ def deadline_for(best: dict | None) -> float:
     """
     if not best or not best.get("best_lap_s"):
         return MAX_DEADLINE_S
+    # Generous on purpose. fast_finish pays the UNSPENT fraction of the
+    # episode, so a clock hugging the lap leaves nothing to win: at 26.3 s a
+    # 25.1 s lap collected 4.7 of a possible 100 and the first stage under the
+    # reward moved the lap not at all. At 1.30x the same lap leaves ~23% unspent
+    # and a 13 s lap would leave ~57% — which is the differential the policy is
+    # supposed to be chasing.
     return max(GOAL_LAP_S, min(MAX_DEADLINE_S, best["best_lap_s"] * HEADROOM))
 # Fraction of pad-start attempts that must complete all 17 gates before the
 # deadline tightens. Deliberately modest: the next stage still has to hold it,
@@ -248,6 +254,29 @@ def dr_overrides(scale: float) -> list[str]:
         f"env.events.randomize_com.params.com_range.x=[{-0.02 * s},{0.02 * s}]",
         f"env.events.randomize_com.params.com_range.y=[{-0.02 * s},{0.02 * s}]",
         f"env.events.randomize_com.params.com_range.z=[{-0.02 * s},{0.02 * s}]",
+        # --- the AIRFRAME itself, not just its parameters ---------------------
+        # The deployed machine is "roughly 8:1" and is not the USD in this repo.
+        # randomize_drone_body_physics rescales mass as s^3 and inertia as s^5
+        # across the 5"/7"/9" family while the CTBR controller keeps its fixed
+        # nominal assumptions — so a wider range is a genuine robustness demand,
+        # not a relabelling. 1.45 is the seven-inch baseline; at ladder 3.0 the
+        # span is the whole family.
+        f"env.events.randomize_body.params.scale_range="
+        f"[{round(max(1.0, 1.45 - 0.15 * s), 3)},{round(min(1.86, 1.45 + 0.14 * s), 3)}]",
+        # --- the PERCEPTION MODEL, which is not accurate -----------------------
+        # Per-corner error, because the detector regresses corners separately:
+        # independent jitter, corners dropping out, whole detections missed,
+        # and corner-identity permutation (measured in 3-30% of real frames).
+        # A policy trained only against rigid quad error learns to trust the
+        # quad's shape, which is the thing an inaccurate detector gets wrong.
+        f"env.observations.policy.gate_uv.params.corner_jitter_px={round(6.0 * s, 2)}",
+        f"env.observations.policy.gate_uv.params.corner_dropout={round(min(0.30, 0.06 * s), 3)}",
+        f"env.observations.policy.gate_uv.params.detection_dropout={round(min(0.20, 0.03 * s), 3)}",
+        f"env.observations.policy.gate_uv.params.corner_swap={round(min(0.30, 0.08 * s), 3)}",
+        f"env.observations.policy.next_gate_uv.params.corner_jitter_px={round(10.0 * s, 2)}",
+        f"env.observations.policy.next_gate_uv.params.corner_dropout={round(min(0.40, 0.10 * s), 3)}",
+        f"env.observations.policy.next_gate_uv.params.detection_dropout={round(min(0.50, 0.12 * s), 3)}",
+        f"env.observations.policy.next_gate_uv.params.corner_swap={round(min(0.30, 0.08 * s), 3)}",
     ]
 
 

@@ -354,6 +354,10 @@ def gate_corners_image(
     bearing_mrad: tuple[float, float],
     range_frac: tuple[float, float],
     far_range_m: float,
+    corner_jitter_px: float = 0.0,
+    corner_dropout: float = 0.0,
+    detection_dropout: float = 0.0,
+    corner_swap: float = 0.0,
 ) -> torch.Tensor:
     """A gate's opening as the gate detector reports it: four image corners.
 
@@ -429,7 +433,44 @@ def gate_corners_image(
     axis[..., :2] = bearing_sigma * torch.randn_like(centre[..., :2])
     p_cam = p_cam + torch.linalg.cross(axis.expand_as(p_cam), p_cam, dim=-1)
 
-    return pinhole_project_norm(p_cam, fx, fy, cx, cy, width, height).reshape(n, -1)
+    uv = pinhole_project_norm(p_cam, fx, fy, cx, cy, width, height).reshape(n, 4, 3)
+
+    # ---- what an INACCURATE detector does, which the two channels above do not
+    #
+    # Everything above moves the quad rigidly: one bearing rotation, one scale.
+    # That is the error of a perfect detector looking through an imperfect
+    # camera. The perception model in the deployment loop is not perfect, and
+    # its errors are per-corner: each corner is regressed or matched
+    # separately, so they jitter independently, individual corners drop out,
+    # the whole detection is occasionally missed, and the corner ORDER is
+    # sometimes permuted (measured in 3-30% of frames of the eleven laps).
+    #
+    # A policy trained only against rigid quad error learns to trust the
+    # quad's SHAPE, which is exactly the thing an inaccurate detector gets
+    # wrong. These channels are off by default and scale with the DR ladder.
+    if corner_jitter_px > 0.0:
+        px = torch.tensor([1.0 / max(width, 1), 1.0 / max(height, 1)], device=uv.device, dtype=uv.dtype)
+        uv[..., :2] = uv[..., :2] + corner_jitter_px * px * torch.randn_like(uv[..., :2])
+        uv[..., :2] = uv[..., :2].clamp(0.0, 1.0)
+    if corner_swap > 0.0:
+        # Swap an adjacent pair of corners: the detector matched them to the
+        # wrong physical corner, so the quad it reports is self-crossed.
+        hit = torch.rand(n, device=uv.device) < corner_swap
+        if bool(hit.any()):
+            i = torch.randint(0, 4, (n,), device=uv.device)
+            j = (i + 1) % 4
+            rows = torch.arange(n, device=uv.device)
+            ui, uj = uv[rows, i].clone(), uv[rows, j].clone()
+            uv[rows, i] = torch.where(hit.unsqueeze(-1), uj, ui)
+            uv[rows, j] = torch.where(hit.unsqueeze(-1), ui, uj)
+    if corner_dropout > 0.0:
+        keep = (torch.rand(n, 4, device=uv.device) >= corner_dropout).to(uv.dtype)
+        uv[..., 2] = uv[..., 2] * keep
+    if detection_dropout > 0.0:
+        seen = (torch.rand(n, 1, device=uv.device) >= detection_dropout).to(uv.dtype)
+        uv[..., 2] = uv[..., 2] * seen
+
+    return uv.reshape(n, -1)
 
 
 # ---------------------------------------------------------------------------

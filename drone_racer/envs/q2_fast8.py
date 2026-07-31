@@ -86,6 +86,20 @@ def _apply_fast8(cfg, *, is_play: bool) -> None:
         mode="reset",
         params={"action_name": "control_action"},
     )
+    # --- The AIRFRAME, not just its parameters -----------------------------
+    # q1._disable_dynamics_dr() nulls this along with the rest, and re-enabling
+    # everything EXCEPT this one is how the drone family silently stayed off.
+    # randomize_drone_body_physics rescales mass as s^3 and inertia as s^5
+    # across the 5"/7"/9" family (1.00 / 1.45 / 1.86) while the CTBR controller
+    # keeps its fixed nominal assumptions, so a widened range is a real
+    # robustness demand rather than a relabelling. The deployed machine is
+    # "roughly 8:1" and is not this USD; 1.45 is the seven-inch baseline that
+    # the identified plant describes, and the campaign widens outward from it.
+    cfg.events.randomize_body = EventTerm(
+        func=mdp.randomize_drone_body_physics,
+        mode="reset",
+        params={"scale_range": (1.35, 1.55)},
+    )
     # --- Layer B: the rigid body -------------------------------------------
     cfg.events.randomize_mass = EventTerm(
         func=mdp.randomize_rigid_body_mass,

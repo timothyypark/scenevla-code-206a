@@ -314,6 +314,70 @@ vendor/env_isaaclab5/bin/python scripts/audit_recorded_telemetry.py
 
 ---
 
+## 5b. What model this is
+
+A **feed-forward MLP, 3 × 512 with ReLU**, trained by PPO (rsl_rl) with an
+asymmetric actor-critic. Nothing recurrent, no vision backbone.
+
+```
+actor   obs[33] -> 512 -> 512 -> 512 -> 4      544,772 parameters
+critic  obs[56] -> 512 -> 512 -> 512 -> 1      (discarded at deploy)
+
+obs[33]  = gravity_b(3) | gyro_b(3) | vel_b(3) | gate_uv(12) | next_gate_uv(12)
+action[4] = roll_rate, pitch_rate, yaw_rate, collective   (CTBR at 100 Hz)
+```
+
+**Why feed-forward and not a GRU.** The recurrent variants in this repo answer
+a premise that measurement refuted: the detector reports corners in 99.4% of
+real in-race frames, the longest blind gap in eleven laps is 0.13 s, and
+detection probability is flat at 0.985–1.000 for 0–3 s after a gate change.
+There is nothing to bridge, so memory bought only a harder optimisation.
+
+**Why the critic is bigger than the actor's world.** It reads 56 dims — the
+actor's 33 plus metric gate geometry and clean world velocities. A symmetric
+actor-critic is the most reproduced negative result in this literature (Geles
+RSS'24 Table I: 0.00% success on all three tracks against 93.75–100%
+asymmetric). The critic never leaves the simulator, so it may cheat freely.
+
+Export with `scripts/export_fast8_onnx.py`; the observation normalizer is
+folded into the graph so the caller passes raw observations.
+
+---
+
+## 5c. Running it in the deployment sim
+
+The deployment target is `ai-grand-prix-simulation-qualifier-2`, whose pilot
+stack (`q2pilot/`) already flies ONNX policies over MAVLink with a live gate
+detector. The actor exports cleanly:
+
+```bash
+python scripts/export_fast8_onnx.py --checkpoint checkpoints/q2_fast8_best.pt
+# -> checkpoints/q2_fast8_best.onnx   obs[33] -> action[4], 544,772 params
+```
+
+**It cannot be flown there as-is, and the blocker is one specific input.**
+12 of the 33 dims are the *next* gate's image corners, and the race never sends
+them: across all 17,906 recorded frames of the eleven laps, `corners` is always
+exactly four points — one gate, never two.
+
+The fix is not retraining, it is reconstruction. The next gate's corners are
+computable from quantities the drone does have:
+
+```
+next_gate_uv = project(map[next_gate].corners, est_pose, camera_intrinsics)
+```
+
+The track config is known, the pose comes from `att` (100% available) plus
+`est.p` (82.5%), and the camera model is the documented VADR-TS-003 pinhole.
+This is the same reconstruction `q2former.track.RouteGuide` already performs in
+the live stack. Its accuracy is bounded by `est.p` — which is exactly the error
+the widened DR exists to cover, so the two pieces of work meet here.
+
+Until that pilot shim is written and a real run is measured, **no claim about
+sim-to-sim transfer is supported by anything in this document.**
+
+---
+
 ## 6. What happens next
 
 Two objectives remain and they are pursued together, because doing them in
@@ -389,7 +453,73 @@ fleet it can still fly is precisely the margin we have against being wrong
 about the real machine — so the ladder should be climbed until it stops, and
 the rung at which it stops is a number worth reporting.
 
-### 6.3 Then: make it deployable
+### 6.3 Multiple airframes, and a perception model that is wrong
+
+Two deployment facts drive this, and neither was modelled until now.
+
+**The drone is one of a family, not a specific USD.** The deployed machine is
+"roughly 8:1" and is not the asset this repo simulates.
+`randomize_drone_body_physics` already rescales mass as `s³` and inertia as
+`s⁵` across the 5″/7″/9″ family (linear scale 1.00 / 1.45 / 1.86) while the
+CTBR controller keeps its fixed nominal assumptions — so widening that range is
+a genuine robustness demand, not a relabelling. It was **silently off**:
+`q1._disable_dynamics_dr()` nulls it, and `_apply_fast8` re-enabled every DR
+term except that one. Now enabled and laddered:
+
+| DR scale | airframe span | ≈ family coverage |
+| --- | --- | --- |
+| 1.0 | 1.30 – 1.59 | seven-inch ± a size step |
+| 2.0 | 1.15 – 1.73 | six- to eight-inch |
+| 3.0 | 1.00 – 1.86 | **the whole 5″–9″ family** |
+
+**The perception model in the loop is not accurate, and the old noise model had
+the wrong shape.** Both existing channels move the quad *rigidly* — one bearing
+rotation, one scale — which is the error of a perfect detector behind an
+imperfect camera. A real detector regresses or matches each corner separately,
+so its errors are per-corner. Four channels were added to
+`mdp.gate_corners_image`, all defaulting to zero and scaled by the ladder:
+
+| channel | what it models | DR 1.0 | DR 3.0 |
+| --- | --- | --- | --- |
+| `corner_jitter_px` | independent per-corner regression error | 6 px | 30 px |
+| `corner_dropout` | a corner not found | 6% | 30% |
+| `detection_dropout` | the gate missed entirely this frame | 3% | 36% |
+| `corner_swap` | corner identity permuted — measured in 3–30% of real frames | 8% | 24% |
+
+The look-ahead gate gets the harsher settings, because it is farther, smaller
+and more often clipped. A policy trained only against rigid quad error learns
+to trust the quad's *shape*, which is precisely what an inaccurate detector
+gets wrong.
+
+### 6.4 Using CEM to choose the DR strategy — an assessment
+
+The proposal is to search DR parameters rather than ladder them by hand. It is
+sound in principle and the honest objection is the objective function: CEM
+needs a score per candidate, and the only score that means anything here is
+performance in the *deployment* sim, which runs at roughly real time with one
+drone. A CEM population of 20 × 5 iterations at even 30 s per evaluated lap is
+tens of hours of wall clock, against a ladder rung that costs 80 minutes and
+tests one hypothesis cleanly.
+
+The cheaper form of the same idea, and what is proposed instead:
+
+1. Fly the exported policy in the deployment sim (§5c) and record where it
+   diverges from the Isaac prediction — gate reached, crash cause, and the
+   command traces.
+2. That divergence *implicates specific channels*. Under-thrusting implicates
+   the thrust curve; late corrections implicate latency; drifting off a
+   straight leg implicates drag or wind; losing gates on turns implicates the
+   detector model.
+3. Widen the implicated channels and re-ladder.
+
+That is system identification through policy failure, and it costs one
+deployment run per hypothesis rather than a population per iteration. CEM
+becomes worth its cost once a shim exists to score a candidate cheaply — i.e.
+after step 1 is automated — and at that point it should search the *channel
+weights*, not the whole space, because the ladder has already established that
+all channels can be widened together.
+
+### 6.5 Then: make it deployable
 
 The winning policy still reads the *next* gate's image corners, which the real
 telemetry never sends (§7 below). Porting to the v13 observation — look-ahead

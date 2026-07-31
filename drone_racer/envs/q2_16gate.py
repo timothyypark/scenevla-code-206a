@@ -91,6 +91,18 @@ DETECTOR = {
     "bearing_mrad": (1.5, 32.0),
     "range_frac": (0.012, 0.075),
     "far_range_m": 20.0,
+    # Per-corner detector error, present as keys so a curriculum can dial them
+    # (hydra cannot append to a struct). Zero here: the two channels above are
+    # the error of a PERFECT detector behind an imperfect camera, and these are
+    # the error of the detector itself — independent per-corner jitter, corners
+    # dropping out, whole detections missed, and corner-identity permutation,
+    # which is the shape of a real perception model's mistakes and the shape a
+    # policy must not be surprised by at deploy. scripts/campaign_fast8.py
+    # scales them with the DR ladder.
+    "corner_jitter_px": 0.0,
+    "corner_dropout": 0.0,
+    "detection_dropout": 0.0,
+    "corner_swap": 0.0,
 }
 
 
