@@ -18,10 +18,10 @@ Usage::
     python drone_racer/rl/rsl_rl/play.py --task <TASK> [--checkpoint <PATH>] [OPTIONS]
 
     # Play the latest checkpoint of the Q2 experiment
-    python drone_racer/rl/rsl_rl/play.py --task Isaac-Drone-Racer-Q2-Play-v11 --num_envs 1
+    python drone_racer/rl/rsl_rl/play.py --task Isaac-Drone-Racer-Q2-Play-v12 --num_envs 1
 
     # Record a video of 200 steps
-    python drone_racer/rl/rsl_rl/play.py --task Isaac-Drone-Racer-Q2-Play-v11 --checkpoint model.pt --video
+    python drone_racer/rl/rsl_rl/play.py --task Isaac-Drone-Racer-Q2-Play-v12 --checkpoint model.pt --video
 """
 
 import argparse

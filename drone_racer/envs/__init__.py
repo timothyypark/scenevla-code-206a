@@ -18,11 +18,17 @@ Registers the following environments with ``gymnasium`` (each with a
   q1_policy.npz was trained on) with the 106B-ported MDP.
 * **Isaac-Drone-Racer-A2RL-13gate-v8** — rohan v6 13-gate A2RL track
   (rebuilt gate asset), "a2rl" vehicle spec.
-* **Isaac-Drone-Racer-Q2-v11** (+ ``-Play-v11``) — the egocentric, map-free
-  Q2 task: 17 gates on the MegaSaM map amalgamated from eleven complete laps,
-  the plant identified on those same laps, the EECS106B-team1 reward and
-  terminal conditions, and a 33-dim observation of gravity, body rates, body
-  velocity and the next two gates as detector image corners.
+* **Isaac-Drone-Racer-Q2-v12** (+ ``-Play-v12``) — the egocentric, map-free
+  Q2 task: the official 17-gate track configuration (payload v3391, the same
+  file the deployment stack localizes against), the plant identified on the
+  eleven recorded laps, the EECS106B-team1 reward and terminal conditions, and
+  a 33-dim observation of gravity, body rates, body velocity and the next two
+  gates as detector image corners. Supersedes ``-v11``, which was the same
+  task on the MegaSaM reconstruction and on procedurally sampled courses.
+* **Isaac-Drone-Racer-Q2-Gate-Drill-v1** (+ ``-Play-v1``) — the same task with
+  the course removed: one gate at a random range, bearing, height and yaw with
+  a second beyond it, on an 8-second episode. Same observation, reward and
+  plant, so its checkpoints warm-start ``-v12``.
 
 skrl (``skrl_106b_cfg.yaml``, the 106B lineage trainer) is the default; the
 Q1-106B and Q2 tasks also carry an ``rsl_rl_cfg_entry_point``
@@ -107,7 +113,7 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Drone-Racer-Q2-v11",
+    id="Isaac-Drone-Racer-Q2-v12",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
@@ -118,12 +124,56 @@ gym.register(
 )
 
 gym.register(
-    id="Isaac-Drone-Racer-Q2-Play-v11",
+    id="Isaac-Drone-Racer-Q2-Play-v12",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.q2_16gate:DroneRacerEnvCfg_Q2_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2RunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-v13",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_deploy_obs:DroneRacerEnvCfg_Q2Deploy",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2DeployRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-Play-v13",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_deploy_obs:DroneRacerEnvCfg_Q2Deploy_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2DeployRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-Gate-Drill-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_gate_drill:DroneRacerEnvCfg_Q2Drill",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2DrillRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-Gate-Drill-Play-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_gate_drill:DroneRacerEnvCfg_Q2Drill_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2DrillRunnerCfg",
     },
 )

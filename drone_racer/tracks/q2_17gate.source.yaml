@@ -1,0 +1,204 @@
+# AI Grand Prix Qualifier 2 — the OFFICIAL 17-gate track configuration.
+#
+# This is the simulator's own track config (payload v3391), not a
+# reconstruction: it is the same file the deployment stack localizes against
+# (`q2-bc-live/q2former/tracks/q2_3391.yaml`, loaded by `q2former.track.Track`,
+# which reads `localization_center` per gate). It supersedes
+# `q2_17gate_msam.yaml`, the MegaSaM amalgamation of eleven laps, whose shape
+# agreed with itself to only ~1.5 m and whose scale rested on two independent
+# anchors that agreed with each other to 2% and with nothing else.
+#
+# CONVENTION — read `track_config_pos_is_bottom_middle: false`. Unlike the
+# Qualifier 1 export, `pos` here is the gate's CENTRE (equivalently the centre
+# of the 1.5 m flyable opening, since the opening is centred in the 2.7 m
+# frame), NOT the frame bottom. convert_track.py honours the flag; do not
+# hand-convert.
+#
+# Frame: z-up, origin at the launch pad — `q2former.track.RouteGuide.at_start`
+# begins dead reckoning at (0, 0, 0) and snaps to `localization_center` on each
+# credit, so pad-relative is what the deployed localizer means by these
+# numbers. The course runs +x for 203 m and stays within y ±23 m.
+#
+# The z values are LOW near the start (gate 1's opening centre sits 0.69 m
+# above the pad, gate 6's 0.52 m) and this is corroborated by the recorded
+# telemetry rather than assumed: at t=0 of good_01 the drone sits on the pad
+# with gate 1 at PnP (9.65, 0.05, -3.55) in the camera frame, an elevation of
+# 21.6° in a camera the deployment contract tilts 20° up (VADR-TS-003) — i.e.
+# a gate essentially level with the drone, not 3 m above it.
+gate_width: 2.7
+gate_height: 2.7
+gate_depth: 0.26
+gate_opening_width: 1.5
+gate_opening_height: 1.5
+track_config_pos_is_bottom_middle: false
+track_config:
+  '1':
+    pos:
+    - 10.737338
+    - -0.059976
+    - 0.693557
+    yaw: -0.00300154
+    localization_center:
+    - 10.737338
+    - -0.059976
+    - 0.693557
+  '2':
+    pos:
+    - 26.428108
+    - -8.88179
+    - 3.16715
+    yaw: -0.52290059
+    localization_center:
+    - 26.428108
+    - -8.88179
+    - 3.16715
+  '3':
+    pos:
+    - 34.648114
+    - -11.593478
+    - 2.471027
+    yaw: -0.17403009
+    localization_center:
+    - 34.648114
+    - -11.593478
+    - 2.471027
+  '4':
+    pos:
+    - 43.706083
+    - -3.371187
+    - 1.338977
+    yaw: 0.87085943
+    localization_center:
+    - 43.706083
+    - -3.371187
+    - 1.338977
+  '5':
+    pos:
+    - 58.445087
+    - 13.540251
+    - 0.552809
+    yaw: 0.86004005
+    localization_center:
+    - 58.445087
+    - 13.540251
+    - 0.552809
+  '6':
+    pos:
+    - 78.415899
+    - 22.193185
+    - 0.518967
+    yaw: -0.00959422
+    localization_center:
+    - 78.415899
+    - 22.193185
+    - 0.518967
+  '7':
+    pos:
+    - 93.597903
+    - 22.211176
+    - 5.747554
+    yaw: 2.237e-05
+    localization_center:
+    - 93.597903
+    - 22.211176
+    - 5.747554
+  '8':
+    pos:
+    - 104.206865
+    - 12.101143
+    - 6.212107
+    yaw: -1.56592375
+    localization_center:
+    - 104.206865
+    - 12.101143
+    - 6.212107
+  '9':
+    pos:
+    - 107.771594
+    - 0.66662
+    - 5.412196
+    yaw: -1.22387127
+    localization_center:
+    - 107.771594
+    - 0.66662
+    - 5.412196
+  '10':
+    pos:
+    - 115.411541
+    - -10.362296
+    - 4.837542
+    yaw: -0.68453806
+    localization_center:
+    - 115.411541
+    - -10.362296
+    - 4.837542
+  '11':
+    pos:
+    - 125.131868
+    - -9.173831
+    - 4.321348
+    yaw: 0.36403256
+    localization_center:
+    - 125.131868
+    - -9.173831
+    - 4.321348
+  '12':
+    pos:
+    - 140.341821
+    - -3.757088
+    - 0.86349
+    yaw: 0.37230101
+    localization_center:
+    - 140.341821
+    - -3.757088
+    - 0.86349
+  '13':
+    pos:
+    - 153.362869
+    - 9.455174
+    - 3.020681
+    yaw: 1.05284279
+    localization_center:
+    - 153.362869
+    - 9.455174
+    - 3.020681
+  '14':
+    pos:
+    - 162.107639
+    - 19.326448
+    - 3.499206
+    yaw: -0.00120262
+    localization_center:
+    - 162.107639
+    - 19.326448
+    - 3.499206
+  '15':
+    pos:
+    - 172.249045
+    - 13.592923
+    - 3.572088
+    yaw: -0.69863655
+    localization_center:
+    - 172.249045
+    - 13.592923
+    - 3.572088
+  '16':
+    pos:
+    - 182.470755
+    - 3.907885
+    - 1.605152
+    yaw: -0.33975252
+    localization_center:
+    - 182.470755
+    - 3.907885
+    - 1.605152
+  '17':
+    pos:
+    - 203.148363
+    - 2.585525
+    - 1.210363
+    yaw: -0.00699287
+    localization_center:
+    - 203.148363
+    - 2.585525
+    - 1.210363

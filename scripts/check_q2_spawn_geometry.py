@@ -43,7 +43,7 @@ import sys
 from isaaclab.app import AppLauncher
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--task", type=str, default="Isaac-Drone-Racer-Q2-v11")
+parser.add_argument("--task", type=str, default="Isaac-Drone-Racer-Q2-v12")
 parser.add_argument("--num_envs", type=int, default=64)
 parser.add_argument("--rounds", type=int, default=6)
 parser.add_argument("--speed", type=float, default=5.0)

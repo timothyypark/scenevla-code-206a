@@ -125,7 +125,7 @@ help:
 	@echo "  make docker-lab-up      compose up (GPU; NVIDIA_VISIBLE_DEVICES / CUDA_VISIBLE_DEVICES; uv caches)"
 	@echo "  make docker-lab-down    compose down"
 	@echo ""
-	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-Q2-v11 NUM_ENVS=512"
+	@echo "Override defaults:  make train TASK=Isaac-Drone-Racer-Q2-v12 NUM_ENVS=512"
 	@echo "Run dir:             make sim RUN_DIR=output/manual_run"
 	@echo "Sim + ROS only:      make sim-headless SOURCE_FLIGHTSTACK_WS=0   # skip main_flightstack install"
 
@@ -435,7 +435,7 @@ docker-lab-down:
 # Track viewer — look at every gate, from a browser
 ############################################################################################################
 
-VIEW_TASK   ?= Isaac-Drone-Racer-Q2-Play-v11
+VIEW_TASK   ?= Isaac-Drone-Racer-Q2-Play-v12
 VIEW_MODE   ?= orbit
 MJPEG_PORT  ?= 8082
 DOCKER_COMPOSE_VIZ := docker compose -f docker/docker-compose.viz.yaml
@@ -524,7 +524,7 @@ train-e2e-viz: ensure-env
 	$(VENV_ACTIVATE) && \
 	AIGP_VISER_BUS=$(VISER_BUS) OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH=.:scripts \
 	python drone_racer/rl/rsl_rl/train.py \
-		--task Isaac-Drone-Racer-Q2-v11 --headless --num_envs $(NUM_ENVS) $(ARGS)
+		--task Isaac-Drone-Racer-Q2-v12 --headless --num_envs $(NUM_ENVS) $(ARGS)
 
 ## Browser view of a running headless job (physics in Isaac, drawing client-side)
 .PHONY: view-live

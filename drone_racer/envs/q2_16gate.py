@@ -19,17 +19,27 @@ because it was never shown one, which retires all at once the missing position
 fix at deploy, the gate positions we are unsure of, and the reconstruction that
 disagrees with its own demonstration rail by ~1 m in z.
 
-The track geometry is the MegaSaM amalgamation of eleven complete laps
-(``tracks/q2_17gate_msam.yaml``; gates "1"-"17" = race indices 0-16), and the
-plant is the one identified on those same laps — quadratic thrust reaching
-T/W 3.6, rate loop dc-gain ~2.4. The demonstration rail from the same eleven
-laps seeds the state replay buffer, so half of every reset batch starts from
-states a real flight visited (early) or the policy itself survived (later).
+The track geometry is the simulator's OWN track configuration
+(``tracks/q2_17gate_official.yaml``, payload v3391; gates "1"-"17" = race
+indices 0-16) — the same file the deployment stack localizes against. It
+replaces the MegaSaM amalgamation of eleven laps that every run through
+2026-07-28 trained on: that map was a reconstruction, agreeing with itself to
+~1.5 m and with its own demonstration rail to ~1 m in z, and the procedural
+course sampler in this file existed only to keep a policy from memorising it.
+With metric ground truth in hand there is nothing left to hedge against, so
+training now flies the real course, and gate randomization drops from "sample
+a different course" to a jitter that only forbids memorisation.
 
-Known gaps vs the real hangar: the Station 22 slab is modeled (triangulated
-from r003) but its Station 23/24 neighbors and the stands under the elevated
-gates are not, and the live start pad tilts ~17.8 deg nose-down while spawns
-here are level.
+The plant is the one identified on the eleven recorded laps — quadratic thrust
+reaching T/W 3.6, rate loop dc-gain ~2.4. Half of every reset batch comes from
+a per-gate state replay buffer of states the policy itself survived, the other
+half from a lineup 1.5 m in front of a uniformly chosen gate.
+
+Known gaps vs the real hangar: the course is flown over a flat ground plane
+lifted so the lowest gate (6) rests its frame on the floor, while the real
+terrain dips ~0.84 m below the pad plane there; the Station 22 slab and the
+stands under the elevated gates are not modeled; and the live start pad tilts
+~17.8 deg nose-down while spawns here are level.
 """
 
 import math
@@ -55,7 +65,10 @@ from ..tracks import build_scene_cfg
 from . import qualifier1_106b as q1
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
-TRACK, ROBOT_POS, _ = build_scene_cfg("q2_17gate_msam.yaml")
+TRACK, ROBOT_POS, TRACK_META = build_scene_cfg("q2_17gate_official.yaml")
+
+# Gate 1 relative to the launch pad, which is the track frame's origin.
+GATE_1_XY = TRACK_META["track_config"]["1"]["pos"][:2]
 
 # IsaacLab integrates weight * value * dt; the scales below read per control
 # step (100 Hz), matching how team1's yaml numbers are written.
@@ -91,21 +104,12 @@ class DroneRacerSceneQ2Cfg(InteractiveSceneCfg):
         prim_path="{ENV_REGEX_NS}/Robot",
         init_state=SEVEN_IN_DRONE.init_state.replace(pos=ROBOT_POS),
     )
-    # "Station 22" signage slab in the gate1->gate2 (agi) corridor,
-    # triangulated from r003 FPV frames: right edge ENU (5.73, 26.80) ±0.5 m,
-    # ~3 m wide, floor-standing; the r003 racing line clears it by 2.5 m and
-    # no other leg overflies its footprint. The known live-crash structure on
-    # this leg; the neighboring Station 23/24 slabs (~7 m pitch due +N) are
-    # farther off-line and not modeled.
-    station22 = AssetBaseCfg(
-        prim_path="/World/Station22",
-        spawn=sim_utils.CuboidCfg(
-            size=(3.0, 0.5, 22.0),
-            collision_props=sim_utils.CollisionPropertiesCfg(),
-            visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.12, 0.12, 0.12)),
-        ),
-        init_state=AssetBaseCfg.InitialStateCfg(pos=(4.53, 27.14, 11.0), rot=(0.9902, 0.0, 0.0, -0.1395)),
-    )
+    # The "Station 22" signage slab that earlier versions put in the
+    # gate1->gate2 corridor is GONE, and deliberately: it was triangulated from
+    # r003 FPV frames into MegaSaM reconstruction coordinates, and this track is
+    # no longer in that frame. Re-triangulating it against the official config
+    # is worth doing — it is the known live-crash structure on that leg — but a
+    # 22 m slab at coordinates that mean nothing here is worse than no slab.
     collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
@@ -326,27 +330,30 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # procedurally sampled course there is no map, and what has to hold is that
     # the credited opening IS the physical one. q1._post_init_106b already sets
     # the asset's 1.36, so this is deliberately not overridden.
-    # Deterministic plant and fixed track. The policy reads gate corners through
-    # a camera model, so a randomized gate would be fully observed and cost
-    # nothing to fly — what it would remove is the option of memorizing one
-    # reconstruction, which is worth having but is not what is failing. Plant DR
-    # stays off because the one channel a racing policy must trust, thrust, is
+    # Plant DR stays off: the one channel a racing policy must trust, thrust, is
     # the one system ID could not resolve (holdout R^2 -2.09), and widening it
     # made commanded T/W non-monotonic in achieved acceleration
-    # (scripts/hover_probe.py).
+    # (scripts/hover_probe.py). Gate DR is a separate question and is answered
+    # in the training config, which jitters the real course rather than
+    # replacing it.
     q1._disable_dynamics_dr(cfg)
     # ...but NOT the sensor noise, which is not randomization: it is what the
     # deployed drone's IMU and detector actually report. Training clean and
     # adding noise afterwards produces a policy that has never had to fly
     # through its own sensor error.
     cfg.observations.policy.enable_corruption = True
-    # Spawn facing the bearing to gate 1 (gate 0 sits ~10.2 m almost due +y of
-    # the launch stand) instead of the Q1 -y heading baked into _post_init_106b.
-    h = math.atan2(9.205, 2.627) / 2.0
+    # Spawn facing the bearing to gate 1, which on the official config sits
+    # 10.74 m down +x and 6 cm off the centreline — the course runs +x, not the
+    # +y of the reconstruction or the -y baked into _post_init_106b.
+    h = math.atan2(GATE_1_XY[1], GATE_1_XY[0]) / 2.0
     cfg.scene.robot.init_state.rot = (math.cos(h), 0.0, 0.0, math.sin(h))
-    cfg.viewer.eye = (-30.0, -50.0, 25.0)
-    cfg.viewer.lookat = (-4.0, -8.0, 1.0)
-    cfg.episode_length_s = 60  # 17 gates with two ~40 m shuttle legs
+    cfg.viewer.eye = (-25.0, -30.0, 20.0)
+    cfg.viewer.lookat = (60.0, 5.0, 3.0)
+    # 255 m of gate-to-gate racing line. The lap to beat is 34.5 s (good_01)
+    # and the target is under 12 s, i.e. 21.3 m/s along the polyline, so 60 s
+    # leaves room to be slow while learning without paying for episodes that
+    # have stopped being informative.
+    cfg.episode_length_s = 60
 
 
 @configclass
@@ -364,14 +371,14 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
     What it replaces is demonstration-rail RSI, which spawns on a human's racing
     line at ~6.4 m/s with the gate ~8 m ahead and off-axis: better states to be
     good at, much worse states to learn from, since they require a correct
-    high-speed approach before any gate is ever passed. The rail still
-    contributes — it seeds the replay buffer's BC pool, so from iteration 0 the
-    sampler already covers every gate with states a real flight visited.
+    high-speed approach before any gate is ever passed. The rail does not
+    contribute here at all any more — it is expressed in the coordinates of the
+    reconstruction this task no longer uses.
 
     Ranges are team1's (``drone_race.py:_reset_idx``, ``init_pos_dist`` /
     ``init_rpy_dist`` de-meaned). Two deviations, both deliberate: heading is
     jittered about the GATE bearing rather than pinned to world +x (team1's
-    gates are one compact circuit; ours turn through 186 m of course), and
+    gates are one compact circuit; ours turn through 255 m of course), and
     velocity gets a small jitter instead of exactly zero, so the policy does not
     learn that every episode begins perfectly still.
     """
@@ -386,15 +393,33 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
 
     def __post_init__(self) -> None:
         post_init_q2(self, is_play=False)
-        # A fresh course every reset, sampled from the leg statistics of the
-        # eleven recorded laps (drone_racer/utils/procedural_track.py). The
-        # MegaSaM reconstruction disagrees with its own demonstration rail by
-        # ~1 m in z -- only 53% of 182 real human crossings fall inside the
-        # credited opening even at the best of three competing conventions --
-        # so it is not usable as ground truth. Training across the distribution
-        # it was drawn from makes the real course one draw among many, and the
-        # question of whether our map is right stops being on the critical path.
-        self.events.sample_track = EventTerm(func=mdp.sample_procedural_track, mode="reset")
+        # Fly the REAL course, jittered. Until 2026-07-28 this line sampled a
+        # fresh procedural course every reset
+        # (:func:`mdp.sample_procedural_track`, kept and still registered),
+        # because the map was a reconstruction that disagreed with its own
+        # demonstration rail by ~1 m and training a policy to memorise it would
+        # have been training it to be wrong. The official track config is
+        # metric ground truth, so that hedge is now pure cost: it spent every
+        # sample on courses the race does not contain.
+        #
+        # What survives is the half of the argument that was never about map
+        # error — a policy that has only ever seen one gate layout memorises
+        # it, and Green et al. measure exactly that (a memorising policy turns
+        # right on an unseen track because its training track's first turn was
+        # right). So the gates still move, by enough that no fixed trajectory
+        # survives and little enough that the course is still this course:
+        # ±0.4 m laterally, ±0.25 m in z, ±3 deg of yaw, per gate per episode.
+        # Scale DR is gone with the reconstruction that motivated it — the
+        # course is 255 m of measured metres, not 255 m ±2%.
+        self.events.randomize_gates = EventTerm(
+            func=mdp.randomize_gate_poses,
+            mode="reset",
+            params={
+                "pos_range": {"x": (-0.4, 0.4), "y": (-0.4, 0.4), "z": (-0.25, 0.25)},
+                "yaw_range": (-0.05, 0.05),
+                "scale_range": (1.0, 1.0),
+            },
+        )
 
         target = self.commands.target
         target.gate_lineup_distance = 1.5
@@ -423,10 +448,12 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
             mode="reset",
             params={"overrides_path": GATE_OVERRIDES_JSON},
         )
-        # Both live in reconstruction coordinates, so neither survives a
-        # sampled course: the rail is one human's racing line through the old
-        # map, and the Station 22 slab is a piece of the old map's furniture.
-        self.scene.station22 = None
+        # ``target.rail_json`` stays None (its default). The demonstration rail
+        # is one human's racing line expressed in the OLD reconstruction's
+        # coordinates, so it does not describe this course and must not seed
+        # the replay buffer; the buffer starts empty and fills from step one
+        # with states this policy survived here, which is what
+        # replay_min_gates_to_bank = 0 above is for.
 
 
 @configclass

@@ -482,3 +482,145 @@ def target_gate_rotmat_2col_w(
     col0 = math_utils.quat_apply(gate_quat_w, e_x)
     col1 = math_utils.quat_apply(gate_quat_w, e_y)
     return torch.cat([col0, col1], dim=-1)
+
+
+def root_lin_vel_b_clamped(
+    env: ManagerBasedRLEnv,
+    max_speed: float = 8.0,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Body-frame velocity, saturated the way the deployed estimator saturates.
+
+    Measured over the eleven recorded laps: ``est.v`` never exceeds 8.17 m/s and
+    sits exactly at 8.00 in 10.4% of in-race samples, while the drone's real
+    leg-average speed reaches 14.8 m/s. The speedometer is clipped, and a policy
+    trained on the simulator's true velocity would be relying on a channel that
+    goes flat exactly when it matters — on the fast legs, and on any lap quick
+    enough to be worth flying.
+
+    Training against the clipped signal is the conservative direction: a policy
+    that can fly without knowing its speed above 8 m/s also flies when the
+    estimator is fixed, and the reverse is not true. The magnitude is clipped
+    while the direction is preserved, which is what the estimator does.
+
+    Args:
+        env: The RL environment instance.
+        max_speed: Saturation speed (m/s). The measured clamp is 8.0.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Body-frame velocity with clipped magnitude. Shape: ``(num_envs, 3)``.
+    """
+    vel_b = root_lin_vel_b(env, asset_cfg)
+    speed = torch.norm(vel_b, dim=-1, keepdim=True)
+    scale = (max_speed / speed.clamp_min(1e-6)).clamp_max(1.0)
+    return vel_b * scale
+
+
+def gate_geometry_ego(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    fix_available: float = 0.825,
+    fix_noise_m: float = 0.35,
+    max_fix_age_s: float = 0.75,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Both gates as ego-frame geometry, built only from what deploy can measure.
+
+    The corner observation this replaces asked for something the race does not
+    provide. Measured over all 17,906 recorded frames of the eleven laps, the
+    ``corners`` field is *always* exactly four points — one gate, never two — so
+    a ``next_gate_uv`` term is 12 dimensions of pure simulator ground truth, and
+    a policy that leans on it has no deployable counterpart.
+
+    What the drone genuinely has, and what this is assembled from:
+
+    * **attitude** (``att``, present in 100% of frames), whose yaw is in the
+      track frame — at t=0 of ``good_01`` the pad-seated drone reads yaw -0.0
+      while gate 1 lies at bearing -0.006;
+    * **which gate is next** (``race.active_gate_index``, 100%);
+    * **the track map**, which is now the simulator's own config rather than a
+      reconstruction;
+    * **a relative fix to the gate it is flying at** (``est.p``, 82.5% of
+      in-race frames; ``pnp`` 61.0%).
+
+    Given those, the vector to the NEXT gate is not ground truth but arithmetic:
+    ``next_b = R_body_from_world · (map[next] − map[target]) + target_b``. Only
+    the map difference and the attitude are needed on top of the one fix the
+    detector already provides — which is exactly how ``q2former.track.RouteGuide``
+    localizes in the live stack.
+
+    Because both vectors ride on that single fix, its error is COMMON to them,
+    and the same draw is added to both rather than two independent draws. Gate
+    *facings* carry no fix error at all: they come from the map and the AHRS,
+    both always available.
+
+    When the fix drops, the last one is held and its age reported, as the
+    deployment's ``est.age`` does; past ``max_fix_age_s`` the vectors are zeroed
+    and the validity flag goes to 0, so the policy is told it is flying blind
+    rather than being fed a stale number it cannot distinguish from a fresh one.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the gate poses.
+        fix_available: Per-step probability the relative fix is present.
+            Measured 0.825 for ``est``; use 0.61 to model PnP-only.
+        fix_noise_m: Standard deviation of the fix error (m), applied in the
+            body frame and shared by both gate vectors.
+        max_fix_age_s: How long a dropped fix is dead-reckoned before the
+            observation declares itself invalid.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        ``(num_envs, 14)`` — target centre (3), next centre (3), target facing
+        (3), next facing (3), fix-valid flag (1), normalized fix age (1).
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+    device = asset.device
+
+    quat_inv = math_utils.quat_inv(asset.data.root_quat_w)
+    target_pos_w, target_quat_w = cmd.command[:, :3], cmd.command[:, 3:7]
+    next_pos_w, next_quat_w = cmd.next_gate[:, :3], cmd.next_gate[:, 3:7]
+
+    target_b = math_utils.quat_apply(quat_inv, target_pos_w - asset.data.root_pos_w)
+    next_b = math_utils.quat_apply(quat_inv, next_pos_w - asset.data.root_pos_w)
+
+    # A gate's facing is its own +x axis, carried into the body frame. Map plus
+    # AHRS, so it is available whenever the drone is powered.
+    forward = torch.tensor([1.0, 0.0, 0.0], device=device).expand(env.num_envs, 3)
+    target_face_b = math_utils.quat_apply(quat_inv, math_utils.quat_apply(target_quat_w, forward))
+    next_face_b = math_utils.quat_apply(quat_inv, math_utils.quat_apply(next_quat_w, forward))
+
+    # One fix, one error, both vectors.
+    error = torch.randn(env.num_envs, 3, device=device) * fix_noise_m
+    target_b = target_b + error
+    next_b = next_b + error
+
+    if not hasattr(env, "_gate_fix_state"):
+        env._gate_fix_state = {
+            "target": torch.zeros(env.num_envs, 3, device=device),
+            "next": torch.zeros(env.num_envs, 3, device=device),
+            "age": torch.full((env.num_envs,), float("inf"), device=device),
+        }
+    state = env._gate_fix_state
+    # A reset invalidates the held fix: the drone is somewhere else now.
+    if hasattr(env, "episode_length_buf"):
+        just_reset = env.episode_length_buf == 0
+        state["age"] = torch.where(just_reset, torch.full_like(state["age"], float("inf")), state["age"])
+
+    fresh = torch.rand(env.num_envs, device=device) < fix_available
+    state["target"] = torch.where(fresh.unsqueeze(-1), target_b, state["target"])
+    state["next"] = torch.where(fresh.unsqueeze(-1), next_b, state["next"])
+    state["age"] = torch.where(fresh, torch.zeros_like(state["age"]), state["age"] + env.step_dt)
+
+    valid = state["age"] <= max_fix_age_s
+    held_target = state["target"] * valid.unsqueeze(-1)
+    held_next = state["next"] * valid.unsqueeze(-1)
+    age_norm = (state["age"] / max_fix_age_s).clamp(0.0, 1.0)
+
+    return torch.cat(
+        [held_target, held_next, target_face_b, next_face_b,
+         valid.float().unsqueeze(-1), age_norm.unsqueeze(-1)],
+        dim=-1,
+    )

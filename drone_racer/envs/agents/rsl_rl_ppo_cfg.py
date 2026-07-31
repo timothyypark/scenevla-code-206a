@@ -81,7 +81,7 @@ class Q1106BGruRunnerCfg(DroneRacerRslRlGruCfg):
 
 @configclass
 class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
-    """Q2 17-gate task (Isaac-Drone-Racer-Q2-v11) — EECS106B-team1's PPO.
+    """Q2 17-gate task (Isaac-Drone-Racer-Q2-v12) — EECS106B-team1's PPO.
 
     Every hyperparameter here is team1's (``cfg/algo/DroneRace.yaml`` over
     ``cfg/algo/ppo.yaml``), because their run reached all gates in a few hours
@@ -110,7 +110,10 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
     num_steps_per_env = 128
     max_iterations = 6000
     save_interval = 50
-    experiment_name = "drone_racer_q2"
+    # Separate from the v11 runs' ``drone_racer_q2``: same task, different
+    # track, and a --resume that silently picked up a checkpoint trained on the
+    # reconstruction would be the hardest kind of mistake to notice.
+    experiment_name = "drone_racer_q2_v12"
     # ASYMMETRIC. The actor gets what the drone can measure; the critic gets
     # that plus the simulator's metric gate geometry (q2_16gate.ObservationsCfg
     # .CriticCfg). Pointing both at ["policy"] is the configuration the racing
@@ -139,6 +142,74 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
         gamma=0.995,
         lam=0.95,
         entropy_coef=7.5e-4,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.2,
+    )
+
+
+@configclass
+class Q2DrillRunnerCfg(Q2RunnerCfg):
+    """The gate drill (Isaac-Drone-Racer-Q2-Gate-Drill-v1).
+
+    Identical to :class:`Q2RunnerCfg` except for the two things a two-gate,
+    8-second episode changes:
+
+    * **gamma 0.99, not 0.995.** 0.995 is a ~2 s horizon, chosen so a gate one
+      leg away is still visible to the value function on a 203 m course. The
+      drill's whole episode is 8 s and its two gates are seconds apart, so the
+      longer horizon buys nothing and only slows credit assignment.
+    * **1500 iterations, not 6000.** The drill is a warm start, not a
+      destination; it is done when gate credit stops improving, and if it has
+      not by 1500 iterations the answer is not more of it.
+    """
+
+    experiment_name = "drone_racer_q2_drill"
+    max_iterations = 1500
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=5.0e-4,
+        schedule="adaptive",
+        gamma=0.99,
+        lam=0.95,
+        entropy_coef=7.5e-4,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.2,
+    )
+
+
+@configclass
+class Q2DeployRunnerCfg(Q2RunnerCfg):
+    """Q2 v13 — the deployment-only observation (Isaac-Drone-Racer-Q2-v13).
+
+    Same PPO as :class:`Q2RunnerCfg`; only the observation changed, and the
+    observation is not a hyperparameter. Two things do change:
+
+    * **Its own experiment directory.** The policy input is 39 dims where v12's
+      is 33, so no v12 checkpoint can warm-start this and a ``--resume`` that
+      found one would fail on a shape mismatch — loudly, but only after
+      allocating 8192 environments.
+    * **A higher entropy floor.** v11 ended at an action-noise std of 0.005 on
+      the roll axis, and v12 fell 0.60 to 0.29 in its first 124 iterations,
+      which is the same road. 2.5e-3 (from team1's 7.5e-4) buys exploration on
+      a task whose reward is sparse until gates start being chained.
+    """
+
+    experiment_name = "drone_racer_q2_v13"
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=5.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=2.5e-3,
         desired_kl=0.008,
         max_grad_norm=5.0,
         value_loss_coef=1.0,

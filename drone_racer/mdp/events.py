@@ -393,3 +393,100 @@ def randomize_gate_poses(
     if not hasattr(env, "gate_scale"):
         env.gate_scale = torch.ones(env.num_envs, device=device)
     env.gate_scale[env_ids] = scale
+
+
+def sample_gate_drill(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    range_m: tuple[float, float] = (4.0, 14.0),
+    bearing_rad: tuple[float, float] = (-0.7, 0.7),
+    height_m: tuple[float, float] = (0.0, 5.7),
+    gate_yaw_jitter_rad: tuple[float, float] = (-0.5, 0.5),
+    leg_m: tuple[float, float] = (6.0, 20.0),
+    turn_rad: tuple[float, float] = (-1.2, 1.2),
+    climb_m: tuple[float, float] = (-1.5, 4.0),
+    min_bottom_m: float = 0.0,
+    asset_cfg_name: str = "track",
+) -> None:
+    """Put ONE gate somewhere in front of the drone, and one more beyond it.
+
+    The 17-gate task asks a policy to fly a course before it can fly a gate.
+    This is the drill underneath it: every episode is a gate at a fresh range,
+    bearing, height and yaw, with a second gate past it so the observation's
+    look-ahead half means what it means in the race. Pass both and the episode
+    is over — a few seconds, two gate events, and no course to memorise.
+
+    Why a second gate rather than one: the policy's observation is the target
+    gate's four image corners AND the next gate's, and the next-gate half is
+    what it flies the turns on. A single-gate drill would train that half to
+    read a duplicate of the target, which is a state the race never contains.
+    Why not more than two: the point of the drill is the gate, and a third gate
+    only adds course.
+
+    The gate is always in front (``bearing_rad`` well inside +-90 deg) because
+    the drill is threading a gate, not searching for one; the spawn scheme lines
+    the drone up on it and the reward is the same team1 reward the race uses, so
+    a policy trained here is not learning a different task, only a shorter one.
+
+    Args:
+        env: The simulation environment.
+        env_ids: Indices of environments to reset.
+        range_m: Uniform bounds on the pad-to-first-gate distance (m).
+        bearing_rad: Uniform bounds on the first gate's bearing off the pad's
+            heading, which the drill takes to be world +x.
+        height_m: Uniform bounds on the first gate's height (m). Like everything
+            written to the gate collection this is the PRIM pose, and
+            ``grand_prix_gate.usda`` anchors its prim at the frame bottom with
+            the flyable opening 1.36 m above it — so 0.0 is a gate resting on
+            the ground whose opening centre is at 1.36 m, not a gate centred on
+            the floor. The default range spans the official course exactly:
+            gate 6's frame sits on the ground and gate 8's opening centre is
+            7.05 m up.
+        gate_yaw_jitter_rad: Uniform bounds on how far the first gate's facing
+            departs from the line the drone approaches it along. Zero would
+            mean every gate is presented square-on, which is the one approach
+            the race never gives.
+        leg_m: Uniform bounds on the first-to-second gate leg length (m).
+        turn_rad: Uniform bounds on the heading change into the second gate.
+        climb_m: Uniform bounds on the second gate's climb over the first (m).
+        min_bottom_m: Floor on both gates' frame bottoms, applied after
+            sampling, so no gate is ever partly buried. The second gate's climb
+            is sampled independently of the first gate's height, so it is the
+            one that would otherwise end up underground.
+        asset_cfg_name: Scene key for the gate collection.
+    """
+    track = env.scene[asset_cfg_name]
+    device = track.device
+    n = len(env_ids)
+    assert track.num_objects == 2, f"the gate drill needs a 2-gate scene, got {track.num_objects}"
+
+    def _u(bounds: tuple[float, float]) -> torch.Tensor:
+        return torch.empty(n, device=device).uniform_(*bounds)
+
+    bearing = _u(bearing_rad)
+    radius = _u(range_m)
+    first = torch.stack([radius * bearing.cos(), radius * bearing.sin(), _u(height_m)], dim=-1)
+
+    # The second gate continues from the first along a turned leg. Heading is
+    # measured in the horizontal plane, so the climb is added on top of a leg
+    # whose horizontal extent is the full sampled length -- the drill does not
+    # need the grade envelope the course sampler enforces.
+    heading = bearing + _u(turn_rad)
+    leg = _u(leg_m)
+    second = first + torch.stack([leg * heading.cos(), leg * heading.sin(), _u(climb_m)], dim=-1)
+    first[:, 2] = first[:, 2].clamp_min(min_bottom_m)
+    second[:, 2] = second[:, 2].clamp_min(min_bottom_m)
+
+    # Gate 1 faces the bisector of the way in and the way out, as a real gate on
+    # a course does; gate 2 has no outgoing leg and faces along its approach.
+    approach = torch.atan2(first[:, 1], first[:, 0])
+    first_yaw = 0.5 * torch.atan2(
+        approach.sin() + heading.sin(), approach.cos() + heading.cos()
+    ) + _u(gate_yaw_jitter_rad)
+    yaw = torch.stack([first_yaw, heading], dim=1)
+
+    positions = torch.stack([first, second], dim=1) + env.scene.env_origins[env_ids].unsqueeze(1)
+    half = 0.5 * yaw
+    zero = torch.zeros_like(half)
+    orientations = torch.stack([half.cos(), zero, zero, half.sin()], dim=-1)
+    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)

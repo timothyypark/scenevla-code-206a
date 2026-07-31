@@ -23,10 +23,10 @@ Usage::
     python drone_racer/rl/rsl_rl/train.py --task <TASK> [OPTIONS]
 
     # Train the Q2 policy headless on 4096 envs
-    python drone_racer/rl/rsl_rl/train.py --task Isaac-Drone-Racer-Q2-v11 --headless --num_envs 4096
+    python drone_racer/rl/rsl_rl/train.py --task Isaac-Drone-Racer-Q2-v12 --headless --num_envs 8192
 
     # Resume the latest run of the experiment
-    python drone_racer/rl/rsl_rl/train.py --task Isaac-Drone-Racer-Q2-v11 --resume
+    python drone_racer/rl/rsl_rl/train.py --task Isaac-Drone-Racer-Q2-v12 --resume
 """
 
 import argparse
