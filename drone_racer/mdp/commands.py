@@ -258,6 +258,25 @@ class GateTargetingCommand(CommandTerm):
     def _respawn(self, env_ids: torch.Tensor) -> None:
         """Place the drone and pick its target gate, by the configured scheme."""
         if self.cfg.gate_lineup_distance is not None:
+            # A fraction of every batch starts where the RACE starts. Without
+            # this the pad appears in training exactly never: the replay buffer
+            # holds states the policy survived mid-course and the lineup puts
+            # it 1.5 m in front of a random gate, so the one state every real
+            # attempt begins from is the one state never practised.
+            #
+            # It is not a hypothetical gap. A 400-iteration stage improved its
+            # training gate reward 9x (0.0095 -> 0.0842) and its pad-start
+            # score went 2.04 gates -> 0.00: the seed had inherited pad skill
+            # from an earlier lineage and this training distribution quietly
+            # trained it away. The 17-gate task is scored from the pad, so the
+            # pad belongs in the distribution.
+            if self.cfg.pad_start_frac > 0.0:
+                at_pad = torch.rand(env_ids.numel(), device=self.device) < self.cfg.pad_start_frac
+                if bool(at_pad.any()):
+                    self._pad_reset(env_ids[at_pad])
+                if bool((~at_pad).any()):
+                    self._lineup_reset(env_ids[~at_pad])
+                return
             self._lineup_reset(env_ids)
             return
 
@@ -349,6 +368,41 @@ class GateTargetingCommand(CommandTerm):
             asset_cfg_name=self.cfg.asset_name,
             forward_offset=-self.cfg.gate_lineup_distance,
         )
+
+    def _pad_reset(self, env_ids: torch.Tensor) -> None:
+        """Start the race: on the launch pad, at rest, gate 0 as the target.
+
+        The pose is the scene's own ``init_state`` — the pad, facing the bearing
+        to gate 1 — with the same jitter the lineup uses, so the policy learns a
+        start it can hold rather than one exact pose. Velocity is left at the
+        default (zero) plus jitter: the race begins stationary.
+        """
+        asset = self.robot
+        root = asset.data.default_root_state[env_ids].clone()
+        # default_root_state is env-local; the pad sits at the environment origin.
+        root[:, :3] += self._env.scene.env_origins[env_ids]
+
+        n = env_ids.numel()
+        keys = ["x", "y", "z", "roll", "pitch", "yaw"]
+        pose_rng = torch.tensor(
+            [self.cfg.reset_pose_range.get(k, (0.0, 0.0)) for k in keys], device=self.device
+        )
+        samples = math_utils.sample_uniform(pose_rng[:, 0], pose_rng[:, 1], (n, 6), device=self.device)
+        positions = root[:, :3] + samples[:, :3]
+        orientations = math_utils.quat_mul(
+            root[:, 3:7], math_utils.quat_from_euler_xyz(samples[:, 3], samples[:, 4], samples[:, 5])
+        )
+
+        vel_rng = torch.tensor(
+            [self.cfg.reset_velocity_range.get(k, (0.0, 0.0)) for k in keys], device=self.device
+        )
+        velocities = root[:, 7:13] + math_utils.sample_uniform(
+            vel_rng[:, 0], vel_rng[:, 1], (n, 6), device=self.device
+        )
+
+        asset.write_root_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+        asset.write_root_velocity_to_sim(velocities, env_ids=env_ids)
+        self.next_gate_idx[env_ids] = 0
 
     def _to_gate_frame(
         self, gate_idx: torch.Tensor, pos_w: torch.Tensor, quat_w: torch.Tensor, vel_w: torch.Tensor
@@ -837,6 +891,18 @@ class GateTargetingCommandCfg(CommandTermCfg):
     LEARN from: it demands a correct approach be flown before any gate is ever
     passed. Takes precedence over ``rail_json`` for placement when set; the
     rail is still loaded, because the replay buffer seeds its BC pool from it.
+    """
+
+    pad_start_frac: float = 0.0
+    """Fraction of lineup resets that instead start on the launch pad, at rest,
+    with gate 0 as the target — i.e. the race as it is actually begun.
+
+    Zero reproduces the old behaviour, in which the pad appears in training
+    exactly never: the replay buffer holds mid-course states and the lineup
+    starts 1.5 m in front of a random gate. A 400-iteration stage under that
+    distribution raised its training gate reward 9x while its pad-start score
+    fell 2.04 gates -> 0.00, which is what training away the only state the
+    task is scored from looks like.
     """
 
     gate_lineup_range: tuple[int, int] = (0, 1_000_000)

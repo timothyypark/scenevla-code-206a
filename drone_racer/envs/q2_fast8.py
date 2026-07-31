@@ -129,8 +129,14 @@ class DroneRacerEnvCfg_Q2Fast8(q2.DroneRacerEnvCfg_Q2):
     def __post_init__(self) -> None:
         super().__post_init__()
         _apply_fast8(self, is_play=False)
+        # 30% of resets start where the race starts. Measured necessity, not a
+        # precaution: 400 iterations WITHOUT pad starts raised the training
+        # gate reward 9x while the pad-start score fell 2.04 gates -> 0.00.
+        # The remaining 70% keeps team1's lineup, which is what makes gates
+        # cheap to learn in the first place.
+        self.commands.target.pad_start_frac = 0.3
         # Reachable from a 2.38-gate policy; tightened toward 12 s by
-        # scripts/train_q2_fast8.sh as the pad-start gate count earns it.
+        # scripts/campaign_fast8.py as the pad-start gate count earns it.
         self.episode_length_s = 30.0
         # Sensor noise is not DR and stays on: it is what the drone reports.
         self.observations.policy.enable_corruption = True

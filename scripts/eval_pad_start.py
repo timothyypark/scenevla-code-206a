@@ -126,6 +126,20 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
           f"median {gates.median().item()}, best {gates.max().item()}")
     for k in (1, 2, 3, 5, 8, 12, num_gates):
         print(f"    >= {k:2d} gates : {100.0 * (gates >= k).float().mean():5.1f}%")
+
+    # Where the attempts actually die. The survival curve alone says how far a
+    # policy gets; its biggest single-step drop says which leg to spend the
+    # next stage on, and that is a different question with a different answer.
+    # A curriculum aimed at the wrong gate is indistinguishable from no
+    # curriculum at all.
+    survival = [(gates >= k).float().mean().item() for k in range(0, num_gates + 1)]
+    losses = [(k, survival[k - 1] - survival[k]) for k in range(1, num_gates + 1)]
+    cliff_gate, cliff_loss = max(losses, key=lambda kv: kv[1])
+    print("  attempts lost per gate (share of all attempts that stop there):")
+    print("    " + "  ".join(
+        f"g{k}:{100 * loss:.0f}%" for k, loss in losses if loss >= 0.02
+    ) or "    (none above 2%)")
+    print(f"  worst leg     : gate {cliff_gate}, {100 * cliff_loss:.1f}% of all attempts end there")
     if finished.numel():
         print(f"  finished      : {finished.numel()} attempts, "
               f"lap {finished.min():.2f} s (best) / {finished.mean():.2f} s (mean)")
@@ -148,6 +162,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         "finishers": int(finished.numel()),
         "best_lap_s": float(finished.min()) if finished.numel() else None,
         "mean_lap_s": float(finished.mean()) if finished.numel() else None,
+        "worst_gate": int(cliff_gate),
+        "worst_gate_loss": float(cliff_loss),
+        "survival": [round(v, 4) for v in survival],
     }
     print("PADEVAL_JSON " + json.dumps(summary), flush=True)
     if args_cli.json_out:
