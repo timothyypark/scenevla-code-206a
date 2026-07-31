@@ -470,3 +470,39 @@ def worst_crash_penalty(
             backward * terminations.get_term("reverse_gate").float(),
         ]
     ).max(dim=0).values
+
+
+def fast_finish(env: ManagerBasedRLEnv, term_key: str = "track_complete") -> torch.Tensor:
+    """Pay for FINISHING EARLY: the fraction of the episode still unspent.
+
+    The episode deadline is a binary instrument — a lap either fits inside it
+    or does not — and that makes it a poor teacher of speed. Set above the
+    policy's lap it applies no pressure at all; set below it, nothing completes
+    and the reward for finishing is never once collected. Measured on this
+    task: a policy lapping 22.82 s scored 98.4% completion at a 30 s deadline
+    and 0.0% at 22 s, with nothing in between to climb.
+
+    This is the continuous version. On the step the course is completed it pays
+    ``1 - t/T``, so a lap finished in half the episode is worth twice one that
+    finishes at the buzzer, and every second saved is worth the same amount as
+    every other second. Being continuous, it gives PPO a gradient rather than a
+    cliff to fall off.
+
+    It also cannot be gamed by dying, which is what rules out the obvious
+    alternative of a large living penalty. A crash pays this term exactly zero:
+    the bonus is conditioned on the completion termination, so the only way to
+    collect it is to fly the whole course, and the only way to collect more of
+    it is to fly the whole course faster. There is no shortcut through the
+    floor.
+
+    Args:
+        env: The RL environment instance.
+        term_key: Termination term that marks a completed course.
+
+    Returns:
+        Unspent episode fraction on the completing step, 0 elsewhere.
+        Shape: ``(num_envs,)``.
+    """
+    completed = env.termination_manager.get_term(term_key).float()
+    remaining = 1.0 - (env.episode_length_buf.float() / env.max_episode_length)
+    return completed * remaining.clamp(0.0, 1.0)

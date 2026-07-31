@@ -149,6 +149,16 @@ class Fast8RewardsCfg(q2.RewardsCfg):
     """
 
     crash = RewTerm(func=mdp.worst_crash_penalty, weight=-0.1 * q2.PER_STEP)
+    # Speed, as a bonus that only a completed lap can collect. Sized against
+    # the course: 17 gates pay ~85 in total, so a lap finished with half the
+    # episode unspent is worth ~50 — enough to be worth chasing, not so much
+    # that it outweighs finishing at all. A crash pays zero, which is what
+    # makes this safe where a living penalty of the same magnitude is not.
+    fast_finish = RewTerm(
+        func=mdp.fast_finish,
+        weight=100.0 * q2.PER_STEP,
+        params={"term_key": "track_complete"},
+    )
 
 
 @configclass

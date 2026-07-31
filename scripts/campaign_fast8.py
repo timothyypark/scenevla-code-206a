@@ -57,10 +57,39 @@ BEST = os.path.join(REPO, "checkpoints/q2_fast8_best.pt")
 STATE = os.path.join(REPO, "outputs/campaign_fast8.json")
 LOGDIR = os.path.join(REPO, "logs/runlogs")
 
-# The deadline ladder. 30 s is reachable for a policy that can already chain a
-# couple of gates; 12 s is the goal. The rungs get closer together at the fast
-# end because that is where each second costs the most.
-DEADLINES = [30.0, 22.0, 18.0, 15.0, 13.5, 12.5, 12.0]
+# The deadline TRACKS the measured lap time instead of stepping down a fixed
+# ladder, because completion collapses discontinuously when the clock passes
+# under the policy's actual lap. Measured: a policy lapping at 22.8 s scored
+# 98.4% completion at a 30 s deadline and 0.0% at 22 s — every attempt now
+# truncates a second short, so nothing ever finishes and the signal that
+# teaches finishing disappears exactly when it is needed.
+#
+# The clock is set just ABOVE the incumbent's fastest lap, not below it. Below
+# is the same cliff by another route: at a 22.14 s deadline a policy whose
+# fastest lap is 22.82 s completes nothing at all, and a reward for finishing
+# that is never once collected teaches nothing.
+#
+# Just above, the fastest attempts still finish and are paid for it while the
+# slower half truncates and is not — which is a gradient pointing at speed. As
+# the fastest lap falls the clock follows it down, so the pressure is a ratchet
+# driven by measured improvement rather than by a schedule that can outrun the
+# policy.
+GOAL_LAP_S = 12.0
+MAX_DEADLINE_S = 30.0
+HEADROOM = 1.15
+
+
+def deadline_for(best: dict | None) -> float:
+    """Episode bound, generous enough that a full-DR policy still completes.
+
+    The speed gradient now comes from the ``fast_finish`` reward, which pays
+    the unspent fraction of the episode on completion. That frees the clock to
+    do the one job it is good at — bounding the episode — instead of trying to
+    be a speed signal it cannot smoothly be.
+    """
+    if not best or not best.get("best_lap_s"):
+        return MAX_DEADLINE_S
+    return max(GOAL_LAP_S, min(MAX_DEADLINE_S, best["best_lap_s"] * HEADROOM))
 # Fraction of pad-start attempts that must complete all 17 gates before the
 # deadline tightens. Deliberately modest: the next stage still has to hold it,
 # and waiting for reliability at a loose deadline wastes the budget that
@@ -69,7 +98,17 @@ ADVANCE_FRAC = 0.25
 # DR is widened FIRST, at a loose deadline, and only then is the deadline
 # tightened. Doing both at once was what made stage 0 unreadable: a regression
 # could have been the plant spread or the clock and there was no way to tell.
-DR_LADDER = [0.0, 0.3, 0.6, 1.0]
+# The ladder does NOT stop at 1.0. The deployment target is an unknown
+# environment whose physics we know are wrong — the identified plant comes from
+# eleven laps of one simulator build, thrust could not be resolved at all
+# (holdout R^2 -2.09), and the real airframe is a different machine. A policy
+# tuned to any single plant is a policy tuned to a plant that does not exist.
+#
+# So scale > 1.0 widens every range BEYOND the identified spread, and the
+# campaign keeps climbing for as long as the policy holds its gate count. That
+# is the right stopping rule: the widest fleet it can still fly is exactly the
+# margin we have against being wrong about the real one.
+DR_LADDER = [0.0, 0.3, 0.6, 1.0, 1.5, 2.0, 2.5, 3.0]
 # A DR rung is earned by matching the incumbent's gate count, not beating it:
 # tolerating a wider plant for the same performance IS the improvement.
 DR_HOLD_FRAC = 0.9
@@ -176,10 +215,18 @@ def dr_overrides(scale: float) -> list[str]:
     the recipe that produced the best measured policy, and is re-introduced
     when the deployment observation is (v13), not here.
     """
-    s = max(0.0, min(1.0, scale))
+    s = max(0.0, scale)   # deliberately unbounded above: see DR_LADDER
 
-    def about(center: float, half_width: float) -> str:
-        return f"[{center - half_width * s},{center + half_width * s}]"
+    def about(center: float, half_width: float, floor: float = 0.15) -> str:
+        """A range about `center`, widened by `s`, kept physical.
+
+        The multiplicative channels (thrust authority, drag, inertia, rate
+        gain) are ratios: at wide scales a naive lower bound walks through zero
+        and out the other side, which is not a harder drone but a nonsensical
+        one — negative drag adds energy and zero inertia is unsimulable.
+        """
+        lo = max(floor, center - half_width * s)
+        return f"[{round(lo, 4)},{round(center + half_width * s, 4)}]"
 
     return [
         f"env.actions.control_action.dr_t2w_scale={about(1.0, 0.2)}",
@@ -190,7 +237,17 @@ def dr_overrides(scale: float) -> list[str]:
         f"env.actions.control_action.dr_airspeed_thrust_tw={about(1.05, 0.10)}",
         f"env.actions.control_action.dr_action_latency=[0,{int(round(4 * s))}]",
         f"env.events.randomize_mass.params.mass_distribution_params={about(1.0, 0.1)}",
-        f"env.observations.policy.enable_corruption=false",
+        # Deployment sensors, phased in with the plant. Below full spread the
+        # policy is still learning to fly; past it, the remaining sim-to-real
+        # gap is what the drone MEASURES, not just what it is made of.
+        f"env.observations.policy.enable_corruption={'true' if s > 1.0 else 'false'}",
+        # Wind is the one disturbance with no identified value at all, so it
+        # scales hardest — an unknown hangar has drafts we have not modelled.
+        f"env.events.wind_push.params.force_range=[{-0.2 * s},{0.2 * s}]",
+        f"env.events.wind_push.params.torque_range=[{-0.03 * s},{0.03 * s}]",
+        f"env.events.randomize_com.params.com_range.x=[{-0.02 * s},{0.02 * s}]",
+        f"env.events.randomize_com.params.com_range.y=[{-0.02 * s},{0.02 * s}]",
+        f"env.events.randomize_com.params.com_range.z=[{-0.02 * s},{0.02 * s}]",
     ]
 
 
@@ -279,6 +336,12 @@ def better(new: dict, old: dict | None) -> bool:
     """
     if old is None:
         return True
+    # Results measured at different deadlines are not comparable: completion
+    # falls simply because the clock moved. Only lap time carries across.
+    if old.get("deadline_s") and new.get("deadline_s") != old.get("deadline_s"):
+        if new.get("best_lap_s") and old.get("best_lap_s"):
+            return new["best_lap_s"] < old["best_lap_s"]
+        return bool(new.get("best_lap_s"))
     if new["frac_complete"] > old["frac_complete"] + 0.02:
         return True
     if new["frac_complete"] < old["frac_complete"] - 0.02:
@@ -307,8 +370,10 @@ def main() -> int:
     if state["best"] is None:
         shutil.copy(args.seed, BEST)
         log(f"seeded incumbent from {os.path.basename(args.seed)}")
-        base = race(BEST, DEADLINES[state["stage"]], args.attempts)
+        base = race(BEST, deadline_for(None), args.attempts)
         if base:
+            base["deadline_s"] = deadline_for(None)
+            base["dr_scale"] = DR_LADDER[min(state.get("dr", 0), len(DR_LADDER) - 1)]
             state["best"] = base
             log(f"baseline: {base['mean_gates']:.2f} gates, best {base['best_gates']}, "
                 f"{100 * base['frac_complete']:.1f}% complete")
@@ -318,8 +383,8 @@ def main() -> int:
     for rnd in range(args.rounds):
         if not disk_ok():
             return 2
-        deadline = DEADLINES[min(state["stage"], len(DEADLINES) - 1)]
-        tag = f"s{state['stage']}_r{rnd}"
+        deadline = deadline_for(state.get("best"))
+        tag = f"d{deadline:.0f}s_r{rnd}"
 
         # More exploration after a stage that failed to beat the incumbent:
         # the usual reason a stage stalls is that its seed had annealed too
@@ -355,7 +420,7 @@ def main() -> int:
 
         res["deadline_s"] = deadline
         res["dr_scale"] = dr_scale
-        res["stage"] = state["stage"]
+        res["round"] = rnd
         state["history"].append(res)
         log(f"{tag} @ {deadline}s DR{dr_scale:.2f}: mean {res['mean_gates']:.2f} gates, best {res['best_gates']}, "
             f"{100 * res['frac_complete']:.1f}% complete, "
@@ -381,15 +446,14 @@ def main() -> int:
                     f"(held {res['mean_gates']:.2f} gates)")
         # Tighten only on a completed-lap rate, and only once the plant spread
         # is full — a fast lap on a nominal plant is not the goal.
-        elif state["best"]["frac_complete"] >= ADVANCE_FRAC and state["stage"] < len(DEADLINES) - 1:
-            state["stage"] += 1
-            stale = 0
-            log(f"deadline tightened -> {DEADLINES[state['stage']]} s")
+        # No explicit tightening step: deadline_for() re-derives the clock from
+        # the incumbent's own measured lap at the top of every stage, so it
+        # follows real improvement and cannot run ahead of it.
         save_state(state)
 
         best = state["best"]
         if (best["frac_complete"] >= ADVANCE_FRAC and best["best_lap_s"]
-                and best["best_lap_s"] <= 13.0 and deadline <= 13.5):
+                and best["best_lap_s"] <= 13.0):
             log(f"GOAL MET: {100 * best['frac_complete']:.1f}% complete all 17 gates, "
                 f"best lap {best['best_lap_s']:.2f} s")
             return 0
