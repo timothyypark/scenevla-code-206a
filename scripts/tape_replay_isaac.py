@@ -83,6 +83,20 @@ t2w_max = float(act_cfg.thrust_to_weight_max)
 TW_GAIN, TW_OFF = 5.4, -0.475
 RATE_REALIZE_GAIN = 2.5
 
+# Isaac's own collective map, read from the task rather than assumed.
+_CURVE = tuple(getattr(act_cfg, "thrust_curve", None) or (0.0, t2w_max, 0.0))
+
+
+def _stick_for_tw(tw_target: float) -> float:
+    """Normalized stick u in [0,1] that yields `tw_target` on THIS airframe."""
+    c2, c1, c0 = _CURVE
+    if abs(c2) < 1e-9:                       # linear plant (Iris-style)
+        return float(np.clip((tw_target - c0) / max(c1, 1e-9), 0.0, 1.0))
+    disc = c1 * c1 + 4.0 * c2 * (tw_target - c0)
+    if disc <= 0.0:
+        return 0.0
+    return float(np.clip((-c1 + np.sqrt(disc)) / (2.0 * c2), 0.0, 1.0))
+
 print(f"[replay] dt={dt:.4f}s max_rates={max_rates} t2w_max={t2w_max:.3f}")
 print(f"[replay] tape {len(rows)} ticks over {tau[-1]:.1f}s")
 
@@ -111,7 +125,14 @@ for i in range(n_steps):
     # official normalized collective -> T/W -> Isaac's [-1,1] collective
     tw = (TW_GAIN * (thrust_cmd[j] + args_cli.thrust_bias) + TW_OFF) \
         * args_cli.thrust_scale
-    a_thrust = np.clip(2.0 * (tw / t2w_max) - 1.0, -1.0, 1.0)
+    # Invert the env's OWN thrust curve, not a linear one. Isaac maps the
+    # stick through T/W = c2*u^2 + c1*u + c0 (the AIGP curve identified on the
+    # eleven laps), so converting a target T/W with `2*tw/t2w_max - 1` assumes
+    # a map this plant does not have. Measured cost of that assumption: a tape
+    # commanding T/W 1.145 at liftoff was realised as 0.35, the drone fell off
+    # the pad, and the replay looked like a catastrophic fidelity failure when
+    # it was a unit-conversion bug in this harness.
+    a_thrust = np.clip(2.0 * _stick_for_tw(tw) - 1.0, -1.0, 1.0)
     action = torch.tensor(np.concatenate([a_rates, [a_thrust]]),
                           dtype=torch.float32,
                           device=unwrapped.device).unsqueeze(0)
