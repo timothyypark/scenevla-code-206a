@@ -327,6 +327,12 @@ def train(seed_ckpt: str, iterations: int, deadline: float, num_envs: int, tag: 
         "--num_envs", str(num_envs),
         "--max_iterations", str(iterations),
         "--checkpoint", seed_ckpt,
+        # W&B: every stage is its own run, tagged by the ladder rung it was
+        # trained at, so a regression can be read against the setting that
+        # caused it rather than against wall-clock.
+        "--logger", "wandb",
+        "--log_project_name", os.environ.get("WANDB_PROJECT", "q2-fast8"),
+        "--run_name", tag,
         f"env.episode_length_s={deadline}",
         *dr_overrides(dr_scale),
         *(focus or []),
