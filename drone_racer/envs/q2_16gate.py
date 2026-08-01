@@ -103,6 +103,12 @@ DETECTOR = {
     "corner_dropout": 0.0,
     "detection_dropout": 0.0,
     "corner_swap": 0.0,
+    # Localization error for a gate that is PLACED from the map rather than
+    # seen. Coherent (one offset, all four corners) and time-correlated,
+    # because at deploy it is accumulated drift that resets at each gate
+    # credit — not per-frame detector noise. Zero here; the campaign sets it.
+    "ego_noise_m": 0.0,
+    "ego_noise_tau_s": 1.0,
 }
 
 

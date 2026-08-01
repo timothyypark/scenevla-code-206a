@@ -16,6 +16,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import math
+
 import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.assets import RigidObject
@@ -358,6 +360,8 @@ def gate_corners_image(
     corner_dropout: float = 0.0,
     detection_dropout: float = 0.0,
     corner_swap: float = 0.0,
+    ego_noise_m: float = 0.0,
+    ego_noise_tau_s: float = 1.0,
 ) -> torch.Tensor:
     """A gate's opening as the gate detector reports it: four image corners.
 
@@ -418,6 +422,37 @@ def gate_corners_image(
     n = env.num_envs
     corners_w = getattr(env.command_manager.get_term(command_name), gate_attr)
     corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
+
+    # --- localization error, for a gate that is PLACED rather than seen ------
+    #
+    # At deploy the look-ahead gate is not detected. It is projected from the
+    # known map through an estimated ego pose, so its error is a POSITION error
+    # — one offset that moves all four corners together — and not the
+    # independent per-corner jitter a detector produces. Modelling it as pixel
+    # noise would train the policy against the wrong thing entirely: coherent
+    # displacement is recoverable by a policy that tracks a gate over time,
+    # incoherent jitter is not, and vice versa.
+    #
+    # Measured on recorded frames (q2vision.measure_yolo_localization), scoring
+    # YOLO26n + PnP + the official map against gates the drone provably flew
+    # through: 1.46 m median with a fix inside 4 m, degrading to 8-21 m as the
+    # fix range grows, and ~8 m mid-leg where the chain is coasting. The error
+    # is strongly correlated in time — it is an accumulated drift that resets
+    # at every gate credit — so it is an Ornstein-Uhlenbeck process here, not
+    # white noise resampled each step.
+    if ego_noise_m > 0.0:
+        dev, dt = corners_b.device, env.step_dt
+        key = f"_ego_noise_{gate_attr}"
+        state = getattr(env, key, None)
+        if state is None or state.shape[0] != n:
+            state = torch.zeros(n, 3, device=dev)
+        if hasattr(env, "episode_length_buf"):
+            just_reset = (env.episode_length_buf == 0).unsqueeze(-1)
+            state = torch.where(just_reset, torch.zeros_like(state), state)
+        alpha = math.exp(-dt / max(ego_noise_tau_s, 1e-3))
+        state = alpha * state + math.sqrt(max(1.0 - alpha * alpha, 0.0)) * ego_noise_m * torch.randn_like(state)
+        setattr(env, key, state)
+        corners_b = corners_b + state.unsqueeze(1)
     R_bc = body_camera_rotation(tilt_deg).to(device=corners_b.device, dtype=corners_b.dtype)
     p_cam = corners_b @ R_bc  # row-vector form of p_cam = R_bc.T @ p_body
 

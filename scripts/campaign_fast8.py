@@ -286,6 +286,15 @@ def dr_overrides(scale: float) -> list[str]:
         f"env.observations.policy.next_gate_uv.params.corner_dropout={round(0.10 * p, 3)}",
         f"env.observations.policy.next_gate_uv.params.detection_dropout={round(0.12 * p, 3)}",
         f"env.observations.policy.next_gate_uv.params.corner_swap={round(min(0.30, 0.08 * s), 3)}",
+        # The look-ahead gate is PLACED from the map at deploy, not seen, so its
+        # error is a COHERENT position error, not per-corner jitter. Measured
+        # (q2vision.measure_yolo_localization: YOLO26n + PnP + official map,
+        # scored at gates the drone provably flew through): 1.46 m with a fix
+        # inside 4 m, 8-21 m as range grows, ~8 m mid-leg while coasting.
+        f"env.observations.policy.next_gate_uv.params.ego_noise_m={round(4.0 * p, 2)}",
+        f"env.observations.policy.next_gate_uv.params.ego_noise_tau_s=1.0",
+        # The CURRENT gate is genuinely detected: detector noise, no drift.
+        f"env.observations.policy.gate_uv.params.ego_noise_m=0.0",
     ]
 
 
