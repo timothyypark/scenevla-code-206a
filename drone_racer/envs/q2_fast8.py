@@ -168,9 +168,21 @@ class Fast8RewardsCfg(q2.RewardsCfg):
     # episode unspent is worth ~50 — enough to be worth chasing, not so much
     # that it outweighs finishing at all. A crash pays zero, which is what
     # makes this safe where a living penalty of the same magnitude is not.
+    # WEIGHT 0 — the term is kept, inert, because it has not earned its place.
+    # Two stages carried it and both went backwards on BOTH axes: at DR 1.0,
+    # 93.8% completion / 22.89 s lap became 42.2% / 24.25 s, and at DR 1.50 it
+    # reached 0% completion. Slower AND less reliable is the signature of a term
+    # that buys aggression without buying speed.
+    #
+    # The reasoning behind it still looks right — an episode clock is binary and
+    # a continuous "finish early" bonus that a crash cannot collect is the
+    # correct shape — so it is left in place at zero rather than deleted, to be
+    # re-tried on a policy that is already robust. Speed is the LAST thing to
+    # add, not something to pursue while the policy is still learning to
+    # tolerate a wrong plant and a wrong detector.
     fast_finish = RewTerm(
         func=mdp.fast_finish,
-        weight=100.0 * q2.PER_STEP,
+        weight=0.0,
         params={"term_key": "track_complete"},
     )
 

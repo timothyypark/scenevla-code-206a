@@ -383,6 +383,33 @@ sim-to-sim transfer is supported by anything in this document.**
 Two objectives remain and they are pursued together, because doing them in
 series would mean optimising speed on a plant we do not believe in.
 
+### 6.0 `fast_finish` measured, and disabled
+
+A controlled test, one variable, same seed and clock:
+
+| DR 1.0, 600 iterations | completion | best lap |
+| --- | ---: | ---: |
+| with `fast_finish` | 42.2% | 24.25 s |
+| with `fast_finish`, DR 1.50 | 0.0% | — |
+| **without `fast_finish`** | **93.8%** | 25.16 s |
+
+Removing the term restored the policy exactly to its incumbent level, so this
+is confirmation rather than inference. The term made the policy slower *and*
+less reliable — the signature of buying aggression without buying speed.
+
+Weight is set to 0 and the term is kept in place rather than deleted, because
+the reasoning behind it still looks correct: an episode clock is binary, and a
+continuous finish-early bonus a crash cannot collect is the right shape. What
+was wrong was the **timing**. Speed was being pursued while the policy was
+still learning to tolerate a wrong plant and a wrong detector, and those pull
+against each other. Speed is the last thing to add.
+
+This re-orders the goal against the deployment reality: an unknown environment
+with an inaccurate perception model makes a reliably-completing policy under
+wide DR worth more than a fast fragile one. Robustness first; speed last; and
+if 12 s proves unreachable while holding the required robustness, that is a
+result to report rather than a target to force.
+
 ### 6.1 Speed: 22.9 s → under 13 s
 
 First measurement under `fast_finish` (stage `d26s_r0`, DR 1.00, 26.3 s clock):
