@@ -1,5 +1,7 @@
 # Documentation
 
+- [Q2 AIGP dynamics fine-tuning](q2_aigp_finetuning.md)
+
 Project guides (moved from the repository root for a cleaner tree). The main entrypoint remains **[`../README.md`](../README.md)**.
 
 | Doc | Purpose |

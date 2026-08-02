@@ -58,7 +58,7 @@ class ExportedActor(nn.Module):
 
 
 def build(sd: dict) -> tuple[nn.Module, int]:
-    """Rebuild the 3x512 ReLU actor from a checkpoint's state dict."""
+    """Rebuild every ReLU actor layer encoded in the checkpoint state dict."""
     idx = sorted({int(k.split(".")[1]) for k in sd if k.startswith("actor.")})
     mods: list[nn.Module] = []
     for n, i in enumerate(idx):

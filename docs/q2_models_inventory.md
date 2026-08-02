@@ -115,6 +115,24 @@ gate crossing, track complete. A *missed* gate is deliberately **not** terminal
 — both student teams converged on that independently, because terminating on
 misses means gates 2+ never receive a gradient.
 
+### Gate accounting in training logs
+
+Training now records gate events directly through the target command term.
+RSL-RL and W&B receive these episode-level scalars without deriving counts
+from reward weights:
+
+| metric | meaning |
+| --- | --- |
+| `Metrics/target/gates_passed` | mean raw gate passages per finished episode |
+| `Metrics/target/track_completed` | fraction of finished episodes that passed the final gate |
+| `Metrics/target/gate_01_passed` … `gate_17_passed` | fraction of finished episodes credited for each numbered gate |
+
+These are event metrics, not reward terms. They remain comparable if reward
+weights or the episode duration change. On training tasks with randomized
+mid-course starts, per-gate values describe the training distribution and must
+not be presented as pad-start survival. Policy selection still uses the
+one-attempt-per-environment pad-start evaluation.
+
 **The two reward numbers that mattered most, both arithmetic rather than
 tuning:**
 

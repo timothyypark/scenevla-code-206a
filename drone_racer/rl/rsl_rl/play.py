@@ -111,6 +111,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         print_dict(video_kwargs, nesting=4)
         env = gym.wrappers.RecordVideo(env, **video_kwargs)
 
+    # Stream the live policy rollout to the lightweight AIGP viewer when a
+    # shared-memory bus is configured. This remains a strict no-op for normal
+    # play runs.
+    from drone_racer.viz.publisher import maybe_wrap
+
+    env = maybe_wrap(env)
     env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 
     print(f"[INFO] Loading model checkpoint from: {resume_path}")

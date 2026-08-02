@@ -257,3 +257,39 @@ class Q2Fast8RunnerCfg(Q2RunnerCfg):
         use_clipped_value_loss=True,
         clip_param=0.2,
     )
+
+
+@configclass
+class Q2Fast8AigpRunnerCfg(Q2Fast8RunnerCfg):
+    """Function-preserving 4x512 continuation for robust AIGP deployment."""
+
+    experiment_name = "drone_racer_q2_aigp_robust"
+    save_interval = 25
+    policy = RslRlPpoActorCriticCfg(
+        init_noise_std=1.0,
+        noise_std_type="log",
+        actor_obs_normalization=True,
+        critic_obs_normalization=True,
+        actor_hidden_dims=[512, 512, 512, 512],
+        critic_hidden_dims=[512, 512, 512, 512],
+        activation="relu",
+    )
+    # The inserted identity layer preserves the actor function but adds a
+    # second trainable path for every hidden gradient. The Fast8 5e-4 rate
+    # drove the first transfer rollout straight to PPO's clip boundary
+    # (surrogate 0.19--0.25). Continue conservatively and let the adaptive KL
+    # schedule increase the rate only when the deeper model earns it.
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=1.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=3.0e-3,
+        desired_kl=0.005,
+        max_grad_norm=2.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.15,
+    )

@@ -156,10 +156,11 @@ class ObservationsCfg:
     approach (``P(pnp | quad clipped by the border) = 0.000``, n=2990). See
     :func:`~drone_racer.mdp.observations.gate_corners_image`.
 
-    The NEXT gate's corners are carried for the turns: through the turn after
-    each gate the following gate is not yet in frame, and a policy that has
-    been holding its (clipped, off-frame) corners the whole time has already
-    been flying the turn's geometry before it becomes the target.
+    The NEXT gate's corners are carried for the turns. At deployment they are
+    not a second detection: deterministic track-map corners are projected
+    through the estimated pose. Their error is therefore one coherent,
+    time-correlated pose displacement, never independent corner jitter,
+    detector dropout, or a corner-identity swap.
 
     =============  =====  ==========================  ==================
     term           dims   deployment source           measured error
@@ -168,7 +169,7 @@ class ObservationsCfg:
     gyro_b             3  IMU body rates              ~0.3 rad/s
     vel_b              3  vision velocity, body       ~0.8 m/s
     gate_uv           12  detector corners            in the term itself
-    next_gate_uv      12  detector corners            in the term itself
+    next_gate_uv      12  map projected by ego pose   coherent pose/VIO error
     =============  =====  ==========================  ==================
 
     The CRITIC is not the actor, and giving it the same 33 dims is the most

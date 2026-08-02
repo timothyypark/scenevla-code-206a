@@ -45,6 +45,11 @@ parser.add_argument("--task", type=str, default=None, help="Name of the task.")
 parser.add_argument("--seed", type=int, default=None, help="Seed used for the environment")
 parser.add_argument("--max_iterations", type=int, default=None, help="RL Policy training iterations.")
 parser.add_argument(
+    "--weights-only",
+    action="store_true",
+    help="Warm-start model weights while keeping the new optimizer and iteration state.",
+)
+parser.add_argument(
     "--distributed", action="store_true", default=False, help="Run training with multiple GPUs or nodes."
 )
 cli_args.add_rsl_rl_args(parser)
@@ -151,7 +156,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     runner.add_git_repo_to_log(__file__)
     if resume_path:
         print(f"[INFO] Loading model checkpoint from: {resume_path}")
-        runner.load(resume_path)
+        if args_cli.weights_only:
+            checkpoint = torch.load(resume_path, weights_only=False, map_location=agent_cfg.device)
+            runner.alg.policy.load_state_dict(checkpoint["model_state_dict"])
+            print("[INFO] Loaded policy weights only; optimizer and iteration start fresh")
+        else:
+            runner.load(resume_path)
 
     dump_yaml(os.path.join(log_dir, "params", "env.yaml"), env_cfg)
     dump_yaml(os.path.join(log_dir, "params", "agent.yaml"), agent_cfg)

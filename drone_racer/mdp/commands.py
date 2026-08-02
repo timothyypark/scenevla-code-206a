@@ -77,6 +77,14 @@ class GateTargetingCommand(CommandTerm):
         self._gates_passed_count = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
         self._track_completed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
 
+        # Isaac Lab emits these as ``Metrics/target/<name>`` at episode reset.
+        # Count events directly so reward weights and horizons cannot distort
+        # the meaning of a gate passage.
+        self.metrics["gates_passed"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["track_completed"] = torch.zeros(self.num_envs, device=self.device)
+        for gate_number in range(1, self.num_gates + 1):
+            self.metrics[f"gate_{gate_number:02d}_passed"] = torch.zeros(self.num_envs, device=self.device)
+
         iw = cfg.gate_inner_half_width
         ih = cfg.gate_inner_half_height
         ow = cfg.gate_outer_half_width
@@ -209,8 +217,11 @@ class GateTargetingCommand(CommandTerm):
         return self._compute_keypoints_w(self._next_next_gate_w[:, :3], self._next_next_gate_w[:, 3:7])[:, :4]
 
     def _update_metrics(self) -> None:
-        """Update internal metrics (no-op for this command term)."""
-        pass
+        """Leave event accounting to :meth:`_update_command`.
+
+        Recording passage events there preserves the pre-increment gate index
+        and counts a final gate before Isaac Lab resets it in the same step.
+        """
 
     def _resample_command(self, env_ids: Sequence[int]) -> None:
         """Resample gate targets and optionally reset drone pose.
@@ -747,9 +758,17 @@ class GateTargetingCommand(CommandTerm):
         self._gate_passed = passed_gate_plane & inside_opening
         self._gate_missed = passed_gate_plane & (~inside_opening)
 
+        self.metrics["gates_passed"] += self._gate_passed
+        completed_now = self._gate_passed & (self.next_gate_idx == self.num_gates - 1)
+        if not self.cfg.loop_track:
+            self.metrics["track_completed"] += completed_now
+        for gate_idx in range(self.num_gates):
+            passed_this_gate = self._gate_passed & (self.next_gate_idx == gate_idx)
+            self.metrics[f"gate_{gate_idx + 1:02d}_passed"] += passed_this_gate
+
         self._gates_passed_count[self._gate_passed] += 1
         if not self.cfg.loop_track:
-            self._track_completed |= self._gate_passed & (self.next_gate_idx == self.num_gates - 1)
+            self._track_completed |= completed_now
         self.next_gate_idx[self._gate_passed] += 1
         if self.cfg.loop_track:
             self.next_gate_idx = self.next_gate_idx % self.num_gates
