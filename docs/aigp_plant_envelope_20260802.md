@@ -23,6 +23,18 @@ with action noise `0.05`, 4,096 environments, and 25% pad starts. A checkpoint
 is a deployment candidate only after a fresh pad-start evaluation; randomized
 training gate metrics are not a full-lap score.
 
+### Live simulator time variation
+
+The deployed AIGP simulator injects random dynamics variation while an episode
+is running. That is distinct from Isaac's current CTBR domain randomization,
+which samples plant parameters only at reset. The current run does contain
+online observation noise, including temporally correlated gate-pose error, but
+its rate gain, latency, thrust, drag, inertia, and rotor-response samples remain
+fixed within an episode. Treat this run as the static-plant DR baseline. Before
+selecting a transfer checkpoint, add a second stage with bounded,
+temporally-correlated online modulation and compare it against this baseline;
+do not emulate the live simulator with independent white parameter jumps.
+
 ## Decision
 
 Train at 100 Hz with a fast identified inner rate loop and explicit transport
