@@ -326,6 +326,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         "worst_gate_loss": float(cliff_loss),
         "action_violation_fraction": action_violation_fraction,
         "action_abs_max": action_abs_max.cpu().tolist(),
+        "termination_fraction": {
+            name: float((cause_c == index).float().mean())
+            for index, name in enumerate(term_names, start=1)
+        },
+        "still_flying_fraction": float((cause_c == 0).float().mean()),
         "survival": [round(v, 4) for v in survival],
     }
     print("PADEVAL_JSON " + json.dumps(summary), flush=True)
