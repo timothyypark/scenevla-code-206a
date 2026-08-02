@@ -112,7 +112,7 @@ def summarize(laps: list[Lap]) -> dict[str, Any]:
                 "duration_s": float(lap.time_s[-1] - lap.time_s[0]),
                 "max_gate_credit": int(lap.active_gate.max()),
                 "collision_delta": int(lap.collisions[-1] - lap.collisions[0]),
-                "command_abs_max_rad_s": commands[:, :3].__abs__().max(axis=0).tolist(),
+                "command_abs_max_rad_s": np.abs(commands[:, :3]).max(axis=0).tolist(),
                 "estimated_rate_abs_p99_rad_s": np.quantile(
                     np.abs(rates), 0.99, axis=0
                 ).tolist(),

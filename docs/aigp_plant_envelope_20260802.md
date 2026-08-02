@@ -94,7 +94,8 @@ and speed from ground-truth Isaac state. Promote only a checkpoint that repeats
 the result across at least four seeds and then survives repeated frozen-policy
 AIGP flights.
 
-The reward includes squared action-bound violation. The action term still
-clips as a final invariant, but selection requires the deterministic actor's
-pre-clip violation rate to be zero; a checkpoint that relies on clipping is not
-deployable.
+The latent Gaussian action is transformed by `tanh` in both Isaac and the live
+interface. This is smooth and bounded, with no dead clipped region. The reward
+also penalizes latent magnitude beyond one so the actor retains modulation
+instead of living in tanh saturation. Deployment sends the resulting fields
+directly; it does not put another rate-response filter before the real plant.
