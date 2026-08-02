@@ -10,7 +10,7 @@ over episodes that START at a uniformly chosen gate, so an episode beginning
 This starts every environment on the launch pad, at rest, with the training
 scaffolding off, runs the policy deterministically, and reports the
 distribution of how far down the course it got and how long the finishers took.
-Those two numbers are the goal — 17 gates, under 12 s — so they are the two
+Those two numbers are the goal — 17 gates, under the requested target — so they are the two
 numbers this prints.
 
 Usage::
@@ -31,6 +31,12 @@ parser.add_argument("--num_envs", type=int, default=128, help="Parallel race att
 parser.add_argument("--task", type=str, default="Isaac-Drone-Racer-Q2-Play-v12", help="Play task id.")
 parser.add_argument("--laps", type=int, default=1, help="Episodes to run per environment.")
 parser.add_argument("--seed", type=int, default=1, help="Independent environment draw seed.")
+parser.add_argument(
+    "--target-lap-s",
+    type=float,
+    default=11.0,
+    help="Lap-time target used for reporting and JSON selection metrics.",
+)
 parser.add_argument("--json_out", type=str, default=None,
                     help="Also write the summary JSON to this path.")
 parser.add_argument("--trajectory_out", type=str, default="",
@@ -72,6 +78,7 @@ import drone_racer  # noqa: F401, E402
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
 def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
+    assert args_cli.target_lap_s > 0.0
     agent_cfg = cli_args.update_rsl_rl_cfg(agent_cfg, args_cli)
     agent_cfg.seed = args_cli.seed
     env_cfg.seed = args_cli.seed
@@ -196,14 +203,19 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         if n:
             print(f"    {name:16s} {100.0 * n / args_cli.num_envs:5.1f}%")
     mean_speed = (speed_sum / steps_alive.clamp_min(1)).cpu()
+    route_length_m = 255.0
+    target_route_speed = route_length_m / args_cli.target_lap_s
     print(f"  speed         : mean {mean_speed.mean():.1f} m/s, peak {speed_max.max():.1f} m/s "
-          f"(a 12 s lap needs 21.3 m/s mean along the gate polyline)")
+          f"(a {args_cli.target_lap_s:g} s lap needs {target_route_speed:.1f} m/s "
+          "mean along the gate polyline)")
     print(f"  altitude      : {alt_min.min():.1f} .. {alt_max.max():.1f} m "
           f"(gate opening centres span 1.36 .. 7.05 m)")
     if finished.numel():
         print(f"  finished      : {finished.numel()} attempts, "
               f"lap {finished.min():.2f} s (best) / {finished.mean():.2f} s (mean)")
-        print(f"  under 12 s    : {100.0 * (finished < 12.0).float().mean():.1f}% of finishers")
+        print(f"  under target  : "
+              f"{100.0 * (finished < args_cli.target_lap_s).float().mean():.1f}% "
+              f"of finishers (< {args_cli.target_lap_s:g} s)")
     else:
         print("  finished      : none — no attempt completed all 17 gates")
 
@@ -223,6 +235,12 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         "finishers": int(finished.numel()),
         "best_lap_s": float(finished.min()) if finished.numel() else None,
         "mean_lap_s": float(finished.mean()) if finished.numel() else None,
+        "target_lap_s": float(args_cli.target_lap_s),
+        "frac_finishers_under_target": (
+            float((finished < args_cli.target_lap_s).float().mean())
+            if finished.numel()
+            else 0.0
+        ),
         "worst_gate": int(cliff_gate),
         "worst_gate_loss": float(cliff_loss),
         "survival": [round(v, 4) for v in survival],

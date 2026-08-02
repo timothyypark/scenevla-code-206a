@@ -192,3 +192,20 @@ vendor/env_isaaclab5/bin/python -u scripts/campaign_aigp_transfer.py \
 Preflight fails closed unless actor equivalence, normalizer equality, empty
 optimizer state, live mapping evidence, offline inventory, disk space, 8,192
 environment capacity, and the three evaluation seeds are all present.
+
+## Eleven-second speed objective
+
+The requested best feasible lap is 11 seconds. The verified gate-center route
+is 255.0 m, so an 11-second lap requires at least 23.18 m/s average progress
+along the route before turn geometry and launch transients are counted. This
+is not a small continuation of the 22.8-second baseline: it requires roughly
+doubling effective route speed and sustaining what was previously near peak
+speed through the full course.
+
+Robustness stages therefore remain unchanged and are not selected on speed.
+The later speed curriculum must report `frac_finishers_under_target` at an
+explicit 11-second target, preserve the replicated clean/noisy completion
+floors, and improve mean best lap by at least 0.5 seconds per promoted rung.
+A 0.1-second extreme-statistic improvement is too small relative to the size
+of this objective. Checkpoints from every 25 iterations remain available so
+the fastest robust intermediate policy can beat a slower final checkpoint.

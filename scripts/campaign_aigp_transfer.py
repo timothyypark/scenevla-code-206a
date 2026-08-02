@@ -26,6 +26,8 @@ PROFILE = REPO / "outputs/aigp_offline_profile.json"
 INCUMBENT = REPO / "checkpoints/q2_aigp_transfer_best.pt"
 EXPANDED_SEED = REPO / "checkpoints/q2_aigp_transfer_4x512_seed.pt"
 MAPPING = REPO.parent / "q2-bc-live/q2ppo/outputs/aigp_rate_mapping_4x.json"
+TARGET_LAP_S = 11.0
+MIN_SPEED_STAGE_GAIN_S = 0.5
 
 
 @dataclass(frozen=True)
@@ -265,6 +267,7 @@ def evaluate(
         str(PYTHON), "scripts/eval_pad_start.py", "--task", PLAY_TASK,
         "--checkpoint", str(checkpoint), "--num_envs", str(attempts),
         "--seed", str(evaluation_seed),
+        "--target-lap-s", str(TARGET_LAP_S),
         "--json_out", str(out), "--trajectory_out", str(trajectory),
         "env.episode_length_s=30.0",
     ]
@@ -354,7 +357,8 @@ def speed_improved(
         acceptable(clean, noisy)
         and completion_mean(clean) >= completion_mean(incumbent_clean) - 0.02
         and completion_mean(noisy) >= completion_mean(incumbent_noisy) - 0.03
-        and best_lap_mean(clean) <= best_lap_mean(incumbent_clean) - 0.10
+        and best_lap_mean(clean)
+        <= best_lap_mean(incumbent_clean) - MIN_SPEED_STAGE_GAIN_S
     )
 
 

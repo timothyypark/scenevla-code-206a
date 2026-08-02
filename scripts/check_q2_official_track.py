@@ -28,7 +28,7 @@ import yaml
 HERE = os.path.dirname(os.path.abspath(__file__))
 TRACKS = os.path.join(os.path.dirname(HERE), "drone_racer", "tracks")
 GATE_CENTER_Z_OFFSET = 1.36  # q1._post_init_106b: the asset's opening centre
-TARGET_LAP_S = 12.0
+TARGET_LAP_S = 11.0
 
 
 def main() -> int:
