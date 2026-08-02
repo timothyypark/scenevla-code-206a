@@ -118,6 +118,7 @@ def overrides(alpha: float, *, train: bool) -> list[str]:
         f"env.actions.control_action.dr_tau_up={rotor_range}",
         f"env.actions.control_action.dr_tau_down={rotor_range}",
         f"env.observations.policy.enable_corruption={'true' if train and alpha >= 0.5 else 'false'}",
+        f"env.rewards.action_bounds.weight={-5.0 * alpha}",
     ]
 
 
