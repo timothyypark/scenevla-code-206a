@@ -24,6 +24,7 @@ OUTPUT = REPO / "outputs/plant_morph"
 class Plant:
     max_rates: tuple[float, float, float]
     accel_caps: tuple[float, float, float]
+    rate_poles: tuple[float, float, float]
     thrust_curve: tuple[float, float, float]
     thrust_cap: float
     latency: tuple[int, int, int, int]
@@ -37,9 +38,32 @@ class Stage:
     minimum_completion: float
 
 
+# Rate poles and transport delay MUST move together, because they describe the
+# same physical lag and the morph would otherwise stack both.
+#
+# The deployment poles below were identified from the ten recorded manual
+# flights in the deployment repo (benchmark/data/q2_run_*), by integrating a
+# candidate plant forward over 200 ms windows against the measured command
+# stream and scoring rollout error -- not by regressing a differentiated rate,
+# which reads low because differentiating a noisy signal attenuates the
+# coefficient. Searching (pole, delay) jointly puts the optimum at
+# 45/42/48 1/s with ZERO delay, and the delay-free model beats the previous
+# 122/119.6/42.9 + 34 ms pairing by 2.1x/2.4x/1.3x RMS on roll/pitch/yaw.
+# Forcing the 34 ms delay back in drives the best-fitting pole to ~180 and is
+# still 2x worse, so the two parameters are confounded but the data clearly
+# prefers this end of the trade-off.
+#
+# CAVEAT worth resolving before trusting this over the incumbent: manual flight
+# is passive, poorly excited data (per-run R^2 0.62-0.75), and the incumbent
+# poles come from a DESIGNED EXCITATION campaign (see the note above
+# ``_max_latency`` in drone_racer/mdp/ctbr_actions.py), which is the better
+# instrument for separating a transport delay from a fast inner loop. If that
+# excitation data still exists, re-run the rollout comparison on it; if it
+# disagrees with this, believe it and revert this block.
 INCUMBENT = Plant(
     max_rates=(3.0, 3.0, 3.0),
     accel_caps=(165.3, 114.6, 87.4),
+    rate_poles=(122.0, 119.6, 42.9),
     thrust_curve=(7.435, 1.537, -0.024),
     thrust_cap=4.5,
     latency=(0, 0, 0, 0),
@@ -48,9 +72,10 @@ INCUMBENT = Plant(
 DEPLOYMENT = Plant(
     max_rates=(1.65, 1.65, 1.30),
     accel_caps=(180.0, 125.0, 95.0),
+    rate_poles=(45.0, 42.0, 48.0),
     thrust_curve=(3.748, 1.091, -0.024),
     thrust_cap=5.0,
-    latency=(3, 3, 2, 3),
+    latency=(0, 0, 0, 0),
     squash_blend=1.0,
 )
 STAGES = (
@@ -71,6 +96,7 @@ def plant_at(alpha: float) -> Plant:
     return Plant(
         max_rates=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.max_rates, DEPLOYMENT.max_rates)),
         accel_caps=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.accel_caps, DEPLOYMENT.accel_caps)),
+        rate_poles=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.rate_poles, DEPLOYMENT.rate_poles)),
         thrust_curve=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.thrust_curve, DEPLOYMENT.thrust_curve)),
         thrust_cap=lerp(INCUMBENT.thrust_cap, DEPLOYMENT.thrust_cap, alpha),
         latency=tuple(round(lerp(a, b, alpha)) for a, b in zip(INCUMBENT.latency, DEPLOYMENT.latency)),
@@ -105,6 +131,7 @@ def overrides(alpha: float, *, train: bool) -> list[str]:
     return [
         f"env.actions.control_action.max_body_rates={list(plant.max_rates)}",
         f"env.actions.control_action.rate_acc_caps={list(plant.accel_caps)}",
+        f"env.actions.control_action.rate_poles={list(plant.rate_poles)}",
         f"env.actions.control_action.thrust_curve={list(plant.thrust_curve)}",
         f"env.actions.control_action.thrust_to_weight_max={plant.thrust_cap}",
         f"env.actions.control_action.action_latency_steps={list(plant.latency)}",
@@ -177,6 +204,26 @@ def verify_assumptions() -> None:
     assert [plant_at(stage.alpha).squash_blend for stage in STAGES] == [stage.alpha for stage in STAGES]
     assert abs(start_rotation(0.0)[2]) < 1e-12
     assert start_rotation(1.0)[2] < -0.15
+    # The poles must actually reach the env, or every stage silently trains on
+    # the task default (122/119.6/42.9) and the campaign proves nothing about
+    # the measured plant. This is the failure the pole morph exists to prevent.
+    assert any("rate_poles" in override for override in overrides(1.0, train=True))
+    assert "rate_poles=[45.0, 42.0, 48.0]" in "".join(overrides(1.0, train=True))
+    # Pole and transport delay describe the same lag; stacking both double-counts
+    # it. The measured poles were fitted with no delay term, so the delay stays
+    # at zero for the whole morph.
+    assert all(plant_at(stage.alpha).latency == (0, 0, 0, 0) for stage in STAGES)
+    # Each axis moves monotonically toward its own target and never overshoots.
+    # Note the axes do NOT move the same way: roll and pitch slow sharply
+    # (122 -> 45, 119.6 -> 42) while yaw speeds up slightly (42.9 -> 48), so a
+    # blanket "the drone gets slower" assertion would be false.
+    poles = [plant_at(stage.alpha).rate_poles for stage in STAGES]
+    for axis, (start, end) in enumerate(zip(INCUMBENT.rate_poles, DEPLOYMENT.rate_poles)):
+        series = [step[axis] for step in poles]
+        assert series[0] == start and series[-1] == end
+        deltas = [later - earlier for earlier, later in zip(series, series[1:])]
+        assert all(d <= 1e-9 for d in deltas) or all(d >= -1e-9 for d in deltas)
+        assert min(start, end) - 1e-9 <= min(series) <= max(series) <= max(start, end) + 1e-9
 
 
 def main() -> int:
