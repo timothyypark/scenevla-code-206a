@@ -179,6 +179,26 @@ gym.register(
 )
 
 gym.register(
+    id="Isaac-Drone-Racer-Q2-Plant-Morph-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_16gate:DroneRacerEnvCfg_Q2",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2PlantMorphRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-Plant-Morph-Play-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_16gate:DroneRacerEnvCfg_Q2_PLAY",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2PlantMorphRunnerCfg",
+    },
+)
+
+gym.register(
     id="Isaac-Drone-Racer-Q2-Fast8-Play-v14",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,

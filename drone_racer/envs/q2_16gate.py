@@ -347,6 +347,7 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # _deployment_rate_comp (0.387/0.388/0.444). airspeed_thrust_tw keeps the
     # 1.05 default — the bag thrust block is flagged untrustworthy.
     act = cfg.actions.control_action
+    act.action_squash_blend = 1.0
     # Fifteen percent above the maximum human MAV fields, transformed by the
     # identified live DC gains. Deployment maps these physical targets back to
     # fields 0.639/0.640/0.577, all inside the tested central response.

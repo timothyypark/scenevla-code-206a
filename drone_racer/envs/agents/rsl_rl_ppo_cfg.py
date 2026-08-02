@@ -292,3 +292,19 @@ class Q2Fast8AigpRunnerCfg(Q2Fast8RunnerCfg):
         use_clipped_value_loss=True,
         clip_param=0.05,
     )
+
+
+@configclass
+class Q2PlantMorphRunnerCfg(Q2Fast8AigpRunnerCfg):
+    """Original 4x512 topology for function-preserving plant adaptation."""
+
+    experiment_name = "drone_racer_q2_plant_morph"
+    policy = RslRlPpoActorCriticCfg(
+        init_noise_std=1.0,
+        noise_std_type="log",
+        actor_obs_normalization=True,
+        critic_obs_normalization=True,
+        actor_hidden_dims=[512, 512, 512, 512],
+        critic_hidden_dims=[512, 512, 512, 512],
+        activation="relu",
+    )

@@ -232,7 +232,10 @@ class RateControlAction(ActionTerm):
     def process_actions(self, actions: torch.Tensor) -> None:
         """Convert raw policy actions to rate/thrust references (per control step)."""
         self._raw_actions[:] = actions
-        act = torch.tanh(actions)
+        clipped = actions.clamp(-1.0, 1.0)
+        smooth = torch.tanh(actions)
+        blend = float(self.cfg.action_squash_blend)
+        act = clipped.lerp(smooth, blend)
 
         # Per-env action latency (in control steps), matching the 106B env.
         if self._max_latency > 0:
@@ -406,6 +409,8 @@ class RateControlActionCfg(ActionTermCfg):
     samples), a quadratic fits the binned thrust map at R²=0.9997 against 0.981
     for a straight line, and the real drone reaches T/W 3.6 where the linear
     Iris plant caps out well below it."""
+    action_squash_blend: float = 0.0
+    """Interpolation from the incumbent's hard clamp (0) to deployment tanh (1)."""
     rate_poles: tuple[float, float, float] = (14.961, 11.331, 2.559)
     """Closed-loop rate poles (1/s) = K/I of the training plant
     (rate_gains [0.52, 0.52, 0.25] over the Iris inertia)."""

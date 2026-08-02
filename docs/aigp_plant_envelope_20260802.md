@@ -54,6 +54,26 @@ seed completed 96.88%. With the earlier deployment-noise model it completed
 must not be presented as proof of performance under the newly measured plant
 or the live simulator's online dynamics variation.
 
+## Gated plant-morph curriculum
+
+`scripts/campaign_plant_morph.py` adapts the intact incumbent instead of
+compressing its output head. The scalar curriculum changes hard clamp to tanh,
+body-rate limits, acceleration caps, thrust curve and cap, transport delay,
+launch-pad pitch, and static DR together at alpha `0/.25/.5/.75/1`. Each stage
+trains only after the prior stage passes a deterministic full-course pad-start
+gate, and each stage is rejected if completion falls below its explicit floor.
+
+Three independent checks informed the endpoints: git reconstruction of the
+configuration that produced the checkpoint, direct inspection of the original
+`EECS-106B-team2` rate controller and Iris configuration, and repeated Isaac
+pad-start rollouts. The source confirms 3/3/3 rad/s targets, hard action bounds,
+100 Hz control, instantaneous nominal rotor response when DR is disabled, and
+reset-time plant randomization. The current source reproduces 78.1% completion
+over 32 deterministic attempts at alpha 0. This is lower than the archived
+92.19-96.88% measurements, so the campaign uses 75% as its first executable
+gate and retains the archived discrepancy as an unresolved reproducibility
+issue rather than relabeling the old measurement.
+
 ## Decision
 
 Train at 100 Hz with a fast identified inner rate loop and explicit transport

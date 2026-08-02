@@ -1,0 +1,212 @@
+#!/usr/bin/env python3
+"""Gate a function-preserving PPO teacher through the AIGP plant contract."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PYTHON = REPO / "vendor/env_isaaclab5/bin/python"
+UV = ("uv", "run", "--no-project", str(PYTHON))
+TRAIN_TASK = "Isaac-Drone-Racer-Q2-Plant-Morph-v1"
+PLAY_TASK = "Isaac-Drone-Racer-Q2-Plant-Morph-Play-v1"
+EXPERIMENT = REPO / "logs/rsl_rl/drone_racer_q2_plant_morph"
+OUTPUT = REPO / "outputs/plant_morph"
+
+
+@dataclass(frozen=True)
+class Plant:
+    max_rates: tuple[float, float, float]
+    accel_caps: tuple[float, float, float]
+    thrust_curve: tuple[float, float, float]
+    thrust_cap: float
+    latency: tuple[int, int, int, int]
+    squash_blend: float
+
+
+@dataclass(frozen=True)
+class Stage:
+    alpha: float
+    iterations: int
+    minimum_completion: float
+
+
+INCUMBENT = Plant(
+    max_rates=(3.0, 3.0, 3.0),
+    accel_caps=(165.3, 114.6, 87.4),
+    thrust_curve=(7.435, 1.537, -0.024),
+    thrust_cap=4.5,
+    latency=(0, 0, 0, 0),
+    squash_blend=0.0,
+)
+DEPLOYMENT = Plant(
+    max_rates=(1.65, 1.65, 1.30),
+    accel_caps=(180.0, 125.0, 95.0),
+    thrust_curve=(3.748, 1.091, -0.024),
+    thrust_cap=5.0,
+    latency=(3, 3, 2, 3),
+    squash_blend=1.0,
+)
+STAGES = (
+    Stage(0.00, 0, 0.75),
+    Stage(0.25, 100, 0.70),
+    Stage(0.50, 125, 0.50),
+    Stage(0.75, 150, 0.30),
+    Stage(1.00, 200, 0.20),
+)
+
+
+def lerp(start: float, end: float, alpha: float) -> float:
+    return start + alpha * (end - start)
+
+
+def plant_at(alpha: float) -> Plant:
+    assert 0.0 <= alpha <= 1.0
+    return Plant(
+        max_rates=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.max_rates, DEPLOYMENT.max_rates)),
+        accel_caps=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.accel_caps, DEPLOYMENT.accel_caps)),
+        thrust_curve=tuple(lerp(a, b, alpha) for a, b in zip(INCUMBENT.thrust_curve, DEPLOYMENT.thrust_curve)),
+        thrust_cap=lerp(INCUMBENT.thrust_cap, DEPLOYMENT.thrust_cap, alpha),
+        latency=tuple(round(lerp(a, b, alpha)) for a, b in zip(INCUMBENT.latency, DEPLOYMENT.latency)),
+        squash_blend=alpha,
+    )
+
+
+def centered_range(low: float, high: float, alpha: float) -> list[float]:
+    return [lerp(1.0, low, alpha), lerp(1.0, high, alpha)]
+
+
+def start_rotation(alpha: float) -> list[float]:
+    yaw = math.atan2(-0.059976, 10.737338)
+    pitch = alpha * math.radians(-17.8)
+    return [
+        math.cos(yaw / 2.0) * math.cos(pitch / 2.0),
+        -math.sin(yaw / 2.0) * math.sin(pitch / 2.0),
+        math.cos(yaw / 2.0) * math.sin(pitch / 2.0),
+        math.sin(yaw / 2.0) * math.cos(pitch / 2.0),
+    ]
+
+
+def overrides(alpha: float, *, train: bool) -> list[str]:
+    plant = plant_at(alpha)
+    jitter = 1 if train and alpha >= 0.75 else 0
+    rate_ranges = [
+        centered_range(0.90, 1.08, alpha),
+        centered_range(0.90, 1.10, alpha),
+        centered_range(0.90, 1.05, alpha),
+    ]
+    rotor_range = [lerp(1.0, 0.12, alpha), lerp(1.0, 0.23, alpha)]
+    return [
+        f"env.actions.control_action.max_body_rates={list(plant.max_rates)}",
+        f"env.actions.control_action.rate_acc_caps={list(plant.accel_caps)}",
+        f"env.actions.control_action.thrust_curve={list(plant.thrust_curve)}",
+        f"env.actions.control_action.thrust_to_weight_max={plant.thrust_cap}",
+        f"env.actions.control_action.action_latency_steps={list(plant.latency)}",
+        f"env.actions.control_action.action_squash_blend={plant.squash_blend}",
+        f"env.scene.robot.init_state.rot={start_rotation(alpha)}",
+        f"env.actions.control_action.dr_action_latency_jitter=[{-jitter},{jitter}]",
+        f"env.actions.control_action.dr_rate_gain_scale={rate_ranges}",
+        f"env.actions.control_action.dr_t2w_scale={centered_range(0.92, 1.08, alpha)}",
+        f"env.actions.control_action.dr_drag_coef_scale={centered_range(0.85, 1.15, alpha)}",
+        f"env.actions.control_action.dr_inertia_scale={centered_range(0.90, 1.10, alpha)}",
+        f"env.actions.control_action.dr_tau_up={rotor_range}",
+        f"env.actions.control_action.dr_tau_down={rotor_range}",
+        f"env.observations.policy.enable_corruption={'true' if train and alpha >= 0.5 else 'false'}",
+    ]
+
+
+def newest_checkpoint(run: Path) -> Path:
+    checkpoints = [path for path in run.glob("model_*.pt") if re.fullmatch(r"model_\d+\.pt", path.name)]
+    assert checkpoints
+    return max(checkpoints, key=lambda path: int(path.stem.split("_")[1]))
+
+
+def evaluate(checkpoint: Path, stage: Stage, attempts: int) -> dict[str, object]:
+    output = OUTPUT / f"alpha_{stage.alpha:.2f}.json"
+    command = [
+        *UV,
+        "scripts/eval_pad_start.py",
+        "--task", PLAY_TASK,
+        "--checkpoint", str(checkpoint),
+        "--num_envs", str(attempts),
+        "--seed", str(100 + round(stage.alpha * 100)),
+        "--json_out", str(output),
+        *overrides(stage.alpha, train=False),
+    ]
+    subprocess.run(command, cwd=REPO, check=True)
+    result = json.loads(output.read_text())
+    assert isinstance(result, dict)
+    return result
+
+
+def train(checkpoint: Path, stage: Stage, num_envs: int) -> Path:
+    before = set(EXPERIMENT.iterdir())
+    command = [
+        *UV,
+        "-u", "drone_racer/rl/rsl_rl/train.py",
+        "--task", TRAIN_TASK,
+        "--headless",
+        "--num_envs", str(num_envs),
+        "--seed", str(202608100 + round(stage.alpha * 100)),
+        "--max_iterations", str(stage.iterations),
+        "--checkpoint", str(checkpoint),
+        "--weights-only",
+        "--logger", "wandb",
+        "--log_project_name", "q2-aigp-plant-morph",
+        "--run_name", f"plant_morph_alpha_{stage.alpha:.2f}",
+        "env.episode_length_s=30",
+        "env.commands.target.pad_start_frac=0.25",
+        *overrides(stage.alpha, train=True),
+    ]
+    subprocess.run(command, cwd=REPO, check=True)
+    created = set(EXPERIMENT.iterdir()) - before
+    assert len(created) == 1
+    return newest_checkpoint(created.pop())
+
+
+def verify_assumptions() -> None:
+    assert plant_at(0.0) == INCUMBENT
+    assert plant_at(1.0) == DEPLOYMENT
+    assert [plant_at(stage.alpha).squash_blend for stage in STAGES] == [stage.alpha for stage in STAGES]
+    assert abs(start_rotation(0.0)[2]) < 1e-12
+    assert start_rotation(1.0)[2] < -0.15
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--num-envs", type=int, default=4096)
+    parser.add_argument("--eval-attempts", type=int, default=64)
+    parser.add_argument("--start-alpha", type=float, default=0.0)
+    parser.add_argument("--preflight-only", action="store_true")
+    args = parser.parse_args()
+    assert args.checkpoint.is_file()
+    assert args.num_envs > 0
+    assert args.eval_attempts > 0
+    verify_assumptions()
+    OUTPUT.mkdir(parents=True, exist_ok=True)
+    EXPERIMENT.mkdir(parents=True, exist_ok=True)
+
+    checkpoint = args.checkpoint.resolve()
+    for stage in STAGES:
+        if stage.alpha < args.start_alpha:
+            continue
+        if stage.iterations:
+            checkpoint = train(checkpoint, stage, args.num_envs)
+        result = evaluate(checkpoint, stage, args.eval_attempts)
+        completion = float(result["frac_complete"])
+        print(f"alpha={stage.alpha:.2f} completion={completion:.3f} checkpoint={checkpoint}", flush=True)
+        assert completion >= stage.minimum_completion
+        if args.preflight_only:
+            break
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
