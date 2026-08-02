@@ -232,9 +232,7 @@ class RateControlAction(ActionTerm):
     def process_actions(self, actions: torch.Tensor) -> None:
         """Convert raw policy actions to rate/thrust references (per control step)."""
         self._raw_actions[:] = actions
-        act = actions
-        if self.cfg.clip_actions:
-            act = act.clamp(-1.0, 1.0)
+        act = torch.tanh(actions)
 
         # Per-env action latency (in control steps), matching the 106B env.
         if self._max_latency > 0:
@@ -413,16 +411,6 @@ class RateControlActionCfg(ActionTermCfg):
     (rate_gains [0.52, 0.52, 0.25] over the Iris inertia)."""
     rate_acc_caps: tuple[float, float, float] = (25.0, 30.0, 1.4)
     """Per-axis |angular acceleration| clamp (rad/s²) before allocation."""
-    clip_actions: bool = True
-    """Clamp actions to [-1, 1] before they mean anything physical.
-
-    The Q1 policy trained unclipped, which is safe only while the policy's
-    action distribution stays near unit scale. It does not stay there on its
-    own: an unclipped rate command makes a wider Gaussian free, so the entropy
-    bonus walks the log-std up without bound (measured: std 1.0 -> 16.2 over
-    3213 iterations, commanding +/-150 rad/s against a 3 rad/s envelope, with
-    the surrogate loss at zero the whole time)."""
-
     # --- aerodynamic model -----------------------------------------------------
     drag_coef: float = 0.045
     """Quadratic body-drag coefficient (1/m), AIGP-matched."""

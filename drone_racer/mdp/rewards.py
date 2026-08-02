@@ -252,7 +252,7 @@ def action_effort_l2(env: ManagerBasedRLEnv) -> torch.Tensor:
 
 
 def action_bound_violation(env: ManagerBasedRLEnv) -> torch.Tensor:
-    """Squared policy output outside the deployable [-1, 1] contract."""
+    """Discourage latent actions from wasting authority in tanh saturation."""
     excess = (env.action_manager.action.abs() - 1.0).clamp_min(0.0)
     return excess.square().sum(dim=-1)
 

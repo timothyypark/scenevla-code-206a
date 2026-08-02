@@ -202,9 +202,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
             trajectory_omega.append(
                 robot.data.root_ang_vel_b[:trajectory_envs].cpu().numpy()
             )
-            trajectory_action.append(
-                action[:trajectory_envs].clamp(-1.0, 1.0).cpu().numpy()
-            )
+            trajectory_action.append(torch.tanh(action[:trajectory_envs]).cpu().numpy())
             trajectory_gate.append(
                 command.gates_passed_count[:trajectory_envs].cpu().numpy()
             )
