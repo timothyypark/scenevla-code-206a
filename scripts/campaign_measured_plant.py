@@ -4,15 +4,14 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import time
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
-
 
 REPO = Path(__file__).resolve().parents[1]
 PYTHON = REPO / "vendor/env_isaaclab5/bin/python"
@@ -23,27 +22,26 @@ RUNLOGS = REPO / "logs/runlogs"
 OUTPUT = REPO / "outputs/measured_plant_campaign"
 STATE = OUTPUT / "summary.json"
 DEFAULT_SEED = REPO / "checkpoints/q2_aigp_transfer_best.pt"
-RATE_POLES = (39.47, 34.08, 38.60)
-RATE_ACCEL_CAPS = (23.1, 11.3, 20.6)
-THRUST_TO_WEIGHT_MAX = 3.6
+RATE_POLES = (122.0, 119.6, 42.9)
+RATE_ACCEL_CAPS = (180.0, 125.0, 95.0)
+THRUST_TO_WEIGHT_MAX = 5.0
 EVALUATION_SEEDS = (31, 32, 33, 34)
 
 
 @dataclass(frozen=True)
 class Variation:
     name: str
-    decimation: int
-    latency_steps: int
+    latency_jitter_steps: int
     sensor_corruption: bool
     robust_plant: bool
 
 
 VARIATIONS = (
-    Variation("measured_100hz", 4, 1, False, False),
-    Variation("measured_50hz", 8, 2, False, False),
-    Variation("measured_40hz", 10, 4, False, False),
-    Variation("fusion_40hz", 10, 4, True, False),
-    Variation("robust_fusion_40hz", 10, 4, True, True),
+    Variation("identified_clean", 0, False, False),
+    Variation("identified_delay_jitter", 1, False, False),
+    Variation("fusion_clean_plant", 1, True, False),
+    Variation("fusion_robust_plant", 1, True, True),
+    Variation("fusion_wide_delay", 2, True, True),
 )
 
 
@@ -59,14 +57,15 @@ def newest_checkpoint(run: Path) -> Path:
 
 def plant_overrides(variation: Variation) -> list[str]:
     overrides = [
-        f"env.decimation={variation.decimation}",
-        f"env.sim.render_interval={variation.decimation}",
+        "env.decimation=4",
+        "env.sim.render_interval=4",
         "env.episode_length_s=30.0",
         "env.commands.target.pad_start_frac=0.7",
         f"env.actions.control_action.rate_poles={list(RATE_POLES)}",
         f"env.actions.control_action.rate_acc_caps={list(RATE_ACCEL_CAPS)}",
         f"env.actions.control_action.thrust_to_weight_max={THRUST_TO_WEIGHT_MAX}",
-        f"env.actions.control_action.dr_action_latency=[0,{variation.latency_steps}]",
+        "env.actions.control_action.action_latency_steps=[3,3,2,3]",
+        f"env.actions.control_action.dr_action_latency_jitter=[-{variation.latency_jitter_steps},{variation.latency_jitter_steps}]",
         "env.events.randomize_mass.params.mass_distribution_params=[1.0,1.0]",
         "env.events.randomize_com.params.com_range.x=[0.0,0.0]",
         "env.events.randomize_com.params.com_range.y=[0.0,0.0]",
@@ -157,7 +156,7 @@ def training_command(
 
 
 def evaluation_overrides() -> list[str]:
-    target = Variation("target_40hz", 10, 0, False, False)
+    target = Variation("identified_eval", 0, False, False)
     return [
         *(
             override
@@ -165,7 +164,7 @@ def evaluation_overrides() -> list[str]:
             if not override.startswith("env.events.")
         ),
         # Play mode has no dynamics-reset event; keep evaluation deterministic.
-        "env.actions.control_action.dr_action_latency=[0,0]",
+        "env.actions.control_action.dr_action_latency_jitter=[0,0]",
     ]
 
 
@@ -277,11 +276,15 @@ def main() -> int:
                 "variation": baseline.name,
                 "checkpoint": str(checkpoint),
                 "clean": [
-                    evaluate(baseline, checkpoint, seed, args.attempts, False, args.dry_run)
+                    evaluate(
+                        baseline, checkpoint, seed, args.attempts, False, args.dry_run
+                    )
                     for seed in EVALUATION_SEEDS
                 ],
                 "noisy": [
-                    evaluate(baseline, checkpoint, seed, args.attempts, True, args.dry_run)
+                    evaluate(
+                        baseline, checkpoint, seed, args.attempts, True, args.dry_run
+                    )
                     for seed in EVALUATION_SEEDS
                 ],
             }
@@ -301,14 +304,22 @@ def main() -> int:
             args.logger,
             args.dry_run,
         )
-        clean = [] if args.skip_evaluation else [
-            evaluate(variation, trained, seed, args.attempts, False, args.dry_run)
-            for seed in EVALUATION_SEEDS
-        ]
-        noisy = [] if args.skip_evaluation else [
-            evaluate(variation, trained, seed, args.attempts, True, args.dry_run)
-            for seed in EVALUATION_SEEDS
-        ]
+        clean = (
+            []
+            if args.skip_evaluation
+            else [
+                evaluate(variation, trained, seed, args.attempts, False, args.dry_run)
+                for seed in EVALUATION_SEEDS
+            ]
+        )
+        noisy = (
+            []
+            if args.skip_evaluation
+            else [
+                evaluate(variation, trained, seed, args.attempts, True, args.dry_run)
+                for seed in EVALUATION_SEEDS
+            ]
+        )
         records.append(
             {
                 "variation": variation.name,

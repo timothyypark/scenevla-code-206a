@@ -250,7 +250,7 @@ def dr_overrides(scale: float) -> list[str]:
         f"env.actions.control_action.dr_tau_up={about(0.175, 0.125)}",
         f"env.actions.control_action.dr_tau_down={about(0.175, 0.125)}",
         f"env.actions.control_action.dr_airspeed_thrust_tw={about(1.05, 0.10)}",
-        f"env.actions.control_action.dr_action_latency=[0,{int(round(4 * s))}]",
+        f"env.actions.control_action.dr_action_latency_jitter=[0,{int(round(4 * s))}]",
         f"env.events.randomize_mass.params.mass_distribution_params={about(1.0, 0.1)}",
         # Deployment sensors, phased in with the plant. Below full spread the
         # policy is still learning to fly; past it, the remaining sim-to-real

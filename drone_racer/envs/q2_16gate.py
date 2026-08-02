@@ -46,6 +46,7 @@ import math
 from dataclasses import asdict
 from pathlib import Path
 
+import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import EventTermCfg as EventTerm
@@ -57,12 +58,12 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 from isaaclab.utils.noise import GaussianNoiseCfg as Gnoise
-import isaaclab.sim as sim_utils
 
 from .. import mdp
 from ..assets.cameras import AIGP_CAMERA
 from ..tracks import build_scene_cfg
 from . import qualifier1_106b as q1
+
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 TRACK, ROBOT_POS, TRACK_META = build_scene_cfg("q2_17gate_official.yaml")
@@ -78,7 +79,9 @@ PER_STEP = q1._PER_STEP
 # (``scripts/build_msam_rail.py``): 372 s of human flight, the behaviour-cloning
 # pool the state replay buffer is seeded from.
 # Written by the viser gate editor to re-aim a live run; a no-op until it exists.
-GATE_OVERRIDES_JSON = str(Path(__file__).resolve().parents[2] / "outputs" / "gate_overrides.json")
+GATE_OVERRIDES_JSON = str(
+    Path(__file__).resolve().parents[2] / "outputs" / "gate_overrides.json"
+)
 
 # The AIGP gate detector, as measured over 10,253 in-race frames of the eleven
 # laps: bearing noise 1-2 mrad under 20 m and 20-45 mrad beyond, apparent-size
@@ -132,7 +135,9 @@ class DroneRacerSceneQ2Cfg(InteractiveSceneCfg):
     # no longer in that frame. Re-triangulating it against the official config
     # is worth doing — it is the known live-crash structure on that leg — but a
     # 22 m slab at coordinates that mean nothing here is worse than no slab.
-    collision_sensor: ContactSensorCfg = ContactSensorCfg(prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True)
+    collision_sensor: ContactSensorCfg = ContactSensorCfg(
+        prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True
+    )
     dome_light = AssetBaseCfg(
         prim_path="/World/Light",
         spawn=sim_utils.DomeLightCfg(color=(0.75, 0.75, 0.75), intensity=3000.0),
@@ -225,7 +230,9 @@ class ObservationsCfg:
 
         root_pos_g = ObsTerm(func=mdp.root_pos_g)
         pose_in_gate = ObsTerm(func=mdp.root_pose_g, params={"command_name": "target"})
-        next_gate_in_gate = ObsTerm(func=mdp.next_gate_pose_g, params={"command_name": "target"})
+        next_gate_in_gate = ObsTerm(
+            func=mdp.next_gate_pose_g, params={"command_name": "target"}
+        )
         vel_w = ObsTerm(func=mdp.root_lin_vel_w)
         ang_vel_w = ObsTerm(func=mdp.root_ang_vel_w)
 
@@ -274,7 +281,11 @@ class RewardsCfg:
     # of 17 gates worth 17x the first, so the advantage estimate ends up
     # dominated by how far down the course a rollout happened to get rather
     # than by what the policy did. team1: reward_gate_passage.
-    gate = RewTerm(func=mdp.gate_passed_flat, weight=5.0 * PER_STEP, params={"command_name": "target"})
+    gate = RewTerm(
+        func=mdp.gate_passed_flat,
+        weight=5.0 * PER_STEP,
+        params={"command_name": "target"},
+    )
     # team1: reward_uprightness_scale, positive weight on a <= 0 value.
     inverted = RewTerm(func=mdp.inverted, weight=0.0007 * PER_STEP)
     # team1: punishment_living, per step. Dawdling is strictly worse than
@@ -294,6 +305,10 @@ class RewardsCfg:
         weight=-4.0 * PER_STEP,
         params={"term_keys": ["stalled"]},
     )
+    # Deployment sends the deterministic actor output directly. Penalize the
+    # otherwise invisible part beyond the action contract so the learned mean,
+    # not merely the environment after clipping, stays deployable.
+    action_bounds = RewTerm(func=mdp.action_bound_violation, weight=-0.05 * PER_STEP)
 
 
 @configclass
@@ -316,7 +331,9 @@ class TerminationsCfg(q1.TerminationsCfg):
     # a rail spawn clamps to 0.35 m (commands.py:_rail_reset) and a 0.5 m floor
     # would terminate a tenth of all spawns before the first action.
     floor = DoneTerm(func=mdp.below_floor, params={"minimum_height": 0.3})
-    reverse_gate = DoneTerm(func=mdp.reverse_gate_crossing, params={"command_name": "target"})
+    reverse_gate = DoneTerm(
+        func=mdp.reverse_gate_crossing, params={"command_name": "target"}
+    )
 
 
 def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
@@ -330,8 +347,19 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # _deployment_rate_comp (0.387/0.388/0.444). airspeed_thrust_tw keeps the
     # 1.05 default — the bag thrust block is flagged untrustworthy.
     act = cfg.actions.control_action
+    # Fifteen percent above the maximum human MAV fields, transformed by the
+    # identified live DC gains. Deployment maps these physical targets back to
+    # fields 0.639/0.640/0.577, all inside the tested central response.
+    act.max_body_rates = (1.65, 1.65, 1.30)
     act.rate_poles = (122.0, 119.6, 42.9)
-    act.rate_acc_caps = (165.3, 114.6, 87.4)
+    # Clean open-loop AIGP pulses reached at least 291/223/142 rad/s^2 at a
+    # 2 rad/s MAV field. These remain lower bounds: the 3 rad/s trial reached
+    # ~10 rad/s before attitude/contact made further inference invalid.
+    act.rate_acc_caps = (180.0, 125.0, 95.0)
+    # At 100 Hz the causal bag fit resolves ~34/34/17 ms of transport delay.
+    # The collective delay is not independently identified, so it follows the
+    # roll/pitch transport path and is randomized more broadly below.
+    act.action_latency_steps = (3, 3, 2, 3)
     act.drag_coef = 0.0493
     # AIGP thrust curve, identified on the 11 q2data3 racing laps (33k airborne
     # samples, pad-seated prefix removed): T/W = 7.435u^2 + 1.537u - 0.024,
@@ -341,8 +369,11 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # in sim even in principle. Cap set just above the observed maximum rather
     # than at the quadratic's unobserved full-stick extrapolation (cmd never
     # exceeds 0.65 in the data).
-    act.thrust_curve = (7.435, 1.537, -0.024)
-    act.thrust_to_weight_max = 4.5
+    # Policy stick u maps directly to live MAV collective 0..0.71. Folding
+    # x=0.71u into the measured live curve removes deployment inversion and
+    # leaves 10% command headroom above the human maximum 0.646.
+    act.thrust_curve = (3.748, 1.091, -0.024)
+    act.thrust_to_weight_max = 5.0
     # gate_center_z_offset describes the ASSET, and the asset is not ambiguous:
     # grand_prix_gate.usda anchors its prim at the frame bottom and its side
     # bars span z in [0.61, 2.11], so the flyable opening is centred 1.36 m up.
@@ -361,7 +392,15 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # (scripts/hover_probe.py). Gate DR is a separate question and is answered
     # in the training config, which jitters the real course rather than
     # replacing it.
-    q1._disable_dynamics_dr(cfg)
+    # Narrow, measurement-centred DR. Pole uncertainty and transport delay are
+    # randomized separately so training never double-counts the same lag.
+    act.dr_rate_gain_scale = ((0.90, 1.08), (0.90, 1.10), (0.90, 1.05))
+    act.dr_action_latency_jitter = (-1, 1)
+    act.dr_t2w_scale = (0.92, 1.08)
+    act.dr_drag_coef_scale = (0.85, 1.15)
+    act.dr_inertia_scale = (0.90, 1.10)
+    act.dr_tau_up = (0.12, 0.23)
+    act.dr_tau_down = (0.12, 0.23)
     # ...but NOT the sensor noise, which is not randomization: it is what the
     # deployed drone's IMU and detector actually report. Training clean and
     # adding noise afterwards produces a policy that has never had to fly
@@ -370,8 +409,14 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # Spawn facing the bearing to gate 1, which on the official config sits
     # 10.74 m down +x and 6 cm off the centreline — the course runs +x, not the
     # +y of the reconstruction or the -y baked into _post_init_106b.
-    h = math.atan2(GATE_1_XY[1], GATE_1_XY[0]) / 2.0
-    cfg.scene.robot.init_state.rot = (math.cos(h), 0.0, 0.0, math.sin(h))
+    yaw = math.atan2(GATE_1_XY[1], GATE_1_XY[0])
+    pitch = math.radians(-17.8)
+    cfg.scene.robot.init_state.rot = (
+        math.cos(yaw / 2.0) * math.cos(pitch / 2.0),
+        -math.sin(yaw / 2.0) * math.sin(pitch / 2.0),
+        math.cos(yaw / 2.0) * math.sin(pitch / 2.0),
+        math.sin(yaw / 2.0) * math.cos(pitch / 2.0),
+    )
     cfg.viewer.eye = (-25.0, -30.0, 20.0)
     cfg.viewer.lookat = (60.0, 5.0, 3.0)
     # 255 m of gate-to-gate racing line. The lap to beat is 34.5 s (good_01)
@@ -462,8 +507,12 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
             "yaw": (-0.3, 0.3),
         }
         target.reset_velocity_range = {
-            "x": (-0.2, 0.2), "y": (-0.2, 0.2), "z": (-0.2, 0.2),
-            "roll": (-0.1, 0.1), "pitch": (-0.1, 0.1), "yaw": (-0.1, 0.1),
+            "x": (-0.2, 0.2),
+            "y": (-0.2, 0.2),
+            "z": (-0.2, 0.2),
+            "roll": (-0.1, 0.1),
+            "pitch": (-0.1, 0.1),
+            "yaw": (-0.1, 0.1),
         }
         # The lineup places the drone itself; the pad-start event would only
         # fight it for the envs that are not coming from the replay buffer.

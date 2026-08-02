@@ -82,7 +82,7 @@ def _apply_fast8(cfg, *, is_play: bool) -> None:
     act.dr_rate_gain_scale = ((0.8, 1.2), (0.8, 1.2), (0.8, 1.2))
     # Real MAVLink command latency. The rate loop is first-order, so a policy
     # that has never flown behind a delay learns gains it cannot keep.
-    act.dr_action_latency = (0, 4)
+    act.dr_action_latency_jitter = (0, 4)
 
     cfg.events.randomize_dynamics = EventTerm(
         func=mdp.randomize_ctbr_dynamics,

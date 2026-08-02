@@ -46,7 +46,7 @@ STAGES = (
         40.0,
         False,
         (
-            "env.actions.control_action.dr_action_latency=[0,1]",
+            "env.actions.control_action.dr_action_latency_jitter=[0,1]",
             "env.actions.control_action.dr_tau_up=[0.12,0.23]",
             "env.actions.control_action.dr_tau_down=[0.12,0.23]",
             "env.actions.control_action.dr_rate_gain_scale=[[0.9,1.1],[0.9,1.1],[0.85,1.1]]",
@@ -68,7 +68,7 @@ STAGES = (
         44.0,
         False,
         (
-            "env.actions.control_action.dr_action_latency=[0,3]",
+            "env.actions.control_action.dr_action_latency_jitter=[0,3]",
             "env.actions.control_action.dr_tau_up=[0.05,0.35]",
             "env.actions.control_action.dr_tau_down=[0.05,0.35]",
             "env.actions.control_action.dr_rate_gain_scale=[[0.5,1.35],[0.5,1.35],[0.45,1.35]]",
@@ -87,7 +87,7 @@ STAGES = (
         46.0,
         True,
         (
-            "env.actions.control_action.dr_action_latency=[0,3]",
+            "env.actions.control_action.dr_action_latency_jitter=[0,3]",
             "env.actions.control_action.dr_tau_up=[0.05,0.35]",
             "env.actions.control_action.dr_tau_down=[0.05,0.35]",
             "env.actions.control_action.dr_rate_gain_scale=[[0.5,1.35],[0.5,1.35],[0.45,1.35]]",
@@ -102,7 +102,7 @@ STAGES = (
         56.0,
         True,
         (
-            "env.actions.control_action.dr_action_latency=[0,3]",
+            "env.actions.control_action.dr_action_latency_jitter=[0,3]",
             "env.actions.control_action.dr_tau_up=[0.05,0.35]",
             "env.actions.control_action.dr_tau_down=[0.05,0.35]",
             "env.actions.control_action.dr_rate_gain_scale=[[0.5,1.35],[0.5,1.35],[0.45,1.35]]",

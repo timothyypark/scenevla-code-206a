@@ -89,7 +89,7 @@ def main() -> int:
         # Make the scored initial condition common without erasing mid-course practice.
         "env.commands.target.pad_start_frac=0.7",
         # At 20 Hz, 0--2 delayed actions covers the observed 0--100 ms interface delay.
-        "env.actions.control_action.dr_action_latency=[0,2]",
+        "env.actions.control_action.dr_action_latency_jitter=[0,2]",
         "env.actions.control_action.dr_tau_up=[0.08,0.35]",
         "env.actions.control_action.dr_tau_down=[0.08,0.35]",
         "env.actions.control_action.dr_rate_gain_scale=[[0.65,1.25],[0.65,1.25],[0.6,1.25]]",

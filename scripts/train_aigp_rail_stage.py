@@ -50,7 +50,7 @@ def training_command(args: argparse.Namespace) -> list[str]:
         f"env.commands.target.rail_start_pad_frac={args.rail_start_pad_frac}",
         f"env.observations.policy.next_gate_uv.params.coordinate_limit={args.next_gate_coordinate_limit}",
         f"env.observations.policy.next_gate_uv.params.angular_fallback_blend={args.next_gate_angular_blend}",
-        "env.actions.control_action.dr_action_latency=[0,2]",
+        "env.actions.control_action.dr_action_latency_jitter=[0,2]",
         "env.actions.control_action.dr_tau_up=[0.12,0.23]",
         "env.actions.control_action.dr_tau_down=[0.12,0.23]",
         "env.actions.control_action.dr_rate_gain_scale=[[0.9,1.1],[0.9,1.1],[0.85,1.1]]",

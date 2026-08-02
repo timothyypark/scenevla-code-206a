@@ -123,7 +123,9 @@ def lookat_next_gate(
     return torch.exp(-angle / std)
 
 
-def ang_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+def ang_vel_l2(
+    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
     """Squared L2 penalty on body-frame angular velocity.
 
     Penalises excessive rotation rates to encourage smoother flight.
@@ -157,6 +159,7 @@ def ang_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCf
 # the env cfg divides each weight by step_dt to cancel IsaacLab's
 # ``weight * value * dt`` integration.
 # ---------------------------------------------------------------------------
+
 
 def progress_clamped(
     env: ManagerBasedRLEnv,
@@ -211,7 +214,9 @@ def gate_missed_penalty(env: ManagerBasedRLEnv, command_name: str) -> torch.Tens
     return env.command_manager.get_term(command_name).gate_missed.float()
 
 
-def upright(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+def upright(
+    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
     """Uprightness shaping: ``up_z + 1`` in ``[0, 2]``.
 
     106B ``reward_up`` (aigrand:drone_race.py:1830-1833); the winning scale is
@@ -244,6 +249,12 @@ def action_effort_l2(env: ManagerBasedRLEnv) -> torch.Tensor:
     106B ``reward_effort = -0.005 * mean(action^2)`` (aigrand:drone_race.py:1839).
     """
     return env.action_manager.action.square().mean(dim=-1)
+
+
+def action_bound_violation(env: ManagerBasedRLEnv) -> torch.Tensor:
+    """Squared policy output outside the deployable [-1, 1] contract."""
+    excess = (env.action_manager.action.abs() - 1.0).clamp_min(0.0)
+    return excess.square().sum(dim=-1)
 
 
 def alignment_cos(
@@ -319,7 +330,9 @@ def backtrack_penalty(
     prev_gate_quat = track.data.object_quat_w[env_ids, prev_idx]
 
     drone_pos = cmd.robot.data.root_pos_w
-    rel = math_utils.quat_apply(math_utils.quat_inv(prev_gate_quat), drone_pos - prev_gate_pos)
+    rel = math_utils.quat_apply(
+        math_utils.quat_inv(prev_gate_quat), drone_pos - prev_gate_pos
+    )
 
     has_passed = cmd.gates_passed_count > 0
     behind = rel[:, 0] < -behind_eps
@@ -337,6 +350,7 @@ def backtrack_penalty(
 # were missing. Same per-step convention: the env cfg divides each weight by
 # step_dt to cancel IsaacLab's ``weight * value * dt``.
 # ---------------------------------------------------------------------------
+
 
 def progress_side_routed(
     env: ManagerBasedRLEnv,
@@ -389,11 +403,15 @@ def progress_side_routed(
         gate_quat.unsqueeze(1).expand(-1, 2, -1).reshape(-1, 4), offsets.reshape(-1, 3)
     ).reshape(env.num_envs, 2, 3)
     nearer = torch.norm(drone_pos.unsqueeze(1) - waypoints, dim=-1).argmin(dim=1)
-    routing_point = waypoints[torch.arange(env.num_envs, device=drone_pos.device), nearer]
+    routing_point = waypoints[
+        torch.arange(env.num_envs, device=drone_pos.device), nearer
+    ]
 
     past_plane = (local[:, 0] > 0.0).unsqueeze(-1)
     target = torch.where(past_plane, routing_point, gate_pos)
-    return torch.norm(cmd.previous_pos - target, dim=1) - torch.norm(drone_pos - target, dim=1)
+    return torch.norm(cmd.previous_pos - target, dim=1) - torch.norm(
+        drone_pos - target, dim=1
+    )
 
 
 def gate_passed_flat(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
@@ -409,7 +427,9 @@ def gate_passed_flat(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
     return env.command_manager.get_term(command_name).gate_passed.float()
 
 
-def inverted(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+def inverted(
+    env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
     """``min(up_z, 0)``: zero while upright, down to -1 fully inverted.
 
     team1's uprightness term is ``clamp_max(up_z, 0.0)`` -- a penalty for being
@@ -461,18 +481,25 @@ def worst_crash_penalty(
         Penalty magnitude, ``0`` where nothing crashed. Shape: ``(num_envs,)``.
     """
     terminations = env.termination_manager
-    return torch.stack(
-        [
-            floor * terminations.get_term("floor").float(),
-            flyaway * terminations.get_term("flyaway").float(),
-            around_gate * env.command_manager.get_term("target").gate_missed.float(),
-            gate_crash * terminations.get_term("collision").float(),
-            backward * terminations.get_term("reverse_gate").float(),
-        ]
-    ).max(dim=0).values
+    return (
+        torch.stack(
+            [
+                floor * terminations.get_term("floor").float(),
+                flyaway * terminations.get_term("flyaway").float(),
+                around_gate
+                * env.command_manager.get_term("target").gate_missed.float(),
+                gate_crash * terminations.get_term("collision").float(),
+                backward * terminations.get_term("reverse_gate").float(),
+            ]
+        )
+        .max(dim=0)
+        .values
+    )
 
 
-def fast_finish(env: ManagerBasedRLEnv, term_key: str = "track_complete") -> torch.Tensor:
+def fast_finish(
+    env: ManagerBasedRLEnv, term_key: str = "track_complete"
+) -> torch.Tensor:
     """Pay for FINISHING EARLY: the fraction of the episode still unspent.
 
     The episode deadline is a binary instrument — a lap either fits inside it

@@ -16,7 +16,7 @@ rate loop converts that to rotor thrusts.
 Pipeline (per control step)::
 
     raw action (4,) in [-1, 1]
-      → optional per-env action latency (0..N control steps)
+      → per-channel transport latency plus per-env jitter
       → rates: a[:3] * max_body_rates      thrust: (a[3]+1)/2 * max_total_thrust
       → acc_des = -(body_rate - rate_ref) * pole * gain_scale   (per-axis)
       → acc_des clamped to rate_acc_caps (prioritized desaturation)
@@ -35,11 +35,12 @@ project, resampled every episode via :func:`randomize_ctbr_dynamics`):
 * ``tau_up`` / ``tau_down``— rotor first-order blend factor per physics step
 * ``airspeed_thrust_tw``   — T/W the thrust converges to at speed
 * ``rate_gain_scale``      — per-axis log-uniform scale on the rate-loop gain
-* ``action_latency``       — uniform integer control-step delay
+* ``action_latency``       — identified per-channel delay with integer jitter
 """
 
 from __future__ import annotations
 
+import math
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
@@ -48,13 +49,6 @@ from isaaclab.assets import Articulation
 from isaaclab.managers import ActionTerm, ActionTermCfg
 from isaaclab.utils import configclass
 
-from drone_racer.dynamics import (
-    airspeed_thrust_blend,
-    quadratic_drag_w,
-    rate_loop_torque,
-    rotor_lag_step,
-    x_allocation_matrix,
-)
 from drone_racer.assets.seven_in_physics import (
     SEVEN_IN_ARM_LENGTH,
     SEVEN_IN_DRAG_COEF,
@@ -63,6 +57,13 @@ from drone_racer.assets.seven_in_physics import (
     SEVEN_IN_URDF_IXX,
     SEVEN_IN_URDF_IYY,
     SEVEN_IN_URDF_IZZ,
+)
+from drone_racer.dynamics import (
+    airspeed_thrust_blend,
+    quadratic_drag_w,
+    rate_loop_torque,
+    rotor_lag_step,
+    x_allocation_matrix,
 )
 from drone_racer.utils.logger import log
 
@@ -101,11 +102,28 @@ class RateControlAction(ActionTerm):
         # (c2, c1, c0) of T/W over the normalized collective. Default is the
         # linear Iris map, so an unset curve reproduces the ported Q1 plant bit
         # for bit; thrust_to_weight_max stays the rotor SATURATION cap.
-        self._thrust_curve = cfg.thrust_curve or (0.0, float(cfg.thrust_to_weight_max), 0.0)
+        self._thrust_curve = cfg.thrust_curve or (
+            0.0,
+            float(cfg.thrust_to_weight_max),
+            0.0,
+        )
+        c2, c1, c0 = self._thrust_curve
+        if abs(c2) < 1e-9:
+            hover_u = (1.0 - c0) / c1
+        else:
+            discriminant = c1 * c1 - 4.0 * c2 * (c0 - 1.0)
+            assert discriminant >= 0.0
+            hover_u = (-c1 + math.sqrt(discriminant)) / (2.0 * c2)
+        assert 0.0 <= hover_u <= 1.0
+        self._hover_raw_action = torch.tensor(
+            [0.0, 0.0, 0.0, 2.0 * hover_u - 1.0], device=dev
+        )
         self._f_rotor_max_0 = self._max_total_thrust_0 / 4.0
 
         # X-configuration allocation: [T, tau_x, tau_y, tau_z] = A @ f_rotors.
-        self._alloc = x_allocation_matrix(cfg.arm_length, cfg.yaw_torque_coef / cfg.thrust_coef, dev)
+        self._alloc = x_allocation_matrix(
+            cfg.arm_length, cfg.yaw_torque_coef / cfg.thrust_coef, dev
+        )
         self._alloc_inv = torch.linalg.inv(self._alloc)
 
         # --- per-env randomized parameters (nominal defaults) ----------------
@@ -118,17 +136,28 @@ class RateControlAction(ActionTerm):
         # must reject). The saturation cap scales with the same factor.
         self._thrust_scale = torch.ones(n, 4, device=dev)  # per-rotor t2w gain
         self._drag_coef = torch.full((n, 1), float(cfg.drag_coef), device=dev)
-        self._airspeed_tw = torch.full((n, 1), float(cfg.airspeed_thrust_tw), device=dev)
+        self._airspeed_tw = torch.full(
+            (n, 1), float(cfg.airspeed_thrust_tw), device=dev
+        )
         tau_mid = 0.5 * (cfg.dr_tau_up[0] + cfg.dr_tau_up[1]) if cfg.dr_tau_up else 1.0
         self._alpha_up = torch.full((n, 1), float(tau_mid), device=dev)
         self._alpha_down = torch.full((n, 1), float(tau_mid), device=dev)
 
-        # Action latency: history of the last `max_action_latency` raw actions
-        # (newest first) and a per-env integer delay in control steps.
-        self._max_latency = int(cfg.dr_action_latency[1]) if cfg.dr_action_latency else 0
-        self._delay_steps = torch.zeros(n, dtype=torch.long, device=dev)
+        # The designed excitation identifies different transport delays by
+        # axis. Keep those delays separate; a single slow pole cannot represent
+        # a fast inner loop behind a held-command/transport delay.
+        jitter_hi = (
+            cfg.dr_action_latency_jitter[1] if cfg.dr_action_latency_jitter else 0
+        )
+        self._max_latency = max(cfg.action_latency_steps) + jitter_hi
+        self._delay_steps = (
+            torch.tensor(cfg.action_latency_steps, dtype=torch.long, device=dev)
+            .expand(n, 4)
+            .clone()
+        )
         if self._max_latency > 0:
             self._action_history = torch.zeros(n, self._max_latency, 4, device=dev)
+            self._action_history[:] = self._hover_raw_action
 
         # Rotor state for the first-order lag (per-rotor commanded thrust).
         hover_f = self._weight / 4.0
@@ -168,7 +197,9 @@ class RateControlAction(ActionTerm):
             self._drag_coef[env_ids] = cfg.drag_coef * _uniform(*cfg.dr_drag_coef_scale)
         if cfg.dr_t2w_scale:
             lo_t, hi_t = cfg.dr_t2w_scale
-            self._thrust_scale[env_ids] = torch.empty(n, 4, device=dev).uniform_(lo_t, hi_t)
+            self._thrust_scale[env_ids] = torch.empty(n, 4, device=dev).uniform_(
+                lo_t, hi_t
+            )
         if cfg.dr_inertia_scale:
             # Randomizing the plant inertia by s is equivalent (for the rigid
             # rotational dynamics) to scaling the applied torque by 1/s.
@@ -191,11 +222,11 @@ class RateControlAction(ActionTerm):
             lo, hi = rng[:, 0].log(), rng[:, 1].log()
             u = torch.rand(n, 3, device=dev)
             self._gain_scale[env_ids] = torch.exp(lo + u * (hi - lo))
-        if cfg.dr_action_latency and self._max_latency > 0:
-            lo_d, hi_d = int(cfg.dr_action_latency[0]), int(cfg.dr_action_latency[1])
-            self._delay_steps[env_ids] = torch.randint(
-                lo_d, hi_d + 1, (n,), device=dev, dtype=torch.long
-            )
+        if cfg.dr_action_latency_jitter:
+            lo_d, hi_d = cfg.dr_action_latency_jitter
+            jitter = torch.randint(lo_d, hi_d + 1, (n, 1), device=dev)
+            nominal = torch.tensor(cfg.action_latency_steps, device=dev)
+            self._delay_steps[env_ids] = (nominal + jitter).clamp_min(0)
 
     # ---------------------------------------------------------------- process
     def process_actions(self, actions: torch.Tensor) -> None:
@@ -207,11 +238,14 @@ class RateControlAction(ActionTerm):
 
         # Per-env action latency (in control steps), matching the 106B env.
         if self._max_latency > 0:
+            env_index = torch.arange(self.num_envs, device=self.device).view(-1, 1)
+            channel_index = torch.arange(4, device=self.device).view(1, -1)
             delayed = torch.where(
-                (self._delay_steps > 0).view(-1, 1),
+                self._delay_steps > 0,
                 self._action_history[
-                    torch.arange(self.num_envs, device=self.device),
+                    env_index,
                     (self._delay_steps - 1).clamp(min=0),
+                    channel_index,
                 ],
                 act,
             )
@@ -246,8 +280,12 @@ class RateControlAction(ActionTerm):
         thrust_cmd = self._processed_actions[:, 3:4]
         body_rate = self._robot.data.root_ang_vel_b
         torque = rate_loop_torque(
-            body_rate, rate_ref, self._rate_poles * self._gain_scale,
-            self._inertia_diag, self._acc_caps, self._torque_scale,
+            body_rate,
+            rate_ref,
+            self._rate_poles * self._gain_scale,
+            self._inertia_diag,
+            self._acc_caps,
+            self._torque_scale,
         )
 
         wrench = torch.cat([thrust_cmd, torque], dim=-1)  # (N, 4)
@@ -257,7 +295,10 @@ class RateControlAction(ActionTerm):
 
         # First-order rotor lag (106B tau_up / tau_down).
         self._rotor_thrusts = rotor_lag_step(
-            self._rotor_thrusts, self._rotor_thrusts_cmd, self._alpha_up, self._alpha_down
+            self._rotor_thrusts,
+            self._rotor_thrusts_cmd,
+            self._alpha_up,
+            self._alpha_down,
         )
 
         thrusts = self._rotor_thrusts * self._thrust_scale
@@ -270,13 +311,19 @@ class RateControlAction(ActionTerm):
         # about the mean are preserved (see 106B multirotor.py for rationale).
         if self.cfg.airspeed_thrust_wmax > 0.0:
             up_w = math_utils.quat_apply(
-                quat, torch.tensor([0.0, 0.0, 1.0], device=self.device).expand(self.num_envs, 3)
+                quat,
+                torch.tensor([0.0, 0.0, 1.0], device=self.device).expand(
+                    self.num_envs, 3
+                ),
             )
             v_ax = (lin_vel_w * up_w).sum(-1, keepdim=True)
             v_lat = (lin_vel_w - v_ax * up_w).norm(dim=-1, keepdim=True)
             thrusts = airspeed_thrust_blend(
-                thrusts, v_lat, self._airspeed_tw * self._weight / 4.0,
-                self.cfg.airspeed_thrust_vref, self.cfg.airspeed_thrust_wmax,
+                thrusts,
+                v_lat,
+                self._airspeed_tw * self._weight / 4.0,
+                self.cfg.airspeed_thrust_vref,
+                self.cfg.airspeed_thrust_wmax,
             )
 
         wrench = thrusts @ self._alloc.T  # (N, 4): [T, tau_x, tau_y, tau_z]
@@ -291,7 +338,9 @@ class RateControlAction(ActionTerm):
 
         self._thrust[:, 0, :] = force_b
         self._moment[:, 0, :] = wrench[:, 1:]
-        self._robot.set_external_force_and_torque(self._thrust, self._moment, body_ids=self._body_id)
+        self._robot.set_external_force_and_torque(
+            self._thrust, self._moment, body_ids=self._body_id
+        )
 
     # ------------------------------------------------------------------ reset
     def reset(self, env_ids) -> None:
@@ -307,7 +356,7 @@ class RateControlAction(ActionTerm):
         self._rotor_thrusts[env_ids] = reset_f
         self._rotor_thrusts_cmd[env_ids] = reset_f
         if self._max_latency > 0:
-            self._action_history[env_ids] = 0.0
+            self._action_history[env_ids] = self._hover_raw_action
 
         self._robot.reset(env_ids)
         joint_pos = self._robot.data.default_joint_pos[env_ids]
@@ -394,4 +443,7 @@ class RateControlActionCfg(ActionTermCfg):
         (0.85, 1.15),
         (0.85, 1.15),
     )
-    dr_action_latency: tuple[int, int] | None = (0, 4)
+    action_latency_steps: tuple[int, int, int, int] = (0, 0, 0, 0)
+    """Nominal roll/pitch/yaw/collective delay in policy control steps."""
+    dr_action_latency_jitter: tuple[int, int] | None = (0, 4)
+    """Episode-constant shared jitter added to all four nominal delays."""

@@ -1,0 +1,100 @@
+# AIGP plant envelope for PPO retraining
+
+## Decision
+
+Train at 100 Hz with a fast identified inner rate loop and explicit transport
+delay. Do not replace the roll/pitch poles with the slower manual-flight affine
+fit: that fit folds transport delay and held commands into one apparent pole.
+
+The nominal Isaac plant is now:
+
+| Quantity | Nominal | Episode randomization |
+| --- | --- | --- |
+| rate poles | 122.0 / 119.6 / 42.9 1/s | 0.90–1.08 / 0.90–1.10 / 0.90–1.05 |
+| action delay at 100 Hz | 3 / 3 / 2 / 3 steps, R/P/Y/T | shared ±1 step |
+| policy body-rate envelope | 1.65 / 1.65 / 1.30 rad/s | fixed action contract |
+| acceleration clamp | 180 / 125 / 95 rad/s² | allocation and inertia DR supply variation |
+| policy collective envelope | live command 0.00–0.71, about 0–4.82 T/W | 0.92–1.08 per-rotor gain |
+| drag | 0.0493 1/m | 0.85–1.15 |
+| inertia-equivalent scale | 1.0 | 0.90–1.10 |
+| rotor blend at 2 ms | identified baseline | 0.12–0.23 up and down |
+
+The policy rate contract is 15% above the largest human MAV fields. After the
+identified deployment compensation it sends at most 0.639/0.640/0.577 in the
+live roll/pitch/yaw fields. Collective sends at most 0.71, 10% above the human
+maximum 0.646. These values stay in the measured central response and do not
+depend on MAVLink clipping.
+
+## Evidence hierarchy
+
+1. The designed 423,665-tick, 78-run excitation campaign identifies causal
+   delay, pole, and gain. Held-out rate R² is 0.989/0.989/0.998.
+2. The new live envelope sweep identifies reachable rate, acceleration, and
+   collective lower bounds on the current AIGP build.
+3. Eleven completed human laps identify operational commands and achieved
+   motion, but their 30 Hz attitude stream cannot identify an 8 ms loop.
+
+## Live envelope sweep
+
+`q2ppo/identify_control_envelope.py` sent fresh-reset, signed, isolated rate
+fields at 100 Hz and retained native IMU telemetry. The ±2 rad/s field trials
+completed their 0.2 s pulses without environment contact:
+
+| Axis | ±0.2 field tail rate | ±0.8 field tail rate | ±2.0 field tail rate | clean peak rate | observed acceleration lower bound |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| roll | 0.48 | 2.04 | 5.77 | 6.44 rad/s | 291 rad/s² |
+| pitch | 0.48 | 2.03 | 5.73 | 6.40 rad/s | 223 rad/s² |
+| yaw | 0.41 | 1.78 | 5.26 | 6.37 rad/s | 142 rad/s² |
+
+The ±3 field reached roughly 10.1 rad/s on each commanded axis, but the long
+open-loop rotation caused contact or cross-axis motion. It proves additional
+rate authority exists; it is not suitable for a clean single-axis fit.
+
+Full collective produced 108.9 m/s² peak body-z specific force without an
+environment collision, approximately 11.1 times gravity. This is an airframe
+capability observation, not the training contract. Training deliberately stops
+at command 0.71: enough to exceed every human demonstration slightly without
+teaching a policy to depend on unrepeatable edge-of-envelope behavior. The
+previous 3.6 T/W number remains useful as demonstrated use, not saturation.
+
+Raw results:
+
+- `q2ppo/outputs/aigp_control_envelope_quick.json`
+- `q2ppo/outputs/aigp_control_envelope_max.json`
+
+## Human envelope
+
+Across 11 completed laps and 15,260 moving samples, command maxima were
+0.55/0.55/0.495 rad/s and attitude-derived body-rate p99 was
+1.44/0.70/1.30 rad/s. Human maximum collective command was 0.646. These are
+demonstration coverage values, not airframe limits.
+
+The recorded velocity estimate saturates at exactly 8 m/s, so it cannot report
+maximum speed. Official gate distance divided by credited crossing time gives
+a measurement independent of VIO: the fastest demonstrated complete segment
+averaged 12.8 m/s. Therefore 12.8 m/s is a defensible achieved-speed lower
+bound; maximum airspeed remains unidentified by these tests. A future speed
+test must use gate timing or uncapped VIO, not `est.v`.
+
+## Pad and launch
+
+The official track already places the robot origin at z=0.841 m relative to the
+track datum. Isaac now also reproduces the measured 17.8° nose-down pad pose
+and initializes delayed control history at hover collective. Previously the
+delay line contained zero action, which is not zero thrust after the nonlinear
+collective mapping and created a synthetic launch impulse.
+
+## Required checkpoint validation
+
+Every candidate must be evaluated in four conditions: identified nominal,
+identified delay jitter, full plant plus sensor randomization, and deterministic
+pad start. Report gates per attempt, completion, collision/floor/flyaway cause,
+lap time, commanded and achieved body-rate distributions, action saturation,
+and speed from ground-truth Isaac state. Promote only a checkpoint that repeats
+the result across at least four seeds and then survives repeated frozen-policy
+AIGP flights.
+
+The reward includes squared action-bound violation. The action term still
+clips as a final invariant, but selection requires the deterministic actor's
+pre-clip violation rate to be zero; a checkpoint that relies on clipping is not
+deployable.

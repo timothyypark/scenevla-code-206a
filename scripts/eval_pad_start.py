@@ -23,6 +23,7 @@ import argparse
 import sys
 
 from isaaclab.app import AppLauncher
+
 from drone_racer.rl.rsl_rl import cli_args
 from drone_racer.utils.launcher_cli import add_isaac_launcher_args
 
@@ -82,20 +83,19 @@ if not args_cli.checkpoint:
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
 
-import json  # noqa: E402
-import os  # noqa: E402
+import json
+import os
 
-import gymnasium as gym  # noqa: E402
-import numpy as np  # noqa: E402
-import torch  # noqa: E402
-from rsl_rl.runners import OnPolicyRunner  # noqa: E402
+import gymnasium as gym
+import isaaclab_tasks  # noqa: F401
+import numpy as np
+import torch
+from isaaclab.envs import ManagerBasedRLEnvCfg
+from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlVecEnvWrapper
+from isaaclab_tasks.utils.hydra import hydra_task_config
+from rsl_rl.runners import OnPolicyRunner
 
-import isaaclab_tasks  # noqa: F401, E402
-from isaaclab.envs import ManagerBasedRLEnvCfg  # noqa: E402
-from isaaclab_rl.rsl_rl import RslRlOnPolicyRunnerCfg, RslRlVecEnvWrapper  # noqa: E402
-from isaaclab_tasks.utils.hydra import hydra_task_config  # noqa: E402
-
-import drone_racer  # noqa: F401, E402
+import drone_racer  # noqa: F401
 
 
 @hydra_task_config(args_cli.task, "rsl_rl_cfg_entry_point")
@@ -164,6 +164,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     trajectory_observation: list[np.ndarray] = []
     trajectory_action: list[np.ndarray] = []
     trajectory_gate: list[np.ndarray] = []
+    action_violation_count = 0
+    action_sample_count = 0
+    action_abs_max = torch.zeros(4, device=device)
     for step in range(horizon * args_cli.laps):
         with torch.inference_mode():
             if args_cli.trajectory_out:
@@ -171,6 +174,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
                     obs["policy"][:trajectory_envs].cpu().numpy()
                 )
             action = policy(obs)
+            live = ~settled
+            live_action = action[live]
+            action_violation_count += int((live_action.abs() > 1.0).sum())
+            action_sample_count += int(live_action.numel())
+            if live_action.numel():
+                action_abs_max = torch.maximum(
+                    action_abs_max, live_action.abs().max(dim=0).values
+                )
             obs, _, dones, _ = env.step(action)
 
         if args_cli.trajectory_out:
@@ -242,7 +253,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     # next stage on, and that is a different question with a different answer.
     # A curriculum aimed at the wrong gate is indistinguishable from no
     # curriculum at all.
-    survival = [(gates >= k).float().mean().item() for k in range(0, num_gates + 1)]
+    survival = [(gates >= k).float().mean().item() for k in range(num_gates + 1)]
     losses = [(k, survival[k - 1] - survival[k]) for k in range(1, num_gates + 1)]
     cliff_gate, cliff_loss = max(losses, key=lambda kv: kv[1])
     print("  attempts lost per gate (share of all attempts that stop there):")
@@ -272,6 +283,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     print(
         f"  altitude      : {alt_min.min():.1f} .. {alt_max.max():.1f} m "
         f"(gate opening centres span 1.36 .. 7.05 m)"
+    )
+    action_violation_fraction = action_violation_count / max(action_sample_count, 1)
+    print(
+        f"  action bounds : {100.0 * action_violation_fraction:.4f}% pre-clip violations, "
+        f"max {action_abs_max.cpu().tolist()}"
     )
     if finished.numel():
         print(
@@ -310,6 +326,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         ),
         "worst_gate": int(cliff_gate),
         "worst_gate_loss": float(cliff_loss),
+        "action_violation_fraction": action_violation_fraction,
+        "action_abs_max": action_abs_max.cpu().tolist(),
         "survival": [round(v, 4) for v in survival],
     }
     print("PADEVAL_JSON " + json.dumps(summary), flush=True)

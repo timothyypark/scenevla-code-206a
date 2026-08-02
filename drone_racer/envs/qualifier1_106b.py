@@ -383,7 +383,7 @@ def _disable_dynamics_dr(cfg: ManagerBasedRLEnvCfg) -> None:
     cfg.actions.control_action.dr_tau_down = None
     cfg.actions.control_action.dr_airspeed_thrust_tw = None
     cfg.actions.control_action.dr_rate_gain_scale = None
-    cfg.actions.control_action.dr_action_latency = None
+    cfg.actions.control_action.dr_action_latency_jitter = None
 
 
 def _post_init_106b(cfg: ManagerBasedRLEnvCfg, *, is_play: bool, disable_dr: bool = False) -> None:

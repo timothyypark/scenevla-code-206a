@@ -47,7 +47,7 @@ def main() -> int:
         "env.decimation=4", "env.sim.render_interval=4", "env.episode_length_s=30.0",
         "env.commands.target.pad_start_frac=0.7",
         # Measured AIGP uncertainty: sample-and-hold, lag, rate authority and thrust/plant spread.
-        "env.actions.control_action.dr_action_latency=[0,8]",
+        "env.actions.control_action.dr_action_latency_jitter=[0,8]",
         "env.actions.control_action.dr_tau_up=[0.04,0.35]",
         "env.actions.control_action.dr_tau_down=[0.04,0.35]",
         "env.actions.control_action.dr_rate_gain_scale=[[0.45,1.35],[0.45,1.35],[0.4,1.35]]",
