@@ -173,7 +173,7 @@ def evaluate(checkpoint: Path, stage: Stage, attempts: int) -> dict[str, object]
     return result
 
 
-def train(checkpoint: Path, stage: Stage, num_envs: int) -> Path:
+def train(checkpoint: Path, stage: Stage, num_envs: int, logger: str) -> Path:
     before = set(EXPERIMENT.iterdir())
     command = [
         *UV,
@@ -185,7 +185,7 @@ def train(checkpoint: Path, stage: Stage, num_envs: int) -> Path:
         "--max_iterations", str(stage.iterations),
         "--checkpoint", str(checkpoint),
         "--weights-only",
-        "--logger", "wandb",
+        "--logger", logger,
         "--log_project_name", "q2-aigp-plant-morph",
         "--run_name", f"plant_morph_alpha_{stage.alpha:.2f}",
         "env.episode_length_s=30",
@@ -233,6 +233,17 @@ def main() -> int:
     parser.add_argument("--eval-attempts", type=int, default=64)
     parser.add_argument("--start-alpha", type=float, default=0.0)
     parser.add_argument("--preflight-only", action="store_true")
+    # setup.sh does not install wandb -- it is in the optional [tracking] extra
+    # -- so the wandb default fails on a freshly built venv with a
+    # ModuleNotFoundError raised from inside rsl_rl, several frames away from
+    # anything that mentions logging. tensorboard needs no account and is
+    # already present.
+    parser.add_argument(
+        "--logger",
+        choices=("wandb", "tensorboard", "neptune"),
+        default="wandb",
+        help="training logger; use tensorboard when wandb is not installed",
+    )
     args = parser.parse_args()
     assert args.checkpoint.is_file()
     assert args.num_envs > 0
@@ -246,7 +257,7 @@ def main() -> int:
         if stage.alpha < args.start_alpha:
             continue
         if stage.iterations:
-            checkpoint = train(checkpoint, stage, args.num_envs)
+            checkpoint = train(checkpoint, stage, args.num_envs, args.logger)
         result = evaluate(checkpoint, stage, args.eval_attempts)
         completion = float(result["frac_complete"])
         print(f"alpha={stage.alpha:.2f} completion={completion:.3f} checkpoint={checkpoint}", flush=True)
