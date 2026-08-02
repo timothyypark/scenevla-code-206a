@@ -261,7 +261,7 @@ class Q2Fast8RunnerCfg(Q2RunnerCfg):
 
 @configclass
 class Q2Fast8AigpRunnerCfg(Q2Fast8RunnerCfg):
-    """Function-preserving 4x512 continuation for robust AIGP deployment."""
+    """Function-preserving 6x512 continuation for robust AIGP deployment."""
 
     experiment_name = "drone_racer_q2_aigp_robust"
     save_interval = 25
@@ -270,8 +270,8 @@ class Q2Fast8AigpRunnerCfg(Q2Fast8RunnerCfg):
         noise_std_type="log",
         actor_obs_normalization=True,
         critic_obs_normalization=True,
-        actor_hidden_dims=[512, 512, 512, 512],
-        critic_hidden_dims=[512, 512, 512, 512],
+        actor_hidden_dims=[512, 512, 512, 512, 512, 512],
+        critic_hidden_dims=[512, 512, 512, 512, 512, 512],
         activation="relu",
     )
     # Transfer stages repeatedly improved one held-out seed and regressed the

@@ -121,7 +121,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     runner = OnPolicyRunner(
         env, agent_cfg.to_dict(), log_dir=None, device=agent_cfg.device
     )
-    runner.load(resume_path)
+    runner.load(resume_path, load_optimizer=False)
     policy = runner.get_inference_policy(device=env.unwrapped.device)
 
     unwrapped = env.unwrapped

@@ -1,5 +1,28 @@
 # AIGP plant envelope for PPO retraining
 
+## Deep stable-policy continuation
+
+The AIGP runner uses a `6x512` ReLU actor and critic. Two identity layers are
+inserted into the stable `4x512` checkpoint with
+`scripts/expand_policy_depth.py`; this preserves actor and critic outputs
+exactly while giving PPO additional trainable depth. The optimizer is reset
+because its parameter groups do not describe the expanded network.
+
+The measured-domain randomization is deliberately narrow: rate gains vary by
+`0.90-1.08`, `0.90-1.10`, and `0.90-1.05`; per-channel latency varies by one
+100 Hz step around `3/3/2/3`; thrust authority varies by `0.92-1.08`; drag by
+`0.85-1.15`; inertia by `0.90-1.10`; and rotor response by `0.12-0.23`. Sensor
+corruption remains enabled because it is part of the deployed observation
+process. These ranges bracket the identified plant without treating the
+contact-contaminated high-command trials as valid dynamics measurements.
+
+Before training, the expanded seed produced bit-identical outputs on 1,024
+random actor and critic inputs and passed 16 deterministic pad launches with
+zero floor, collision, flyaway, or action-bound terminations. Training starts
+with action noise `0.05`, 4,096 environments, and 25% pad starts. A checkpoint
+is a deployment candidate only after a fresh pad-start evaluation; randomized
+training gate metrics are not a full-lap score.
+
 ## Decision
 
 Train at 100 Hz with a fast identified inner rate loop and explicit transport
