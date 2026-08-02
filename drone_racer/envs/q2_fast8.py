@@ -43,6 +43,7 @@ the pad-start gate count earns it.
 """
 
 import math
+from pathlib import Path
 
 from isaaclab.managers import EventTermCfg as EventTerm
 from isaaclab.managers import RewardTermCfg as RewTerm
@@ -51,11 +52,13 @@ from isaaclab.utils import configclass
 
 from .. import mdp
 from . import q2_16gate as q2
-from . import qualifier1_106b as q1
 
 # The airframe this policy must fly, and the spread it must tolerate.
 THRUST_TO_WEIGHT = 8.0
 T2W_DR = (0.8, 1.2)  # effective T/W 6.4 - 9.6
+AIGP_TAPE_RAIL = str(
+    Path(__file__).resolve().parents[1] / "tracks/q2_aigp_tape_rail.json"
+)
 
 
 def _apply_fast8(cfg, *, is_play: bool) -> None:
@@ -207,6 +210,32 @@ class DroneRacerEnvCfg_Q2Fast8(q2.DroneRacerEnvCfg_Q2):
         # The remaining 70% keeps team1's lineup, which is what makes gates
         # cheap to learn in the first place.
         self.commands.target.pad_start_frac = 0.3
+        # The live runner hands PPO control after a thrust-up/brake transient,
+        # not from an ideal stationary hover. Cover both the seated pad (the
+        # lower endpoints) and the observed handoff envelope. Position stays
+        # pad-relative; the large live VIO x estimate is treated as estimator
+        # bias, not as evidence that the physical pad or course moved.
+        degrees = math.pi / 180.0
+        self.commands.target.pad_pose_range = (
+            (-0.15, 1.25),
+            (-0.20, 0.20),
+            (0.0, 0.85),
+            (-10.0 * degrees, 10.0 * degrees),
+            (-10.0 * degrees, 10.0 * degrees),
+            (-5.0 * degrees, 5.0 * degrees),
+        )
+        self.commands.target.pad_velocity_range = (
+            (0.0, 4.5),
+            (-0.5, 0.5),
+            (-0.8, 1.8),
+            (-0.8, 0.8),
+            (-0.8, 0.8),
+            (-0.5, 0.5),
+        )
+        # The scripted launch reaches PPO with rotor state anywhere between a
+        # deep braking command and above-hover ascent. Randomizing this hidden
+        # state prevents the first policy action from assuming hover history.
+        self.actions.control_action.reset_thrust_to_weight_range = (0.15, 1.8)
         # Reachable from a 2.38-gate policy; tightened toward 12 s by
         # scripts/campaign_fast8.py as the pad-start gate count earns it.
         self.episode_length_s = 30.0
@@ -229,4 +258,28 @@ class DroneRacerEnvCfg_Q2Fast8_PLAY(q2.DroneRacerEnvCfg_Q2_PLAY):
         _apply_fast8(self, is_play=True)
         self.episode_length_s = 15.0
         self.observations.policy.enable_corruption = False
-        assert math.isclose(self.actions.control_action.thrust_to_weight_max, THRUST_TO_WEIGHT)
+        assert math.isclose(
+            self.actions.control_action.thrust_to_weight_max, THRUST_TO_WEIGHT
+        )
+
+
+@configclass
+class DroneRacerEnvCfg_Q2AigpRail(DroneRacerEnvCfg_Q2Fast8):
+    """Exact-map AIGP crossing-state fine-tuning distribution."""
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        target = self.commands.target
+        target.gate_lineup_distance = None
+        target.rail_json = AIGP_TAPE_RAIL
+        target.rail_uniform_gate_sampling = True
+        target.rail_start_pad_frac = 0.25
+        target.replay_buffer_frac = 0.0
+        self.observations.policy.next_gate_uv.params["output_scale"] = 0.6
+        # A live-state stage with the generic Fast8 penalty learned to dive:
+        # floor termination reached about 65%. On this recovery distribution,
+        # one gate followed by a floor strike must lose to stable continuation.
+        self.rewards.crash.weight = -0.25 * q2.PER_STEP
+        # Independent gate jitter is incoherent with a fixed demonstrated
+        # crossing state. Plant uncertainty remains active in this task.
+        self.events.randomize_gates = None

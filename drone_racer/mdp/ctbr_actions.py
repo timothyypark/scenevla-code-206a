@@ -300,9 +300,12 @@ class RateControlAction(ActionTerm):
 
         self._raw_actions[env_ids] = 0.0
         self._processed_actions[env_ids] = 0.0
-        hover_f = self._weight / 4.0
-        self._rotor_thrusts[env_ids] = hover_f
-        self._rotor_thrusts_cmd[env_ids] = hover_f
+        reset_tw = torch.empty(len(env_ids), 1, device=self.device).uniform_(
+            *self.cfg.reset_thrust_to_weight_range
+        )
+        reset_f = reset_tw * self._weight / 4.0
+        self._rotor_thrusts[env_ids] = reset_f
+        self._rotor_thrusts_cmd[env_ids] = reset_f
         if self._max_latency > 0:
             self._action_history[env_ids] = 0.0
 
@@ -324,6 +327,9 @@ class RateControlActionCfg(ActionTermCfg):
     class_type: type[ActionTerm] = RateControlAction
 
     asset_name: str = "robot"
+
+    reset_thrust_to_weight_range: tuple[float, float] = (1.0, 1.0)
+    """Realized collective T/W at reset, including launch/brake motor history."""
 
     # --- plant ---------------------------------------------------------------
     mass: float = SEVEN_IN_SIM_MASS

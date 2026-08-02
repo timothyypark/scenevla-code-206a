@@ -109,6 +109,10 @@ DETECTOR = {
     # credit — not per-frame detector noise. Zero here; the campaign sets it.
     "ego_noise_m": 0.0,
     "ego_noise_tau_s": 1.0,
+    # Detector gates use 1.0. The map-only look-ahead term may override this
+    # to retain bounded off-screen bearing during transfer adaptation.
+    "coordinate_limit": 1.0,
+    "angular_fallback_blend": 0.0,
 }
 
 

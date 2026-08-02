@@ -362,6 +362,9 @@ def gate_corners_image(
     corner_swap: float = 0.0,
     ego_noise_m: float = 0.0,
     ego_noise_tau_s: float = 1.0,
+    output_scale: float = 1.0,
+    coordinate_limit: float = 1.0,
+    angular_fallback_blend: float = 0.0,
 ) -> torch.Tensor:
     """A gate's opening as the gate detector reports it: four image corners.
 
@@ -468,7 +471,17 @@ def gate_corners_image(
     axis[..., :2] = bearing_sigma * torch.randn_like(centre[..., :2])
     p_cam = p_cam + torch.linalg.cross(axis.expand_as(p_cam), p_cam, dim=-1)
 
-    uv = pinhole_project_norm(p_cam, fx, fy, cx, cy, width, height).reshape(n, 4, 3)
+    uv = pinhole_project_norm(
+        p_cam,
+        fx,
+        fy,
+        cx,
+        cy,
+        width,
+        height,
+        coordinate_limit,
+        angular_fallback_blend,
+    ).reshape(n, 4, 3)
 
     # ---- what an INACCURATE detector does, which the two channels above do not
     #
@@ -505,7 +518,8 @@ def gate_corners_image(
         seen = (torch.rand(n, 1, device=uv.device) >= detection_dropout).to(uv.dtype)
         uv[..., 2] = uv[..., 2] * seen
 
-    return uv.reshape(n, -1)
+    assert 0.0 <= output_scale <= 1.0
+    return output_scale * uv.reshape(n, -1)
 
 
 # ---------------------------------------------------------------------------

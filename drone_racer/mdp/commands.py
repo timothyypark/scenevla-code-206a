@@ -69,13 +69,23 @@ class GateTargetingCommand(CommandTerm):
 
         self.env_ids = torch.arange(self.num_envs, device=self.device)
         self.prev_robot_pos_w = self.robot.data.root_pos_w
-        self._gate_missed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
-        self._gate_passed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
-        self.next_gate_idx = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
+        self._gate_missed = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
+        self._gate_passed = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
+        self.next_gate_idx = torch.zeros(
+            self.num_envs, dtype=torch.int32, device=self.device
+        )
         self.next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
         self._next_next_gate_w = torch.zeros(self.num_envs, 7, device=self.device)
-        self._gates_passed_count = torch.zeros(self.num_envs, dtype=torch.int32, device=self.device)
-        self._track_completed = torch.zeros(self.num_envs, dtype=torch.bool, device=self.device)
+        self._gates_passed_count = torch.zeros(
+            self.num_envs, dtype=torch.int32, device=self.device
+        )
+        self._track_completed = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
 
         # Isaac Lab emits these as ``Metrics/target/<name>`` at episode reset.
         # Count events directly so reward weights and horizons cannot distort
@@ -83,7 +93,9 @@ class GateTargetingCommand(CommandTerm):
         self.metrics["gates_passed"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["track_completed"] = torch.zeros(self.num_envs, device=self.device)
         for gate_number in range(1, self.num_gates + 1):
-            self.metrics[f"gate_{gate_number:02d}_passed"] = torch.zeros(self.num_envs, device=self.device)
+            self.metrics[f"gate_{gate_number:02d}_passed"] = torch.zeros(
+                self.num_envs, device=self.device
+            )
 
         iw = cfg.gate_inner_half_width
         ih = cfg.gate_inner_half_height
@@ -106,7 +118,9 @@ class GateTargetingCommand(CommandTerm):
             dtype=torch.float32,
         )  # (8, 3)
 
-        self._target_gate_keypoints_w = torch.zeros(self.num_envs, 8, 3, device=self.device)
+        self._target_gate_keypoints_w = torch.zeros(
+            self.num_envs, 8, 3, device=self.device
+        )
         self._all_gate_keypoints_w: torch.Tensor | None = None
 
     def _gate_center_w(self, link_pos_w: torch.Tensor) -> torch.Tensor:
@@ -214,7 +228,9 @@ class GateTargetingCommand(CommandTerm):
 
         Shape: ``(num_envs, 4, 3)``.
         """
-        return self._compute_keypoints_w(self._next_next_gate_w[:, :3], self._next_next_gate_w[:, 3:7])[:, :4]
+        return self._compute_keypoints_w(
+            self._next_next_gate_w[:, :3], self._next_next_gate_w[:, 3:7]
+        )[:, :4]
 
     def _update_metrics(self) -> None:
         """Leave event accounting to :meth:`_update_command`.
@@ -240,7 +256,9 @@ class GateTargetingCommand(CommandTerm):
 
         if self.cfg.record_fpv:
             # TODO: FPS (100) and resolution (1000x1000) are hardcoded; make configurable.
-            self.out = cv2.VideoWriter(f"fpv_{self.video_id}.mp4", self.fourcc, 100, (1000, 1000))
+            self.out = cv2.VideoWriter(
+                f"fpv_{self.video_id}.mp4", self.fourcc, 100, (1000, 1000)
+            )
 
         if self.cfg.replay_buffer_frac > 0.0:
             self._rb_init()
@@ -265,6 +283,37 @@ class GateTargetingCommand(CommandTerm):
         # reverse crossing. Cheap while those were shaping terms; fatal once
         # a miss or a reverse crossing ENDS the episode (the Q2 RewardsCfg).
         self.prev_robot_pos_w[env_ids_t] = self.robot.data.root_pos_w[env_ids_t]
+        # A reset changes the target index immediately. Publish the matching
+        # current/lookahead poses in the same transaction so the first policy
+        # observation and the first flyaway check cannot see the prior
+        # episode's gate.
+        self._refresh_gate_targets(env_ids_t)
+
+    def _refresh_gate_targets(self, env_ids: torch.Tensor) -> None:
+        """Refresh current and lookahead world poses for selected environments."""
+        gate_indices = self.next_gate_idx[env_ids]
+        positions = self._gate_center_w(
+            self.track.data.object_link_pos_w[env_ids, gate_indices]
+        )
+        orientations = self.track.data.object_quat_w[env_ids, gate_indices]
+        self.next_gate_w[env_ids] = torch.cat([positions, orientations], dim=1)
+
+        if self.cfg.loop_track:
+            lookahead_indices = (gate_indices + 1) % self.num_gates
+        else:
+            lookahead_indices = (gate_indices + 1).clamp(max=self.num_gates - 1)
+        lookahead_positions = self._gate_center_w(
+            self.track.data.object_link_pos_w[env_ids, lookahead_indices]
+        )
+        lookahead_orientations = self.track.data.object_quat_w[
+            env_ids, lookahead_indices
+        ]
+        self._next_next_gate_w[env_ids] = torch.cat(
+            [lookahead_positions, lookahead_orientations], dim=1
+        )
+        self._target_gate_keypoints_w[env_ids] = self._compute_keypoints_w(
+            positions, orientations
+        )
 
     def _respawn(self, env_ids: torch.Tensor) -> None:
         """Place the drone and pick its target gate, by the configured scheme."""
@@ -282,7 +331,10 @@ class GateTargetingCommand(CommandTerm):
             # trained it away. The 17-gate task is scored from the pad, so the
             # pad belongs in the distribution.
             if self.cfg.pad_start_frac > 0.0:
-                at_pad = torch.rand(env_ids.numel(), device=self.device) < self.cfg.pad_start_frac
+                at_pad = (
+                    torch.rand(env_ids.numel(), device=self.device)
+                    < self.cfg.pad_start_frac
+                )
                 if bool(at_pad.any()):
                     self._pad_reset(env_ids[at_pad])
                 if bool((~at_pad).any()):
@@ -301,7 +353,11 @@ class GateTargetingCommand(CommandTerm):
         else:
             if self.cfg.randomise_start:
                 self.next_gate_idx[env_ids] = torch.randint(
-                    low=0, high=self.num_gates, size=(len(env_ids),), device=self.device, dtype=torch.int32
+                    low=0,
+                    high=self.num_gates,
+                    size=(len(env_ids),),
+                    device=self.device,
+                    dtype=torch.int32,
                 )
             else:
                 self.next_gate_idx[env_ids] = 1
@@ -320,8 +376,12 @@ class GateTargetingCommand(CommandTerm):
                     torch.full_like(self.next_gate_idx, -3.0, dtype=torch.float32),
                     torch.ones_like(self.next_gate_idx, dtype=torch.float32),
                 )
-            gate_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, gate_indices])
-            gate_orientations = self.track.data.object_quat_w[self.env_ids, gate_indices]
+            gate_positions = self._gate_center_w(
+                self.track.data.object_link_pos_w[self.env_ids, gate_indices]
+            )
+            gate_orientations = self.track.data.object_quat_w[
+                self.env_ids, gate_indices
+            ]
             gate_w = torch.cat([gate_positions, gate_orientations], dim=1)
 
             reset_after_prev_gate(
@@ -381,42 +441,40 @@ class GateTargetingCommand(CommandTerm):
         )
 
     def _pad_reset(self, env_ids: torch.Tensor) -> None:
-        """Start the race: on the launch pad, at rest, gate 0 as the target.
-
-        The pose is the scene's own ``init_state`` — the pad, facing the bearing
-        to gate 1 — with the same jitter the lineup uses, so the policy learns a
-        start it can hold rather than one exact pose. Velocity is left at the
-        default (zero) plus jitter: the race begins stationary.
-        """
+        """Sample the seated-pad and post-launch handoff state distribution."""
         asset = self.robot
         root = asset.data.default_root_state[env_ids].clone()
         # default_root_state is env-local; the pad sits at the environment origin.
         root[:, :3] += self._env.scene.env_origins[env_ids]
 
         n = env_ids.numel()
-        keys = ["x", "y", "z", "roll", "pitch", "yaw"]
-        pose_rng = torch.tensor(
-            [self.cfg.reset_pose_range.get(k, (0.0, 0.0)) for k in keys], device=self.device
+        pose_rng = torch.tensor(self.cfg.pad_pose_range, device=self.device)
+        samples = math_utils.sample_uniform(
+            pose_rng[:, 0], pose_rng[:, 1], (n, 6), device=self.device
         )
-        samples = math_utils.sample_uniform(pose_rng[:, 0], pose_rng[:, 1], (n, 6), device=self.device)
         positions = root[:, :3] + samples[:, :3]
         orientations = math_utils.quat_mul(
-            root[:, 3:7], math_utils.quat_from_euler_xyz(samples[:, 3], samples[:, 4], samples[:, 5])
+            root[:, 3:7],
+            math_utils.quat_from_euler_xyz(samples[:, 3], samples[:, 4], samples[:, 5]),
         )
 
-        vel_rng = torch.tensor(
-            [self.cfg.reset_velocity_range.get(k, (0.0, 0.0)) for k in keys], device=self.device
-        )
+        vel_rng = torch.tensor(self.cfg.pad_velocity_range, device=self.device)
         velocities = root[:, 7:13] + math_utils.sample_uniform(
             vel_rng[:, 0], vel_rng[:, 1], (n, 6), device=self.device
         )
 
-        asset.write_root_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+        asset.write_root_pose_to_sim(
+            torch.cat([positions, orientations], dim=-1), env_ids=env_ids
+        )
         asset.write_root_velocity_to_sim(velocities, env_ids=env_ids)
         self.next_gate_idx[env_ids] = 0
 
     def _to_gate_frame(
-        self, gate_idx: torch.Tensor, pos_w: torch.Tensor, quat_w: torch.Tensor, vel_w: torch.Tensor
+        self,
+        gate_idx: torch.Tensor,
+        pos_w: torch.Tensor,
+        quat_w: torch.Tensor,
+        vel_w: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Express a world-frame state relative to the gate it is flying at.
 
@@ -430,22 +488,41 @@ class GateTargetingCommand(CommandTerm):
         "1.2 m short of the gate, 3 m/s down its axis" survives the rebuild
         because it never mentions the course at all.
         """
-        gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, gate_idx])
+        gate_pos = self._gate_center_w(
+            self.track.data.object_link_pos_w[self.env_ids, gate_idx]
+        )
         gate_quat = self.track.data.object_quat_w[self.env_ids, gate_idx]
         inv = math_utils.quat_inv(gate_quat)
         pos = math_utils.quat_apply(inv, pos_w - gate_pos)
         quat = math_utils.quat_mul(inv, quat_w)
-        vel = torch.cat([math_utils.quat_apply(inv, vel_w[:, :3]), math_utils.quat_apply(inv, vel_w[:, 3:])], dim=-1)
+        vel = torch.cat(
+            [
+                math_utils.quat_apply(inv, vel_w[:, :3]),
+                math_utils.quat_apply(inv, vel_w[:, 3:]),
+            ],
+            dim=-1,
+        )
         return pos, quat, vel
 
     def _from_gate_frame(
-        self, env_ids: torch.Tensor, gate_idx: torch.Tensor, pos: torch.Tensor, quat: torch.Tensor, vel: torch.Tensor
+        self,
+        env_ids: torch.Tensor,
+        gate_idx: torch.Tensor,
+        pos: torch.Tensor,
+        quat: torch.Tensor,
+        vel: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Inverse of :meth:`_to_gate_frame`, onto THIS episode's course."""
-        gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[env_ids, gate_idx])
+        gate_pos = self._gate_center_w(
+            self.track.data.object_link_pos_w[env_ids, gate_idx]
+        )
         gate_quat = self.track.data.object_quat_w[env_ids, gate_idx]
         vel_w = torch.cat(
-            [math_utils.quat_apply(gate_quat, vel[:, :3]), math_utils.quat_apply(gate_quat, vel[:, 3:])], dim=-1
+            [
+                math_utils.quat_apply(gate_quat, vel[:, :3]),
+                math_utils.quat_apply(gate_quat, vel[:, 3:]),
+            ],
+            dim=-1,
         )
         return (
             gate_pos + math_utils.quat_apply(gate_quat, pos),
@@ -506,7 +583,11 @@ class GateTargetingCommand(CommandTerm):
         p_rel = math_utils.quat_apply(inv, p - self._gate_center_w(nominal[:, :3]))
         q_rel = math_utils.quat_mul(inv, q)
         vel6 = torch.cat(
-            [math_utils.quat_apply(inv, v), math_utils.quat_apply(inv, math_utils.quat_apply(q, w_b))], dim=-1
+            [
+                math_utils.quat_apply(inv, v),
+                math_utils.quat_apply(inv, math_utils.quat_apply(q, w_b)),
+            ],
+            dim=-1,
         )
         S = self._rb_pos.shape[1]
         for g in torch.unique(gi).tolist():
@@ -516,10 +597,12 @@ class GateTargetingCommand(CommandTerm):
             self._bc_quat[g, :n] = q_rel[m][:n]
             self._bc_vel[g, :n] = vel6[m][:n]
             self._bc_size[g] = n
-        print(f"[replay] seeded from BC rail: "
-              f"{int(self._bc_size.sum().item())} states across "
-              f"{int((self._bc_size > 0).sum().item())} gate buckets",
-              flush=True)
+        print(
+            f"[replay] seeded from BC rail: "
+            f"{int(self._bc_size.sum().item())} states across "
+            f"{int((self._bc_size > 0).sum().item())} gate buckets",
+            flush=True,
+        )
 
     def _replay_bank(self) -> None:
         """Bank a random sample of surviving upright states, per target gate."""
@@ -538,8 +621,9 @@ class GateTargetingCommand(CommandTerm):
         # episode) -- otherwise a flailing policy poisons its own buffer
         if self.cfg.replay_min_gates_to_bank > 0:
             valid &= self._gates_passed_count >= self.cfg.replay_min_gates_to_bank
-        take = valid & (torch.rand(self.num_envs, device=self.device)
-                        < self.cfg.replay_add_prob)
+        take = valid & (
+            torch.rand(self.num_envs, device=self.device) < self.cfg.replay_add_prob
+        )
         if not bool(take.any()):
             return
         gi = self.next_gate_idx.long().clamp(0, self.num_gates - 1)
@@ -560,8 +644,9 @@ class GateTargetingCommand(CommandTerm):
             self._rb_quat[g, idx] = quat_rel[m]
             self._rb_vel[g, idx] = vel_rel[m]
             self._rb_ptr[g] = (ptr + n) % self._rb_pos.shape[1]
-            self._rb_size[g] = min(int(self._rb_size[g].item()) + n,
-                                   self._rb_pos.shape[1])
+            self._rb_size[g] = min(
+                int(self._rb_size[g].item()) + n, self._rb_pos.shape[1]
+            )
 
     def _replay_reset(self, env_ids: torch.Tensor):
         """Respawn a fraction of resetting envs from banked states."""
@@ -605,10 +690,12 @@ class GateTargetingCommand(CommandTerm):
                 continue
             # uniform over gates the policy has REACHED (not over stored
             # states), so sparse frontier gates are not drowned out
-            gg = gates_ok[torch.randint(0, gates_ok.numel(), (n,),
-                                        device=self.device)]
-            ii = (torch.rand(n, device=self.device)
-                  * sizes_all[gg]).long().clamp(max=P.shape[1] - 1)
+            gg = gates_ok[torch.randint(0, gates_ok.numel(), (n,), device=self.device)]
+            ii = (
+                (torch.rand(n, device=self.device) * sizes_all[gg])
+                .long()
+                .clamp(max=P.shape[1] - 1)
+            )
             pos[m] = P[gg, ii]
             quat[m] = Q[gg, ii]
             vel[m] = V[gg, ii]
@@ -641,10 +728,8 @@ class GateTargetingCommand(CommandTerm):
             # full demonstrated attitude / body rates (differential-flatness
             # reconstruction: consistent with the rail's own position and
             # velocity, unlike the gyro-only IMU yaw which drifts 130 deg)
-            "quat": torch.tensor(rail["quat_wxyz"], dtype=torch.float32,
-                                 device=dev),
-            "omega": torch.tensor(rail["omega_flu"], dtype=torch.float32,
-                                  device=dev),
+            "quat": torch.tensor(rail["quat_wxyz"], dtype=torch.float32, device=dev),
+            "omega": torch.tensor(rail["omega_flu"], dtype=torch.float32, device=dev),
         }
         tau = self._rail["tau"]
         if "next_gate" in rail:
@@ -660,12 +745,23 @@ class GateTargetingCommand(CommandTerm):
             for tc in cross:
                 nxt += (tau >= tc).int()
         self._rail["next_gate"] = nxt.clamp(max=self.num_gates - 1)
+        gate_counts = torch.bincount(
+            self._rail["next_gate"].long(), minlength=self.num_gates
+        )
+        self._rail["uniform_gate_weights"] = (
+            gate_counts[self._rail["next_gate"].long()].float().reciprocal()
+        )
+        self._last_rail_idx = torch.zeros(self.num_envs, dtype=torch.long, device=dev)
         # Which samples count as a race start. A single-run rail begins on the
         # pad, so its first half-second is the pad; a multi-run rail says so.
         if "pad_idx" in rail:
-            self._rail["pad_idx"] = torch.tensor(rail["pad_idx"], dtype=torch.long, device=dev)
+            self._rail["pad_idx"] = torch.tensor(
+                rail["pad_idx"], dtype=torch.long, device=dev
+            )
         else:
-            self._rail["pad_idx"] = torch.arange(max(2, int(0.5 * 50)), dtype=torch.long, device=dev)
+            self._rail["pad_idx"] = torch.arange(
+                max(2, int(0.5 * 50)), dtype=torch.long, device=dev
+            )
 
     def _rail_reset(self, env_ids: Sequence[int]) -> None:
         """Reference-state initialization along the demonstration rail."""
@@ -676,11 +772,18 @@ class GateTargetingCommand(CommandTerm):
         dev = self.device
         rail = self._rail
         n_samples = rail["tau"].shape[0]
-        idx = torch.randint(0, n_samples, (n,), device=dev)
+        if self.cfg.rail_uniform_gate_sampling:
+            idx = torch.multinomial(rail["uniform_gate_weights"], n, replacement=True)
+        else:
+            idx = torch.randint(0, n_samples, (n,), device=dev)
         # a fraction restarts on the launch pad, for race-start coverage
         pad = torch.rand(n, device=dev) < self.cfg.rail_start_pad_frac
         pad_idx = self._rail["pad_idx"]
-        idx[pad] = pad_idx[torch.randint(0, len(pad_idx), (int(pad.sum()),), device=dev)]
+        if bool(pad.any()):
+            assert len(pad_idx) > 0
+            idx[pad] = pad_idx[
+                torch.randint(0, len(pad_idx), (int(pad.sum()),), device=dev)
+            ]
 
         env_ids_t = torch.as_tensor(env_ids, device=dev)
         origins = self._env.scene.env_origins[env_ids_t]
@@ -712,6 +815,7 @@ class GateTargetingCommand(CommandTerm):
         asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids_t)
         asset.write_root_velocity_to_sim(vel, env_ids=env_ids_t)
         self.next_gate_idx[env_ids_t] = rail["next_gate"][idx]
+        self._last_rail_idx[env_ids_t] = idx
 
     def _update_command(self) -> None:
         """Update gate command and detect gate passage events.
@@ -727,19 +831,7 @@ class GateTargetingCommand(CommandTerm):
             image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
             self.out.write(image)
 
-        next_gate_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, self.next_gate_idx])
-        next_gate_orientations = self.track.data.object_quat_w[self.env_ids, self.next_gate_idx]
-        self.next_gate_w = torch.cat([next_gate_positions, next_gate_orientations], dim=1)
-
-        if self.cfg.loop_track:
-            next_next_idx = (self.next_gate_idx + 1) % self.num_gates
-        else:
-            # 106B convention: no wrap-around — at the last gate the lookahead
-            # points at the last gate itself (relative position becomes zero).
-            next_next_idx = (self.next_gate_idx + 1).clamp(max=self.num_gates - 1)
-        nn_positions = self._gate_center_w(self.track.data.object_link_pos_w[self.env_ids, next_next_idx])
-        nn_orientations = self.track.data.object_quat_w[self.env_ids, next_next_idx]
-        self._next_next_gate_w = torch.cat([nn_positions, nn_orientations], dim=1)
+        self._refresh_gate_targets(self.env_ids)
 
         # Gate-local pass detection (correct for ANY gate heading, incl.
         # procedural/tilted gates — the previous world-axis AABB was only valid
@@ -748,8 +840,12 @@ class GateTargetingCommand(CommandTerm):
         # through-axis (travel direction) and y/z span the opening.
         gate_pos = self.next_gate_w[:, :3]
         inv_gate_quat = math_utils.quat_inv(self.next_gate_w[:, 3:7])
-        prev_local = math_utils.quat_apply(inv_gate_quat, self.prev_robot_pos_w - gate_pos)
-        curr_local = math_utils.quat_apply(inv_gate_quat, self.robot.data.root_pos_w - gate_pos)
+        prev_local = math_utils.quat_apply(
+            inv_gate_quat, self.prev_robot_pos_w - gate_pos
+        )
+        curr_local = math_utils.quat_apply(
+            inv_gate_quat, self.robot.data.root_pos_w - gate_pos
+        )
 
         passed_gate_plane = (prev_local[:, 0] < 0) & (curr_local[:, 0] > 0)
         inside_opening = (curr_local[:, 1].abs() < self.cfg.gate_inner_half_width) & (
@@ -815,7 +911,7 @@ class GateTargetingCommand(CommandTerm):
             ``(num_gates, 8, 3)`` tensor of keypoints.
         """
         pos = self._gate_center_w(self.track.data.object_link_pos_w[0])  # (G, 3)
-        quat = self.track.data.object_quat_w[0]         # (G, 4)
+        quat = self.track.data.object_quat_w[0]  # (G, 4)
         return self._compute_keypoints_w(pos, quat)
 
     def _set_debug_vis_impl(self, debug_vis: bool) -> None:
@@ -829,8 +925,12 @@ class GateTargetingCommand(CommandTerm):
         """
         if debug_vis:
             if not hasattr(self, "target_visualizer"):
-                self.target_visualizer = VisualizationMarkers(self.cfg.target_visualizer_cfg)
-                self.drone_visualizer = VisualizationMarkers(self.cfg.drone_visualizer_cfg)
+                self.target_visualizer = VisualizationMarkers(
+                    self.cfg.target_visualizer_cfg
+                )
+                self.drone_visualizer = VisualizationMarkers(
+                    self.cfg.drone_visualizer_cfg
+                )
             self.target_visualizer.set_visibility(True)
             self.drone_visualizer.set_visibility(True)
 
@@ -859,8 +959,12 @@ class GateTargetingCommand(CommandTerm):
         """
         if not self.robot.is_initialized:
             return
-        self.target_visualizer.visualize(self.next_gate_w[:, :3], self.next_gate_w[:, 3:])
-        self.drone_visualizer.visualize(self.robot.data.root_pos_w, self.robot.data.root_quat_w)
+        self.target_visualizer.visualize(
+            self.next_gate_w[:, :3], self.next_gate_w[:, 3:]
+        )
+        self.drone_visualizer.visualize(
+            self.robot.data.root_pos_w, self.robot.data.root_quat_w
+        )
 
         if hasattr(self, "_gate_frame_markers"):
             all_gate_pos = self._gate_center_w(self.track.data.object_link_pos_w[0])
@@ -923,6 +1027,26 @@ class GateTargetingCommandCfg(CommandTermCfg):
     fell 2.04 gates -> 0.00, which is what training away the only state the
     task is scored from looks like.
     """
+
+    pad_pose_range: tuple[tuple[float, float], ...] = (
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+    )
+    """Pad/handoff x, y, z, roll, pitch, yaw reset ranges in SI units."""
+
+    pad_velocity_range: tuple[tuple[float, float], ...] = (
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+        (0.0, 0.0),
+    )
+    """Pad/handoff world linear xyz and body angular xyz velocity ranges."""
 
     gate_lineup_range: tuple[int, int] = (0, 1_000_000)
     """Half-open target-gate range used by lineup resets.
@@ -1020,6 +1144,14 @@ class GateTargetingCommandCfg(CommandTermCfg):
     """Fraction of rail resets that instead use the fixed start pad (tau<=0
     region of the rail), so the race start keeps dense coverage too."""
 
+    rail_uniform_gate_sampling: bool = False
+    """Sample rail target gates uniformly instead of sampling rail time.
+
+    This prevents long straight segments from dominating crossing-state
+    fine-tuning. Within the selected target-gate segment, samples remain
+    uniform over time, preserving the demonstrated approach distribution.
+    """
+
     gate_size: float = 1.5
     """Full gate opening size in meters (axis-aligned bounding box half-width
     used to classify pass vs. miss)."""
@@ -1044,10 +1176,14 @@ class GateTargetingCommandCfg(CommandTermCfg):
     gate_outer_half_height: float = 1.0
     """Half-height of the outer gate frame in meters (local Z, above gate origin)."""
 
-    target_visualizer_cfg: VisualizationMarkersCfg = FRAME_MARKER_CFG.replace(prim_path="/Visuals/Command/goal_pose")
+    target_visualizer_cfg: VisualizationMarkersCfg = FRAME_MARKER_CFG.replace(
+        prim_path="/Visuals/Command/goal_pose"
+    )
     """Visualisation marker config for the target gate pose."""
 
-    drone_visualizer_cfg: VisualizationMarkersCfg = FRAME_MARKER_CFG.replace(prim_path="/Visuals/Command/body_pose")
+    drone_visualizer_cfg: VisualizationMarkersCfg = FRAME_MARKER_CFG.replace(
+        prim_path="/Visuals/Command/body_pose"
+    )
     """Visualisation marker config for the drone body pose."""
 
     target_visualizer_cfg.markers["frame"].scale = (0.0001, 0.0001, 0.0001)

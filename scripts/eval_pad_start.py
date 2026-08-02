@@ -26,24 +26,44 @@ from isaaclab.app import AppLauncher
 from drone_racer.rl.rsl_rl import cli_args
 from drone_racer.utils.launcher_cli import add_isaac_launcher_args
 
-parser = argparse.ArgumentParser(description="Evaluate a Q2 checkpoint from the launch pad.")
+parser = argparse.ArgumentParser(
+    description="Evaluate a Q2 checkpoint from the launch pad."
+)
 parser.add_argument("--num_envs", type=int, default=128, help="Parallel race attempts.")
-parser.add_argument("--task", type=str, default="Isaac-Drone-Racer-Q2-Play-v12", help="Play task id.")
-parser.add_argument("--laps", type=int, default=1, help="Episodes to run per environment.")
-parser.add_argument("--seed", type=int, default=1, help="Independent environment draw seed.")
+parser.add_argument(
+    "--task", type=str, default="Isaac-Drone-Racer-Q2-Play-v12", help="Play task id."
+)
+parser.add_argument(
+    "--laps", type=int, default=1, help="Episodes to run per environment."
+)
+parser.add_argument(
+    "--seed", type=int, default=1, help="Independent environment draw seed."
+)
 parser.add_argument(
     "--target-lap-s",
     type=float,
     default=11.0,
     help="Lap-time target used for reporting and JSON selection metrics.",
 )
-parser.add_argument("--json_out", type=str, default=None,
-                    help="Also write the summary JSON to this path.")
-parser.add_argument("--trajectory_out", type=str, default="",
-                    help="Save one representative full rollout as compressed NPZ.")
-parser.add_argument("--noise", action="store_true", default=False,
-                    help="Keep deployment sensor noise on. Off by default so the number "
-                         "isolates the policy; turn it on to predict the live run.")
+parser.add_argument(
+    "--json_out",
+    type=str,
+    default=None,
+    help="Also write the summary JSON to this path.",
+)
+parser.add_argument(
+    "--trajectory_out",
+    type=str,
+    default="",
+    help="Save one representative full rollout as compressed NPZ.",
+)
+parser.add_argument(
+    "--noise",
+    action="store_true",
+    default=False,
+    help="Keep deployment sensor noise on. Off by default so the number "
+    "isolates the policy; turn it on to predict the live run.",
+)
 cli_args.add_rsl_rl_args(parser)
 add_isaac_launcher_args(parser)
 # Forced headless, as scripts/check_q2_spawn_geometry.py does. This reads gate
@@ -55,7 +75,9 @@ args_cli, hydra_args = parser.parse_known_args(["--headless"] + sys.argv[1:])
 sys.argv = [sys.argv[0]] + hydra_args
 
 if not args_cli.checkpoint:
-    raise SystemExit("--checkpoint is required: this evaluates one specific checkpoint.")
+    raise SystemExit(
+        "--checkpoint is required: this evaluates one specific checkpoint."
+    )
 
 app_launcher = AppLauncher(args_cli)
 simulation_app = app_launcher.app
@@ -90,12 +112,15 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     # otherwise. Watching a pad-start race is the fastest way to tell a policy
     # that misses gates from one that never had the altitude to reach them.
     from drone_racer.viz.publisher import maybe_wrap
+
     env = maybe_wrap(env)
     env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
 
     resume_path = os.path.abspath(args_cli.checkpoint)
     print(f"[INFO] checkpoint: {resume_path}")
-    runner = OnPolicyRunner(env, agent_cfg.to_dict(), log_dir=None, device=agent_cfg.device)
+    runner = OnPolicyRunner(
+        env, agent_cfg.to_dict(), log_dir=None, device=agent_cfg.device
+    )
     runner.load(resume_path)
     policy = runner.get_inference_policy(device=env.unwrapped.device)
 
@@ -121,7 +146,9 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     # sinking into the floor needs thrust trim, one clipping frames needs
     # precision, one flying away needs to be pointed at the gate at all.
     term_names = list(unwrapped.termination_manager.active_terms)
-    cause = torch.zeros(args_cli.num_envs, dtype=torch.long, device=device)  # 0 = unfinished
+    cause = torch.zeros(
+        args_cli.num_envs, dtype=torch.long, device=device
+    )  # 0 = unfinished
     speed_sum = torch.zeros(args_cli.num_envs, device=device)
     speed_max = torch.zeros(args_cli.num_envs, device=device)
     alt_min = torch.full((args_cli.num_envs,), 1e9, device=device)
@@ -131,23 +158,45 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     obs = env.get_observations()
     trajectory_envs = min(args_cli.num_envs, 16)
     trajectory_position: list[np.ndarray] = []
+    trajectory_orientation: list[np.ndarray] = []
     trajectory_velocity: list[np.ndarray] = []
     trajectory_omega: list[np.ndarray] = []
+    trajectory_observation: list[np.ndarray] = []
     trajectory_action: list[np.ndarray] = []
     trajectory_gate: list[np.ndarray] = []
     for step in range(horizon * args_cli.laps):
         with torch.inference_mode():
+            if args_cli.trajectory_out:
+                trajectory_observation.append(
+                    obs["policy"][:trajectory_envs].cpu().numpy()
+                )
             action = policy(obs)
             obs, _, dones, _ = env.step(action)
 
         if args_cli.trajectory_out:
             trajectory_position.append(
-                (robot.data.root_pos_w[:trajectory_envs] - unwrapped.scene.env_origins[:trajectory_envs]).cpu().numpy()
+                (
+                    robot.data.root_pos_w[:trajectory_envs]
+                    - unwrapped.scene.env_origins[:trajectory_envs]
+                )
+                .cpu()
+                .numpy()
             )
-            trajectory_velocity.append(robot.data.root_lin_vel_w[:trajectory_envs].cpu().numpy())
-            trajectory_omega.append(robot.data.root_ang_vel_b[:trajectory_envs].cpu().numpy())
-            trajectory_action.append(action[:trajectory_envs].clamp(-1.0, 1.0).cpu().numpy())
-            trajectory_gate.append(command.gates_passed_count[:trajectory_envs].cpu().numpy())
+            trajectory_orientation.append(
+                robot.data.root_quat_w[:trajectory_envs].cpu().numpy()
+            )
+            trajectory_velocity.append(
+                robot.data.root_lin_vel_w[:trajectory_envs].cpu().numpy()
+            )
+            trajectory_omega.append(
+                robot.data.root_ang_vel_b[:trajectory_envs].cpu().numpy()
+            )
+            trajectory_action.append(
+                action[:trajectory_envs].clamp(-1.0, 1.0).cpu().numpy()
+            )
+            trajectory_gate.append(
+                command.gates_passed_count[:trajectory_envs].cpu().numpy()
+            )
 
         live = ~settled
         spd = torch.norm(robot.data.root_lin_vel_w, dim=-1)
@@ -169,16 +218,22 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         if bool(settled.all()):
             break
 
-    print(f"[INFO] {int(settled.sum())}/{args_cli.num_envs} attempts ended within the window; "
-          f"the rest are scored on where they had got to.")
+    print(
+        f"[INFO] {int(settled.sum())}/{args_cli.num_envs} attempts ended within the window; "
+        f"the rest are scored on where they had got to."
+    )
 
     gates = gates.cpu()
     finished = finish_step[finish_step >= 0].float().cpu() * dt
 
-    print(f"\npad-start evaluation, one attempt each over {args_cli.num_envs} environments"
-          f"{' with deployment sensor noise' if args_cli.noise else ' (clean sensors)'}")
-    print(f"  gates reached : mean {gates.float().mean():.2f} of {num_gates}, "
-          f"median {gates.median().item()}, best {gates.max().item()}")
+    print(
+        f"\npad-start evaluation, one attempt each over {args_cli.num_envs} environments"
+        f"{' with deployment sensor noise' if args_cli.noise else ' (clean sensors)'}"
+    )
+    print(
+        f"  gates reached : mean {gates.float().mean():.2f} of {num_gates}, "
+        f"median {gates.median().item()}, best {gates.max().item()}"
+    )
     for k in (1, 2, 3, 5, 8, 12, num_gates):
         print(f"    >= {k:2d} gates : {100.0 * (gates >= k).float().mean():5.1f}%")
 
@@ -191,10 +246,14 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     losses = [(k, survival[k - 1] - survival[k]) for k in range(1, num_gates + 1)]
     cliff_gate, cliff_loss = max(losses, key=lambda kv: kv[1])
     print("  attempts lost per gate (share of all attempts that stop there):")
-    print("    " + "  ".join(
-        f"g{k}:{100 * loss:.0f}%" for k, loss in losses if loss >= 0.02
-    ) or "    (none above 2%)")
-    print(f"  worst leg     : gate {cliff_gate}, {100 * cliff_loss:.1f}% of all attempts end there")
+    print(
+        "    "
+        + "  ".join(f"g{k}:{100 * loss:.0f}%" for k, loss in losses if loss >= 0.02)
+        or "    (none above 2%)"
+    )
+    print(
+        f"  worst leg     : gate {cliff_gate}, {100 * cliff_loss:.1f}% of all attempts end there"
+    )
 
     cause_c = cause.cpu()
     print("  how attempts ended:")
@@ -205,17 +264,25 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     mean_speed = (speed_sum / steps_alive.clamp_min(1)).cpu()
     route_length_m = 255.0
     target_route_speed = route_length_m / args_cli.target_lap_s
-    print(f"  speed         : mean {mean_speed.mean():.1f} m/s, peak {speed_max.max():.1f} m/s "
-          f"(a {args_cli.target_lap_s:g} s lap needs {target_route_speed:.1f} m/s "
-          "mean along the gate polyline)")
-    print(f"  altitude      : {alt_min.min():.1f} .. {alt_max.max():.1f} m "
-          f"(gate opening centres span 1.36 .. 7.05 m)")
+    print(
+        f"  speed         : mean {mean_speed.mean():.1f} m/s, peak {speed_max.max():.1f} m/s "
+        f"(a {args_cli.target_lap_s:g} s lap needs {target_route_speed:.1f} m/s "
+        "mean along the gate polyline)"
+    )
+    print(
+        f"  altitude      : {alt_min.min():.1f} .. {alt_max.max():.1f} m "
+        f"(gate opening centres span 1.36 .. 7.05 m)"
+    )
     if finished.numel():
-        print(f"  finished      : {finished.numel()} attempts, "
-              f"lap {finished.min():.2f} s (best) / {finished.mean():.2f} s (mean)")
-        print(f"  under target  : "
-              f"{100.0 * (finished < args_cli.target_lap_s).float().mean():.1f}% "
-              f"of finishers (< {args_cli.target_lap_s:g} s)")
+        print(
+            f"  finished      : {finished.numel()} attempts, "
+            f"lap {finished.min():.2f} s (best) / {finished.mean():.2f} s (mean)"
+        )
+        print(
+            f"  under target  : "
+            f"{100.0 * (finished < args_cli.target_lap_s).float().mean():.1f}% "
+            f"of finishers (< {args_cli.target_lap_s:g} s)"
+        )
     else:
         print("  finished      : none — no attempt completed all 17 gates")
 
@@ -252,7 +319,11 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     if args_cli.trajectory_out and trajectory_position:
         candidate_finish = finish_step[:trajectory_envs]
         if bool((candidate_finish >= 0).any()):
-            masked = torch.where(candidate_finish >= 0, candidate_finish, torch.full_like(candidate_finish, horizon + 1))
+            masked = torch.where(
+                candidate_finish >= 0,
+                candidate_finish,
+                torch.full_like(candidate_finish, horizon + 1),
+            )
             env_index = int(masked.argmin())
             steps = int(candidate_finish[env_index])
             completed = True
@@ -265,13 +336,17 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
             args_cli.trajectory_out,
             time_s=np.arange(steps, dtype=np.float32) * dt,
             position_enu=np.stack(trajectory_position)[:steps, env_index],
+            orientation_wxyz=np.stack(trajectory_orientation)[:steps, env_index],
             velocity_enu=np.stack(trajectory_velocity)[:steps, env_index],
             omega_flu=np.stack(trajectory_omega)[:steps, env_index],
+            observation=np.stack(trajectory_observation)[:steps, env_index],
             action=np.stack(trajectory_action)[:steps, env_index],
             gates_passed=np.stack(trajectory_gate)[:steps, env_index],
             completed=np.asarray(completed),
         )
-        print(f"[INFO] trajectory: {args_cli.trajectory_out} ({steps} samples, completed={completed})")
+        print(
+            f"[INFO] trajectory: {args_cli.trajectory_out} ({steps} samples, completed={completed})"
+        )
 
     env.close()
 

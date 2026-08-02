@@ -274,22 +274,21 @@ class Q2Fast8AigpRunnerCfg(Q2Fast8RunnerCfg):
         critic_hidden_dims=[512, 512, 512, 512],
         activation="relu",
     )
-    # The inserted identity layer preserves the actor function but adds a
-    # second trainable path for every hidden gradient. The Fast8 5e-4 rate
-    # drove the first transfer rollout straight to PPO's clip boundary
-    # (surrogate 0.19--0.25). Continue conservatively and let the adaptive KL
-    # schedule increase the rate only when the deeper model earns it.
+    # Transfer stages repeatedly improved one held-out seed and regressed the
+    # next even at 1e-4 with four learning epochs. Live handoff coverage is a
+    # narrow correction to a broadly capable incumbent, so make one small
+    # optimizer pass and bound both KL and PPO's ratio update tightly.
     algorithm = RslRlPpoAlgorithmCfg(
-        num_learning_epochs=4,
+        num_learning_epochs=1,
         num_mini_batches=5,
-        learning_rate=1.0e-4,
+        learning_rate=1.0e-5,
         schedule="adaptive",
         gamma=0.995,
         lam=0.95,
-        entropy_coef=3.0e-3,
-        desired_kl=0.005,
-        max_grad_norm=2.0,
+        entropy_coef=7.5e-4,
+        desired_kl=0.001,
+        max_grad_norm=1.0,
         value_loss_coef=1.0,
         use_clipped_value_loss=True,
-        clip_param=0.15,
+        clip_param=0.05,
     )

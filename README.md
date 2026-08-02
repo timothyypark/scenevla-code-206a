@@ -1,5 +1,9 @@
 # Isaac Drone Racer
 
+The five-way retraining campaign for the manually identified AIGP rate
+dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
+in [docs/measured_plant_retraining.md](docs/measured_plant_retraining.md).
+
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)
 ![License](https://img.shields.io/badge/license-Proprietary-red.svg)

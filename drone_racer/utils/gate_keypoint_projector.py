@@ -83,7 +83,10 @@ class ProjectionResult:
 
 def pinhole_project(
     p_cam: torch.Tensor,
-    fx, fy, cx, cy,
+    fx,
+    fy,
+    cx,
+    cy,
     width: float,
     height: float,
 ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
@@ -115,18 +118,35 @@ def pinhole_project(
 
 def pinhole_project_norm(
     p_cam: torch.Tensor,
-    fx, fy, cx, cy,
+    fx,
+    fy,
+    cx,
+    cy,
     width: float,
     height: float,
+    coordinate_limit: float = 1.0,
+    angular_fallback_blend: float = 0.0,
 ) -> torch.Tensor:
     """:func:`pinhole_project` normalised to the observation layout.
 
     Returns ``(..., 3)`` — ``(u, v, visible)`` per point with ``u, v``
-    normalised and clamped to ``[0, 1]`` and ``visible`` as ``0.0/1.0``.
+    normalised and clamped to ``[1-limit, limit]`` and ``visible`` as
+    ``0.0/1.0``. ``limit=1`` is the detector-compatible image border;
+    larger values preserve bounded off-screen bearing for map projections.
     """
     u, v, visible = pinhole_project(p_cam, fx, fy, cx, cy, width, height)
-    u_norm = (u / width).clamp(0.0, 1.0)
-    v_norm = (v / height).clamp(0.0, 1.0)
+    assert coordinate_limit >= 1.0
+    u_norm = (u / width).clamp(1.0 - coordinate_limit, coordinate_limit)
+    v_norm = (v / height).clamp(1.0 - coordinate_limit, coordinate_limit)
+    assert 0.0 <= angular_fallback_blend <= 1.0
+    if angular_fallback_blend > 0.0:
+        horizontal = torch.linalg.vector_norm(p_cam[..., (0, 2)], dim=-1)
+        angular_u = 0.5 + torch.atan2(p_cam[..., 0], -p_cam[..., 2]) / math.pi
+        angular_v = 0.5 - torch.atan2(p_cam[..., 1], horizontal) / math.pi
+        fallback_u = torch.lerp(u_norm, angular_u, angular_fallback_blend)
+        fallback_v = torch.lerp(v_norm, angular_v, angular_fallback_blend)
+        u_norm = torch.where(visible, u_norm, fallback_u)
+        v_norm = torch.where(visible, v_norm, fallback_v)
     return torch.stack([u_norm, v_norm, visible.to(u_norm.dtype)], dim=-1)
 
 
@@ -145,9 +165,7 @@ def body_camera_rotation(tilt_deg: float) -> torch.Tensor:
     t = math.radians(tilt_deg)
     c, s = math.cos(t), math.sin(t)
     return torch.tensor(
-        [[0.0, -s, -c],
-         [-1.0, 0.0, 0.0],
-         [0.0, c, -s]],
+        [[0.0, -s, -c], [-1.0, 0.0, 0.0], [0.0, c, -s]],
         dtype=torch.float32,
     )
 
@@ -165,7 +183,9 @@ class GateKeypointProjector:
         height: Image height in pixels.
     """
 
-    def __init__(self, fx: float, fy: float, cx: float, cy: float, width: int, height: int):
+    def __init__(
+        self, fx: float, fy: float, cx: float, cy: float, width: int, height: int
+    ):
         self.fx = fx
         self.fy = fy
         self.cx = cx
@@ -213,17 +233,21 @@ class GateKeypointProjector:
 
         gate_list: list[dict[str, Any]] = []
         if all_gates:
-            all_kp_w = cmd_term.compute_all_gate_keypoints_w().detach().cpu().numpy()  # (G, 8, 3)
+            all_kp_w = (
+                cmd_term.compute_all_gate_keypoints_w().detach().cpu().numpy()
+            )  # (G, 8, 3)
             for gi in range(all_kp_w.shape[0]):
                 px, vis, _, _ = self._project_points(all_kp_w[gi], R_cw, t_cw)
                 bb = self._bbox(px, vis)
                 if vis.any():
-                    gate_list.append({
-                        "gate_idx": gi,
-                        "pixels_2d": px,
-                        "visible": vis,
-                        "bbox_xyxy": bb,
-                    })
+                    gate_list.append(
+                        {
+                            "gate_idx": gi,
+                            "pixels_2d": px,
+                            "visible": vis,
+                            "bbox_xyxy": bb,
+                        }
+                    )
 
         return ProjectionResult(
             pixels_2d=pixels,
@@ -293,8 +317,13 @@ class GateKeypointProjector:
             cx = int(np.mean(pixels[visible, 0]))
             cy = int(np.mean(pixels[visible, 1])) - radius - 8
             cv2.putText(
-                image, f"G{gate_idx}", (cx - 10, cy),
-                cv2.FONT_HERSHEY_SIMPLEX, 0.6, (255, 255, 255), 2,
+                image,
+                f"G{gate_idx}",
+                (cx - 10, cy),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (255, 255, 255),
+                2,
             )
 
         return image
@@ -304,7 +333,10 @@ class GateKeypointProjector:
     # --------------------------------------------------------------------- #
 
     def to_coco_annotation(
-        self, result: ProjectionResult, image_id: int, ann_id: int,
+        self,
+        result: ProjectionResult,
+        image_id: int,
+        ann_id: int,
     ) -> dict:
         """Convert a projection result to a COCO-keypoints annotation dict.
 
@@ -318,11 +350,13 @@ class GateKeypointProjector:
         num_visible = 0
         for i in range(8):
             if result.visible[i]:
-                keypoints.extend([
-                    float(result.pixels_2d[i, 0]),
-                    float(result.pixels_2d[i, 1]),
-                    2,
-                ])
+                keypoints.extend(
+                    [
+                        float(result.pixels_2d[i, 0]),
+                        float(result.pixels_2d[i, 1]),
+                        2,
+                    ]
+                )
                 num_visible += 1
             else:
                 keypoints.extend([0.0, 0.0, 0])
@@ -407,14 +441,17 @@ class GateKeypointProjector:
         p_cam = (R_cw @ points_w.T).T + t_cw  # (N, 3)
         u, v, visible = pinhole_project(
             torch.from_numpy(p_cam),
-            self.fx, self.fy, self.cx, self.cy, self.width, self.height,
+            self.fx,
+            self.fy,
+            self.cx,
+            self.cy,
+            self.width,
+            self.height,
         )
         pixels = np.stack([u.numpy(), v.numpy()], axis=1)
         return pixels, visible.numpy(), p_cam, -p_cam[:, 2]
 
-    def _bbox(
-        self, pixels: np.ndarray, visible: np.ndarray
-    ) -> np.ndarray | None:
+    def _bbox(self, pixels: np.ndarray, visible: np.ndarray) -> np.ndarray | None:
         """Compute axis-aligned bounding box from visible keypoints."""
         if visible.sum() < 2:
             return None
@@ -432,8 +469,11 @@ class GateKeypointProjector:
     def _quat_to_rotmat(q: np.ndarray) -> np.ndarray:
         """Convert ``[w, x, y, z]`` quaternion to a 3×3 rotation matrix."""
         w, x, y, z = q[0], q[1], q[2], q[3]
-        return np.array([
-            [1 - 2*(y*y + z*z),   2*(x*y - z*w),       2*(x*z + y*w)],
-            [2*(x*y + z*w),       1 - 2*(x*x + z*z),   2*(y*z - x*w)],
-            [2*(x*z - y*w),       2*(y*z + x*w),        1 - 2*(x*x + y*y)],
-        ], dtype=np.float64)
+        return np.array(
+            [
+                [1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+                [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+                [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)],
+            ],
+            dtype=np.float64,
+        )
