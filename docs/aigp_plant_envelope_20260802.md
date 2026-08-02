@@ -35,6 +35,25 @@ selecting a transfer checkpoint, add a second stage with bounded,
 temporally-correlated online modulation and compare it against this baseline;
 do not emulate the live simulator with independent white parameter jumps.
 
+### Rejected run: `human_envelope_6x512_dr_v4`
+
+Stopped at iteration 343 after 180.4 million steps. The deeper network itself
+was not the failure: its seed was exactly function-preserving and passed all 16
+deterministic launch checks. PPO did not discover forward racing from the
+compressed hover-biased seed. At termination, mean randomized-start gate count
+was 0.038, with 70.2% stalled, 18.3% flyaway, 8.4% collision, and 3.0% floor
+termination. The best early mean gate count was only 0.139. Action-bound cost
+remained approximately zero, showing that bounded commands alone prevent
+saturation but do not provide a useful racing curriculum. Do not resume or
+deploy a checkpoint from this run.
+
+The incumbent remains `checkpoints/q2_aigp_transfer_best.pt`. Across four clean
+pad-start evaluations it completed 92.19-95.31% of attempts; an additional
+seed completed 96.88%. With the earlier deployment-noise model it completed
+66.80-74.61%. Those results belong to the prior Isaac action/plant contract and
+must not be presented as proof of performance under the newly measured plant
+or the live simulator's online dynamics variation.
+
 ## Decision
 
 Train at 100 Hz with a fast identified inner rate loop and explicit transport
