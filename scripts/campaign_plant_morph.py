@@ -119,9 +119,22 @@ def start_rotation(alpha: float) -> list[float]:
     ]
 
 
+#: Alpha at or above which actor-observation corruption is enabled during
+#: training. This is a STEP, not part of the morph: it switches on Gaussian
+#: noise of std 0.05 / 0.3 / 0.8 on gravity / gyro / velocity all at once (see
+#: DroneRacerObservationsCfg in drone_racer/envs/q2_16gate.py). A 0.8 m/s
+#: velocity step is a large change in the task, and stacking it on top of a
+#: simultaneous plant change makes a failure at that rung un-attributable.
+#: Raise above 1.0 to keep corruption off for the whole ladder and read the
+#: plant morph on its own.
+CORRUPTION_ALPHA = 0.5
+#: Same idea for the latency-jitter step at 0.75.
+JITTER_ALPHA = 0.75
+
+
 def overrides(alpha: float, *, train: bool) -> list[str]:
     plant = plant_at(alpha)
-    jitter = 1 if train and alpha >= 0.75 else 0
+    jitter = 1 if train and alpha >= JITTER_ALPHA else 0
     rate_ranges = [
         centered_range(0.90, 1.08, alpha),
         centered_range(0.90, 1.10, alpha),
@@ -144,7 +157,8 @@ def overrides(alpha: float, *, train: bool) -> list[str]:
         f"env.actions.control_action.dr_inertia_scale={centered_range(0.90, 1.10, alpha)}",
         f"env.actions.control_action.dr_tau_up={rotor_range}",
         f"env.actions.control_action.dr_tau_down={rotor_range}",
-        f"env.observations.policy.enable_corruption={'true' if train and alpha >= 0.5 else 'false'}",
+        f"env.observations.policy.enable_corruption="
+        f"{'true' if train and alpha >= CORRUPTION_ALPHA else 'false'}",
         f"env.rewards.action_bounds.weight={-5.0 * alpha}",
     ]
 
@@ -227,6 +241,8 @@ def verify_assumptions() -> None:
 
 
 def main() -> int:
+    # overrides() reads these at module scope, so the CLI rebinds them there.
+    global CORRUPTION_ALPHA, JITTER_ALPHA
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--num-envs", type=int, default=4096)
@@ -237,6 +253,22 @@ def main() -> int:
         "--stop-on-regression",
         action="store_true",
         help="halt at the first rung below its threshold (the old assert behaviour)",
+    )
+    parser.add_argument(
+        "--corruption-alpha",
+        type=float,
+        default=CORRUPTION_ALPHA,
+        help=(
+            "alpha at which observation corruption switches on during training; "
+            "pass 2.0 to keep it off for the whole ladder and read the plant "
+            "morph without that step change confounding it"
+        ),
+    )
+    parser.add_argument(
+        "--jitter-alpha",
+        type=float,
+        default=JITTER_ALPHA,
+        help="alpha at which action-latency jitter switches on (2.0 disables)",
     )
     # setup.sh does not install wandb -- it is in the optional [tracking] extra
     # -- so the wandb default fails on a freshly built venv with a
@@ -250,6 +282,8 @@ def main() -> int:
         help="training logger; use tensorboard when wandb is not installed",
     )
     args = parser.parse_args()
+    CORRUPTION_ALPHA = float(args.corruption_alpha)
+    JITTER_ALPHA = float(args.jitter_alpha)
     assert args.checkpoint.is_file()
     assert args.num_envs > 0
     assert args.eval_attempts > 0
