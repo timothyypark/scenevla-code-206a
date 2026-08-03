@@ -233,6 +233,11 @@ def main() -> int:
     parser.add_argument("--eval-attempts", type=int, default=64)
     parser.add_argument("--start-alpha", type=float, default=0.0)
     parser.add_argument("--preflight-only", action="store_true")
+    parser.add_argument(
+        "--stop-on-regression",
+        action="store_true",
+        help="halt at the first rung below its threshold (the old assert behaviour)",
+    )
     # setup.sh does not install wandb -- it is in the optional [tracking] extra
     # -- so the wandb default fails on a freshly built venv with a
     # ModuleNotFoundError raised from inside rsl_rl, several frames away from
@@ -253,6 +258,7 @@ def main() -> int:
     EXPERIMENT.mkdir(parents=True, exist_ok=True)
 
     checkpoint = args.checkpoint.resolve()
+    ladder: list[dict[str, object]] = []
     for stage in STAGES:
         if stage.alpha < args.start_alpha:
             continue
@@ -260,10 +266,57 @@ def main() -> int:
             checkpoint = train(checkpoint, stage, args.num_envs, args.logger)
         result = evaluate(checkpoint, stage, args.eval_attempts)
         completion = float(result["frac_complete"])
-        print(f"alpha={stage.alpha:.2f} completion={completion:.3f} checkpoint={checkpoint}", flush=True)
-        assert completion >= stage.minimum_completion
+        met = completion >= stage.minimum_completion
+        ladder.append(
+            {
+                "alpha": stage.alpha,
+                "completion": completion,
+                "minimum_completion": stage.minimum_completion,
+                "met": met,
+                "mean_gates": result.get("mean_gates"),
+                "action_violation_fraction": result.get("action_violation_fraction"),
+                "action_abs_max": result.get("action_abs_max"),
+                "checkpoint": str(checkpoint),
+            }
+        )
+        flag = "ok" if met else "BELOW THRESHOLD"
+        print(
+            f"alpha={stage.alpha:.2f} completion={completion:.3f} "
+            f"(min {stage.minimum_completion:.2f}) {flag} checkpoint={checkpoint}",
+            flush=True,
+        )
+        if args.stop_on_regression and not met:
+            print("  stopping: --stop-on-regression is set", flush=True)
+            break
         if args.preflight_only:
             break
+
+    # A single rung says almost nothing here: every rung moves nine plant and
+    # reward parameters at once, so one miss does not identify which one hurt.
+    # The SHAPE of the curve does -- a graceful slope means the policy is
+    # adapting and the ladder is merely tuned optimistically, while a cliff
+    # means the plant change is outside what a morph can carry.
+    summary = OUTPUT / "ladder.json"
+    summary.write_text(json.dumps(ladder, indent=2) + "\n")
+    print(f"\nladder ({summary}):")
+    print(f"{'alpha':>7}{'completion':>12}{'min':>7}{'mean_gates':>12}{'act_viol':>10}")
+    for row in ladder:
+        gates = row["mean_gates"]
+        violation = row["action_violation_fraction"]
+        print(
+            f"{row['alpha']:>7.2f}{row['completion']:>12.3f}"
+            f"{row['minimum_completion']:>7.2f}"
+            f"{'' if gates is None else f'{float(gates):>12.2f}'}"
+            f"{'' if violation is None else f'{float(violation):>10.1%}'}"
+            + ("" if row["met"] else "   <- below")
+        )
+    missed = [row for row in ladder if not row["met"]]
+    if missed:
+        print(f"\n{len(missed)} of {len(ladder)} rungs below threshold.")
+    # Only the endpoint decides pass/fail: it is the plant the policy has to fly.
+    final = ladder[-1] if ladder else None
+    if final is not None and final["alpha"] == 1.0 and not final["met"]:
+        return 1
     return 0
 
 
