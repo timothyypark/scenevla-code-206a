@@ -8,7 +8,7 @@ import json
 import math
 import re
 import subprocess
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
@@ -270,6 +270,19 @@ def main() -> int:
         default=JITTER_ALPHA,
         help="alpha at which action-latency jitter switches on (2.0 disables)",
     )
+    parser.add_argument(
+        "--iterations",
+        type=int,
+        default=None,
+        help=(
+            "override every stage's iteration count. With --start-alpha 1.0 this "
+            "trains straight at the deployment plant for a chosen budget, which "
+            "is the test the ladder cannot give you: each rung trains from the "
+            "previous rung's checkpoint, so a rung that loses completion hands "
+            "its damage to the next one and the ladder measures the compounded "
+            "loss rather than the plant"
+        ),
+    )
     # setup.sh does not install wandb -- it is in the optional [tracking] extra
     # -- so the wandb default fails on a freshly built venv with a
     # ModuleNotFoundError raised from inside rsl_rl, several frames away from
@@ -296,6 +309,8 @@ def main() -> int:
     for stage in STAGES:
         if stage.alpha < args.start_alpha:
             continue
+        if args.iterations is not None:
+            stage = replace(stage, iterations=int(args.iterations))
         if stage.iterations:
             checkpoint = train(checkpoint, stage, args.num_envs, args.logger)
         result = evaluate(checkpoint, stage, args.eval_attempts)
