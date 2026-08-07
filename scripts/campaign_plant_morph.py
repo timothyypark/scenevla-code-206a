@@ -110,7 +110,8 @@ def centered_range(low: float, high: float, alpha: float) -> list[float]:
 
 def start_rotation(alpha: float) -> list[float]:
     yaw = math.atan2(-0.059976, 10.737338)
-    pitch = alpha * math.radians(-17.8)
+    # Isaac/ENU convention used by Q2: positive pitch is nose-down.
+    pitch = alpha * math.radians(17.8)
     return [
         math.cos(yaw / 2.0) * math.cos(pitch / 2.0),
         -math.sin(yaw / 2.0) * math.sin(pitch / 2.0),
@@ -217,7 +218,7 @@ def verify_assumptions() -> None:
     assert plant_at(1.0) == DEPLOYMENT
     assert [plant_at(stage.alpha).squash_blend for stage in STAGES] == [stage.alpha for stage in STAGES]
     assert abs(start_rotation(0.0)[2]) < 1e-12
-    assert start_rotation(1.0)[2] < -0.15
+    assert start_rotation(1.0)[2] > 0.15
     # The poles must actually reach the env, or every stage silently trains on
     # the task default (122/119.6/42.9) and the campaign proves nothing about
     # the measured plant. This is the failure the pole morph exists to prevent.

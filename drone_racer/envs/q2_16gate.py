@@ -38,8 +38,8 @@ half from a lineup 1.5 m in front of a uniformly chosen gate.
 Known gaps vs the real hangar: the course is flown over a flat ground plane
 lifted so the lowest gate (6) rests its frame on the floor, while the real
 terrain dips ~0.84 m below the pad plane there; the Station 22 slab and the
-stands under the elevated gates are not modeled; and the live start pad tilts
-~17.8 deg nose-down while spawns here are level.
+stands under the elevated gates are not modeled.  The spawn reproduces the
+live start pad's ~17.8 deg nose-down pose.
 """
 
 import math
@@ -411,7 +411,8 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # 10.74 m down +x and 6 cm off the centreline — the course runs +x, not the
     # +y of the reconstruction or the -y baked into _post_init_106b.
     yaw = math.atan2(GATE_1_XY[1], GATE_1_XY[0])
-    pitch = math.radians(-17.8)
+    # Isaac/ENU convention used by this task: positive pitch is nose-down.
+    pitch = math.radians(17.8)
     cfg.scene.robot.init_state.rot = (
         math.cos(yaw / 2.0) * math.cos(pitch / 2.0),
         -math.sin(yaw / 2.0) * math.sin(pitch / 2.0),
