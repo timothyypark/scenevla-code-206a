@@ -102,8 +102,10 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
       (gamma 0.9999, i.e. effectively fixed over a few thousand iterations)
       rather than steering on KL.
 
-    Also team1's: clip 0.2 (not 0.15), entropy 0.003 (not 0.006), 128-step
-    rollouts, 4 epochs x 5 mini-batches, grad-norm clip 5.0.
+    Also team1's: clip 0.2 (not 0.15), 128-step rollouts, 4 epochs x 5
+    mini-batches, grad-norm clip 5.0.  Entropy is raised from team1's 7.5e-4
+    to 2.5e-3 so the adaptive noise floor holds exploration open on a task
+    whose reward is sparse until gates start being chained.
     """
 
     seed = 1
@@ -138,10 +140,10 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
         num_learning_epochs=4,
         num_mini_batches=5,
         learning_rate=5.0e-4,
-        schedule="adaptive",
+        schedule="fixed",
         gamma=0.995,
         lam=0.95,
-        entropy_coef=7.5e-4,
+        entropy_coef=2.5e-3,
         desired_kl=0.008,
         max_grad_norm=5.0,
         value_loss_coef=1.0,

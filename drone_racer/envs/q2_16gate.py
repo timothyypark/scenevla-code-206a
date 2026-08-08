@@ -341,26 +341,28 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # Reuse the 106B CTBR timing, event wiring and gate-credit geometry.
     q1._post_init_106b(cfg, is_play=is_play)
     cfg.events.set_body_physics.params["spec_name"] = "aigp"
-    # Identified AIGP plant (system-id/runs/bag/isaac_ratecontrol.json,
-    # 2026-07-22 bag fit; rate loop cross-validated on 5 sessions). dc-gain-1.0
-    # convention: the MAVLink bridge prescales rate commands per axis by
-    # _deployment_rate_comp (0.387/0.388/0.444). airspeed_thrust_tw keeps the
-    # 1.05 default — the bag thrust block is flagged untrustworthy.
+    # AIGP plant, re-identified on the 11 q2data3 competition-sim laps
+    # (first-order-plus-delay, multi-start Nelder-Mead, 100 Hz resampled IMU).
+    # Roll/pitch poles (65/60) are the median of 8–11 clean flights (std 5/12);
+    # yaw is from the earlier bag fit (this analysis gives ~199 ± 52, implausibly
+    # fast — the code's 42.9 and the other agent's 48 agree on ~45).
+    # dc-gain-1.0 convention: the MAVLink bridge prescales rate commands per axis
+    # by _deployment_rate_comp (0.387/0.388/0.444).
     act = cfg.actions.control_action
     act.action_squash_blend = 1.0
     # Fifteen percent above the maximum human MAV fields, transformed by the
     # identified live DC gains. Deployment maps these physical targets back to
     # fields 0.639/0.640/0.577, all inside the tested central response.
     act.max_body_rates = (1.65, 1.65, 1.30)
-    act.rate_poles = (122.0, 119.6, 42.9)
+    act.rate_poles = (65.0, 60.0, 45.0)
     # Clean open-loop AIGP pulses reached at least 291/223/142 rad/s^2 at a
     # 2 rad/s MAV field. These remain lower bounds: the 3 rad/s trial reached
     # ~10 rad/s before attitude/contact made further inference invalid.
     act.rate_acc_caps = (180.0, 125.0, 95.0)
-    # At 100 Hz the causal bag fit resolves ~34/34/17 ms of transport delay.
-    # The collective delay is not independently identified, so it follows the
-    # roll/pitch transport path and is randomized more broadly below.
-    act.action_latency_steps = (3, 3, 2, 3)
+    # q2data3 laps show ~10 ms transport delay on roll/pitch (1 step) and
+    # ~20 ms on yaw (2 steps). The earlier bag fit gave 3/3/2 steps; the
+    # difference likely reflects the competition sim's tighter loop.
+    act.action_latency_steps = (1, 1, 2, 1)
     act.drag_coef = 0.0493
     # AIGP thrust curve, identified on the 11 q2data3 racing laps (33k airborne
     # samples, pad-seated prefix removed): T/W = 7.435u^2 + 1.537u - 0.024,
@@ -395,7 +397,9 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # replacing it.
     # Narrow, measurement-centred DR. Pole uncertainty and transport delay are
     # randomized separately so training never double-counts the same lag.
-    act.dr_rate_gain_scale = ((0.90, 1.08), (0.90, 1.10), (0.90, 1.05))
+    # Widened to span the bag-fit poles (122/120) at the upper end:
+    # nominal 65 × 1.90 ≈ 124, nominal 60 × 1.95 ≈ 117.
+    act.dr_rate_gain_scale = ((0.70, 1.90), (0.70, 1.95), (0.85, 1.15))
     act.dr_action_latency_jitter = (-1, 1)
     act.dr_t2w_scale = (0.92, 1.08)
     act.dr_drag_coef_scale = (0.85, 1.15)
