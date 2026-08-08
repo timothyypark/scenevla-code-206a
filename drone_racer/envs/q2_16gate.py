@@ -102,10 +102,17 @@ DETECTOR = {
     # which is the shape of a real perception model's mistakes and the shape a
     # policy must not be surprised by at deploy. scripts/campaign_fast8.py
     # scales them with the DR ladder.
-    "corner_jitter_px": 0.0,
-    "corner_dropout": 0.0,
-    "detection_dropout": 0.0,
-    "corner_swap": 0.0,
+    # Detector imperfections measured on the 11 q2data3 laps. Nonzero values
+    # train the policy to handle the real YOLO detector's mistakes:
+    # corner jitter, individual corner dropout, whole-detection misses, and
+    # corner-identity swaps.  The detection_dropout of 0.05 means ~5% of
+    # steps see no gate at all, teaching the policy to hold course briefly
+    # rather than panic.  The visibility reward (gate_in_camera) addresses
+    # the root cause; this handles the residual.
+    "corner_jitter_px": 3.0,
+    "corner_dropout": 0.02,
+    "detection_dropout": 0.05,
+    "corner_swap": 0.03,
     # Localization error for a gate that is PLACED from the map rather than
     # seen. Coherent (one offset, all four corners) and time-correlated,
     # because at deploy it is accumulated drift that resets at each gate
@@ -309,6 +316,18 @@ class RewardsCfg:
     # otherwise invisible part beyond the action contract so the learned mean,
     # not merely the environment after clipping, stays deployable.
     action_bounds = RewTerm(func=mdp.action_bound_violation, weight=-0.05 * PER_STEP)
+    # Reward keeping the active gate inside the camera frustum. In deployment,
+    # 8/10 crashes occurred during detector dropout caused by aggressive
+    # nose-down flight that pushed the gate above the camera FOV. This term
+    # teaches the policy to moderate pitch so the detector can maintain lock.
+    # Weight is mild: 0.1 per step when fully visible, comparable to the
+    # living penalty (0.005), so it nudges pitch without dominating the
+    # gate-progress gradient.
+    gate_visible = RewTerm(
+        func=mdp.gate_in_camera,
+        weight=0.01 * PER_STEP,
+        params={"command_name": "target"},
+    )
 
 
 @configclass

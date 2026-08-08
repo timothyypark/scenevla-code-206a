@@ -497,6 +497,45 @@ def worst_crash_penalty(
     )
 
 
+def gate_in_camera(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    gate_attr: str = "target_gate_inner_corners_w",
+    tilt_deg: float = 20.0,
+    fx: float = 320.0,
+    fy: float = 320.0,
+    cx: float = 320.0,
+    cy: float = 180.0,
+    width: int = 640,
+    height: int = 360,
+) -> torch.Tensor:
+    """Fraction of the active gate's corners visible in the camera frustum.
+
+    Returns a value in [0, 1]: 1.0 when all four corners are in-frame,
+    0.0 when none are.  Used as a reward to discourage sustained nose-down
+    flight that blinds the onboard detector — the primary sim-to-real
+    failure mode observed in competition-sim deployment (8/10 crashes
+    occurred with zero gate visibility).
+
+    The projection uses the same analytic pinhole + body-camera rotation as
+    the observation, with no noise — the reward asks whether the gate WOULD
+    be visible, not whether the noisy detector happened to see it.
+    """
+    from drone_racer.utils.gate_keypoint_projector import (
+        body_camera_rotation,
+        pinhole_project,
+    )
+    from drone_racer.mdp.observations import points_to_body_frame
+
+    n = env.num_envs
+    corners_w = getattr(env.command_manager.get_term(command_name), gate_attr)
+    corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
+    R_bc = body_camera_rotation(tilt_deg).to(device=corners_b.device, dtype=corners_b.dtype)
+    p_cam = corners_b @ R_bc
+    _, _, visible = pinhole_project(p_cam, fx, fy, cx, cy, width, height)
+    return visible.float().mean(dim=-1)
+
+
 def fast_finish(
     env: ManagerBasedRLEnv, term_key: str = "track_complete"
 ) -> torch.Tensor:
