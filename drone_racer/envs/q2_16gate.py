@@ -381,8 +381,16 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     # q2data3 laps show ~10 ms transport delay on roll/pitch (1 step) and
     # ~20 ms on yaw (2 steps). The earlier bag fit gave 3/3/2 steps; the
     # difference likely reflects the competition sim's tighter loop.
-    act.action_latency_steps = (1, 1, 2, 1)
-    act.drag_coef = 0.0493
+    # Collective delay bumped from 1 to 2 steps based on competition-sim
+    # held-out qualification (q2_competition_calibration.json).
+    act.action_latency_steps = (1, 1, 2, 2)
+    # Competition-sim drag identified on held-out run (was 0.0493 from q2data3
+    # manual flights; 0.0312 is the policy-speed regime measurement).
+    act.drag_coef = 0.03116865773937913
+    # Airspeed-thrust blend disabled: the competition sim's thrust does not
+    # converge to a speed-dependent equilibrium the way the default model
+    # assumes.  Qualified on the held-out run.
+    act.airspeed_thrust_wmax = 0.0
     # AIGP thrust curve, identified on the 11 q2data3 racing laps (33k airborne
     # samples, pad-seated prefix removed): T/W = 7.435u^2 + 1.537u - 0.024,
     # R^2 0.9997 on binned medians vs 0.981 for the best straight line, hover
@@ -425,6 +433,8 @@ def post_init_q2(cfg: ManagerBasedRLEnvCfg, *, is_play: bool) -> None:
     act.dr_inertia_scale = (0.90, 1.10)
     act.dr_tau_up = (0.12, 0.23)
     act.dr_tau_down = (0.12, 0.23)
+    # Airspeed-thrust blend is disabled (wmax=0), so its DR is meaningless.
+    act.dr_airspeed_thrust_tw = None
     # ...but NOT the sensor noise, which is not randomization: it is what the
     # deployed drone's IMU and detector actually report. Training clean and
     # adding noise afterwards produces a policy that has never had to fly
