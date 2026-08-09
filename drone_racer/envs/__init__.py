@@ -135,6 +135,28 @@ gym.register(
 )
 
 gym.register(
+    id="Isaac-Drone-Racer-Q2-Competition-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_competition:DroneRacerEnvCfg_Q2Competition",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2CompetitionRunnerCfg",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Q2-Competition-Play-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.q2_competition:DroneRacerEnvCfg_Q2Competition_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_106b_cfg.yaml",
+        "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2CompetitionRunnerCfg",
+    },
+)
+
+gym.register(
     id="Isaac-Drone-Racer-Q2-Fast8-v14",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",
     disable_env_checker=True,

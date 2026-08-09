@@ -153,6 +153,13 @@ class Q2RunnerCfg(RslRlOnPolicyRunnerCfg):
 
 
 @configclass
+class Q2CompetitionRunnerCfg(Q2RunnerCfg):
+    """Exact 3x512 Q2-v12 continuation on the calibrated competition task."""
+
+    experiment_name = "drone_racer_q2_competition"
+
+
+@configclass
 class Q2DrillRunnerCfg(Q2RunnerCfg):
     """The gate drill (Isaac-Drone-Racer-Q2-Gate-Drill-v1).
 

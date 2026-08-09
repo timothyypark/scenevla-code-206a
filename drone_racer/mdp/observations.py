@@ -23,7 +23,11 @@ import torch
 from isaaclab.assets import RigidObject
 from isaaclab.managers import SceneEntityCfg
 
-from drone_racer.utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
+from drone_racer.utils.gate_keypoint_projector import (
+    body_camera_rotation,
+    pinhole_project,
+    pinhole_project_norm,
+)
 from drone_racer.utils.logger import log
 
 if TYPE_CHECKING:
@@ -362,6 +366,11 @@ def gate_corners_image(
     corner_swap: float = 0.0,
     ego_noise_m: float = 0.0,
     ego_noise_tau_s: float = 1.0,
+    ego_noise_key: str = "",
+    association_probability: tuple[tuple[float, ...], ...] = (),
+    association_edge_bins_px: tuple[float, ...] = (),
+    detector_rate_hz: float = 30.0,
+    detection_hold_s: float = 0.1,
     output_scale: float = 1.0,
     coordinate_limit: float = 1.0,
     angular_fallback_blend: float = 0.0,
@@ -424,7 +433,7 @@ def gate_corners_image(
     """
     n = env.num_envs
     corners_w = getattr(env.command_manager.get_term(command_name), gate_attr)
-    corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
+    clean_corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
 
     # --- localization error, for a gate that is PLACED rather than seen ------
     #
@@ -443,21 +452,26 @@ def gate_corners_image(
     # is strongly correlated in time — it is an accumulated drift that resets
     # at every gate credit — so it is an Ornstein-Uhlenbeck process here, not
     # white noise resampled each step.
+    map_corners_b = clean_corners_b
     if ego_noise_m > 0.0:
-        dev, dt = corners_b.device, env.step_dt
-        key = f"_ego_noise_{gate_attr}"
-        state = getattr(env, key, None)
-        if state is None or state.shape[0] != n:
-            state = torch.zeros(n, 3, device=dev)
-        if hasattr(env, "episode_length_buf"):
-            just_reset = (env.episode_length_buf == 0).unsqueeze(-1)
-            state = torch.where(just_reset, torch.zeros_like(state), state)
-        alpha = math.exp(-dt / max(ego_noise_tau_s, 1e-3))
-        state = alpha * state + math.sqrt(max(1.0 - alpha * alpha, 0.0)) * ego_noise_m * torch.randn_like(state)
-        setattr(env, key, state)
-        corners_b = corners_b + state.unsqueeze(1)
-    R_bc = body_camera_rotation(tilt_deg).to(device=corners_b.device, dtype=corners_b.dtype)
-    p_cam = corners_b @ R_bc  # row-vector form of p_cam = R_bc.T @ p_body
+        key = ego_noise_key or gate_attr
+        error = _gate_map_position_error(
+            env,
+            key,
+            n,
+            ego_noise_m,
+            ego_noise_tau_s,
+            clean_corners_b.device,
+            clean_corners_b.dtype,
+        )
+        map_corners_b = clean_corners_b + error.unsqueeze(1)
+    detector_corners_b = (
+        clean_corners_b if association_probability else map_corners_b
+    )
+    R_bc = body_camera_rotation(tilt_deg).to(
+        device=clean_corners_b.device, dtype=clean_corners_b.dtype
+    )
+    p_cam = detector_corners_b @ R_bc
 
     centre = p_cam.mean(dim=1, keepdim=True)  # (N, 1, 3)
     far = (centre.norm(dim=-1, keepdim=True) > far_range_m).to(p_cam.dtype)
@@ -519,7 +533,134 @@ def gate_corners_image(
         uv[..., 2] = uv[..., 2] * seen
 
     assert 0.0 <= output_scale <= 1.0
+    if association_probability:
+        map_p_cam = map_corners_b @ R_bc
+        map_uv = pinhole_project_norm(
+            map_p_cam,
+            fx,
+            fy,
+            cx,
+            cy,
+            width,
+            height,
+            coordinate_limit,
+            angular_fallback_blend,
+        ).reshape(n, 4, 3)
+        uv = _associated_gate_or_map_fallback(
+            env,
+            command_name,
+            gate_attr,
+            uv,
+            map_uv,
+            map_p_cam,
+            association_probability,
+            association_edge_bins_px,
+            detector_rate_hz,
+            detection_hold_s,
+            fx,
+            fy,
+            cx,
+            cy,
+            width,
+            height,
+        )
     return output_scale * uv.reshape(n, -1)
+
+
+def _gate_map_position_error(
+    env: ManagerBasedRLEnv,
+    key: str,
+    n: int,
+    sigma_m: float,
+    tau_s: float,
+    device: torch.device,
+    dtype: torch.dtype,
+) -> torch.Tensor:
+    """Advance one shared OU map-position error at most once per control step."""
+    state_name = f"_gate_map_error_{key}"
+    step_name = f"_gate_map_error_step_{key}"
+    state = getattr(env, state_name, torch.zeros(n, 3, device=device, dtype=dtype))
+    previous_step = getattr(
+        env, step_name, torch.full((n,), -1, device=device, dtype=torch.long)
+    )
+    step = env.episode_length_buf
+    update = step != previous_step
+    alpha = math.exp(-env.step_dt / max(tau_s, 1e-3))
+    proposal = alpha * state + math.sqrt(max(1.0 - alpha * alpha, 0.0)) * (
+        sigma_m * torch.randn_like(state)
+    )
+    state = torch.where(update.unsqueeze(-1), proposal, state)
+    state = torch.where((step == 0).unsqueeze(-1), torch.zeros_like(state), state)
+    setattr(env, state_name, state)
+    setattr(env, step_name, torch.where(update, step, previous_step))
+    return state
+
+
+def _associated_gate_or_map_fallback(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    gate_attr: str,
+    detector_uv: torch.Tensor,
+    map_uv: torch.Tensor,
+    map_p_cam: torch.Tensor,
+    association_probability: tuple[tuple[float, ...], ...],
+    edge_bins_px: tuple[float, ...],
+    detector_rate_hz: float,
+    hold_s: float,
+    fx: float,
+    fy: float,
+    cx: float,
+    cy: float,
+    width: int,
+    height: int,
+) -> torch.Tensor:
+    """Reproduce the live detector-hold/map-fallback observation branch."""
+    n, device = env.num_envs, map_uv.device
+    table = torch.tensor(association_probability, device=device, dtype=map_uv.dtype)
+    bins = torch.tensor(edge_bins_px, device=device, dtype=map_uv.dtype)
+    assert table.shape == (5, 5) and bins.shape == (4,)
+    assert detector_rate_hz > 0.0 and hold_s >= 0.0
+
+    u, v, visible = pinhole_project(map_p_cam, fx, fy, cx, cy, width, height)
+    pixels = torch.stack([u, v], dim=-1)
+    edges = torch.linalg.vector_norm(torch.roll(pixels, -1, 1) - pixels, dim=-1)
+    inside = visible.sum(dim=1).long().clamp(0, 4)
+    edge_bin = torch.bucketize(edges.mean(dim=1), bins).clamp(0, 4)
+    probability = table[inside, edge_bin]
+
+    prefix = f"_gate_association_{gate_attr}"
+    cached_uv = getattr(env, f"{prefix}_uv", torch.zeros_like(detector_uv))
+    cached_time = getattr(
+        env,
+        f"{prefix}_time",
+        torch.full((n,), -torch.inf, device=device, dtype=map_uv.dtype),
+    )
+    cached_frame = getattr(
+        env, f"{prefix}_frame", torch.full((n,), -1, device=device, dtype=torch.long)
+    )
+    cached_gate = getattr(
+        env, f"{prefix}_gate", torch.full((n,), -1, device=device, dtype=torch.long)
+    )
+
+    step = env.episode_length_buf
+    now = step.to(map_uv.dtype) * env.step_dt
+    frame = torch.floor(now * detector_rate_hz).long()
+    gate = env.command_manager.get_term(command_name).next_gate_idx.long()
+    gate_changed = (gate != cached_gate) | (step == 0)
+    new_frame = (frame != cached_frame) | gate_changed
+    associated = new_frame & (torch.rand(n, device=device) < probability)
+    cached_uv = torch.where(associated[:, None, None], detector_uv, cached_uv)
+    cached_time = torch.where(associated, now, cached_time)
+    cached_time = torch.where(gate_changed & ~associated, -torch.inf, cached_time)
+    cached_frame = torch.where(new_frame, frame, cached_frame)
+    cached_gate = gate
+    use_detection = now - cached_time <= hold_s
+
+    setattr(env, f"{prefix}_uv", cached_uv)
+    setattr(env, f"{prefix}_time", cached_time)
+    setattr(env, f"{prefix}_frame", cached_frame)
+    setattr(env, f"{prefix}_gate", cached_gate)
+    return torch.where(use_detection[:, None, None], cached_uv, map_uv)
 
 
 # ---------------------------------------------------------------------------

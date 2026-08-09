@@ -254,19 +254,64 @@ class RateControlAction(ActionTerm):
             self._action_history[:, 0] = act
             act = delayed
 
-        # Same scaled→raw mapping as OmniDrones RateController.scaled_to_raw.
-        rate_ref = act[:, :3] * self._max_body_rates
-        # Collective through the airframe's thrust curve: T/W = c2*u^2+c1*u+c0
-        # over the normalized stick u. Iris is linear (c2=0, c1=t2w_max), the
-        # AIGP airframe is measurably quadratic — see thrust_curve on the cfg.
-        u = ((act[:, 3:4] + 1.0) / 2.0).clamp(0.0, 1.0)
-        c2, c1, c0 = self._thrust_curve
-        thrust_cmd = (c2 * u * u + c1 * u + c0).clamp_min(0.0) * self._weight
-
-        self._processed_actions = torch.cat([rate_ref, thrust_cmd], dim=-1)
+        self._processed_actions = self._commands_from_squashed(act)
 
         log(self._env, ["a1", "a2", "a3", "a4"], self._raw_actions)
         log(self._env, ["wx_ref", "wy_ref", "wz_ref", "T_ref"], self._processed_actions)
+
+    def _commands_from_squashed(self, actions: torch.Tensor) -> torch.Tensor:
+        """Map post-squash policy actions to physical CTBR commands."""
+        # Same scaled→raw mapping as OmniDrones RateController.scaled_to_raw.
+        rate_ref = actions[:, :3] * self._max_body_rates
+        # Collective through the airframe's thrust curve: T/W = c2*u^2+c1*u+c0
+        # over the normalized stick u. Iris is linear (c2=0, c1=t2w_max), the
+        # AIGP airframe is measurably quadratic — see thrust_curve on the cfg.
+        u = ((actions[:, 3:4] + 1.0) / 2.0).clamp(0.0, 1.0)
+        c2, c1, c0 = self._thrust_curve
+        thrust_cmd = (c2 * u * u + c1 * u + c0).clamp_min(0.0) * self._weight
+        return torch.cat([rate_ref, thrust_cmd], dim=-1)
+
+    def seed_competition_state(
+        self,
+        env_ids: torch.Tensor,
+        action_history: torch.Tensor,
+        collective_tw: torch.Tensor,
+    ) -> None:
+        """Restore the hidden CTBR state paired with a competition reset.
+
+        ``action_history`` is newest-first and already post-squash, matching
+        the delay queue's internal representation. The logs identify only the
+        collective rotor mean, so all four rotors receive that mean; the rate
+        loop reconstructs differential thrust on the first physics step.
+        """
+        n = env_ids.numel()
+        assert action_history.ndim == 3
+        assert action_history.shape[0] == n and action_history.shape[2] == 4
+        assert action_history.shape[1] >= self._max_latency
+        assert collective_tw.shape == (n,)
+        assert self.cfg.action_squash_blend == 1.0
+
+        newest = action_history[:, 0]
+        self._raw_actions[env_ids] = torch.atanh(newest.clamp(-0.999999, 0.999999))
+        delayed = newest
+        if self._max_latency > 0:
+            self._action_history[env_ids] = action_history[:, : self._max_latency]
+            row = torch.arange(n, device=self.device).view(-1, 1)
+            channel = torch.arange(4, device=self.device).view(1, -1)
+            delay = self._delay_steps[env_ids]
+            delayed = torch.where(
+                delay > 0,
+                action_history[row, (delay - 1).clamp(min=0), channel],
+                newest,
+            )
+        self._processed_actions[env_ids] = self._commands_from_squashed(delayed)
+
+        physical_f = collective_tw.view(-1, 1) * self._weight / 4.0
+        internal_f = physical_f / self._thrust_scale[env_ids]
+        maximum_f = self._f_rotor_max_0 * self._thrust_scale[env_ids]
+        internal_f = internal_f.clamp_min(0.0).minimum(maximum_f)
+        self._rotor_thrusts[env_ids] = internal_f
+        self._rotor_thrusts_cmd[env_ids] = internal_f
 
     # ------------------------------------------------------------------ apply
     def apply_actions(self) -> None:

@@ -1,5 +1,56 @@
 # Isaac-to-AIGP zero-shot policy training
 
+## Competition-calibrated Q2-v12 continuation (2026-08-09)
+
+The current deployment policy is the unexpanded Q2-v12 lineage, not Fast8:
+`model_5330.pt` contains a 3x512 ReLU actor with 33 inputs and four outputs.
+Its actor and normalizer match `policy_pitch_aware_best.pt` bit-for-bit and
+the corresponding ONNX output to within `9e-7`.
+
+`Isaac-Drone-Racer-Q2-Competition-v1` preserves that policy's 5:1 thrust
+ceiling, rewards, network topology, optimizer, and 100 Hz control contract. It
+adds only the approved target-domain changes:
+
+- a 50/50 mixture of the existing complete-course rail and 16,387 coherent
+  competition window states around 171 passages;
+- 4x sampling weight on the outgoing gate-1→gate-2 state;
+- synchronized pose, attitude, velocity, body rate, 16-action history, and
+  reconstructed collective actuator state at competition resets;
+- the held-out-qualified `0.0311687 1/m` drag, disabled airspeed-thrust blend,
+  two-step collective delay, and 10 ms collective response;
+- a 30 Hz geometry-conditioned detector association/hold/map-fallback process;
+- map-only following-gate projections, as in deployment.
+
+The original `Isaac-Drone-Racer-Q2-v12` task remains unchanged and is the
+source-domain baseline. The competition rail contains fused-estimator states,
+not privileged physical truth. It augments rather than replaces full-course
+coverage, and the held-out run is excluded from training.
+
+Validate the assets:
+
+```bash
+python scripts/check_q2_competition_assets.py
+```
+
+Continue the exact full training checkpoint:
+
+```bash
+vendor/env_isaaclab5/bin/python -u scripts/finetune_q2_aigp.py \
+  --checkpoint checkpoints/policy_pitch_aware_model_5330.pt \
+  --gpu 0 --num-envs 8192 --iterations 75 --seed 1 \
+  --run-name q2_competition_calibrated
+```
+
+Checkpoints are written under
+`logs/rsl_rl/drone_racer_q2_competition/`. Evaluate every saved checkpoint on
+seeds 1, 2, and 3. Use `Isaac-Drone-Racer-Q2-Competition-Play-v1 --noise` for
+the target-domain measurement and `Isaac-Drone-Racer-Q2-Play-v12` for the
+unchanged source-domain measurement.
+
+The remainder of this file is historical context for earlier Fast8/AIGP
+transfer experiments. Those checkpoints and runner configurations are not the
+lineage used by `policy_pitch_aware_best`.
+
 This document is the decision record and runbook for producing a PPO racing
 policy in Isaac that transfers zero-shot to the AIGP Q2 simulator. It records
 what is measured, what is inferred, which failures have already been ruled

@@ -715,12 +715,26 @@ class GateTargetingCommand(CommandTerm):
     def _rail_lazy_load(self) -> None:
         if getattr(self, "_rail", None) is not None:
             return
+        self._rail = self._load_rail(self.cfg.rail_json, competition=False)
+        self._competition_rail = (
+            self._load_rail(self.cfg.competition_rail_json, competition=True)
+            if self.cfg.competition_rail_json
+            else None
+        )
+        dev = self.device
+        self._last_rail_idx = torch.zeros(self.num_envs, dtype=torch.long, device=dev)
+        self._last_rail_source = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=dev
+        )
+
+    def _load_rail(self, path: str, *, competition: bool) -> dict[str, torch.Tensor]:
+        """Load one reset rail and precompute its sampling distribution."""
         import json as _json
 
-        with open(self.cfg.rail_json) as f:
+        with open(path) as f:
             rail = _json.load(f)
         dev = self.device
-        self._rail = {
+        loaded = {
             "tau": torch.tensor(rail["tau"], dtype=torch.float32, device=dev),
             "p": torch.tensor(rail["p_enu"], dtype=torch.float32, device=dev),
             "v": torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev),
@@ -731,7 +745,7 @@ class GateTargetingCommand(CommandTerm):
             "quat": torch.tensor(rail["quat_wxyz"], dtype=torch.float32, device=dev),
             "omega": torch.tensor(rail["omega_flu"], dtype=torch.float32, device=dev),
         }
-        tau = self._rail["tau"]
+        tau = loaded["tau"]
         if "next_gate" in rail:
             # Multi-run rails (scripts/build_msam_rail.py concatenates eleven
             # laps) have no single monotonic tau, so they carry the gate index
@@ -744,78 +758,146 @@ class GateTargetingCommand(CommandTerm):
             nxt = torch.zeros_like(tau, dtype=torch.int32)
             for tc in cross:
                 nxt += (tau >= tc).int()
-        self._rail["next_gate"] = nxt.clamp(max=self.num_gates - 1)
+        loaded["next_gate"] = nxt.clamp(max=self.num_gates - 1)
         gate_counts = torch.bincount(
-            self._rail["next_gate"].long(), minlength=self.num_gates
+            loaded["next_gate"].long(), minlength=self.num_gates
         )
-        self._rail["uniform_gate_weights"] = (
-            gate_counts[self._rail["next_gate"].long()].float().reciprocal()
+        loaded["uniform_gate_weights"] = (
+            gate_counts[loaded["next_gate"].long()].float().reciprocal()
         )
-        self._last_rail_idx = torch.zeros(self.num_envs, dtype=torch.long, device=dev)
         # Which samples count as a race start. A single-run rail begins on the
         # pad, so its first half-second is the pad; a multi-run rail says so.
         if "pad_idx" in rail:
-            self._rail["pad_idx"] = torch.tensor(
+            loaded["pad_idx"] = torch.tensor(
                 rail["pad_idx"], dtype=torch.long, device=dev
             )
         else:
-            self._rail["pad_idx"] = torch.arange(
+            loaded["pad_idx"] = torch.arange(
                 max(2, int(0.5 * 50)), dtype=torch.long, device=dev
             )
+        if competition:
+            passage_gate = torch.tensor(
+                rail["passage_gate"], dtype=torch.long, device=dev
+            )
+            passage_time = torch.tensor(
+                rail["time_from_passage_s"], dtype=torch.float32, device=dev
+            )
+            passage_counts = torch.bincount(
+                passage_gate, minlength=self.num_gates
+            ).clamp_min(1)
+            reset_weights = passage_counts[passage_gate].float().reciprocal()
+            focus = (passage_gate == self.cfg.competition_focus_passage_gate) & (
+                passage_time >= self.cfg.competition_focus_after_s
+            )
+            reset_weights[focus] *= self.cfg.competition_focus_weight
+            loaded["reset_weights"] = reset_weights
+            loaded["action_history"] = torch.tensor(
+                rail["action_history_squashed"],
+                dtype=torch.float32,
+                device=dev,
+            )
+            loaded["collective_tw"] = torch.tensor(
+                rail["collective_tw_state"], dtype=torch.float32, device=dev
+            )
+        return loaded
 
     def _rail_reset(self, env_ids: Sequence[int]) -> None:
-        """Reference-state initialization along the demonstration rail."""
+        """Mix full-track demonstrations with synchronized competition states."""
         self._rail_lazy_load()
+        dev = self.device
+        env_ids_t = torch.as_tensor(env_ids, device=dev)
+        competition = torch.zeros(len(env_ids_t), dtype=torch.bool, device=dev)
+        if self._competition_rail is not None:
+            competition = (
+                torch.rand(len(env_ids_t), device=dev)
+                < self.cfg.competition_rail_frac
+            )
+        if bool((~competition).any()):
+            selected = env_ids_t[~competition]
+            rail = self._rail
+            n = len(selected)
+            if self.cfg.rail_uniform_gate_sampling:
+                idx = torch.multinomial(
+                    rail["uniform_gate_weights"], n, replacement=True
+                )
+            else:
+                idx = torch.randint(0, rail["tau"].shape[0], (n,), device=dev)
+            pad = torch.rand(n, device=dev) < self.cfg.rail_start_pad_frac
+            if bool(pad.any()):
+                pad_idx = rail["pad_idx"]
+                assert len(pad_idx) > 0
+                idx[pad] = pad_idx[
+                    torch.randint(0, len(pad_idx), (int(pad.sum()),), device=dev)
+                ]
+            self._rail_reset_subset(selected, rail, idx, coherent=False)
+        if bool(competition.any()):
+            selected = env_ids_t[competition]
+            rail = self._competition_rail
+            assert rail is not None
+            idx = torch.multinomial(
+                rail["reset_weights"], len(selected), replacement=True
+            )
+            self._rail_reset_subset(selected, rail, idx, coherent=True)
+
+    def _rail_reset_subset(
+        self,
+        env_ids: torch.Tensor,
+        rail: dict[str, torch.Tensor],
+        idx: torch.Tensor,
+        *,
+        coherent: bool,
+    ) -> None:
+        """Write one rail selection, preserving logged state when available."""
         import isaaclab.utils.math as math_utils
 
         n = len(env_ids)
         dev = self.device
-        rail = self._rail
-        n_samples = rail["tau"].shape[0]
-        if self.cfg.rail_uniform_gate_sampling:
-            idx = torch.multinomial(rail["uniform_gate_weights"], n, replacement=True)
-        else:
-            idx = torch.randint(0, n_samples, (n,), device=dev)
-        # a fraction restarts on the launch pad, for race-start coverage
-        pad = torch.rand(n, device=dev) < self.cfg.rail_start_pad_frac
-        pad_idx = self._rail["pad_idx"]
-        if bool(pad.any()):
-            assert len(pad_idx) > 0
-            idx[pad] = pad_idx[
-                torch.randint(0, len(pad_idx), (int(pad.sum()),), device=dev)
-            ]
-
-        env_ids_t = torch.as_tensor(env_ids, device=dev)
-        origins = self._env.scene.env_origins[env_ids_t]
+        origins = self._env.scene.env_origins[env_ids]
         # If the gates were stretched about the pad this reset
         # (mdp.events.randomize_gate_poses), stretch the rail the same way --
         # otherwise RSI spawns the drone on the nominal racing line while its
         # target gate has moved. Velocities are NOT scaled: a longer course
         # does not make the drone faster.
-        pos = rail["p"][idx] * self._course_scale()[env_ids_t] + origins
-        pos = pos + torch.empty(n, 3, device=dev).uniform_(-0.3, 0.3)
-        pos[:, 2].clamp_(min=0.35)
+        pos = rail["p"][idx] * self._course_scale()[env_ids] + origins
+        if not coherent:
+            pos += torch.empty(n, 3, device=dev).uniform_(-0.3, 0.3)
+            pos[:, 2].clamp_(min=0.35)
         # spawn with the DEMONSTRATED attitude (a 7.6 m/s racing state is
         # pitched ~23 deg forward; spawning level with rail velocity is
         # dynamically inconsistent and the policy burns the episode
         # recovering), jittered by a small random rotation.
-        jit = torch.empty(n, 3, device=dev).uniform_(-0.10, 0.10)
-        dq = math_utils.quat_from_euler_xyz(jit[:, 0], jit[:, 1], jit[:, 2])
-        quat = math_utils.quat_mul(rail["quat"][idx], dq)
+        quat = rail["quat"][idx]
+        if not coherent:
+            jit = torch.empty(n, 3, device=dev).uniform_(-0.10, 0.10)
+            dq = math_utils.quat_from_euler_xyz(jit[:, 0], jit[:, 1], jit[:, 2])
+            quat = math_utils.quat_mul(quat, dq)
         vel = torch.zeros(n, 6, device=dev)
-        vel[:, :3] = rail["v"][idx] * torch.empty(n, 1, device=dev).uniform_(0.9, 1.05)
-        vel[:, :3] += torch.empty(n, 3, device=dev).uniform_(-0.4, 0.4)
+        vel[:, :3] = rail["v"][idx]
+        if not coherent:
+            vel[:, :3] *= torch.empty(n, 1, device=dev).uniform_(0.9, 1.05)
+            vel[:, :3] += torch.empty(n, 3, device=dev).uniform_(-0.4, 0.4)
         # body rates: rail rates rotated into world (IsaacLab expects world
         # angular velocity in root state), plus jitter
         w_body = rail["omega"][idx]
         vel[:, 3:] = math_utils.quat_apply(quat, w_body)
-        vel[:, 3:] += torch.empty(n, 3, device=dev).uniform_(-0.15, 0.15)
+        if not coherent:
+            vel[:, 3:] += torch.empty(n, 3, device=dev).uniform_(-0.15, 0.15)
 
         asset = self._env.scene[self.cfg.asset_name]
-        asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids_t)
-        asset.write_root_velocity_to_sim(vel, env_ids=env_ids_t)
-        self.next_gate_idx[env_ids_t] = rail["next_gate"][idx]
-        self._last_rail_idx[env_ids_t] = idx
+        asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids)
+        asset.write_root_velocity_to_sim(vel, env_ids=env_ids)
+        self.next_gate_idx[env_ids] = rail["next_gate"][idx]
+        self._last_rail_idx[env_ids] = idx
+        self._last_rail_source[env_ids] = coherent
+        if coherent:
+            action = self._env.action_manager.get_term(
+                self.cfg.competition_action_name
+            )
+            action.seed_competition_state(
+                env_ids,
+                rail["action_history"][idx],
+                rail["collective_tw"][idx],
+            )
 
     def _update_command(self) -> None:
         """Update gate command and detect gate passage events.
@@ -1099,6 +1181,28 @@ class GateTargetingCommandCfg(CommandTermCfg):
     the fixed-start exposure decay WITHOUT the hover-behind-a-random-gate
     spawns that collapsed to progress-farming on Q1. Overrides
     ``randomise_start``."""
+
+    competition_rail_json: str = ""
+    """Reset-ready competition rail with synchronized estimator state,
+    post-squash action history, and reconstructed collective actuator state.
+    It augments ``rail_json`` and is never used to seed the immutable
+    full-track replay buckets."""
+
+    competition_rail_frac: float = 0.0
+    """Share of direct rail resets drawn from ``competition_rail_json``."""
+
+    competition_focus_passage_gate: int = 1
+    """Passed-gate index whose outgoing leg receives additional reset weight."""
+
+    competition_focus_after_s: float = 0.0
+    """Only competition states this many seconds after the focused passage
+    receive the additional outgoing-leg weight."""
+
+    competition_focus_weight: float = 1.0
+    """Multiplier for focused competition reset states."""
+
+    competition_action_name: str = "control_action"
+    """Action term restored from competition action/collective history."""
 
     replay_buffer_frac: float = 0.0
     """Fraction of resets drawn from the SELF-GENERATED state replay buffer
