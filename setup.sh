@@ -11,7 +11,7 @@
 #   source env_isaaclab/bin/activate  # then activate the venv
 set -euo pipefail
 
-VENV_DIR="env_isaaclab"
+VENV_DIR="env_isaaclab_priv"
 
 # ── prerequisites ───────────────────────────────────────────────────
 for cmd in uv python3.10; do

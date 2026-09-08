@@ -113,6 +113,7 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
 def generate_track(
     track_config: dict | None,
     gate_usd_path: str = DEFAULT_GATE_USD_PATH,
+    semantic_tags: list[tuple[str, str]] | None = None,
 ) -> RigidObjectCollectionCfg:
     """Build a collection of gate rigid objects from a track layout.
 
@@ -128,6 +129,9 @@ def generate_track(
             If ``None``, behaviour is undefined (caller must supply a valid
             config).
         gate_usd_path: Path to the gate USD asset file.
+        semantic_tags: Optional list of ``(class, label)`` tuples passed to
+            ``UsdFileCfg`` for segmentation-based gate detection (e.g.,
+            ``[("class", "gate")]``). Defaults to ``None`` (no tags).
 
     Returns:
         A :class:`RigidObjectCollectionCfg` with one kinematic gate per entry
@@ -144,6 +148,7 @@ def generate_track(
                         disable_gravity=True,
                     ),
                     scale=(1.0, 1.0, 1.0),
+                    **({} if semantic_tags is None else {"semantic_tags": semantic_tags}),
                 ),
                 init_state=RigidObjectCfg.InitialStateCfg(
                     pos=gate_config["pos"],

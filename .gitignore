@@ -1,3 +1,6 @@
+# Large binary assets — distribute out-of-band
+**/*.exr
+
 # Drone USD/meshes: tracked under assets/drones/ (do not gitignore *.usd)
 assets/floors/hangar_concrete_floor_4k.blend
 env_isaaclab/

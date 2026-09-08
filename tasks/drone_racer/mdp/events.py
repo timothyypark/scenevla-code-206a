@@ -14,6 +14,7 @@ positions after episode terminations or resampling events.
 
 from __future__ import annotations
 
+import random
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
@@ -75,3 +76,33 @@ def reset_after_prev_gate(
 
     asset.write_root_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
     asset.write_root_velocity_to_sim(velocities, env_ids=env_ids)
+
+
+def randomize_dome_light_texture(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    light_prim_path: str,
+    texture_files: list[str],
+) -> None:
+    """Randomly swap the HDRI texture on a dome light prim.
+
+    Only acts when env 0 is included in env_ids so a single global USD write
+    happens per interval tick instead of one write per environment.
+    Silently no-ops when run outside Isaac Sim (e.g. unit tests).
+    """
+    if 0 not in env_ids:
+        return
+    try:
+        import omni.usd
+        from pxr import UsdLux
+
+        stage = omni.usd.get_context().get_stage()
+        prim = stage.GetPrimAtPath(light_prim_path)
+        if not prim.IsValid():
+            return
+        dome = UsdLux.DomeLight(prim)
+        attr = dome.GetTextureFileAttr()
+        if attr.IsValid():
+            attr.Set(random.choice(texture_files))
+    except Exception:
+        pass
