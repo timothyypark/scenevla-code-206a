@@ -1,0 +1,39 @@
+{
+  "status": "blocked_pending_complete_campaign_export_and_coordinator_handoff",
+  "isaac_commit": "40ca707ec12fa22c13e52cf33821544de1f579fa",
+  "q2_bc_live_observed_commit": "85b87fd2b466e7a2f53e6f912d3940a9e4443dfb",
+  "source_checkpoint": "checkpoints/q2_aigp_transfer_best.pt",
+  "source_checkpoint_sha256": "ac5a807582c21c40b9089448564acdf03ee591ffb4dc4f72fce3b6aeef4bf35b",
+  "source_checkpoint_git_blob": "4d7901c7954667d2be86567ae46f36fae0be21ae",
+  "onnx_sha256": "e49847933423f5fcc390df294c551a41ba858336aaa35c50b15706094204fe85",
+  "track_sha256": "e4751c8e2ded7f05a052914fd3af33ac4e7c44f67c3ced18eed96e8329221800",
+  "contract": {
+    "observation": "gravity_b_flu[3],gyro_b_flu_rad_s[3],velocity_b_flu_m_s[3],current_gate_uv_visibility[12],next_gate_uv_visibility[12]",
+    "observation_size": 33,
+    "normalizer_count": 629352208.0,
+    "actor": "feed_forward_4x512_relu",
+    "raw_action_size": 4,
+    "action_squash": "tanh_once",
+    "max_body_rates_flu_rad_s": [1.65, 1.65, 1.3],
+    "deployment_rate_compensation": [0.387, 0.388, 0.444],
+    "aigp_boundary_wire_signs": [-1.0, 1.0, 1.0],
+    "maximum_mavlink_thrust": 0.71,
+    "policy_hz": 100.0
+  },
+  "required_preflight": [
+    "coordinator explicitly releases v3391 auth60 and GPU owners",
+    "PID 2189153 remains stopped and is never continued",
+    "canonical q2pilot import provenance is asserted before network or command setup",
+    "checkpoint, ONNX, track, launcher, inner executable, and PAK hashes match",
+    "CPU PyTorch and ONNX golden raw actions agree within 1e-6",
+    "ONNX has one float32 input [batch,33] and one output [batch,4]",
+    "live command rate is exactly 100 Hz and deadline misses are retained",
+    "clean reset, authenticated R2 Training, environmental collision baseline zero",
+    "MAVLink receive 14550 and FPV receive 5600 are fresh",
+    "no residual, action bias, action EMA, gate feedback, tape, MPC, or early actor",
+    "ordered gate credits 1 through 17, finish flag, exit state, and artifact hashes retained",
+    "two independent audits accept each of two consecutive untouched-checkpoint runs"
+  ],
+  "current_source_zero_shot_command": "python -u q2ppo/fly.py --zero-shot --handoff-thrust-floor 0 --onnx q2ppo/checkpoints/isaac_aigp_transfer_best.onnx --transfer-manifest q2ppo/checkpoints/isaac_aigp_transfer_best.manifest.json --hz 100 --telemetry-out q2ppo/runs/ppo_zero_shot_<run>.jsonl",
+  "promotion_rule": "After PPO, replace the ONNX and manifest arguments with a fresh export of campaign_result.final_accepted_checkpoint only when zero_shot_export_eligible is true; never train PPO in AIGP."
+}

@@ -1,0 +1,33 @@
+# Costa Mesa 2026 physical qualifier, generated from the grid-calibrated
+# organiser map in /aigp/aigp_physical_qualifier.yaml (SHA-256 recorded in
+# aigp_costa_mesa_SOURCE.json). Keys are flight order, not survey element IDs.
+#
+# The final entry is the painted timing line. The collection environment swaps
+# that entry to a non-colliding marker so a recorded episode covers the closed
+# lap back to the official finish without spawning a fictitious gate frame.
+name: "AI Grand Prix Physical Qualifier — Costa Mesa 2026"
+origin_offset: [0.0, 0.0]
+gate_yaw_offset: 0.0
+gate_usd_path: assets/gate/gate_aigp_rigid.usda
+gate_size: 0.75
+gate_inner_half_width: 0.75
+gate_inner_half_height: 0.75
+gate_outer_half_width: 1.35
+gate_outer_half_height: 1.35
+gate_depth_m: 0.26
+gate_center_z_offset: 1.35
+robot_init_pos: [-9.168, 16.089, 1.35]
+
+gates:
+  "1":  {pos: [-8.550, 23.445, 0.0], yaw: 1.573956}  # survey element 5
+  "2":  {pos: [-7.291, 33.195, 0.0], yaw: 1.564497}  # element 2
+  "3":  {pos: [-0.003, 39.902, 0.0], yaw: 0.002664}  # element 1
+  "4":  {pos: [ 9.738, 32.897, 0.0], yaw: 4.710540}  # element 3
+  "5":  {pos: [ 7.924, 23.737, 0.0], yaw: 4.724802}  # element 4
+  "6":  {pos: [-0.004, 18.853, 0.0], yaw: 0.005975}  # element 6
+  "7":  {pos: [ 9.154, 12.782, 0.0], yaw: 4.717318}  # element 8
+  "8":  {pos: [ 6.111,  5.144, 0.0], yaw: 4.107466}  # element 10
+  "9":  {pos: [ 0.006,  0.000, 2.7], yaw: 1.574523}  # element 11b, upper first
+  "10": {pos: [ 0.006,  0.000, 0.0], yaw: 1.574523}  # element 11, lower second
+  "11": {pos: [-8.218, 11.556, 0.0], yaw: 1.563807}  # element 9
+  "12": {pos: [-9.168, 16.089, 0.0], yaw: 1.573021, perception_landmark: false}  # timing line 7

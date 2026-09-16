@@ -88,3 +88,5 @@ datasets
 
 # Generated multi-size drone USDs (regenerate: drone_racer/assets/generate_drone_family_usd.py)
 /drone_racer/assets/drones/family/
+drone_racer/perception/gpn_pkg/model.pt
+drone_racer/perception/gpn_far_pkg/model.pt

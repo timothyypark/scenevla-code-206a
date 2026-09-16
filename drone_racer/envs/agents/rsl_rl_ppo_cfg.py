@@ -160,6 +160,94 @@ class Q2CompetitionRunnerCfg(Q2RunnerCfg):
 
 
 @configclass
+class Q2RelPoseRunnerCfg(Q2RunnerCfg):
+    """3x512 policy on the relative-gate-pose observation."""
+
+    experiment_name = "drone_racer_q2_relpose"
+    # Fixed 5e-4 (inherited) degrades a good warm start (BC policy); use a
+    # self-throttling adaptive lr so RL extends flight without destroying it.
+    algorithm = RslRlPpoAlgorithmCfg(  # adaptive fine-tune
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=3.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=2.5e-3,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.15,
+    )
+
+
+@configclass
+class Q2RelPoseGruRunnerCfg(Q2RunnerCfg):
+    """Recurrent (GRU) policy on the relative-pose obs; asymmetric critic."""
+
+    experiment_name = "drone_racer_q2_relpose_gru"
+    policy = RslRlPpoActorCriticRecurrentCfg(
+        init_noise_std=1.0,
+        noise_std_type="log",
+        actor_obs_normalization=True,
+        critic_obs_normalization=True,
+        actor_hidden_dims=[256, 256],
+        critic_hidden_dims=[512, 512, 512, 512],
+        activation="relu",
+        rnn_type="gru",
+        rnn_hidden_dim=128,
+        rnn_num_layers=1,
+    )
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=3.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=2.5e-3,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.2,
+    )
+
+
+@configclass
+class Q2RelPoseAugRunnerCfg(Q2RunnerCfg):
+    """4x512 (matches q2_aigp_transfer_best) on image-corner + relative-pose obs."""
+
+    experiment_name = "drone_racer_q2_relpose_aug"
+    # Q2RunnerCfg's lr 5e-4 fixed diverges on a warm start (razor's-edge
+    # aggressive-plant policy); use a gentle adaptive lr for fine-tuning.
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=5.0e-5,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=1.0e-3,
+        desired_kl=0.01,
+        max_grad_norm=1.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.1,
+    )
+    policy = RslRlPpoActorCriticCfg(
+        init_noise_std=1.0,
+        noise_std_type="log",
+        actor_obs_normalization=True,
+        critic_obs_normalization=True,
+        actor_hidden_dims=[512, 512, 512, 512],
+        critic_hidden_dims=[512, 512, 512, 512],
+        activation="relu",
+    )
+
+
+@configclass
 class Q2DrillRunnerCfg(Q2RunnerCfg):
     """The gate drill (Isaac-Drone-Racer-Q2-Gate-Drill-v1).
 
@@ -316,4 +404,78 @@ class Q2PlantMorphRunnerCfg(Q2Fast8AigpRunnerCfg):
         actor_hidden_dims=[512, 512, 512, 512],
         critic_hidden_dims=[512, 512, 512, 512],
         activation="relu",
+    )
+
+
+@configclass
+class Q2LiveRunnerCfg(Q2PlantMorphRunnerCfg):
+    """4x512 continuation fine-tuned behind the live YOLO detector.
+
+    Inherits the plant-morph 4x512 actor/critic (matches
+    checkpoints/q2_aigp_transfer_best.pt) and its gentle fine-tune
+    optimizer settings (lr 1e-5, clip 0.05).
+    """
+
+    experiment_name = "drone_racer_q2_live"
+    max_iterations = 2000
+    # adaptive live fine-tune lr (self-throttling); Q2PlantMorph's 1e-5 barely moves.
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        num_mini_batches=5,
+        learning_rate=3.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=2.5e-3,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.15,
+    )
+
+
+@configclass
+class Q2LiveGruRunnerCfg(Q2LiveRunnerCfg):
+    """GRU arm of the live-perception fine-tune (Isaac-Drone-Racer-Q2-LiveGru-v1).
+
+    Same 33-D image-corner observation, asymmetric critic and adaptive
+    fine-tune optimizer as :class:`Q2LiveRunnerCfg`; the policy is rsl_rl's
+    ``ActorCriticRecurrent`` (GRU 33->128 in front of the 4x512 MLP) so it can
+    carry the last seen corners through detector dropouts. Warm-started from
+    the feed-forward 4x512 checkpoint by ``scripts/warmstart_gru_from_mlp.py``
+    (load with ``--weights-only``: the produced checkpoint has no optimizer state).
+    """
+
+    experiment_name = "drone_racer_q2_live_gru"
+    obs_groups = {"policy": ["policy"], "critic": ["policy", "critic"]}
+    policy = RslRlPpoActorCriticRecurrentCfg(
+        init_noise_std=1.0,
+        noise_std_type="log",
+        actor_obs_normalization=True,
+        critic_obs_normalization=True,
+        actor_hidden_dims=[512, 512, 512, 512],
+        critic_hidden_dims=[512, 512, 512, 512],
+        activation="relu",
+        rnn_type="gru",
+        rnn_hidden_dim=128,
+        rnn_num_layers=1,
+    )
+    algorithm = RslRlPpoAlgorithmCfg(
+        num_learning_epochs=4,
+        # 4, not 5: rsl_rl's recurrent mini-batch generator slices ENVS
+        # (num_envs // num_mini_batches per batch, no shuffle) and drops the
+        # remainder, so 5 on the 48 live envs silently discards 3 envs'
+        # trajectories every update. 4 (or 6) divides 48.
+        num_mini_batches=4,
+        learning_rate=3.0e-4,
+        schedule="adaptive",
+        gamma=0.995,
+        lam=0.95,
+        entropy_coef=2.5e-3,
+        desired_kl=0.008,
+        max_grad_norm=5.0,
+        value_loss_coef=1.0,
+        use_clipped_value_loss=True,
+        clip_param=0.15,
     )

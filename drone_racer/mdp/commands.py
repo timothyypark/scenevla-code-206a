@@ -899,6 +899,17 @@ class GateTargetingCommand(CommandTerm):
                 rail["collective_tw"][idx],
             )
 
+    def _inner_half(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """Per-gate pass-window half sizes (``cfg.gate_inner_half_override`` applied)."""
+        if getattr(self, "_inner_half_wh", None) is None:
+            w = torch.full((self.num_gates,), float(self.cfg.gate_inner_half_width), device=self.device)
+            h = torch.full((self.num_gates,), float(self.cfg.gate_inner_half_height), device=self.device)
+            for idx, half in self.cfg.gate_inner_half_override:
+                w[int(idx)] = float(half)
+                h[int(idx)] = float(half)
+            self._inner_half_wh = (w, h)
+        return self._inner_half_wh
+
     def _update_command(self) -> None:
         """Update gate command and detect gate passage events.
 
@@ -930,8 +941,10 @@ class GateTargetingCommand(CommandTerm):
         )
 
         passed_gate_plane = (prev_local[:, 0] < 0) & (curr_local[:, 0] > 0)
-        inside_opening = (curr_local[:, 1].abs() < self.cfg.gate_inner_half_width) & (
-            curr_local[:, 2].abs() < self.cfg.gate_inner_half_height
+        half_w, half_h = self._inner_half()
+        gi = self.next_gate_idx.long()
+        inside_opening = (curr_local[:, 1].abs() < half_w[gi]) & (
+            curr_local[:, 2].abs() < half_h[gi]
         )
         self._gate_passed = passed_gate_plane & inside_opening
         self._gate_missed = passed_gate_plane & (~inside_opening)
@@ -1170,6 +1183,15 @@ class GateTargetingCommandCfg(CommandTermCfg):
     """Uniform velocity ranges applied when repositioning the drone on reset.
     The 106B Q1 config uses ±0.5 m/s linear / ±0.2 rad/s angular to cover the
     deployment takeoff-handover envelope."""
+
+    gate_inner_half_override: tuple[tuple[int, float], ...] = ()
+    """Per-gate pass-window half-size overrides, ``((gate_index, half_metres), ...)``.
+
+    The opening a crossing must fall inside is the real 0.75 m half everywhere by default. The
+    physical course's shadow gates (``virtual: true``) are reward targets read off the racing
+    line, not frames to thread: holding them to a real gate's precision makes the credit for the
+    G0 turnaround harder than the turnaround itself, so they are widened here.
+    """
 
     rail_json: str | None = None
     """Path to a rail JSON (q2pilot.rail schema: tau/p_enu/v_enu/yaw at a

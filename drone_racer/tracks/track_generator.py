@@ -94,6 +94,10 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
         pos[1] -= origin_offset[1]
         yaw = gate_yaw_transform(gate_def["yaw"], yaw_offset)
         track_config[str(gate_id)] = {"pos": tuple(pos), "yaw": yaw}
+        if gate_def.get("virtual"):
+            # Carry the flag through: generate_track spawns virtual entries invisible and without
+            # colliders. Dropping it here made every virtual waypoint a solid, visible gate.
+            track_config[str(gate_id)]["virtual"] = True
 
     robot_init_pos = tuple(raw.get("robot_init_pos", [0.0, 0.0, 0.0]))
 
@@ -155,6 +159,15 @@ def generate_track(
                         kinematic_enabled=True,
                         disable_gravity=True,
                     ),
+                    # ``virtual: true`` track entries are training waypoints, not
+                    # hardware: invisible (no camera/detector sees them) and with no
+                    # colliders (no phantom frames to crash into). They still
+                    # exist as command targets, so pass credit works unchanged.
+                    collision_props=(
+                        sim_utils.CollisionPropertiesCfg(collision_enabled=False)
+                        if gate_config.get("virtual", False) else None
+                    ),
+                    visible=not gate_config.get("virtual", False),
                     scale=(1.0, 1.0, 1.0),
                 ),
                 init_state=RigidObjectCfg.InitialStateCfg(

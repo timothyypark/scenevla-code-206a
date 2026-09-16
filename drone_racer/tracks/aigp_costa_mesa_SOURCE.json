@@ -1,0 +1,12 @@
+{
+  "map_source": "/home/ben/Documents/Drone_racing/aigp/aigp_physical_qualifier.yaml",
+  "map_source_sha256": "5cb848f4a39df103002499aef0e3eca41acb65eccc5976486ad54a65eadcb2a0",
+  "trajectory_source": "/home/ben/Documents/Drone_racing/racing_control/aigp_lap/plans/apex_flying.csv",
+  "trajectory_source_sha256": "d8f2fa1969e5c0c1db311ab86c56aec7902d396e06a08518c78646d168df10a7",
+  "gate_asset_source": "/home/ben/Documents/Drone_racing/racing_control/aigp_lap/isaac/assets/gate_aigp_rigid.usda",
+  "gate_asset_source_sha256": "b6f05afc435996a2332de7ad70ebb1a2b17a73ec51a4ae728818b80dd7c5cf60",
+  "gate_texture": "drone_racer/assets/gate/textures/aigp_gate_atlas.png",
+  "gate_texture_sha256": "110baeea4a51d185c54f95d928d22cc16ba3c7141d953b8d25531355d422d539",
+  "double_gate_contract": "Survey station 11 has upper (11b) and lower (11) openings. The required collection route traverses the upper opening first, flies outside the stacked frames, then traverses the lower opening in the same gate-normal direction. The lower-only apex path is retained solely as the geometric source line.",
+  "timing_line_contract": "Survey element 7 is a painted timing line, not a gate. It is the final non-colliding command plane so an episode spans the closed lap."
+}

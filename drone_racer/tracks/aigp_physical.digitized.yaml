@@ -1,0 +1,131 @@
+units: m
+scale:
+  grid_px: 59.6
+  origin_px:
+  - 77.0
+  - 576.0
+  m_per_cell: 1.0
+gate_spec:
+  name: DCL standard
+  width: 2.1
+  height: 1.8
+  yaw_convention: bar direction, deg CCW from +x; fly-through normal = yaw + 90
+  stacked_note: stacked = two standard gates one above the other (total height 2*height)
+gates:
+- id: 0
+  type: start_finish
+  center:
+  - 2.437
+  - -0.051
+  yaw_deg: 0.0
+  stacked: true
+- id: 1
+  type: gate
+  center:
+  - 3.66
+  - 1.011
+  yaw_deg: 145.6
+- id: 2
+  type: gate
+  center:
+  - 4.273
+  - 2.539
+  yaw_deg: 0.0
+- id: 3
+  type: gate
+  center:
+  - 2.438
+  - 3.751
+  yaw_deg: 90.0
+- id: 4
+  type: gate
+  center:
+  - 4.019
+  - 4.722
+  yaw_deg: 0.0
+- id: 5
+  type: gate
+  center:
+  - 4.387
+  - 6.552
+  yaw_deg: 0.0
+- id: 6
+  type: gate
+  center:
+  - 2.44
+  - 7.95
+  yaw_deg: 90.0
+- id: 7
+  type: gate
+  center:
+  - 0.98
+  - 6.617
+  yaw_deg: 0.0
+- id: 8
+  type: gate
+  center:
+  - 0.743
+  - 4.669
+  yaw_deg: 0.0
+- id: 9
+  type: start_finish
+  center:
+  - 0.798
+  - 2.294
+  yaw_deg: 0.0
+obstacles:
+- id: 0
+  color: red
+  center:
+  - 0.006
+  - 5.729
+  radius: 0.206
+- id: 1
+  color: red
+  center:
+  - 3.23
+  - 5.729
+  radius: 0.206
+- id: 2
+  color: red
+  center:
+  - 3.231
+  - 2.481
+  radius: 0.206
+- id: 3
+  color: red
+  center:
+  - 0.007
+  - 2.48
+  radius: 0.201
+- id: 4
+  color: orange
+  center:
+  - 3.167
+  - 5.334
+  radius: 0.201
+- id: 5
+  color: orange
+  center:
+  - 0.007
+  - 5.333
+  radius: 0.197
+- id: 6
+  color: orange
+  center:
+  - 0.006
+  - 1.684
+  radius: 0.201
+- id: 7
+  color: orange
+  center:
+  - 3.169
+  - 1.684
+  radius: 0.201
+start_position:
+  center:
+  - 0.609
+  - 3.197
+  heading_deg: -78.2
+  next_gate: 9
+  note: drone start (yellow dashed bar); heading points at next_gate

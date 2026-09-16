@@ -186,7 +186,9 @@ def gate_missed(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
     return env.command_manager.get_term(command_name).gate_missed
 
 
-def reverse_gate_crossing(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
+def reverse_gate_crossing(
+    env: ManagerBasedRLEnv, command_name: str, exempt_gates: tuple[int, ...] = ()
+) -> torch.Tensor:
     """Terminate when the drone crosses ANY gate's plane backwards.
 
     team1's ``went_backward``: for every gate on the track, fire if the drone
@@ -196,6 +198,12 @@ def reverse_gate_crossing(env: ManagerBasedRLEnv, command_name: str) -> torch.Te
     course, not just at the gate that happens to be current -- the U-turn
     pattern that :func:`~drone_racer.mdp.rewards.backtrack_penalty` can only
     tax per-step, this ends outright.
+
+    ``exempt_gates`` lists track indices that are not physical: the physical
+    course's shadow gates (``virtual: true``, invisible and collider-free) are
+    reward targets only, and a tight turnaround passes close behind their
+    planes, so crossing one backwards is neither a crash nor a way to farm
+    credit (credit only goes to the current target).
     """
     cmd = env.command_manager.get_term(command_name)
     gate_pos = cmd._gate_center_w(cmd.track.data.object_link_pos_w[cmd.env_ids])  # (N, G, 3)
@@ -215,4 +223,7 @@ def reverse_gate_crossing(env: ManagerBasedRLEnv, command_name: str) -> torch.Te
     within_frame = (curr_local[..., 1].abs() < cmd.cfg.gate_outer_half_width) & (
         curr_local[..., 2].abs() < cmd.cfg.gate_outer_half_height
     )
-    return (crossed_back & within_frame).any(dim=1)
+    hit = crossed_back & within_frame
+    if exempt_gates:
+        hit[:, list(exempt_gates)] = False
+    return hit.any(dim=1)

@@ -59,6 +59,30 @@ parser.add_argument(
     help="Save one representative full rollout as compressed NPZ.",
 )
 parser.add_argument(
+    "--stochastic", action="store_true", default=False,
+    help="Sample actions from the policy distribution (what PPO rollouts do) "
+    "instead of taking the mean (what deployment does).",
+)
+parser.add_argument(
+    "--std-scale", type=float, default=1.0,
+    help="With --stochastic: multiply the policy's action std by this factor.",
+)
+parser.add_argument(
+    "--video_out", type=str, default=None,
+    help="Write one environment's FPV camera (with the live-perception corners "
+    "and a HUD overlaid) to this .mp4. Needs --enable_cameras.",
+)
+parser.add_argument("--video_env", type=str, default="0", help="Environment(s) to record, comma-separated; one .mp4 per env (suffix _envK when several).")
+parser.add_argument("--video_every", type=int, default=2, help="Record every N-th policy step (2 -> 50 fps).")
+parser.add_argument("--dump_gpn_dataset", type=str, default=None,
+    help="Record GatePoseNet training data (320x192 RGB + ego + labels for 8 gates) at 30 Hz into this directory.")
+parser.add_argument("--dump_max_samples", type=int, default=30000)
+parser.add_argument("--failure_map", type=str, default="",
+    help="Write every attempt's last live state (pos, velocity, yaw, target gate, termination cause) as JSON.")
+parser.add_argument("--gpn_probe", type=str, default=None,
+    help="Score GatePoseNet-MG against ground truth on the rendered frames while the policy flies; write JSON here.")
+parser.add_argument("--gpn_vel_noise", type=float, default=0.0, help="AR(1) velocity-error sigma (m/s) on GPN's ego input.")
+parser.add_argument(
     "--noise",
     action="store_true",
     default=False,
@@ -123,6 +147,16 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     )
     runner.load(resume_path, load_optimizer=False)
     policy = runner.get_inference_policy(device=env.unwrapped.device)
+    ac = runner.alg.policy
+    if args_cli.stochastic and args_cli.std_scale != 1.0:
+        import math as _math
+        with torch.no_grad():
+            if hasattr(ac, "log_std"):
+                ac.log_std.add_(_math.log(args_cli.std_scale))
+            elif hasattr(ac, "std"):
+                ac.std.mul_(args_cli.std_scale)
+    if args_cli.stochastic:
+        print(f"[INFO] STOCHASTIC actions, std = {ac.action_std.detach().cpu().numpy().round(4) if hasattr(ac, 'action_std') else '?'}", flush=True)
 
     unwrapped = env.unwrapped
     command = unwrapped.command_manager.get_term("target")
@@ -167,13 +201,93 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     action_violation_count = 0
     action_sample_count = 0
     action_abs_max = torch.zeros(4, device=device)
+    video = None
+    if args_cli.video_out:
+        import cv2
+        _cam = unwrapped.scene["fpv"]
+        _h, _w = int(_cam.cfg.height), int(_cam.cfg.width)
+        _video_envs = [int(x) for x in str(args_cli.video_env).split(",") if x.strip() != ""]
+        _stem, _ext = os.path.splitext(args_cli.video_out)
+        video = {ve: cv2.VideoWriter(
+            args_cli.video_out if len(_video_envs) == 1 else f"{_stem}_env{ve}{_ext}",
+            cv2.VideoWriter_fourcc(*"mp4v"), 100.0 / max(args_cli.video_every, 1), (_w, _h),
+        ) for ve in _video_envs}
+        _gate_params = env_cfg.observations.policy.gate_uv.params
+        _hold_s = float(_gate_params.get("hold_s", 0.1))
+        _video_frames = 0
+        print(f"[INFO] recording env {args_cli.video_env} FPV to {args_cli.video_out}", flush=True)
+
+    def _draw_video_frame(step_i: int) -> None:
+        for _ve in _video_envs:
+            _draw_video_frame_env(step_i, _ve)
+
+    def _draw_video_frame_env(step_i: int, ve: int) -> None:
+        import cv2
+        if bool(settled[ve]) or step_i % max(args_cli.video_every, 1):
+            return
+        frame = unwrapped.scene["fpv"].data.output["rgb"][ve, ..., :3].cpu().numpy()
+        img = np.ascontiguousarray(frame[..., ::-1])  # RGB -> BGR
+        o = obs["policy"][ve].detach().cpu().numpy()
+        now = float(unwrapped.episode_length_buf[ve]) * float(unwrapped.step_dt)
+        t_fix = getattr(unwrapped, "_live_assoc_time", None)
+        on_det = t_fix is not None and (now - float(t_fix[ve])) <= _hold_s
+        def poly(sl, color, thick):
+            pts = []
+            for k in range(4):
+                u, v, vis = o[sl + 3 * k], o[sl + 3 * k + 1], o[sl + 3 * k + 2]
+                pts.append((int(u * _w), int(v * _h), vis > 0.5))
+            for k in range(4):
+                a, b = pts[k], pts[(k + 1) % 4]
+                cv2.line(img, a[:2], b[:2], color, thick, cv2.LINE_AA)
+            for x, y, vis in pts:
+                cv2.circle(img, (x, y), 5, color, -1 if vis else 1, cv2.LINE_AA)
+        poly(21, (255, 160, 0), 1)                       # look-ahead gate: map (blue)
+        # every future gate perception has SEEN recently (deploy-association sightings), cyan
+        s_uv = getattr(unwrapped, "_live_seen_uv", None); s_t = getattr(unwrapped, "_live_seen_time", None)
+        if s_uv is not None and s_t is not None:
+            gi = int(command.next_gate_idx[ve])
+            for gg in range(gi + 1, min(gi + 4, s_uv.shape[1])):
+                tt = float(s_t[ve, gg])
+                if tt == float("-inf") or now - tt > 1.0:
+                    continue
+                pts = [(int(float(s_uv[ve, gg, k, 0]) * _w), int(float(s_uv[ve, gg, k, 1]) * _h)) for k in range(4)]
+                for k in range(4):
+                    cv2.line(img, pts[k], pts[(k + 1) % 4], (255, 255, 0), 1, cv2.LINE_AA)
+                cv2.putText(img, f"seen +{gg - gi} ({now - tt:.1f}s)", (pts[0][0] + 4, pts[0][1] - 4), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (255, 255, 0), 1, cv2.LINE_AA)
+        poly(9, (0, 220, 0) if on_det else (0, 200, 255), 2)  # target: detection (green) / map (yellow)
+        spd = float(torch.norm(robot.data.root_lin_vel_w[ve]))
+        g = int(command.gates_passed_count[ve])
+        hud = f"t {now:5.2f}s  gate {g:2d}/{num_gates}  {spd:4.1f} m/s  target: {'YOLO detection' if on_det else 'map projection'}"
+        cv2.rectangle(img, (0, 0), (_w, 26), (0, 0, 0), -1)
+        cv2.putText(img, hud, (8, 18), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (255, 255, 255), 1, cv2.LINE_AA)
+        cv2.putText(img, "live perception, exact ego  |  green = accepted detection, yellow = map fallback, blue = next gate (map), cyan = seen future gates",
+                    (8, _h - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.4, (200, 200, 200), 1, cv2.LINE_AA)
+        video[ve].write(img)
+
+    gpn_dump = None
+    if args_cli.dump_gpn_dataset:
+        from drone_racer.perception.gpn_dataset import GpnDatasetDumper
+        gpn_dump = GpnDatasetDumper(unwrapped, command, args_cli.dump_gpn_dataset,
+                                    {"task": args_cli.task, "checkpoint": args_cli.checkpoint, "seed": args_cli.seed},
+                                    max_samples=args_cli.dump_max_samples)
+    gpn_probe = None
+    if args_cli.gpn_probe:
+        from drone_racer.perception.gpn_probe import GpnProbe
+        gpn_probe = GpnProbe(unwrapped, command, vel_noise_mps=args_cli.gpn_vel_noise)
+        print(f"[INFO] GPN probe on, velocity noise {args_cli.gpn_vel_noise} m/s", flush=True)
+
+    fm_pos = torch.zeros(args_cli.num_envs, 3, device=device)
+    fm_vel = torch.zeros(args_cli.num_envs, 3, device=device)
+    fm_quat = torch.zeros(args_cli.num_envs, 4, device=device)
+    fm_tgt = torch.zeros(args_cli.num_envs, dtype=torch.long, device=device)
+    fm_step = torch.full((args_cli.num_envs,), -1, dtype=torch.long, device=device)
     for step in range(horizon * args_cli.laps):
         with torch.inference_mode():
             if args_cli.trajectory_out:
                 trajectory_observation.append(
                     obs["policy"][:trajectory_envs].cpu().numpy()
                 )
-            action = policy(obs)
+            action = ac.act(obs) if args_cli.stochastic else policy(obs)
             live = ~settled
             live_action = action[live]
             action_violation_count += int((live_action.abs() > 1.0).sum())
@@ -182,7 +296,22 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
                 action_abs_max = torch.maximum(
                     action_abs_max, live_action.abs().max(dim=0).values
                 )
+            if args_cli.failure_map:
+                keep = (~settled).unsqueeze(-1)
+                fm_pos = torch.where(keep, robot.data.root_pos_w - unwrapped.scene.env_origins, fm_pos)
+                fm_vel = torch.where(keep, robot.data.root_lin_vel_w, fm_vel)
+                fm_quat = torch.where(keep, robot.data.root_quat_w, fm_quat)
+                fm_tgt = torch.where(~settled, command.next_gate_idx.long(), fm_tgt)
             obs, _, dones, _ = env.step(action)
+            # recurrent policies: drop the hidden state of envs that just reset
+            if hasattr(runner.alg.policy, "reset"):
+                runner.alg.policy.reset(dones)
+        if video is not None:
+            _draw_video_frame(step)
+        if gpn_probe is not None:
+            gpn_probe.update(~settled, obs["policy"])
+        if gpn_dump is not None:
+            gpn_dump.update(~settled)
 
         if args_cli.trajectory_out:
             trajectory_position.append(
@@ -223,6 +352,7 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         finish_step = torch.where(newly_done, steps_alive + 1, finish_step)
         gates = torch.where(live, torch.maximum(gates, passed), gates)
         steps_alive = torch.where(live, steps_alive + 1, steps_alive)
+        fm_step = torch.where(live & dones.bool() & (fm_step < 0), steps_alive, fm_step)
         settled |= dones.bool()
         if bool(settled.all()):
             break
@@ -252,6 +382,24 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
     # A curriculum aimed at the wrong gate is indistinguishable from no
     # curriculum at all.
     survival = [(gates >= k).float().mean().item() for k in range(num_gates + 1)]
+    if args_cli.failure_map:
+        import json as _json
+        q = fm_quat.cpu()
+        yaw = torch.rad2deg(torch.atan2(2 * (q[:, 0] * q[:, 3] + q[:, 1] * q[:, 2]), 1 - 2 * (q[:, 2] ** 2 + q[:, 3] ** 2)))
+        causes, pos, vel, tgt, fstep = cause.cpu(), fm_pos.cpu(), fm_vel.cpu(), fm_tgt.cpu(), fm_step.cpu()
+        records = []
+        for e in range(args_cli.num_envs):
+            c = int(causes[e])
+            records.append({
+                "env": e, "gates": int(gates[e]), "target": int(tgt[e]),
+                "cause": term_names[c - 1] if c > 0 else "none",
+                "t_s": round(float(fstep[e]) * dt, 2) if int(fstep[e]) >= 0 else None,
+                "pos": [round(float(v), 2) for v in pos[e]], "vel": [round(float(v), 2) for v in vel[e]],
+                "speed": round(float(vel[e].norm()), 2), "yaw_deg": round(float(yaw[e]), 1),
+            })
+        with open(args_cli.failure_map, "w") as f:
+            _json.dump({"task": args_cli.task, "checkpoint": args_cli.checkpoint, "num_gates": num_gates, "records": records}, f)
+        print(f"[INFO] failure map: {len(records)} attempts -> {args_cli.failure_map}", flush=True)
     losses = [(k, survival[k - 1] - survival[k]) for k in range(1, num_gates + 1)]
     cliff_gate, cliff_loss = max(losses, key=lambda kv: kv[1])
     print("  attempts lost per gate (share of all attempts that stop there):")
@@ -309,6 +457,8 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         "attempts": int(args_cli.num_envs),
         "seed": int(args_cli.seed),
         "noise": bool(args_cli.noise),
+        "stochastic": bool(args_cli.stochastic),
+        "std_scale": float(args_cli.std_scale),
         "mean_gates": float(gates.float().mean()),
         "median_gates": int(gates.median()),
         "best_gates": int(gates.max()),
@@ -333,6 +483,18 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
         "still_flying_fraction": float((cause_c == 0).float().mean()),
         "survival": [round(v, 4) for v in survival],
     }
+    live_stats = getattr(env.unwrapped, "_live_stats", None)
+    if live_stats:
+        lp = {k: (round(float(v), 3) if isinstance(v, float) else int(v)) for k, v in live_stats.items()}
+        if lp.get("err_steps"):
+            lp["ego_err_mean_m"] = round(lp["err_abs_sum"] / lp["err_steps"], 3)
+            lp["ego_err_frac_gt_0p3"] = round(lp["err_gt_0p3"] / lp["err_steps"], 4)
+        if lp.get("fixes"):
+            lp["ego_err_at_fix_mean_m"] = round(lp["fix_err_abs_sum"] / lp["fixes"], 3)
+        lp["assoc_rate_per_tick"] = round(lp["associated"] / max(lp["ticks"], 1), 4)
+        lp["det_frames_per_tick"] = round(lp["frames_with_det"] / max(lp["ticks"], 1), 4)
+        lp["det_used_frac_steps"] = round(lp["used_det"] / max(lp["steps"], 1), 4)
+        summary["live_perception"] = lp
     print("PADEVAL_JSON " + json.dumps(summary), flush=True)
     if args_cli.json_out:
         with open(args_cli.json_out, "w") as f:
@@ -369,6 +531,22 @@ def main(env_cfg: ManagerBasedRLEnvCfg, agent_cfg: RslRlOnPolicyRunnerCfg):
             f"[INFO] trajectory: {args_cli.trajectory_out} ({steps} samples, completed={completed})"
         )
 
+    if video is not None:
+        for _ve, _vw in video.items():
+            _vw.release()
+        try:
+            _g = command.gates_passed_count.cpu().numpy()
+            _fs = finish_step.cpu().numpy() if "finish_step" in dir() else None
+            for _ve in _video_envs:
+                print(f"[VIDEO] env {_ve}: gates {int(_g[_ve])}"
+                      + (f" finished_at_step {int(_fs[_ve])}" if _fs is not None else ""), flush=True)
+        except Exception as _e:  # noqa: BLE001
+            print(f"[VIDEO] per-env summary unavailable: {_e}", flush=True)
+        print(f"[INFO] video written: {args_cli.video_out} envs {_video_envs}", flush=True)
+    if gpn_probe is not None:
+        gpn_probe.dump(args_cli.gpn_probe)
+    if gpn_dump is not None:
+        gpn_dump.close()
     env.close()
 
 

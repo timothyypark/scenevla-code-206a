@@ -1,0 +1,11 @@
+{
+  "schema": "q2_ppo_campaign_release_v1",
+  "released": false,
+  "checkpoint_sha256": "ac5a807582c21c40b9089448564acdf03ee591ffb4dc4f72fce3b6aeef4bf35b",
+  "num_envs": 2048,
+  "eval_attempts": 64,
+  "start_alpha": 0.125,
+  "auth60_active": true,
+  "gpu1_owner_active": true,
+  "obsolete_pid_2189153_absent": false
+}

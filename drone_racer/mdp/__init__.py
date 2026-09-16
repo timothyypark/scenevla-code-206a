@@ -18,6 +18,9 @@ from .ctbr_actions import *  # noqa: F401, F403
 from .commands import *  # noqa: F401, F403
 from .events import *  # noqa: F401, F403
 from .observations import *  # noqa: F401, F403
+from .observations_live import *  # noqa: F401, F403
+from .visual_dr import *  # noqa: F401, F403
+from .observations_gpn import *  # noqa: F401, F403
 from .rewards import *  # noqa: F401, F403
 from .terminations import *  # noqa: F401, F403
 from .warp_dynamics import *  # noqa: F401, F403

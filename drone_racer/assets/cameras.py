@@ -22,6 +22,9 @@ keypoint projection, rendered-camera configs, and deployment tooling.
 
 from __future__ import annotations
 
+import math
+import os
+
 from dataclasses import dataclass
 
 import numpy as np
@@ -57,12 +60,18 @@ A2RL_CAMERA = CameraSpec(
     tilt_deg=0.0,
 )
 
+# AIGP_CAM_HFOV_DEG sets the horizontal field of view (default 90 deg, the Q2 sim camera). The physical qualifier's
+# camera is 75 deg HFOV at 16:9 (VADR-TS-005); the rendered camera's aperture follows fx (q2_live_perception).
+# AIGP_CAM_TILT_DEG sets the up-tilt (default 20 deg); the rendered camera's mount rotation follows it.
+_AIGP_HFOV_DEG = float(os.environ.get("AIGP_CAM_HFOV_DEG", "90"))
+_AIGP_F = 320.0 if _AIGP_HFOV_DEG == 90.0 else 320.0 / math.tan(math.radians(_AIGP_HFOV_DEG) / 2.0)
+
 AIGP_CAMERA = CameraSpec(
-    fx=320.0,
-    fy=320.0,
+    fx=_AIGP_F,
+    fy=_AIGP_F,
     cx=320.0,
     cy=180.0,
     width=640,
     height=360,
-    tilt_deg=20.0,
+    tilt_deg=float(os.environ.get("AIGP_CAM_TILT_DEG", "20")),
 )

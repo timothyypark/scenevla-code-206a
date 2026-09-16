@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.assets import RigidObject
-from isaaclab.managers import SceneEntityCfg
+from isaaclab.managers import ManagerTermBase, SceneEntityCfg
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
@@ -572,3 +572,121 @@ def fast_finish(
     completed = env.termination_manager.get_term(term_key).float()
     remaining = 1.0 - (env.episode_length_buf.float() / env.max_episode_length)
     return completed * remaining.clamp(0.0, 1.0)
+
+
+class line_tracking(ManagerTermBase):
+    """Per-step reward for being ON the minimum-time line, at its speed, for the CURRENT target.
+
+    The line (``tools/optimize_physical_line.py``, laid over the race by
+    ``tools/build_physical_rail.py``) is the same file RSI spawns from, so the states this term
+    pays for are exactly the states the policy is started in. Samples are indexed by the target
+    gate they were flying at, and the reward compares the drone with the nearest sample of its
+    OWN target -- no progress bookkeeping, no way to farm it by sitting on an earlier leg.
+
+    ``exp(-(d/sigma)^2)`` for the position, multiplied into ``exp(-(dv/sigma_v)^2)`` for the speed
+    with weight ``speed_weight``. Speed is the half that matters on this course: the legs are short
+    and the plant's body rates cap at 1.65 rad/s, so every sharp turn has to be flown slowly, and
+    a policy trained on Q2's long fast legs arrives at them at 12-17 m/s.
+    """
+
+    def __init__(self, cfg, env):
+        super().__init__(cfg, env)
+        import json
+
+        with open(cfg.params["rail_json"]) as f:
+            rail = json.load(f)
+        dev = env.device
+        pos = torch.tensor(rail["p_enu"], dtype=torch.float32, device=dev)
+        spd = torch.linalg.vector_norm(torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev), dim=-1)
+        tgt = torch.tensor(rail["next_gate"], dtype=torch.long, device=dev)
+        cmd = env.command_manager.get_term(cfg.params["command_name"])
+        n_gates = cmd.num_gates
+        counts = torch.bincount(tgt, minlength=n_gates)
+        width = int(counts.max().item())
+        self._pos = torch.zeros((n_gates, width, 3), device=dev)
+        self._spd = torch.zeros((n_gates, width), device=dev)
+        self._mask = torch.zeros((n_gates, width), dtype=torch.bool, device=dev)
+        for g in range(n_gates):
+            m = tgt == g
+            n = int(m.sum().item())
+            if n == 0:
+                continue
+            self._pos[g, :n] = pos[m]
+            self._spd[g, :n] = spd[m]
+            self._mask[g, :n] = True
+        print(f"[line] tracking reward: {int(self._mask.sum().item())} line samples over "
+              f"{int((self._mask.any(dim=1)).sum().item())} of {n_gates} targets", flush=True)
+
+    def __call__(self, env, command_name: str, rail_json: str, sigma_m: float = 1.0,
+                 speed_sigma_mps: float = 4.0, speed_weight: float = 0.5,
+                 asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+        cmd = env.command_manager.get_term(command_name)
+        asset = env.scene[asset_cfg.name]
+        gi = cmd.next_gate_idx.long().clamp(0, self._pos.shape[0] - 1)
+        ref = self._pos[gi]                                            # (N, S, 3), env-local
+        pos = (asset.data.root_pos_w - env.scene.env_origins).unsqueeze(1)
+        d = torch.linalg.vector_norm(pos - ref, dim=-1)
+        d = torch.where(self._mask[gi], d, torch.full_like(d, 1.0e6))
+        d_min, idx = d.min(dim=1)
+        near = torch.exp(-((d_min / sigma_m) ** 2))
+        speed = torch.linalg.vector_norm(asset.data.root_lin_vel_w, dim=-1)
+        v_ref = self._spd[gi].gather(1, idx.unsqueeze(1)).squeeze(1)
+        match = torch.exp(-(((speed - v_ref) / speed_sigma_mps) ** 2))
+        has_line = self._mask[gi].any(dim=1)
+        return torch.where(has_line, near * ((1.0 - speed_weight) + speed_weight * match), torch.zeros_like(near))
+
+
+def speed_over_cap(
+    env, cap_mps: float = 6.0, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
+    """Squared speed above a cap, ``relu(|v| - cap)^2`` (use with a negative weight).
+
+    A policy trained on Q2's long legs launches to 13 m/s within 2 s; on a compact course (legs of
+    8-13 m, turns of 40-180 deg, body rates capped at 1.65/1.30 rad/s) that speed makes every
+    later turn physically impossible, and the sparse gate reward never teaches it to brake. The
+    square keeps the cost negligible just over the cap and dominant well over it.
+    """
+    speed = torch.linalg.vector_norm(env.scene[asset_cfg.name].data.root_lin_vel_w, dim=-1)
+    return torch.clamp(speed - cap_mps, min=0.0) ** 2
+
+
+def heading_to_target(
+    env, command_name: str, asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")
+) -> torch.Tensor:
+    """Horizontal heading toward the target gate, ``(1 + cos(yaw error)) / 2`` in [0, 1].
+
+    Unclamped on purpose: turning from 170 deg off to 120 deg off earns reward, so a drone whose
+    target is behind it (the physical course's G0 turnaround, where S0 and G0 upper sit 110-170
+    deg off the nose) is paid to yaw toward it. Only the horizontal plane counts -- pitch and roll
+    carry the thrust vector and must stay free. Pair with the stall termination so hovering
+    aligned cannot be farmed.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    target = env.command_manager.get_term(command_name).command[:, :3]
+    to_gate = target - asset.data.root_pos_w
+    x_axis = torch.tensor([1.0, 0.0, 0.0], device=asset.device).expand(env.num_envs, 3)
+    fwd = math_utils.quat_apply(asset.data.root_quat_w, x_axis)
+    fwd_xy = torch.nn.functional.normalize(fwd[:, :2], dim=1, eps=1e-6)
+    gate_xy = torch.nn.functional.normalize(to_gate[:, :2], dim=1, eps=1e-6)
+    cos = (fwd_xy * gate_xy).sum(dim=1).clamp(-1.0, 1.0)
+    return 0.5 * (1.0 + cos)
+
+
+def speed_over_cap_near(
+    env,
+    centre_xy: tuple[float, float] = (0.0, 0.0),
+    radius_m: float = 4.0,
+    cap_mps: float = 4.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """``relu(|v| - cap)^2`` only within ``radius_m`` (horizontal) of ``centre_xy`` (env-local metres).
+
+    A local speed limit: the physical course's G0 double gate needs a slow, tight up-and-over, and the
+    lap-2 entry into it comes off a fast straight, while every other leg is flyable at the global cap.
+    """
+    asset = env.scene[asset_cfg.name]
+    pos = asset.data.root_pos_w[:, :2] - env.scene.env_origins[:, :2]
+    centre = torch.tensor(centre_xy, dtype=pos.dtype, device=pos.device)
+    inside = torch.linalg.vector_norm(pos - centre, dim=-1) < radius_m
+    speed = torch.linalg.vector_norm(asset.data.root_lin_vel_w, dim=-1)
+    return torch.where(inside, torch.clamp(speed - cap_mps, min=0.0) ** 2, torch.zeros_like(speed))
