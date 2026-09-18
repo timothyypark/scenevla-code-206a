@@ -31,6 +31,7 @@ Registers the following environments with ``gymnasium``:
 * **Isaac-Drone-Racer-gatetest-straight-v0** — 6-gate straight test course.
 * **Isaac-Drone-Racer-track-real-flip** — Real-world 11-gate track (counterclockwise) with 6 boundary poles.
 * **Isaac-Drone-Racer-track-real-v2** — Y-axis mirror of track-real-v0 (clockwise winding).
+* **Isaac-Drone-Racer-track-real-v3** — Clockwise 12-gate track with invisible waypoint between gates 5 and 7.
 
 Each environment ID has a corresponding ``-Play-`` variant that uses a
 play-specific environment configuration (``*EnvCfg_PLAY``).
@@ -456,6 +457,26 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_v2:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-v3",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_v3:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-v3",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_v3:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )

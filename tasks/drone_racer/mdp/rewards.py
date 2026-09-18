@@ -216,3 +216,122 @@ def ang_vel_l2(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEntityCf
     """
     asset: RigidObject = env.scene[asset_cfg.name]
     return torch.sum(torch.square(asset.data.root_ang_vel_b), dim=1)
+
+
+def forward_speed(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Velocity component projected onto the vector toward the next gate.
+
+    Rewards the drone for moving directly toward the next gate. Returns a
+    scalar per environment equal to ``dot(velocity, unit_vec_to_gate)``.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Projected speed toward gate per environment (m/s). Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    target = env.command_manager.get_term(command_name).command[:, :3]
+    vel = asset.data.root_lin_vel_w
+    to_gate = torch.nn.functional.normalize(target - asset.data.root_pos_w, dim=1)
+    return (vel * to_gate).sum(dim=1)
+
+
+def min_height(
+    env: ManagerBasedRLEnv,
+    threshold: float = 0.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Reward for staying above a minimum height.
+
+    Returns ``max(0, z - threshold)`` per environment, encouraging the drone
+    to remain above the given altitude.
+
+    Args:
+        env: The RL environment instance.
+        threshold: Minimum height in metres below which no reward is given.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Height excess above threshold, clipped at 0. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return torch.clamp(asset.data.root_pos_w[:, 2] - threshold, min=0.0)
+
+
+def gate_push_through(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    near_threshold: float = 2.0,
+    min_vel: float = 0.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Constant reward when near a gate, on the approach side, moving through it.
+
+    Breaks hover equilibrium without biasing the race line — any approach angle
+    that produces enough normal-direction velocity earns the same flat reward
+    per step.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        near_threshold: Distance (m) along gate normal within which the reward activates.
+        min_vel: Minimum velocity (m/s) along gate normal required to earn reward.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Binary reward (0 or 1) per environment. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+
+    next_gate = cmd.command  # (num_envs, 7): pos + quat
+    _, _, yaw = math_utils.euler_xyz_from_quat(next_gate[:, 3:7])
+    normal_xy = torch.stack([torch.cos(yaw), torch.sin(yaw)], dim=1)  # (num_envs, 2)
+
+    rel_pos_xy = asset.data.root_pos_w[:, :2] - next_gate[:, :2]
+    projection = (rel_pos_xy * normal_xy).sum(dim=1)  # signed distance along normal
+    vel_normal = (asset.data.root_lin_vel_w[:, :2] * normal_xy).sum(dim=1)
+
+    near = projection.abs() < near_threshold
+    approach_side = projection < 0.0  # drone hasn't crossed yet
+    pushing = vel_normal > min_vel
+
+    return (near & approach_side & pushing).float()
+
+
+def gate_approach_alignment(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Reward for aligning velocity with the gate normal on approach.
+
+    Computes the dot product between the drone's normalised velocity and the
+    gate's normal vector, rewarding approaches that are perpendicular to the
+    gate plane.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Alignment reward in [-1, 1] per environment. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+
+    gate_quat = cmd.command[:, 3:7]
+    gate_normal = math_utils.quat_apply(
+        gate_quat,
+        torch.tensor([1.0, 0.0, 0.0], device=asset.device).expand(env.num_envs, 3),
+    )
+    vel = torch.nn.functional.normalize(asset.data.root_lin_vel_w, dim=1)
+    return (vel * gate_normal).sum(dim=1)
