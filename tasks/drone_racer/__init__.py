@@ -29,6 +29,8 @@ Registers the following environments with ``gymnasium``:
 * **Isaac-Drone-Racer-gatetest-4x-v0** — 7-gate 4x-scaled test course.
 * **Isaac-Drone-Racer-gatetest-noisy-v0** — 7-gate noisy test course with obstacles.
 * **Isaac-Drone-Racer-gatetest-straight-v0** — 6-gate straight test course.
+* **Isaac-Drone-Racer-track-real-flip** — Real-world 11-gate track (counterclockwise) with 6 boundary poles.
+* **Isaac-Drone-Racer-track-real-v2** — Y-axis mirror of track-real-v0 (clockwise winding).
 
 Each environment ID has a corresponding ``-Play-`` variant that uses a
 play-specific environment configuration (``*EnvCfg_PLAY``).
@@ -414,6 +416,46 @@ gym.register(
     disable_env_checker=True,
     kwargs={
         "env_cfg_entry_point": f"{__name__}.env_cfgs.gatetest_straight:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-flip",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_flip:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-flip",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_flip:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-v2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_v2:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-v2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.env_cfgs.track_real_v2:DroneRacerEnvCfg_PLAY",
         "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
     },
 )
