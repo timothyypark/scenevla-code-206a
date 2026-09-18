@@ -25,7 +25,7 @@ import torch
 import yaml
 from isaaclab.assets import RigidObjectCfg, RigidObjectCollectionCfg
 
-DEFAULT_GATE_USD_PATH = "assets/gate/gate.usd"
+DEFAULT_GATE_USD_PATH = "assets/gate/gate_rebuilt_v2.usd"
 
 
 def gate_yaw_transform(raw_yaw: float, offset: float) -> float:
@@ -113,7 +113,7 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
 def generate_track(
     track_config: dict | None,
     gate_usd_path: str = DEFAULT_GATE_USD_PATH,
-    semantic_tags: list[tuple[str, str]] | None = None,
+    semantic_tags: list[tuple[str, str]] = [("class", "gate")],
 ) -> RigidObjectCollectionCfg:
     """Build a collection of gate rigid objects from a track layout.
 
@@ -126,6 +126,9 @@ def generate_track(
         track_config: Mapping of ``gate_id`` to a dict containing:
             * ``"pos"`` — ``(x, y, z)`` world position of the gate.
             * ``"yaw"`` — Scalar yaw angle (radians) about the Z-axis.
+            * ``"visible"`` — Optional bool (default ``True``). When ``False``
+              the gate mesh is hidden via near-zero scale while its pose is
+              still tracked (useful for invisible waypoints).
             If ``None``, behaviour is undefined (caller must supply a valid
             config).
         gate_usd_path: Path to the gate USD asset file.
@@ -147,8 +150,10 @@ def generate_track(
                         kinematic_enabled=True,
                         disable_gravity=True,
                     ),
-                    scale=(1.0, 1.0, 1.0),
-                    **({} if semantic_tags is None else {"semantic_tags": semantic_tags}),
+                    # invisible gates use near-zero scale so the mesh disappears
+                    # but the RigidObject position/orientation is still tracked
+                    scale=(1.0, 1.0, 1.0) if gate_config.get("visible", True) else (1e-4, 1e-4, 1e-4),
+                    semantic_tags=semantic_tags,
                 ),
                 init_state=RigidObjectCfg.InitialStateCfg(
                     pos=gate_config["pos"],

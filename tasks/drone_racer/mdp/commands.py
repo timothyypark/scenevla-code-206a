@@ -216,15 +216,14 @@ class GateTargetingCommand(CommandTerm):
             gate_orientations = self.track.data.object_quat_w[self.env_ids, gate_indices]
             gate_w = torch.cat([gate_positions, gate_orientations], dim=1)
 
-            # TODO: Pose/velocity sampling ranges are hardcoded; move to config.
             reset_after_prev_gate(
                 env=self._env,
                 env_ids=env_ids,
                 gate_pose=gate_w,
                 pose_range={
-                    "x": (-0.5, 0.5),
-                    "y": (-0.5, 0.5),
-                    "z": (-0.5, 0.5),
+                    "x": (-self.cfg.spawn_range_xy, self.cfg.spawn_range_xy),
+                    "y": (-self.cfg.spawn_range_xy, self.cfg.spawn_range_xy),
+                    "z": (-self.cfg.spawn_range_z,  self.cfg.spawn_range_z),
                     "roll": (-torch.pi / 4, torch.pi / 4),
                     "pitch": (-torch.pi / 4, torch.pi / 4),
                     "yaw": (-torch.pi / 4, torch.pi / 4),
