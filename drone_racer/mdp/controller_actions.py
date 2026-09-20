@@ -14,6 +14,7 @@ commands via a motor model and control allocation matrix.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 import torch
@@ -155,15 +156,15 @@ class ControlAction(ActionTerm):
         self._elapsed_time += self._env.physics_dt
         log(self._env, ["time"], self._elapsed_time)
 
-    def reset(self, env_ids) -> None:
+    def reset(self, env_ids: Sequence[int] | None = None) -> None:
         """Reset action buffers, motor state, and robot joint state.
 
         Args:
             env_ids: Environment indices to reset. If ``None`` or all envs,
                 resets every environment.
         """
-        if env_ids is None or len(env_ids) == self.num_envs:
-            env_ids = self._robot._ALL_INDICES
+        if env_ids is None:
+            env_ids = list(range(self.num_envs))
 
         self._raw_actions[env_ids] = 0.0
         self._processed_actions[env_ids] = 0.0
@@ -202,9 +203,9 @@ class ControlActionCfg(ActionTermCfg):
     omega_max: float = 5000.0
     """Maximum motor angular velocity (rad/s); matches flightstack
     ``drone_physics.omega_max``."""
-    taus: list[float] = (0.0001, 0.0001, 0.0001, 0.0001)
+    taus: tuple[float, float, float, float] = (0.0001, 0.0001, 0.0001, 0.0001)
     """First-order motor time constants (one per rotor)."""
-    init: list[float] = (
+    init: tuple[float, float, float, float] = (
         SEVEN_IN_INIT_ROTORS,
         SEVEN_IN_INIT_ROTORS,
         SEVEN_IN_INIT_ROTORS,
@@ -212,9 +213,14 @@ class ControlActionCfg(ActionTermCfg):
     )
     """Initial motor speeds (rad/s) near hover: ``√(m·g/(4·thrust_coef))`` (see
     ``seven_in_physics.SEVEN_IN_SIM_MASS``)."""
-    max_rate: list[float] = (50000.0, 50000.0, 50000.0, 50000.0)
+    max_rate: tuple[float, float, float, float] = (50000.0, 50000.0, 50000.0, 50000.0)
     """Maximum motor spin-up rate in rad/s^2."""
-    min_rate: list[float] = (-50000.0, -50000.0, -50000.0, -50000.0)
+    min_rate: tuple[float, float, float, float] = (
+        -50000.0,
+        -50000.0,
+        -50000.0,
+        -50000.0,
+    )
     """Maximum motor spin-down rate in rad/s^2 (negative)."""
     use_motor_model: bool = False
     """When False, the first-order motor delay is bypassed (ideal actuators)."""

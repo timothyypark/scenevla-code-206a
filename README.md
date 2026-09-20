@@ -28,8 +28,9 @@ Both `richik-dev` (`e8053899a867`) and `rohan/dev` (`c181570`) are integrated.
 Rohan's older experiments are under `drone_racer/envs/rohan/`; their direct-motor
 action model remains available for reproducing those experiments and is not
 the physical training interface. Thirty registrations construct successfully
-in Isaac Sim 5.1. Full historical environment rollouts have not been qualified;
-the imported configurations retain static-type debt recorded in the campaign.
+in Isaac Sim 5.1. Full historical environment rollouts have not been qualified. The imported
+configuration/controller type errors are corrected; several original HDR scene
+textures were not committed upstream and remain external legacy dependencies.
 
 SITL requires the [firmware patch](patches/betaflight/README.md) and the
 [recorded controller profile](calibrations/aigp_drone691460/recorded_controller/README.md).

@@ -1035,3 +1035,42 @@ Their separate /local_position/pose orientation varies. Therefore these bags
 cannot directly label full body velocity or surveyed gate-relative trajectory.
 Training/validation/reserved flight roles remain unchanged; no action/video
 alignment or synthetic ground truth has been invented from folder labels.
+
+## 15:03 UTC — randomized actual-controller arm and localization boundary
+
+The user confirms there is no good localization approach for these bags.
+All-zero bag positions are excluded as training trajectory labels. Ideal
+simulated state remains an explicit assumption of current policy learning.
+Bag imagery, camera calibration, IMU, RC, motor telemetry and timing remain
+usable within their measured scopes; no absolute pose or body velocity ground
+truth is fabricated. The gate-map localization path will be assessed separately.
+
+The randomized actual Betaflight collector passes a 3 s timeout experiment
+with 150 controls/rewards, no out-of-fit motor commands and a training-only
+MCAP timing window. Its trace passes PPO-gradient/export verification, exact
+sampled-noise replay and terminal-value bootstrap checks (1 test, 2.52 s).
+`betaflight_training_dr_01` now runs from snapshot02 with the same warm start,
+seed/reset sequence and requested 16×4 episodes as the nominal arm, adding the
+previously declared plant ranges and training-only paired sensor ages. Actual
+sampled profiles are logged, including known unmeasured pitch/vertical-drag
+assumptions. Normalization remains frozen and both arms use actual firmware.
+
+Nominal update1 accepted all four episodes: 2/6/7/6 targets before contact,
+2,111 transitions, two PPO optimizer steps before the declared KL early stop,
+actor parameter change L2 0.02811. This proves actual rollout-driven learning,
+not improved completion. Both arms continue; no held-out selection is made.
+
+All 122 imported Rohan type diagnostics were corrected with dataclasses.replace,
+accurate optional manager/sensor types, matching reset signature and tuple types.
+Scoped ty/Ruff now pass. All 30 configs plus the USD waypoint check pass again
+(2 tests, 0.74 s). Small gate_v2/v3 LFS assets were restored from the remote;
+several original HDR scene textures were never committed upstream. Those
+historical appearance dependencies are not represented as qualified rollouts.
+
+Powered pilot setpoints were checked against candidate rate bounds: clean-lap
+roll/pitch stay below 2/1 rad/s, but yaw exceeds 2 rad/s in 3.60% of powered
+samples and reaches 4.33 rad/s. The flat-orbit yaw exceedance is 0.0563%.
+Validation orbit exceeds the roll bound in 2.12% of samples; reserved step
+responses intentionally excite much larger rates. Current action bounds are
+therefore a restricted candidate envelope, not complete professional-pilot
+coverage or measured actuator limits. No held-out-derived retuning is hidden.

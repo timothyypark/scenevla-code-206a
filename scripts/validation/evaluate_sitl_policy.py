@@ -19,7 +19,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -63,6 +63,20 @@ class PolicyFlight(threading.Thread):
         )
         model = json.loads(args.model.read_text())
         profile = MotorPlantProfile()
+        if args.domain_randomization:
+            assert args.response == "loaded_prior"
+            domain = np.random.default_rng(np.random.SeedSequence([args.seed, 2662]))
+            self.voltage = float(domain.uniform(22.0, 25.0))
+            profile = replace(
+                profile,
+                mass_kg=float(domain.uniform(1.625, 1.71)),
+                thrust_coefficient=float(domain.uniform(7.5e-6, 7.7e-6)),
+                torque_coefficient_m=float(domain.uniform(0.012, 0.015)),
+                motor_tau_up_s=float(domain.uniform(0.005, 0.008)),
+                motor_tau_down_s=float(domain.uniform(0.010, 0.016)),
+                horizontal_linear_drag_per_s=float(domain.uniform(0.30, 0.33)),
+                roll_pitch_torque_scale=(float(domain.uniform(0.4, 0.6)), 1.0),
+            )
         if args.response == "observed":
             profile = replace(
                 profile,
@@ -96,6 +110,7 @@ class PolicyFlight(threading.Thread):
         self.plant.buffer[:3] = position
         self.plant.buffer[3:6] = velocity
         self.plant.buffer[6:15] = rotation.ravel()
+        self.initial_course_index = self.course.index
         self.initial_state = self.root_state()
         rc = torch.full((1, 4), 1500, dtype=torch.long)
         for throttle in range(1100, 1401):
@@ -465,6 +480,10 @@ def run(args: argparse.Namespace) -> dict:
     report = {
         "track": str(TRACK),
         "required_targets": flight.course.required,
+        "initial_course_index": flight.initial_course_index,
+        "remaining_targets_at_start": flight.course.required
+        - flight.initial_course_index,
+        "full_start_completed": flight.course.complete and args.start == "handoff",
         "reward_count": flight.reward_count,
         "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
         "runtime": {
@@ -494,7 +513,9 @@ def run(args: argparse.Namespace) -> dict:
         "height_offset_m": args.height_offset,
         "action_noise_std": args.action_noise_std,
         "response": args.response,
-        "voltage": args.voltage,
+        "voltage": flight.voltage,
+        "domain_randomization": args.domain_randomization,
+        "plant_profile": asdict(flight.plant.profile),
         "timing_role": args.timing_role,
         "timing_source": flight.adapter.timing_source,
         "initial_state": flight.initial_state.tolist(),
@@ -548,6 +569,7 @@ if __name__ == "__main__":
         default="clean",
     )
     parser.add_argument("--voltage", type=float, default=22)
+    parser.add_argument("--domain-randomization", action="store_true")
     result = run(parser.parse_args())
     print(
         json.dumps({k: v for k, v in result.items() if k != "hashes"}, indent=2),

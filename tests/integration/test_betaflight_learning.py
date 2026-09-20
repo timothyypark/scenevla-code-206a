@@ -41,6 +41,16 @@ def test_actual_rollout_changes_policy_and_export_replays(tmp_path: Path) -> Non
         commands = trace["policy_samples"][:, 44:]
         assert np.equal(commands, np.round(commands)).all()
         assert (commands[:, 4] == 1800).all()
+        bootstrap = (
+            critic(torch.tensor(trace["terminal_observation"])[None])
+            .flatten()[0]
+            .detach()
+            if report["policy_termination"] == "time_out"
+            else torch.tensor(0.0)
+        )
+        torch.testing.assert_close(
+            data["returns"][-1], data["rewards"][-1] + 0.9975 * bootstrap
+        )
     result = update_policy(
         actor,
         critic,

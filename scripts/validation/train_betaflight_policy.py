@@ -51,6 +51,12 @@ def rollout_data(
     assert len(samples) == len(rewards) and torch.isfinite(samples).all()
     obs, actions = samples[:, 1:40], samples[:, 40:44]
     with torch.no_grad():
+        means = actor(obs)
+        generator = torch.Generator(device="cpu").manual_seed(report["seed"])
+        noise = torch.cat(
+            [torch.randn((1, 4), generator=generator) for _ in range(len(obs))]
+        )
+        torch.testing.assert_close(actions, means + std * noise, atol=5e-5, rtol=1e-5)
         values = critic(obs).flatten()
         bootstrap = (
             critic(terminal[None]).flatten()[0]
@@ -58,7 +64,7 @@ def rollout_data(
             else torch.tensor(0.0)
         )
         advantage, returns = advantages(rewards, values, bootstrap)
-        log_prob = Normal(actor(obs), std).log_prob(actions).sum(-1)
+        log_prob = Normal(means, std).log_prob(actions).sum(-1)
     return {
         "obs": obs,
         "actions": actions,
@@ -143,6 +149,8 @@ def main() -> None:
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--port-offset", type=int, default=4600)
     parser.add_argument("--seed", type=int, default=20260970)
+    parser.add_argument("--domain-randomization", action="store_true")
+    parser.add_argument("--timing-role", choices=["clean", "train"], default="clean")
     parser.add_argument("--stop-utc", default="2026-09-20T16:45:00+00:00")
     args = parser.parse_args()
     assert args.updates > 0 and args.episodes_per_update >= 2
@@ -184,7 +192,18 @@ def main() -> None:
         "target_kl": 0.01,
         "reset_schedule": "Every fourth episode starts at the surveyed timing line; other episodes cycle all 11 physical first-lap passes. All use independent declared small pose/velocity jitter.",
         "reward": "2 * target-distance reduction + 10 * ordered crossing - 0.001 per 20 ms - 20 failure or 5 stall - 0.002 * squared raw-action excess",
-        "domain": "Fixed loaded 6/11 ms motor prior, 22 V; timing clean during first actual-controller learning experiment. This is not a completed DR comparison.",
+        "domain": "Nominal or declared per-episode physical uncertainty, selected by --domain-randomization. Sensor timing role is explicit; validation and reserved recordings are never used for training.",
+        "uncertainty_ranges": {
+            "voltage": [22, 25],
+            "mass_kg": [1.625, 1.71],
+            "kf": [7.5e-6, 7.7e-6],
+            "torque_coefficient_m": [0.012, 0.015],
+            "tau_up_s": [0.005, 0.008],
+            "tau_down_s": [0.010, 0.016],
+            "drag_xy_per_s": [0.30, 0.33],
+            "roll_torque_scale": [0.4, 0.6],
+            "pitch_torque_scale": "unmeasured, fixed at 1",
+        },
         "normalization": "Frozen warm-start observation normalization; fresh critic and optimizers.",
     }
     (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
@@ -230,12 +249,16 @@ def main() -> None:
                 command.extend(
                     ["--" + name.replace("_", "-"), str(getattr(args, name).resolve())]
                 )
+            command.extend(["--timing-role", args.timing_role])
+            if args.domain_randomization:
+                command.append("--domain-randomization")
             with (output / f"rollout_{number:03d}.log").open("w") as log:
                 result = subprocess.run(
                     command,
                     stdout=log,
                     stderr=subprocess.STDOUT,
                     env=os.environ.copy(),
+                    cwd=Path(__file__).resolve().parents[2],
                     check=False,
                 )
             report_path = destination / "report.json"

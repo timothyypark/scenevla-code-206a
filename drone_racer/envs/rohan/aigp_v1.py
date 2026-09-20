@@ -12,6 +12,8 @@ Gates are spaced along a descending vertical path; coordinates are raw
 GPS/world-frame values offset by init_x/init_y for origin-centering.
 """
 
+from dataclasses import replace
+
 import isaaclab.sim as sim_utils
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -102,16 +104,17 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
         semantic_tags=[("class", "gate")],
     )
 
-    robot: ArticulationCfg = FIVE_IN_DRONE.replace(
+    robot: ArticulationCfg = replace(
+        FIVE_IN_DRONE,
         prim_path="{ENV_REGEX_NS}/Robot",
-        init_state=FIVE_IN_DRONE.init_state.replace(pos=(0.0, 0.0, 0.0)),
+        init_state=replace(FIVE_IN_DRONE.init_state, pos=(0.0, 0.0, 0.0)),
     )
 
     collision_sensor: ContactSensorCfg = ContactSensorCfg(
         prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True
     )
     imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
-    tiled_camera: TiledCameraCfg = TiledCameraCfg(
+    tiled_camera: TiledCameraCfg | None = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/camera",
         offset=TiledCameraCfg.OffsetCfg(
             pos=(0.14, 0.0, 0.05), rot=(1.0, 0.0, 0.0, 0.0), convention="world"
@@ -166,12 +169,12 @@ class ObservationsCfg:
             self.concatenate_terms = False
 
     policy: PolicyCfg = PolicyCfg()
-    critic: CriticCfg = CriticCfg()
+    critic: CriticCfg | None = CriticCfg()
 
 
 @configclass
 class EventCfg:
-    reset_base = EventTerm(
+    reset_base: EventTerm | None = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
         params={
@@ -193,7 +196,7 @@ class EventCfg:
             },
         },
     )
-    push_robot = EventTerm(
+    push_robot: EventTerm | None = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
         interval_range_s=(0.0, 0.2),

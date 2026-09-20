@@ -6,6 +6,8 @@
 # This project uses the IsaacLab framework (https://github.com/isaac-sim/IsaacLab),
 # which is licensed under the BSD-3-Clause License.
 
+from dataclasses import replace
+
 import isaaclab.sim as sim_utils
 import torch
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
@@ -76,14 +78,14 @@ class DroneRacerSceneCfg(InteractiveSceneCfg):
     )
 
     # robot
-    robot: ArticulationCfg = FIVE_IN_DRONE.replace(prim_path="{ENV_REGEX_NS}/Robot")
+    robot: ArticulationCfg = replace(FIVE_IN_DRONE, prim_path="{ENV_REGEX_NS}/Robot")
 
     # sensors
     collision_sensor: ContactSensorCfg = ContactSensorCfg(
         prim_path="{ENV_REGEX_NS}/Robot/.*", debug_vis=True
     )
-    imu = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
-    tiled_camera: TiledCameraCfg = TiledCameraCfg(
+    imu: ImuCfg | None = ImuCfg(prim_path="{ENV_REGEX_NS}/Robot/body", debug_vis=False)
+    tiled_camera: TiledCameraCfg | None = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/camera",
         offset=TiledCameraCfg.OffsetCfg(
             pos=(0.14, 0.0, 0.05), rot=(1.0, 0.0, 0.0, 0.0), convention="world"
@@ -286,14 +288,14 @@ class ObservationsCfg:
             self.concatenate_terms = False
 
     policy: PolicyCfg = PolicyCfg()
-    critic: CriticCfg = CriticCfg()
+    critic: CriticCfg | None = CriticCfg()
 
 
 @configclass
 class EventCfg:
     """Configuration for events."""
 
-    reset_base = EventTerm(
+    reset_base: EventTerm | None = EventTerm(
         func=mdp.reset_root_state_uniform,
         mode="reset",
         params={
@@ -316,7 +318,7 @@ class EventCfg:
         },
     )
 
-    push_robot = EventTerm(
+    push_robot: EventTerm | None = EventTerm(
         func=mdp.apply_external_force_torque,
         mode="interval",
         interval_range_s=(0.0, 0.2),

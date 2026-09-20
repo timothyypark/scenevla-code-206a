@@ -83,6 +83,18 @@ Isaac test checks 300 randomly oriented body/frame overlap queries, calibrated
 observations and all 24 ordered targets against the CPU adapter. These are
 implementation checks, not evidence that learning has improved race completion.
 
+A parallel declared arm uses `--domain-randomization --timing-role train`.
+Its per-episode ranges are mass 1.625–1.71 kg, voltage 22–25 V, thrust
+coefficient 7.5–7.7e−6, reaction-torque coefficient 0.012–0.015 m, loaded motor
+lag 5–8 ms up / 10–16 ms down, horizontal drag 0.30–0.33 /s and roll torque
+scale 0.4–0.6. Inertia stays at the measured bench prior, pitch scale stays at
+unmeasured 1 and vertical drag at unknown 0. These ranges mix measurements
+and declared prior uncertainty; they are not posterior confidence intervals.
+It also replays paired camera/IMU ages from training-role MCAPs. This bundled
+robustness comparison cannot identify plant versus timing effects separately.
+Both arms use the same warm start, optimizer and reset/noise seed sequence.
+The randomized collector also logs the sampled physical parameters explicitly.
+
 The next qualification compares the final learned actor to its warm start on
 previously unused identical resets, then declared motor/voltage uncertainty
 and recorded sensor timing. Professional-pilot blackboxes supply dynamics
