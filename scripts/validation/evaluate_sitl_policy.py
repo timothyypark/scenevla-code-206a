@@ -28,7 +28,7 @@ from cakeflight_numeric_sim.conventions import rotation_to_wxyz
 from cakeflight_numeric_sim.motor_dynamics import MotorPlantProfile
 from fit_motor_response import speed
 from native_motor_plant import NativeMotorQuadrotor, build_native
-from physical_policy_adapter import PhysicalCourse, PhysicalPolicyAdapter
+from physical_policy_adapter import TRACK, PhysicalCourse, PhysicalPolicyAdapter
 from run_sitl_stability import (
     MotorTransport,
     RecordedRCStream,
@@ -74,14 +74,14 @@ class PolicyFlight(threading.Thread):
         rng = np.random.default_rng(args.seed)
         if args.start == "handoff":
             position = np.asarray(self.course.contract["robot_init_pos"], dtype=float)
-            yaw = self.course.contract["finish_line"][2]
+            yaw = np.deg2rad(self.course.contract["robot_init_yaw_deg"])
         else:
             self.course.index = args.gate
             position = (
                 self.course.centers[args.gate]
                 - 2.5 * self.course.rotations[args.gate, :, 0]
             )
-            yaw = self.course.contract["gates"][str(args.gate)]["yaw"]
+            yaw = self.course.yaws[args.gate]
         if args.jitter:
             position += rng.uniform([-0.3, -0.2, -0.15], [0.3, 0.2, 0.15])
             angles = rng.uniform([-0.05, -0.05, -0.15], [0.05, 0.05, 0.15])
@@ -123,6 +123,9 @@ class PolicyFlight(threading.Thread):
         self.sample_count = 0
         self.controls = recording_array((round(args.duration / 0.02) + 2, 52))
         self.control_count = 0
+        self.rewards = recording_array((len(self.controls),))
+        self.reward_count = 0
+        self.terminal_observation = np.zeros(39, dtype=np.float32)
         self.transport = {}
         self.maximum_inference_s = 0.0
         self.latest_command = np.zeros(4)
@@ -166,10 +169,11 @@ class PolicyFlight(threading.Thread):
                     s = self.plant.state
                     if running and self.flight_steps % 160 == 0:
                         state = self.root_state()
-                        # Isaac refreshes poses before scoring the crossing.
-                        # Its gate index advances immediately, while the actor
-                        # observes the old current/lookahead pair for this frame.
-                        observation_corners = self.course.corners(state[:3])
+                        target = self.course.centers[self.course.index]
+                        progress = np.linalg.norm(previous - target) - np.linalg.norm(
+                            state[:3] - target
+                        )
+                        passed = False
                         tilt = np.arccos(np.clip(self.plant.buffer[14], -1, 1))
                         if contact:
                             self.reason = "contact"
@@ -184,12 +188,7 @@ class PolicyFlight(threading.Thread):
                             previous = state[:3].copy()
                             distance = float(
                                 np.linalg.norm(
-                                    state[:3]
-                                    - self.course.centers[
-                                        self.course.preferred(
-                                            self.course.index, state[:3]
-                                        )
-                                    ]
+                                    state[:3] - self.course.centers[self.course.index]
                                 )
                             )
                             if passed or distance < best_distance - 0.05:
@@ -203,7 +202,34 @@ class PolicyFlight(threading.Thread):
                                 self.reason = "flyaway"
                             elif stall >= 250:
                                 self.reason = "stalled"
+                        observation_corners = self.course.corners(state[:3])
+                        if self.control_count:
+                            failure_cost = (
+                                20.0
+                                if self.reason
+                                in {"contact", "floor", "tilt", "flyaway"}
+                                else 5.0
+                                if self.reason == "stalled"
+                                else 0.0
+                            )
+                            bound_cost = 0.002 * float(
+                                (self.adapter.raw_action.abs() - 1)
+                                .clamp_min(0)
+                                .square()
+                                .sum()
+                            )
+                            self.rewards[self.reward_count] = (
+                                2 * progress
+                                + 10 * passed
+                                - 0.001
+                                - failure_cost
+                                - bound_cost
+                            )
+                            self.reward_count += 1
                         if self.reason:
+                            self.terminal_observation[:] = self.adapter.observe(
+                                state, observation_corners, self.control_count
+                            )[0].numpy()
                             self.done.set()
                             running = False
                         else:
@@ -288,7 +314,9 @@ class PolicyFlight(threading.Thread):
 
 
 def run(args: argparse.Namespace) -> dict:
-    assert 1 <= args.duration <= 90 and 0 <= args.gate < 10 and 15 <= args.voltage <= 26
+    assert (
+        1 <= args.duration <= 120 and 0 <= args.gate < 24 and 15 <= args.voltage <= 26
+    )
     assert 0 <= args.height_offset <= 25
     os.environ["BF_SITL_PORT_OFFSET"] = str(args.port_offset)
     sys.path.insert(0, str(args.flightstack_sitl.resolve()))
@@ -327,7 +355,8 @@ def run(args: argparse.Namespace) -> dict:
     inputs.update(Path(cakeflight_numeric_sim.__file__).parent.rglob("*.py"))
     inputs.add(Path(__file__).with_name("native_motor_plant.c"))
     inputs.update(Path("drone_racer/dynamics").glob("physical*.py"))
-    inputs.add(Path("drone_racer/tracks/aigp_handoff.yaml"))
+    inputs.add(TRACK)
+    inputs.add(Path("drone_racer") / flight.course.contract["gate_usd_path"])
     inputs.update(
         p for p in Path("calibrations/aigp_drone691460").rglob("*") if p.is_file()
     )
@@ -434,6 +463,9 @@ def run(args: argparse.Namespace) -> dict:
         if hashlib.sha256(Path(p).read_bytes()).hexdigest() != h
     ]
     report = {
+        "track": str(TRACK),
+        "required_targets": flight.course.required,
+        "reward_count": flight.reward_count,
         "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
         "runtime": {
             "numpy": np.__version__,
@@ -486,6 +518,8 @@ def run(args: argparse.Namespace) -> dict:
     np.savez_compressed(
         output / "trace.npz",
         state_samples=flight.samples[: flight.sample_count],
+        rewards=flight.rewards[: flight.reward_count],
+        terminal_observation=flight.terminal_observation,
         policy_samples=flight.controls[: flight.control_count],
         status=np.asarray(status),
     )

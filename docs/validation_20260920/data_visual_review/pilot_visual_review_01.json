@@ -1,0 +1,62 @@
+[
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/pilot_runs/aigpdvr/slow + fast orbit/PICT0001.AVI",
+    "frame_count": 2977.0,
+    "fps": 24.95819502333591,
+    "sampled_frame_indices": [
+      297,
+      744,
+      1190,
+      1637,
+      2083,
+      2530
+    ],
+    "panel": "logs/validation_20260920_090830/pilot_visual_review_01/slow_plus_fast_orbit.jpg",
+    "source_sha256": "f3ba8247478d2c64d89e0c26693dd541ec5f59f749a7366d3ef374124ae70e17"
+  },
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/pilot_runs/aigpdvr/two lap (clean)/PICT0009.AVI",
+    "frame_count": 2399.0,
+    "fps": 24.956949262522148,
+    "sampled_frame_indices": [
+      239,
+      599,
+      959,
+      1319,
+      1679,
+      2039
+    ],
+    "panel": "logs/validation_20260920_090830/pilot_visual_review_01/two_lap_(clean).jpg",
+    "source_sha256": "d51f25a443917f645ca6e4b5e7455583896292bc4c3e62bd1d1c4821cbe40576"
+  },
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/pilot_runs/aigpdvr/flat orbit/PICT0002.AVI",
+    "frame_count": 2508.0,
+    "fps": 24.95944090852365,
+    "sampled_frame_indices": [
+      250,
+      627,
+      1003,
+      1379,
+      1755,
+      2131
+    ],
+    "panel": "logs/validation_20260920_090830/pilot_visual_review_01/flat_orbit.jpg",
+    "source_sha256": "6f4cb3aa302b48711a443d854b6aef7f942d60eec055f0b0e1440d27f370f975"
+  },
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/pilot_runs/aigpdvr/step response/PICT0010.AVI",
+    "frame_count": 1604.0,
+    "fps": 24.943876278373658,
+    "sampled_frame_indices": [
+      160,
+      401,
+      641,
+      882,
+      1122,
+      1363
+    ],
+    "panel": "logs/validation_20260920_090830/pilot_visual_review_01/step_response.jpg",
+    "source_sha256": "33393a027738a97f9436455c8da11b268a1718b0b8a528d8f17e819c3a40dddb"
+  }
+]

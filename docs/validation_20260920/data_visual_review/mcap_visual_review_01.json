@@ -1,0 +1,218 @@
+[
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/flight_20260917_204052/flight_20260917_204052_0.mcap",
+    "frames": [
+      {
+        "log_time_ns": 1789677700244324801,
+        "header_sec": 1789677700,
+        "header_nsec": 240763779,
+        "compressed_sha256": "20ff1ba250868c474d9dea063e4c6a5572496d73d386e8e4fddf08834bd56836",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789677771028349640,
+        "header_sec": 1789677771,
+        "header_nsec": 24381504,
+        "compressed_sha256": "32fe0aeac8b211c3a7dd22b6a4792b8c25cc542996b2751fc62714b933b5283f",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789677841827551564,
+        "header_sec": 1789677841,
+        "header_nsec": 823910007,
+        "compressed_sha256": "314497686415fb710e90e1cfd2fa40affae96b7012e93279254df6f0e45bbe48",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789677912611148169,
+        "header_sec": 1789677912,
+        "header_nsec": 607675438,
+        "compressed_sha256": "fa2c5faeebdfb461a4d7c3a8c80a725280cae0ac1cafae1e2381f041032249f3",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789677983394251072,
+        "header_sec": 1789677983,
+        "header_nsec": 390671271,
+        "compressed_sha256": "02eb4b134329951f02b84ce4b2cf826c4acab089ef35520afe7b0c7b0c6d22f3",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789678054176388786,
+        "header_sec": 1789678054,
+        "header_nsec": 172662756,
+        "compressed_sha256": "d7b6a025cb16bb7bcba7b43a6a2f54cdaa5861983212bb359426407699fe4ccf",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      }
+    ],
+    "source_sha256": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad"
+  },
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/flight_20260920_004257/flight_20260920_004257_0.mcap",
+    "frames": [
+      {
+        "log_time_ns": 1789865015213650130,
+        "header_sec": 1789865015,
+        "header_nsec": 207748303,
+        "compressed_sha256": "a6cf678135ddb9397fa8561442051d45ca495c0cb4658cea9d5c1437c6cfc535",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789865070045380528,
+        "header_sec": 1789865070,
+        "header_nsec": 39655582,
+        "compressed_sha256": "ec6492e00e45c247152c9933eacb9d17c4c7283545899eb541de1548b9103cfa",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789865124881093664,
+        "header_sec": 1789865124,
+        "header_nsec": 873898042,
+        "compressed_sha256": "3384adef7ac01a90d439ebf4e53b7ab5bc033a090758a2ca2fbe541b38413085",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789865179695628703,
+        "header_sec": 1789865179,
+        "header_nsec": 689687865,
+        "compressed_sha256": "ae881e845d771fe7401a9f0731fa34015fc07dc7f66d1efe4435be5269109be0",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789865234531978683,
+        "header_sec": 1789865234,
+        "header_nsec": 525261701,
+        "compressed_sha256": "38b180af87a753e4737b5d3035fab53e0c3eecb2e385d2b2a48b5d8d34e2bc0f",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789865289347609496,
+        "header_sec": 1789865289,
+        "header_nsec": 340051587,
+        "compressed_sha256": "ab31a1cdb06a84bcb05359a36493e3cf66aa4835124dee5e6845269f94f18799",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      }
+    ],
+    "source_sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad"
+  },
+  {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/sysid_20260918_172311/sysid_20260918_172311_0.mcap",
+    "frames": [
+      {
+        "log_time_ns": 1789752207819226678,
+        "header_sec": 1789752207,
+        "header_nsec": 671514980,
+        "compressed_sha256": "288d812f4204c15996b13ce91cb3bcfec165fb051c9b73c4dc8d481dce4de425",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789752230650992248,
+        "header_sec": 1789752230,
+        "header_nsec": 423062736,
+        "compressed_sha256": "1b556a4cdfb8b9e9409fbd1b1e52b6b8d742d299e0adacba5a9954417bb434f7",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789752253464534147,
+        "header_sec": 1789752253,
+        "header_nsec": 272941475,
+        "compressed_sha256": "0b19a728e082a4a606d1eb3323d6859c37ac9f87b2d51ec75f1dbdf4f59dbd08",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789752276141585047,
+        "header_sec": 1789752275,
+        "header_nsec": 924498970,
+        "compressed_sha256": "e2b78726e4bbb685fe10ae79a7c60de4e7bdffd25e7110eec0177d9348053ca1",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789752298948832346,
+        "header_sec": 1789752298,
+        "header_nsec": 857185320,
+        "compressed_sha256": "b46ebd10f051a71e86775bb934b251b797ccea1754b0885e8b9f16cb53487d95",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      },
+      {
+        "log_time_ns": 1789752321754528666,
+        "header_sec": 1789752321,
+        "header_nsec": 557309609,
+        "compressed_sha256": "5923540716996481c08e2550eae4e800534fa3e3023e97c014148f9c1783d7a2",
+        "shape": [
+          1080,
+          1920,
+          3
+        ]
+      }
+    ],
+    "source_sha256": "8f6ac5c275e44a3c31857a9c27db7e2cf4c071270248757a4c8aaaada7a6df71"
+  }
+]

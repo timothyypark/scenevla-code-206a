@@ -36,7 +36,24 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
         )
     )
     assert actor.exists()
+    from drone_racer.tracks.track_generator import build_scene_cfg
+
     cfg = PhysicalTrainingEnvCfg()
+    course = PhysicalCourse()
+    cfg.scene.track, position, _ = build_scene_cfg("aigp_costa_mesa_2lap_splits.yaml")
+    cfg.scene.robot.init_state.pos = position
+    yaw = np.deg2rad(course.contract["robot_init_yaw_deg"])
+    cfg.scene.robot.init_state.rot = (
+        float(np.cos(yaw / 2)),
+        0.0,
+        0.0,
+        float(np.sin(yaw / 2)),
+    )
+    cfg.commands.target.course_stations = 24
+    cfg.commands.target.gate_alternatives = ()
+    cfg.commands.target.loop_track = False
+    cfg.commands.target.laps_to_complete = 0
+    cfg.commands.target.finish_line = ()
     cfg.seed = 20260922
     cfg.scene.num_envs = 4
     cfg.sim.enable_scene_query_support = True
@@ -120,13 +137,12 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
         print(f"PHYSICAL_ADAPTER_PHYSX_OVERLAP_MATCHES=300 hits={hits}", flush=True)
 
         # The deployment adapter and actual Isaac command manager must count
-        # the same two laps, including either stacked opening and the finish.
+        # the same 24 ordered Costa Mesa targets, including virtual finish planes.
         course = PhysicalCourse()
         command._gates_passed_count[:] = 0
         command._track_completed[:] = False
-        for count in range(20):
-            station = count % 10
-            opening = 10 if station == 8 and count >= 10 else station
+        for count in range(24):
+            station = opening = count
             centre = course.centers[opening]
             normal = course.rotations[opening, :, 0]
             previous, current = centre - normal, centre + normal
@@ -145,7 +161,9 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
             command._update_command()
             assert (command.gates_passed_count == course.passed).all()
             assert command.gate_passed.all()
-            assert not command.track_completed.any() and not course.complete
+            assert (
+                bool(command.track_completed.all()) == course.complete == (count == 23)
+            )
             # Isaac publishes pre-increment gate poses on the passage step,
             # then refreshes them on the following command update. Deployment
             # must retain this one-policy-frame identity timing as well as
@@ -161,6 +179,8 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
                 - env.scene.env_origins[0]
             )
             np.testing.assert_allclose(crossing_corners, actual.cpu(), atol=3e-5)
+            if count == 23:
+                break
             command._update_command()
             assert not command.gate_passed.any()
             actual = (
@@ -174,24 +194,9 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
                 - env.scene.env_origins[0]
             )
             np.testing.assert_allclose(course.corners(current), actual.cpu(), atol=3e-5)
-        x, y, yaw, width = course.contract["finish_line"]
-        normal = np.array([np.cos(yaw), np.sin(yaw), 0])
-        tangent = np.array([-np.sin(yaw), np.cos(yaw), 0])
-        for offset in [width / 2 + 0.1, 0.0]:
-            centre = np.array([x, y, 1.35]) + offset * tangent
-            previous, current = centre - normal, centre + normal
-            course.advance(previous, current)
-            pose[:, :3] = env.scene.env_origins + torch.tensor(
-                current, device=env.device, dtype=torch.float32
-            )
-            action.robot.write_root_pose_to_sim(pose)
-            env.scene.update(env.physics_dt)
-            command.prev_robot_pos_w = env.scene.env_origins + torch.tensor(
-                previous, device=env.device, dtype=torch.float32
-            )
-            command._update_command()
-            assert (command.track_completed == course.complete).all()
-            assert course.complete == (offset == 0.0)
-        print("PHYSICAL_ADAPTER_SCORING_MATCHES=20_gates_and_finish", flush=True)
+        assert not course.contact(course.centers[11], np.eye(3))
+        assert not course.contact(course.centers[23], np.eye(3))
+        assert np.dot(course.rotations[8, :, 0], course.rotations[9, :, 0]) < -0.999
+        print("COSTA_MESA_ADAPTER_SCORING_MATCHES=24_targets", flush=True)
     finally:
         env.close()

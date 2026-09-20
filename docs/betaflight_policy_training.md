@@ -1,0 +1,92 @@
+# Costa Mesa learning through Betaflight
+
+The active course is Richik's `aigp_costa_mesa_2lap_splits.yaml` with
+`aigp_physical_qualifier_gate_ben.usda`: 24 ordered targets over two laps,
+including the upper/lower opposite-direction double and two virtual timing
+planes. Timing planes have no gate mesh or collision. Survey positions,
+directions and opening dimensions are fixed. The earlier alternative-opening
+handoff course is historical diagnostic evidence.
+
+`scripts/validation/train_betaflight_policy.py` trains a learning policy above
+the actual, patched Betaflight 4.4.3 controller. Every accepted training
+transition follows this path:
+
+```text
+39-D calibrated observation -> normalized neural policy + sampled exploration
+ -> clipped roll/pitch/yaw/collective -> integer MSP RC at 50 Hz
+ -> recorded-profile Betaflight -> motor output -> measured 8 kHz native plant
+ -> next observation, ordered Costa Mesa crossing, collision and reward
+```
+
+This is native rigid-body simulation with the actual firmware in the learning
+loop. Isaac independently checks the observation contract, gate scoring and
+collision geometry. It is not yet an Isaac PhysX rollout with one firmware
+instance per GPU environment, or a trained camera detector. State estimation
+and gate projections remain ideal, with the measured camera calibration.
+Virtual timing-plane projections are map navigation targets, not detected
+physical gates. No real aircraft has been operated or qualified by these tests.
+
+PPO collects complete episodes with one frozen actor, disarms firmware, then
+updates weights. It retains every failed transport report and excludes those
+traces from optimization. The 50 ms transport watchdog is unchanged. The
+first experiment uses the previous 39-D nominal actor as an explicit warm
+start, its fixed normalizer, a fresh critic and fresh optimizers. This prior
+actor was trained on a surrogate and is not described as Betaflight-trained
+until actual firmware rollout updates occur.
+
+The declared first experiment uses four episodes per update, 16 requested
+updates, 120 s episode limits, 22 V and the loaded 6/11 ms motor prior. Every
+fourth reset is at the surveyed timing line; other resets cycle all 11
+physical first-lap passes with independent pose/velocity jitter. Rewards are
+twice distance reduction toward the current target, +10 per ordered crossing,
+−0.001 per 20 ms, −20 for contact/floor/tilt/flyaway or −5 for stalling, and
+−0.002 times squared raw-action excess. The current diagnostic envelope ends
+episodes above 75° tilt; this restriction is not a measured airframe limit.
+
+Policy exploration standard deviations are `[0.08, 0.08, 0.06, 0.04]` in
+normalized action units. PPO uses gamma 0.9975, lambda 0.9025, clip 0.2,
+up to four epochs, 256-sample minibatches, actor learning rate 3e−5 and critic
+rate 3e−4, with a KL early stop at 0.015. These are declared optimizer choices,
+not identified physical constants. Time-limit truncations bootstrap from the
+critic; actual terminal failures and completed courses do not.
+
+Use the CPU analysis interpreter through `uv`; it needs Torch, NumPy, SciPy,
+PyYAML and the pinned numeric-plant dependency. The firmware, `bf_sitl` package
+and recorded EEPROM come from the existing
+[SITL reproduction guide](../patches/validation/README.md).
+
+```bash
+PYTHONPATH="$PWD:$NUMERIC_SOURCE" uv run --no-project --python "$ANALYSIS_PYTHON" \
+  python scripts/validation/train_betaflight_policy.py \
+  --actor /absolute/path/to/actor_normalized.pt \
+  --model docs/validation_20260920/motor_response_candidate.json \
+  --source /absolute/path/to/patched-betaflight \
+  --eeprom /absolute/path/to/recorded/eeprom.bin \
+  --flightstack-sitl /absolute/path/to/sitl \
+  --output /absolute/path/to/new-experiment \
+  --port-offset 4600 --updates 16 --episodes-per-update 4 \
+  --stop-utc 2026-09-20T16:45:00+00:00
+```
+
+Choose an unused local port offset and a future stop time for a new campaign.
+The output contains the declared manifest, each actual rollout's command,
+observation/reward/state trace and firmware log, actor exports after updates,
+optimizer/critic state, progress and final status. Frozen source snapshots and
+the existing dependency/firmware hashes make the overnight run reproducible.
+
+Before training, the first stochastic Costa Mesa rollout passed eight targets
+before contact at 14.54 s. All 727 action intervals produced reward records,
+with successful transport and disarm. A PyTest integration test then consumed
+that actual trace, changed policy weights through PPO, and reproduced the
+updated outputs from an independently loaded TorchScript export. An actual
+Isaac test checks 300 randomly oriented body/frame overlap queries, calibrated
+observations and all 24 ordered targets against the CPU adapter. These are
+implementation checks, not evidence that learning has improved race completion.
+
+The next qualification compares the final learned actor to its warm start on
+previously unused identical resets, then declared motor/voltage uncertainty
+and recorded sensor timing. Professional-pilot blackboxes supply dynamics
+evidence; MCAP supplies image and sensor-timing evidence. Their unsynchronized
+DVR video and missing translational ground truth do not supply complete
+39-D imitation labels. See the campaign log for actual training outcomes and
+remaining transfer limitations.

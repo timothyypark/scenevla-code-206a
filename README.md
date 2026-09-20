@@ -15,8 +15,8 @@ outputs roll, pitch, yaw and collective commands at 50 Hz, converted to integer
 MSP RC input for the recorded controller profile. The actual firmware controls
 the measured native motor/body plant. The 39-D observation contract and physical
 calibrations remain documented in [the physical contract](docs/physical_training_contract.md).
-The actual-controller training implementation and empirical qualification are
-being recorded in the [campaign log](docs/overnight_validation_20260920.md).
+Use [the Betaflight training workflow](docs/betaflight_policy_training.md).
+The [campaign log](docs/overnight_validation_20260920.md) records empirical outcomes.
 
 The earlier handoff-map, surrogate-controller training comparison was stopped
 on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and

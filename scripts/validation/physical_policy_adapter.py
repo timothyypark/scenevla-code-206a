@@ -10,7 +10,6 @@ Isaac. Analytic OBB gate contact terminates trials; it does not solve impacts.
 
 import hashlib
 import json
-import math
 from pathlib import Path
 
 import numpy as np
@@ -27,7 +26,7 @@ from drone_racer.dynamics.physical_observations import (
 from drone_racer.utils.gate_crossing import opening_crossing
 
 ROOT = Path(__file__).resolve().parents[2]
-TRACK = ROOT / "drone_racer/tracks/aigp_handoff.yaml"
+TRACK = ROOT / "drone_racer/tracks/aigp_costa_mesa_2lap_splits.yaml"
 
 
 def rotation_wxyz(quaternion: np.ndarray) -> np.ndarray:
@@ -43,9 +42,9 @@ class PhysicalCourse:
         self.rotations = Rotation.from_euler(
             "xyz", [[0, 0, g["yaw"]] for g in gates]
         ).as_matrix()
-        self.stations = self.contract["course_stations"]
-        self.alternatives = dict(self.contract["gate_alternatives"])
-        self.required = self.stations * self.contract["laps_to_complete"]
+        self.stations = self.required = len(gates)
+        self.virtual = np.array([g.get("virtual", False) for g in gates])
+        self.yaws = np.array([g["yaw"] for g in gates])
         self.corner_offsets = np.array(
             [[0, -0.75, 0.75], [0, 0.75, 0.75], [0, 0.75, -0.75], [0, -0.75, -0.75]]
         )
@@ -53,7 +52,7 @@ class PhysicalCourse:
             self.corner_offsets[None] @ self.rotations.transpose(0, 2, 1)
             + self.centers[:, None]
         )
-        # These are the four collision cubes in gate_aigp.usda, relative to
+        # These are the four collision cubes in Ben's Costa Mesa gate USD, relative to
         # the opening centre. The independent GPU integration test checks them.
         self.bar_centers = np.array(
             [[0, 0, -1.05], [0, 0, 1.05], [0, -1.05, 0], [0, 1.05, 0]]
@@ -65,58 +64,31 @@ class PhysicalCourse:
         self.index = self.passed = 0
         self.complete = False
 
-    def preferred(self, index: int, position: np.ndarray) -> int:
-        choices = (
-            [index, self.alternatives[index]] if index in self.alternatives else [index]
-        )
-        return min(
-            choices, key=lambda i: float(np.square(self.centers[i] - position).sum())
-        )
-
     def corners(self, position: np.ndarray) -> np.ndarray:
-        indices = [
-            self.preferred(self.index, position),
-            self.preferred((self.index + 1) % self.stations, position),
-        ]
+        # Virtual timing planes are map navigation targets, not detected frames.
+        indices = [self.index, min(self.index + 1, self.required - 1)]
         return self.keypoints[indices].reshape(8, 3)
 
     def advance(self, previous: np.ndarray, current: np.ndarray) -> bool:
-        choices = (
-            [self.index, self.alternatives[self.index]]
-            if self.index in self.alternatives
-            else [self.index]
+        if self.complete:
+            return False
+        a = torch.from_numpy(
+            (previous - self.centers[self.index]) @ self.rotations[self.index]
         )
-        crossed = False
-        for index in choices:
-            a = torch.from_numpy(
-                (previous - self.centers[index]) @ self.rotations[index]
-            )
-            b = torch.from_numpy(
-                (current - self.centers[index]) @ self.rotations[index]
-            )
-            _, through = opening_crossing(a, b, torch.tensor(0.75), torch.tensor(0.75))
-            crossed |= bool(through)
-        if crossed and self.passed < self.required:
+        b = torch.from_numpy(
+            (current - self.centers[self.index]) @ self.rotations[self.index]
+        )
+        _, through = opening_crossing(a, b, torch.tensor(0.75), torch.tensor(0.75))
+        if bool(through):
             self.passed += 1
-            self.index = (self.index + 1) % self.stations
-        if self.passed >= self.required:
-            x, y, yaw, width = self.contract["finish_line"]
-            rotation = np.array(
-                [[math.cos(yaw), -math.sin(yaw)], [math.sin(yaw), math.cos(yaw)]]
-            )
-            a = np.append((previous[:2] - [x, y]) @ rotation, 0)
-            b = np.append((current[:2] - [x, y]) @ rotation, 0)
-            _, finish = opening_crossing(
-                torch.from_numpy(a),
-                torch.from_numpy(b),
-                torch.tensor(width / 2),
-                torch.tensor(float("inf")),
-            )
-            self.complete |= bool(finish)
-        return crossed
+            self.complete = self.index == self.required - 1
+            self.index = min(self.index + 1, self.required - 1)
+        return bool(through)
 
     def contact(self, position: np.ndarray, rotation: np.ndarray) -> bool:
-        nearby = np.flatnonzero(np.linalg.norm(self.centers - position, axis=1) < 2.5)
+        nearby = np.flatnonzero(
+            (np.linalg.norm(self.centers - position, axis=1) < 2.5) & ~self.virtual
+        )
         for index in nearby:
             centre = (position - self.centers[index]) @ self.rotations[index]
             body_axes = self.rotations[index].T @ rotation
@@ -149,7 +121,7 @@ class PhysicalPolicyAdapter:
         self.history = PhysicalStateHistory(1, 0.002, "cpu")
         self.commands = PhysicalCommands(PhysicalCommandContract(), "cpu")
         self.last_action = torch.zeros(1, 4)
-        self.ages = np.zeros((4502, 2), dtype=np.float32)
+        self.ages = np.zeros((6002, 2), dtype=np.float32)
         self.timing_source = "clean"
         if timing_role != "clean":
             root = ROOT / "calibrations/aigp_drone691460/sensor_timing"

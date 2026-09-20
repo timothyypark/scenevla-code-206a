@@ -994,3 +994,44 @@ p99 33.78 ms; image record-age p99 is 7.91 ms. Its logged CameraInfo differs
 from the later Kalibr calibration; do not silently treat raw pixels as using
 the newer intrinsics. Further visual inspection and actual-controller
 training are the next priorities. The full-duration endurance15 continues.
+
+## 14:54–14:57 UTC — actual-controller learning launched
+
+Merge 5a2e045 is pushed; both requested remote branch tips are ancestors.
+The Costa Mesa collector now scores exactly 24 ordered targets and excludes
+virtual timing planes from contact. The first stochastic actual Betaflight
+rollout (`costa_mesa_sitl_learning_smoke_01`) passes eight targets and contacts
+a frame at 14.54 simulated seconds (82.91 s wall). Its 727 controls have 727
+reward records; transport/disarm pass, maximum exchange gap 15.05 ms,
+maximum roundtrip 9.80 ms, and zero changed inputs. A motor exceeds the static
+fit envelope during 0.0963% of physics steps; no false claim of full fit-domain
+coverage is made.
+
+Actual trace → PPO gradients → independently loaded TorchScript export passes
+one integration test in 1.88 s. The first attempt was a test loading a GPU-saved
+actor without CPU map_location; corrected. Actual Isaac observation/geometry
+integration passes in 6.49 s: 300 oriented overlap comparisons, CPU/GPU
+observation/action agreement, all 24 ordered Costa Mesa crossings, upper/lower
+opposite direction and no finish-line collider. Scoped Ruff and ty pass.
+
+`betaflight_training_01` is running from `betaflight_training_snapshot_01`:
+16 updates × four complete actual-controller episodes requested, one actor
+version per batch, fresh critic/optimizer and frozen warm-start normalizer.
+No optimizer work occurs while an episode is armed. Warm-start nominal127 is
+explicitly inherited surrogate training; new actor versions are updated only
+from valid actual Betaflight episodes. Defaults and limitations are frozen in
+`docs/betaflight_policy_training.md` and the experiment manifest. The first
+training reset passes two targets before contact; it is not a success claim.
+
+Visual review now includes six sampled frames from each of four pilot DVRs
+and three complete MCAPs (18 MCAP images, original compressed-message hashes).
+Panels and source hashes are under `docs/validation_20260920/data_visual_review/`.
+The clean pilot lap shows the red AI-GP gates and intermittent video breakup.
+MCAP 004257 gives much clearer gate images than the severely dark 0917 and
+172311 examples; illumination/exposure is a distinct perception shift. The
+complete 172311/172602 bags include RC and motor telemetry, but all logged
+position xyz values are zero; /imu/data_raw orientation is the identity.
+Their separate /local_position/pose orientation varies. Therefore these bags
+cannot directly label full body velocity or surveyed gate-relative trajectory.
+Training/validation/reserved flight roles remain unchanged; no action/video
+alignment or synthetic ground truth has been invented from folder labels.
