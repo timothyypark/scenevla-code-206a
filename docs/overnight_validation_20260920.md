@@ -130,3 +130,32 @@ Run the course tests with the existing Isaac interpreter:
 OMNI_KIT_ACCEPT_EULA=YES uv run --no-project --python /path/to/isaac/python \
   python scripts/validation/isaac_pytest.py -q tests/isaac/test_physical_course_integration.py
 ```
+
+### Interim push checkpoint
+
+The user requested an interim push while the campaign continues. The recording
+audit and candidate fits are in `9ead2c8`; the corrected course and GPU scoring
+tests are in `751f114`. The sustained SITL harness and its initial failures are
+also tracked, with [compact failure reports](validation_20260920/sitl_failures_initial.json).
+Large traces and recordings remain local. This checkpoint does not qualify a
+training plant or claim stable sustained SITL.
+
+Static checks pass for the new analysis, geometry, configuration and test files.
+The existing `commands.py` has 17 type diagnostics both before and after the
+change, with no added diagnostic messages; its two Ruff mutable-default
+diagnostics predate this work and arise from Isaac's `configclass` convention.
+Changed command ranges were formatted without reformatting unrelated code.
+
+SITL reproduction uses the numerical simulator's installed Python environment,
+the flightstack's `bf_sitl` package, and an EEPROM image that passed its full
+33-check validator:
+
+```bash
+uv run --no-project --python /path/to/numeric/python python \
+  scripts/validation/run_sitl_stability.py \
+  --flightstack-sitl /home/ckwolfe/AIGP/AIGP_main_flightstack/sitl \
+  --source /tmp/cakeflight-betaflight-4.4.3 \
+  --eeprom logs/validation_20260920_090830/sitl_baseline/eeprom/eeprom.bin \
+  --model docs/validation_20260920/motor_response_candidate.json \
+  --duration 180 --output logs/new_sitl_experiment
+```

@@ -1,0 +1,108 @@
+[
+  {
+    "experiment": "sitl_hover_loaded_01",
+    "completed": false,
+    "failure": "AssertionError(\"AssertionError('motor output expired: 0.055 s')\")",
+    "metrics": {
+      "position_rmse_m": [
+        0.0008771417489557012,
+        0.0007125793174461142,
+        0.01837533672915364
+      ],
+      "max_position_error_m": 0.043198057303590866,
+      "max_tilt_deg": 0.06820780734424152,
+      "simulated_s": 7.328,
+      "samples": 3665,
+      "wall_s": 14.851154402997054,
+      "step_wall_ms_p50_p99_max": [
+        4.184361001534853,
+        7.53061652154428,
+        53.65966200042749
+      ]
+    },
+    "transport": {
+      "packets": 7011,
+      "timeouts": 167,
+      "maximum_output_age_s": 0.05514743700041436,
+      "physics_dt_s": 0.002,
+      "firmware_clock": "fixed simulation increments"
+    },
+    "response": "loaded_prior",
+    "voltage": 22,
+    "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+    "hashes": {
+      "docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+      "logs/validation_20260920_090830/sitl_baseline/eeprom/eeprom.bin": "096bab6f39749850ad55d1578d24a7ed9897b65e1a299b2c23bd482de35d7855",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/aigp_drone691460.bf.txt": "4d41657066280be7aa622798e2ed7e898a0bb04ef88625926d5f96f41be980ee",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/sitl_overlay.bf.txt": "d8fc1a6132bad0c262b2fd5277131be360ba28c033b2f69bbc4db46a5318f083",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "680777c64e8b90546560ef2318d6a38549fb698e3b07b49fd7bdd61e28b9c2ce"
+    },
+    "last_status_samples": []
+  },
+  {
+    "experiment": "sitl_hover_loaded_02",
+    "completed": false,
+    "failure": "AssertionError(\"AssertionError('position escaped test envelope')\")",
+    "metrics": {
+      "position_rmse_m": [
+        0.15612146679959163,
+        0.09873223176485918,
+        0.06934118947214794
+      ],
+      "max_position_error_m": 1.9058128779233545,
+      "max_tilt_deg": 10.387314701575251,
+      "simulated_s": 106.724,
+      "samples": 53363,
+      "wall_s": 108.34582211700035,
+      "step_wall_ms_p50_p99_max": [
+        0.5419654989964329,
+        3.032148347483599,
+        71.96389000455383
+      ]
+    },
+    "transport": {
+      "packets": 52375,
+      "timeouts": 7098,
+      "maximum_output_age_s": 0.02756911799951922,
+      "physics_dt_s": 0.002,
+      "firmware_clock": "fixed simulation increments",
+      "receive_wait_s": 0.0
+    },
+    "response": "loaded_prior",
+    "voltage": 22,
+    "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+    "hashes": {
+      "docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+      "logs/validation_20260920_090830/sitl_baseline/eeprom/eeprom.bin": "096bab6f39749850ad55d1578d24a7ed9897b65e1a299b2c23bd482de35d7855",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/aigp_drone691460.bf.txt": "4d41657066280be7aa622798e2ed7e898a0bb04ef88625926d5f96f41be980ee",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/sitl_overlay.bf.txt": "d8fc1a6132bad0c262b2fd5277131be360ba28c033b2f69bbc4db46a5318f083",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "ec06a93b31af327f67c4d4a33afb89454b3a3c37e36cfadff97748a34b86f7a5"
+    },
+    "last_status_samples": []
+  },
+  {
+    "experiment": "sitl_hover_loaded_03",
+    "completed": false,
+    "failure": "AssertionError(\"AssertionError('motor output expired: 0.054 s')\")",
+    "metrics": {},
+    "transport": {
+      "packets": 310,
+      "timeouts": 265,
+      "maximum_output_age_s": 0.05387794600392226,
+      "physics_dt_s": 0.002,
+      "firmware_clock": "fixed simulation increments",
+      "receive_wait_s": 0.0
+    },
+    "response": "loaded_prior",
+    "voltage": 22,
+    "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+    "hashes": {
+      "docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+      "logs/validation_20260920_090830/sitl_baseline/eeprom/eeprom.bin": "096bab6f39749850ad55d1578d24a7ed9897b65e1a299b2c23bd482de35d7855",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/aigp_drone691460.bf.txt": "4d41657066280be7aa622798e2ed7e898a0bb04ef88625926d5f96f41be980ee",
+      "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/sitl_overlay.bf.txt": "d8fc1a6132bad0c262b2fd5277131be360ba28c033b2f69bbc4db46a5318f083",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "83da1d9e6500a66967bef92db3d8509ede8b4c464e420bfb7a58dc0be05e4aa9"
+    },
+    "last_status_samples": []
+  }
+]
