@@ -3,6 +3,8 @@
   "archive_sha256": "a8401673f09461dfb8f3dc4ddfb7dbc9592a2a782bd69a06b8c814b2c923b47d",
   "members_sha256": {
     "AIGP_handoff/README.md": "3d03e7dc9e97d10a705321e689bd6bd956898683890bb557ae214d306bcd46ef",
-    "AIGP_handoff/tracks/aigp_physical_qualifier.yaml": "2d74789c3f1b95969dc8ccf64ecdf7878d2f398088512cd6ddc7fb7dfd7251e8"
+    "AIGP_handoff/tracks/aigp_physical_qualifier.yaml": "2d74789c3f1b95969dc8ccf64ecdf7878d2f398088512cd6ddc7fb7dfd7251e8",
+    "AIGP_handoff/assets/gate/gate_aigp.usda": "401f250f199cff0686469ed8784f101945bcdcde1a0fa4efddfc8f9af7399583",
+    "AIGP_handoff/assets/gate/textures/aigp_gate_atlas.png": "ca312747d4babd60d5a12b0ccf8520088e082c7e046b003e52a4cc86d546a254"
   }
 }

@@ -137,11 +137,10 @@ class stalled(ManagerTermBase):
 
 
 def track_complete(env: ManagerBasedRLEnv, command_name: str) -> torch.Tensor:
-    """Terminate once the last gate of a point-to-point track has been passed.
+    """Terminate when the command latches its configured race completion.
 
-    Requires the gate command to run with ``loop_track=False`` (the flag that
-    latches :attr:`GateTargetingCommand.track_completed`). Mirrors the 106B
-    env's ``track_completed`` terminal condition.
+    Point-to-point courses finish at their final gate. Bounded looping courses
+    can require multiple laps followed by a separate physical timing line.
     """
     return env.command_manager.get_term(command_name).track_completed
 

@@ -9,6 +9,10 @@ The [eight-hour empirical campaign](docs/overnight_validation_20260920.md)
 tracks recording integrity, held-out system identification, physical-course
 corrections, SITL stability and training evidence. Its primary-source map
 correction supersedes the initial split-S pilot recommendation.
+The handoff course is implemented in `drone_racer/envs/physical_handoff.py`:
+10 stations, either stacked opening, and a separate finish line after two laps.
+Its geometry is tested in Isaac; that diagnostic configuration still uses the
+Q2 control plant and is not a physical-airframe training calibration.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

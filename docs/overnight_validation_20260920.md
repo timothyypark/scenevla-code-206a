@@ -95,3 +95,38 @@ uv run --no-project --python /path/to/analysis/python python \
   logs/validation_20260920_090830/blackbox_signals \
   --output logs/validation_20260920_090830/motor_response_candidate.json
 ```
+
+### 09:33 UTC — primary course and sustained SITL failures
+
+- Implemented the handoff as 11 unique physical frames and 10 ordered stations.
+  The two stacked openings both credit station 9 once. After 20 station passes,
+  completion requires the final timing-line crossing; the line is not rendered
+  or projected as a detector gate. No venue-furniture obstacles are spawned.
+- Corrected gate passage to evaluate the swept segment's plane intersection,
+  rather than its final sample. A fast diagonal pass can otherwise be wrongly
+  accepted or rejected. Ordinary courses retain their configured order.
+- Actual Isaac/PhysX GPU integration: **4 tests passed**, including all 11 open
+  apertures and solid side bars, lower/upper alternatives versus the solid gap,
+  diagonal and reverse crossings, and two-lap timing-line completion.
+- First scene run exposed a missing rigid root in the static handoff USD. Added
+  a reference wrapper with `PhysicsRigidBodyAPI`, preserving original geometry
+  and source bytes. A subsequent raycast test initially lacked PhysX scene-query
+  support; enabling that explicit test facility verified the real colliders.
+- `PhysicalCourseGeometryCfg` deliberately retains the inherited Q2 plant for
+  these geometry diagnostics. It is **not** the calibrated physical training
+  plant; loaded dynamics and deployment observation parity remain open.
+- Sustained SITL run 01 failed at 7.33 simulated seconds on motor output older
+  than 50 ms. Pipelined reception and pacing without catch-up bursts let run 02
+  hover, track both one-metre position steps, and recover from a 1 m/s velocity
+  impulse plus 2 m/s wind, but firmware output dropped to zero at ~106 s and
+  the vehicle fell. This remains a failed qualification, despite small tracking
+  errors before the dropout. Run 03 failed the same output-age guard during
+  startup under concurrent host load. Detailed status/RC diagnostics were added;
+  the 50 ms guard has not been relaxed.
+
+Run the course tests with the existing Isaac interpreter:
+
+```bash
+OMNI_KIT_ACCEPT_EULA=YES uv run --no-project --python /path/to/isaac/python \
+  python scripts/validation/isaac_pytest.py -q tests/isaac/test_physical_course_integration.py
+```

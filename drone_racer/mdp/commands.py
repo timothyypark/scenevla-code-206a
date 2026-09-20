@@ -14,6 +14,7 @@ events during autonomous drone racing episodes.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import MISSING
 from typing import TYPE_CHECKING
@@ -28,6 +29,7 @@ from isaaclab.markers.config import FRAME_MARKER_CFG
 from isaaclab.sensors import TiledCamera
 from isaaclab.utils import configclass
 
+from ..utils.gate_crossing import opening_crossing
 from .events import reset_after_prev_gate
 
 if TYPE_CHECKING:
@@ -65,7 +67,15 @@ class GateTargetingCommand(CommandTerm):
         self.robot: Articulation = env.scene[cfg.asset_name]
         self.track: RigidObjectCollection = env.scene[cfg.track_name]
         self.gate_size = cfg.gate_size
-        self.num_gates = self.track.num_objects
+        self.num_gates = cfg.course_stations or self.track.num_objects
+        assert 1 <= self.num_gates <= self.track.num_objects
+        assert all(
+            0 <= station < self.num_gates
+            and self.num_gates <= alternative < self.track.num_objects
+            for station, alternative in cfg.gate_alternatives
+        )
+        assert not cfg.finish_line or (cfg.loop_track and cfg.laps_to_complete > 0)
+        assert len(cfg.finish_line) in (0, 4) and cfg.laps_to_complete >= 0
 
         self.env_ids = torch.arange(self.num_envs, device=self.device)
         self.prev_robot_pos_w = self.robot.data.root_pos_w
@@ -292,16 +302,18 @@ class GateTargetingCommand(CommandTerm):
     def _refresh_gate_targets(self, env_ids: torch.Tensor) -> None:
         """Refresh current and lookahead world poses for selected environments."""
         gate_indices = self.next_gate_idx[env_ids]
+        object_indices = self.preferred_opening(env_ids, gate_indices)
         positions = self._gate_center_w(
-            self.track.data.object_link_pos_w[env_ids, gate_indices]
+            self.track.data.object_link_pos_w[env_ids, object_indices]
         )
-        orientations = self.track.data.object_quat_w[env_ids, gate_indices]
+        orientations = self.track.data.object_quat_w[env_ids, object_indices]
         self.next_gate_w[env_ids] = torch.cat([positions, orientations], dim=1)
 
         if self.cfg.loop_track:
             lookahead_indices = (gate_indices + 1) % self.num_gates
         else:
             lookahead_indices = (gate_indices + 1).clamp(max=self.num_gates - 1)
+        lookahead_indices = self.preferred_opening(env_ids, lookahead_indices)
         lookahead_positions = self._gate_center_w(
             self.track.data.object_link_pos_w[env_ids, lookahead_indices]
         )
@@ -314,6 +326,25 @@ class GateTargetingCommand(CommandTerm):
         self._target_gate_keypoints_w[env_ids] = self._compute_keypoints_w(
             positions, orientations
         )
+
+    def preferred_opening(
+        self, env_ids: torch.Tensor, stations: torch.Tensor
+    ) -> torch.Tensor:
+        """Point observations at the closest opening; both remain valid for scoring."""
+        indices = stations.clone()
+        robot = self.robot.data.root_pos_w[env_ids]
+        for station, alternative in self.cfg.gate_alternatives:
+            primary_pos = self._gate_center_w(
+                self.track.data.object_link_pos_w[env_ids, station]
+            )
+            alternative_pos = self._gate_center_w(
+                self.track.data.object_link_pos_w[env_ids, alternative]
+            )
+            nearer = (alternative_pos - robot).square().sum(-1) < (
+                primary_pos - robot
+            ).square().sum(-1)
+            indices[(stations == station) & nearer] = alternative
+        return indices
 
     def _respawn(self, env_ids: torch.Tensor) -> None:
         """Place the drone and pick its target gate, by the configured scheme."""
@@ -940,26 +971,95 @@ class GateTargetingCommand(CommandTerm):
             inv_gate_quat, self.robot.data.root_pos_w - gate_pos
         )
 
-        passed_gate_plane = (prev_local[:, 0] < 0) & (curr_local[:, 0] > 0)
         half_w, half_h = self._inner_half()
         gi = self.next_gate_idx.long()
-        inside_opening = (curr_local[:, 1].abs() < half_w[gi]) & (
-            curr_local[:, 2].abs() < half_h[gi]
+        passed_gate_plane, self._gate_passed = opening_crossing(
+            prev_local, curr_local, half_w[gi], half_h[gi]
         )
-        self._gate_passed = passed_gate_plane & inside_opening
-        self._gate_missed = passed_gate_plane & (~inside_opening)
+        # The selected observation opening does not constrain race validity.
+        # Score either physical opening at an alternative station, exactly once.
+        for station, alternative in self.cfg.gate_alternatives:
+            for index in (station, alternative):
+                position = self._gate_center_w(
+                    self.track.data.object_link_pos_w[self.env_ids, index]
+                )
+                inverse = math_utils.quat_inv(
+                    self.track.data.object_quat_w[self.env_ids, index]
+                )
+                previous = math_utils.quat_apply(
+                    inverse, self.prev_robot_pos_w - position
+                )
+                current = math_utils.quat_apply(
+                    inverse, self.robot.data.root_pos_w - position
+                )
+                crossed, passed = opening_crossing(
+                    previous, current, half_w[gi], half_h[gi]
+                )
+                relevant = gi == station
+                passed_gate_plane |= crossed & relevant
+                self._gate_passed |= passed & relevant
+        self._gate_missed = passed_gate_plane & ~self._gate_passed
+
+        required_passes = self.cfg.laps_to_complete * self.num_gates
+        if required_passes:
+            self._gate_passed &= self._gates_passed_count < required_passes
 
         self.metrics["gates_passed"] += self._gate_passed
         completed_now = self._gate_passed & (self.next_gate_idx == self.num_gates - 1)
-        if not self.cfg.loop_track:
-            self.metrics["track_completed"] += completed_now
         for gate_idx in range(self.num_gates):
             passed_this_gate = self._gate_passed & (self.next_gate_idx == gate_idx)
             self.metrics[f"gate_{gate_idx + 1:02d}_passed"] += passed_this_gate
 
         self._gates_passed_count[self._gate_passed] += 1
-        if not self.cfg.loop_track:
-            self._track_completed |= completed_now
+        if self.cfg.loop_track:
+            completed_now = (
+                self._gates_passed_count >= required_passes
+                if required_passes
+                else torch.zeros_like(completed_now)
+            )
+            if self.cfg.finish_line:
+                x, y, yaw, width = self.cfg.finish_line
+                relative_previous = (
+                    self.prev_robot_pos_w[:, :2] - self._env.scene.env_origins[:, :2]
+                )
+                relative_current = (
+                    self.robot.data.root_pos_w[:, :2]
+                    - self._env.scene.env_origins[:, :2]
+                )
+                normal = torch.tensor(
+                    [math.cos(yaw), math.sin(yaw)], device=self.device
+                )
+                tangent = torch.stack([-normal[1], normal[0]])
+                origin = torch.tensor([x, y], device=self.device)
+                previous_xy, current_xy = (
+                    relative_previous - origin,
+                    relative_current - origin,
+                )
+                previous = torch.stack(
+                    [
+                        previous_xy @ normal,
+                        previous_xy @ tangent,
+                        torch.zeros(self.num_envs, device=self.device),
+                    ],
+                    -1,
+                )
+                current = torch.stack(
+                    [
+                        current_xy @ normal,
+                        current_xy @ tangent,
+                        torch.zeros(self.num_envs, device=self.device),
+                    ],
+                    -1,
+                )
+                _, finish_crossed = opening_crossing(
+                    previous,
+                    current,
+                    torch.tensor(width / 2, device=self.device),
+                    torch.tensor(float("inf"), device=self.device),
+                )
+                completed_now &= finish_crossed
+        self.metrics["track_completed"] += completed_now & ~self._track_completed
+        self._track_completed |= completed_now
         self.next_gate_idx[self._gate_passed] += 1
         if self.cfg.loop_track:
             self.next_gate_idx = self.next_gate_idx % self.num_gates
@@ -1160,6 +1260,22 @@ class GateTargetingCommandCfg(CommandTermCfg):
     the target clamps at the last gate and the next-gate lookahead points at
     the last gate itself — matching the 106B env's no-wrap-around clamping.
     Pair with a ``track_complete`` termination to end the episode."""
+
+    course_stations: int = 0
+    """Number of ordered primary openings; zero uses the whole object collection.
+    Additional objects can be alternative openings without extra race credit."""
+
+    gate_alternatives: tuple[tuple[int, int], ...] = ()
+    """Pairs of (station index, additional physical object index)."""
+
+    laps_to_complete: int = 0
+    """For a looping course, finish after this many complete station sequences.
+    Zero leaves looping courses unbounded, as in the generic racing task."""
+
+    finish_line: tuple[float, ...] = ()
+    """Optional (x, y, forward yaw, width) timing line in environment coordinates.
+    It must be crossed after the required passes and has no physical frame or
+    gate observation. Use only with a fixed reference course."""
 
     reset_pose_range: dict = {
         "x": (-0.5, 0.5),
