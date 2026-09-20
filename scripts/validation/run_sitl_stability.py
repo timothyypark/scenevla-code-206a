@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -109,14 +110,19 @@ class RecordedRCStream(threading.Thread):
     """The existing 50 Hz MSP stream, with send/ack timing retained for diagnosis."""
 
     def __init__(
-        self, endpoint: str, channels: list[int], maximum_wall_s: float
+        self,
+        endpoint: str,
+        channels: list[int],
+        maximum_sim_s: float,
+        simulation_time: Callable[[], float],
     ) -> None:
         super().__init__(daemon=True)
         self.endpoint, self.channels = endpoint, channels
         self.halt = threading.Event()
         self.error = ""
-        self.samples = np.empty((round(maximum_wall_s * 60), 10))
+        self.samples = np.empty((round(maximum_sim_s * 60), 10))
         self.sample_count = 0
+        self.simulation_time = simulation_time
         self.start()
 
     def run(self) -> None:
@@ -134,7 +140,11 @@ class RecordedRCStream(threading.Thread):
                         *channels,
                     ]
                     self.sample_count += 1
-                    self.halt.wait(0.02)
+                    next_frame = self.simulation_time() + 0.02
+                    while (
+                        not self.halt.is_set() and self.simulation_time() < next_frame
+                    ):
+                        self.halt.wait(0.001)
         except Exception as exc:  # noqa: BLE001 -- surface every worker failure
             self.error = repr(exc)
 
@@ -164,6 +174,7 @@ class FlightLoop(threading.Thread):
         motor_wait_s: float,
         ports: tuple[int, int],
         rate_excitation: float,
+        physics_dt: float,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -175,7 +186,9 @@ class FlightLoop(threading.Thread):
         self.motor_wait_s = motor_wait_s
         self.ports = ports
         self.rate_excitation = rate_excitation
-        self.plant = BatchedMotorQuadrotor(profile, dt=0.002)
+        self.plant = BatchedMotorQuadrotor(profile, dt=physics_dt)
+        self.control_decimation = round(0.020 / physics_dt)
+        self.sim_time = 0.0
         self.rates = rates_from_export(export)
         self.coefficients = np.asarray(model["coefficients_a_b"])[[3, 1, 0, 2]]
         capacity = round(duration / self.plant.dt) + 2
@@ -275,7 +288,11 @@ class FlightLoop(threading.Thread):
                         target[0] = 1.0
                     if elapsed >= 2 * self.duration / 3:
                         target[1] = 1.0
-                    if active and not self.done.is_set() and flight_steps % 10 == 0:
+                    if (
+                        active
+                        and not self.done.is_set()
+                        and flight_steps % self.control_decimation == 0
+                    ):
                         self.channels[:], requested = self.controls(target)
                     if active and flight_steps == round(
                         self.duration / (2 * self.plant.dt)
@@ -342,6 +359,7 @@ class FlightLoop(threading.Thread):
                             # intentionally pauses when FDM stops.
                     self.step_wall.append(time.monotonic() - started)
                     count += 1
+                    self.sim_time = count * self.plant.dt
                     # Slow simulation time when overloaded; never catch up with
                     # a burst that corrupts SITL's packet-derived clock rate.
                     tick = max(tick + self.plant.dt, time.monotonic())
@@ -366,6 +384,7 @@ def run(args: argparse.Namespace) -> None:
     assert 0 <= args.motor_wait_s <= 0.005
     assert 0 <= args.port_offset <= 55000
     assert 0 <= args.rate_excitation <= 1.0
+    assert args.physics_dt in (0.000125, 0.00025, 0.0005, 0.001, 0.002)
     os.environ["BF_SITL_PORT_OFFSET"] = str(args.port_offset)
     sys.path.insert(0, str(args.flightstack_sitl.resolve()))
     from bf_sitl import runtime
@@ -449,10 +468,19 @@ def run(args: argparse.Namespace) -> None:
                 args.motor_wait_s,
                 (runtime.STATE_PORT, runtime.MOTOR_PORT),
                 args.rate_excitation,
+                args.physics_dt,
             )
-            physics.start()
-            rc = RecordedRCStream(runtime.TOOLS, channels, args.duration * 3 + 60)
             with Msp(runtime.MSP) as msp:
+                # A listening socket precedes application readiness. Do not
+                # switch to packet time until the main loop can answer MSP.
+                assert not msp.status()[0], "new SITL instance must be disarmed"
+                physics.start()
+                rc = RecordedRCStream(
+                    runtime.TOOLS,
+                    channels,
+                    args.duration * 3 + 60,
+                    lambda: physics.sim_time,
+                )
                 clean_since = [0.0]
 
                 def settled() -> bool:
@@ -462,13 +490,20 @@ def run(args: argparse.Namespace) -> None:
                     )
                     return clean_since[0] > 0 and time.monotonic() - clean_since[0] > 2
 
-                assert until(settled, 15, 0.1), f"arming blocked: {msp.status()}"
+                assert until(settled, 60, 0.1), f"arming blocked: {msp.status()}"
                 assert not physics.error, physics.error
                 channels[4] = 1800
                 assert until(lambda: msp.status()[0], 3), "SITL did not arm"
                 for throttle in range(1100, 1701, 50):
                     channels[2] = throttle
-                    time.sleep(0.4)
+                    calibration_until = physics.sim_time + 0.4
+                    wall_deadline = time.monotonic() + 30
+                    while physics.sim_time < calibration_until:
+                        assert not physics.error, physics.error
+                        assert time.monotonic() < wall_deadline, (
+                            "calibration physics stopped"
+                        )
+                        time.sleep(0.01)
                     pwm = physics.latest_pwm.copy()
                     acceleration = float(
                         np.sum(physics.motor_speed(pwm) ** 2)
@@ -510,9 +545,10 @@ def run(args: argparse.Namespace) -> None:
                         }
                     )
                     assert armed, f"firmware disarmed: {blockers}"
-                    assert time.monotonic() - started < args.duration * 3 + 30, (
-                        "excessive simulation slowdown"
-                    )
+                    assert (
+                        time.monotonic() - started
+                        < args.duration * max(3, 0.006 / args.physics_dt) + 30
+                    ), "excessive simulation slowdown"
                     if time.monotonic() - last_report >= 20:
                         print(
                             f"flight t={physics.samples['t'][physics.sample_count - 1]:.2f} position={physics.samples['position'][physics.sample_count - 1]}",
@@ -530,7 +566,8 @@ def run(args: argparse.Namespace) -> None:
             if physics:
                 physics.channels[2], physics.channels[4] = 1000, 1000
                 physics.halt.set()
-                physics.join(2)
+                if physics.ident is not None:
+                    physics.join(2)
                 if physics.error and not outcome["failure"]:
                     outcome["failure"] = physics.error
             if rc:
@@ -565,6 +602,10 @@ def run(args: argparse.Namespace) -> None:
             "simulated_s": float(samples["t"][-1]),
             "samples": physics.sample_count,
             "wall_s": float(samples["wall_t"][-1] - samples["wall_t"][0]),
+            "simulation_to_wall_ratio": float(
+                (samples["t"][-1] - samples["t"][0])
+                / (samples["wall_t"][-1] - samples["wall_t"][0])
+            ),
             "flight_tick_gap_ms_p50_p99_max": (
                 1000 * np.percentile(np.diff(samples["wall_t"]), [50, 99, 100])
             ).tolist(),
@@ -654,6 +695,7 @@ if __name__ == "__main__":
     parser.add_argument("--motor-wait-s", type=float, default=0.0)
     parser.add_argument("--port-offset", type=int, default=400)
     parser.add_argument("--rate-excitation", type=float, default=0.0)
+    parser.add_argument("--physics-dt", type=float, default=0.002)
     parser.add_argument(
         "--response", choices=["loaded_prior", "observed"], default="loaded_prior"
     )

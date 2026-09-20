@@ -1,0 +1,300 @@
+# Betaflight configuration for the AIGP competition drone
+#
+# Exported from the airframe on 2026-09-20 over the MSP/CLI link on
+# /dev/ttyTHS1, with tools/scripts/bf_cli.py. Source firmware:
+#
+#   Betaflight / BF_BLOCK2 (SH74) 4.4.3 Aug 31 2026 (8034950b5)  MSP API 1.45
+#   MCU H743 rev.V @480MHz   GYRO/ACC ICM42688P   BARO DPS310   OSD MAX7456
+#
+# Real FC:       ros2 run bf_sitl bf_sitl load --fc /dev/ttyTHS1   (dry run; --apply, --save)
+# SITL:          ros2 run bf_sitl bf_sitl validate                 (see sitl/README.md)
+#
+# TWO DELIBERATE DIFFERENCES from the live FC at export time:
+#
+#   1. The live FC had `beeper -RX_LOST` / `-RX_LOST_LANDING` set, because the
+#      bench session muted the RX-loss beeper in RAM. That is a bench state,
+#      not this airframe's configuration, so it is NOT reproduced here. To mute
+#      it again for bench work use tools/scripts/mute_rxloss_beeper.py.
+#   2. `elrs_bind_phrase_low/high` are REDACTED. They are the shared secret
+#      that binds this drone's ELRS link; committing them to a repo publishes
+#      the binding credential. Set them by hand on a real FC (see below).
+#
+# Everything else is the airframe's real configuration.
+
+batch start
+
+defaults nosave
+
+board_name NONEH743
+manufacturer_id NONE
+
+# ---------------------------------------------------------------------------
+# Airframe
+# ---------------------------------------------------------------------------
+mixer QUADX
+set mixer_type = LEGACY
+set yaw_motors_reversed = OFF
+# Identity ordering: BF slot N is ESC output N, so the verified slot map
+# M1=RearRight(CCW) M2=FrontRight M3=RearLeft(CW) M4=FrontLeft is the raw
+# ESC order with no remap in between. See AGENTS.md.
+set motor_output_reordering = 0,1,2,3,4,5,6,7
+
+# ---------------------------------------------------------------------------
+# Motors / ESCs
+# ---------------------------------------------------------------------------
+set motor_pwm_protocol = DSHOT300
+set motor_poles = 14
+set dshot_bidir = ON
+set dshot_idle_value = 550
+set dshot_bitbang = AUTO
+set min_throttle = 1070
+set max_throttle = 2000
+
+# ---------------------------------------------------------------------------
+# Receiver
+# ---------------------------------------------------------------------------
+# CRSF (ELRS/Crossfire) over a UART. With the transmitter off the FC reports
+# RXLOSS, which both sounds the beeper and blocks arming.
+set serialrx_provider = CRSF
+set serialrx_inverted = OFF
+set serialrx_halfduplex = OFF
+set rx_min_usec = 885
+set rx_max_usec = 2115
+
+# ELRS binding secret -- REDACTED, set these on real hardware only:
+#   set elrs_bind_phrase_low = <redacted>
+#   set elrs_bind_phrase_high = <redacted>
+
+# MSP override channel mask = 11 = 0b1011 -> channels 1, 2 and 4.
+# On this AETR map that is Roll, Pitch and Yaw. Throttle (channel 3) is
+# deliberately NOT under MSP override.
+set msp_override_channels_mask = 11
+
+# MSP request budget: Betaflight answers one request per serial tick. At the
+# stock 100 Hz the FC serves 100 requests/s shared by every poll. 1000 makes
+# the 250 Hz IMU stream viable at 115200 baud.
+set serial_update_rate_hz = 1000
+
+# ---------------------------------------------------------------------------
+# Failsafe
+# ---------------------------------------------------------------------------
+set failsafe_delay = 50
+set failsafe_procedure = DROP
+# 180 = no arming angle limit. Intentional for bench work; it also means the
+# FC will arm inverted, so re-check this before flight.
+set small_angle = 180
+
+# ---------------------------------------------------------------------------
+# Modes (verified against MSP_MODE_RANGES and the CLI `aux` output)
+#   aux <index> <box id> <aux channel> <range start> <range end>
+#   aux channel N is AUX(N+1), i.e. RC channel N+5.
+#
+# Box ids per Betaflight 4.4 src/main/fc/rc_modes.h:
+#   0 = ARM, 40 = PARALYZE, 41 = USER1, 43 = USER3, 50 = MSP OVERRIDE
+# ---------------------------------------------------------------------------
+aux 0 0 0 1600 2100 0 0
+aux 1 40 6 1050 2100 0 0
+aux 2 41 2 1600 2100 0 0
+aux 3 43 5 1600 2100 0 0
+aux 4 50 4 1700 2100 0 0
+
+# ---------------------------------------------------------------------------
+# Features
+# ---------------------------------------------------------------------------
+feature RX_SERIAL
+feature SERVO_TILT
+feature GPS
+feature TELEMETRY
+feature OSD
+feature AIRMODE
+feature ANTI_GRAVITY
+
+# ---------------------------------------------------------------------------
+# Gyro filtering
+# ---------------------------------------------------------------------------
+set gyro_hardware_lpf = NORMAL
+set gyro_lpf1_type = PT1
+set gyro_lpf1_static_hz = 200
+set gyro_lpf1_dyn_min_hz = 200
+set gyro_lpf1_dyn_max_hz = 400
+set gyro_lpf1_dyn_expo = 5
+set gyro_lpf2_type = PT1
+set gyro_lpf2_static_hz = 400
+set dyn_notch_count = 4
+set dyn_notch_q = 400
+set dyn_notch_min_hz = 60
+set dyn_notch_max_hz = 500
+set rpm_filter_harmonics = 3
+
+# ---------------------------------------------------------------------------
+# Sensors / misc
+# ---------------------------------------------------------------------------
+set acc_hardware = AUTO
+set baro_hardware = AUTO
+set vtx_freq = 5525
+
+# ---------------------------------------------------------------------------
+# PID profile 2 (the active profile on this airframe)
+# ---------------------------------------------------------------------------
+profile 2
+
+set p_pitch = 54
+set i_pitch = 68
+set d_pitch = 61
+set f_pitch = 146
+set p_roll = 40
+set i_roll = 50
+set d_roll = 48
+set f_roll = 108
+set p_yaw = 80
+set i_yaw = 55
+set d_yaw = 0
+set f_yaw = 280
+set d_min_roll = 43
+set d_min_pitch = 53
+set d_min_yaw = 0
+set angle_level_strength = 50
+set thrust_linear = 40
+set pidsum_limit_yaw = 400
+set use_integrated_yaw = OFF
+
+# ---------------------------------------------------------------------------
+# Rate profile 0 (the active rate profile)
+# ---------------------------------------------------------------------------
+rateprofile 0
+
+set rates_type = BETAFLIGHT
+set thr_mid = 54
+set thr_expo = 68
+set roll_rc_rate = 55
+set pitch_rc_rate = 55
+set yaw_rc_rate = 57
+set roll_expo = 0
+set pitch_expo = 0
+set yaw_expo = 0
+set roll_srate = 75
+set pitch_srate = 75
+set yaw_srate = 70
+set roll_rate_limit = 1998
+set pitch_rate_limit = 1998
+set yaw_rate_limit = 1998
+set throttle_limit_type = OFF
+set throttle_limit_percent = 100
+
+# restore the selections this airframe actually flies
+profile 2
+rateprofile 0
+
+# Recorded blackbox control settings; separate historical profile.
+profile 2
+rateprofile 0
+set abs_control_gain = 0
+set acc_limit = 0
+set acc_limit_yaw = 0
+set acc_lpf_hz = 10
+set altitude_d_lpf = 100
+set altitude_lpf = 300
+set altitude_prefer_baro = 100
+set anti_gravity_cutoff_hz = 5
+set anti_gravity_gain = 160
+set anti_gravity_p_gain = 100
+set d_max_advance = 20
+set d_max_gain = 28
+set d_min_pitch = 53
+set d_min_roll = 43
+set d_min_yaw = 0
+set d_pitch = 61
+set d_roll = 48
+set d_yaw = 0
+set deadband = 0
+set dterm_lpf1_dyn_max_hz = 75
+set dterm_lpf1_dyn_min_hz = 37
+set dterm_lpf1_static_hz = 37
+set dterm_lpf1_type = PT1
+set dterm_lpf2_static_hz = 75
+set dterm_lpf2_type = PT1
+set dterm_notch_cutoff = 0
+set dterm_notch_hz = 0
+set f_pitch = 146
+set f_roll = 108
+set f_yaw = 280
+set feedforward_averaging = OFF
+set feedforward_boost = 0
+set feedforward_jitter_factor = 7
+set feedforward_max_rate_limit = 90
+set feedforward_smooth_factor = 0
+set feedforward_transition = 0
+set gyro_cal_on_first_arm = OFF
+set gyro_hardware_lpf = NORMAL
+set gyro_lpf1_dyn_max_hz = 400
+set gyro_lpf1_dyn_min_hz = 200
+set gyro_lpf1_static_hz = 200
+set gyro_lpf1_type = PT1
+set gyro_lpf2_static_hz = 400
+set gyro_lpf2_type = PT1
+set i_pitch = 68
+set i_roll = 50
+set i_yaw = 55
+set iterm_relax = RP
+set iterm_relax_cutoff = 3
+set iterm_relax_type = SETPOINT
+set iterm_windup = 85
+set motor_output_limit = 100
+set motor_poles = 14
+set motor_pwm_rate = 480
+set p_pitch = 54
+set p_roll = 40
+set p_yaw = 80
+set pid_at_min_throttle = ON
+set pid_process_denom = 2
+set pidsum_limit = 500
+set pidsum_limit_yaw = 400
+set pitch_expo = 0
+set pitch_rate_limit = 1998
+set pitch_rc_rate = 55
+set pitch_srate = 75
+set rates_type = BETAFLIGHT
+set rc_smoothing = ON
+set rc_smoothing_auto_factor = 35
+set rc_smoothing_auto_factor_throttle = 28
+set rc_smoothing_feedforward_cutoff = 15
+set rc_smoothing_setpoint_cutoff = 15
+set rc_smoothing_throttle_cutoff = 10
+set roll_expo = 0
+set roll_rate_limit = 1998
+set roll_rc_rate = 55
+set roll_srate = 75
+set simplified_d_gain = 160
+set simplified_dmax_gain = 40
+set simplified_dterm_filter = ON
+set simplified_dterm_filter_multiplier = 50
+set simplified_feedforward_gain = 100
+set simplified_gyro_filter = OFF
+set simplified_gyro_filter_multiplier = 80
+set simplified_i_gain = 70
+set simplified_master_multiplier = 90
+set simplified_pi_gain = 100
+set simplified_pids_mode = RPY
+set simplified_pitch_d_gain = 110
+set simplified_pitch_pi_gain = 130
+set thr_expo = 68
+set thr_mid = 54
+set throttle_boost = 5
+set throttle_boost_cutoff = 15
+set throttle_limit_percent = 100
+set throttle_limit_type = OFF
+set tpa_breakpoint = 1300
+set tpa_mode = D
+set tpa_rate = 80
+set use_integrated_yaw = OFF
+set use_unsynced_pwm = OFF
+set vbat_sag_compensation = 0
+set vbat_scale = 210
+set yaw_deadband = 0
+set yaw_expo = 0
+set yaw_lowpass_hz = 100
+set yaw_rate_limit = 1998
+set yaw_rc_rate = 57
+set yaw_srate = 70
+
+batch end

@@ -5,8 +5,8 @@
 commit: do not also apply the flightstack's TCP or port-offset patches.
 The upstream changes remain under Betaflight's GPL license.
 
-The patch includes the flightstack's existing low-latency TCP handling and
-loopback port-offset support, plus the clock correction from this campaign.
+The patch includes the flightstack's TCP handling and loopback port-offset
+support, plus clock and thread-ownership corrections from this campaign.
 `BF_SITL_PORT_OFFSET=400` selects MSP 6161/6162 and simulator UDP 9403/9402,
 allowing this campaign to run separately from the default-port SITL.
 
@@ -28,6 +28,15 @@ The simulator owner must therefore enforce a **wall-clock transport watchdog**;
 `run_sitl_stability.py` expires motor outputs after 50 ms. Firmware RC-loss
 behavior is tested with physics continuing. Faster-than-real-time closed-loop
 fidelity is not qualified by this patch.
+
+Motor publication now uses an atomic notification from the UDP receiver.
+The prior code unlocked a mutex from a non-owning thread, which has undefined
+behavior for the default mutex type ([POSIX reference](https://man7.org/linux/man-pages/man3/pthread_mutex_lock.3p.html)).
+The TCP worker owns transmission after stream creation: the control thread
+queues UART bytes without acquiring the lock held across `dyad_update()` and
+its socket wait. Previously each MSP reply byte could wait on that lock.
+These are source-level concurrency corrections; a causal attribution of every
+observed output gap to either defect has not been established.
 
 The compiled C integration check reproduces the original 11,000 us versus
 2 ms disagreement, verifies the corrected units, tests queued packet arrivals,

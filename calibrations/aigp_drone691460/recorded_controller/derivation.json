@@ -1,0 +1,530 @@
+{
+  "scope": "historical recorded-flight controller settings; not a current-aircraft configuration assertion",
+  "sources": {
+    "logs/validation_20260920_090830/dependencies/sitl/config/aigp_drone691460.bf.txt": "4d41657066280be7aa622798e2ed7e898a0bb04ef88625926d5f96f41be980ee",
+    "logs/validation_20260920_090830/sitl_configuration_audit/dump.txt": "be7ba5cabe34ffd97811b6b1135dd419629dd2ac304827d006dda80ea5f302ac",
+    "logs/validation_20260920_090830/blackbox/clean_lap.bbl": "50b0668812fd372d077f126691aec92c5df2a0ca1b7c3a24e2a98d4bbbd97b85"
+  },
+  "supported": {
+    "vbat_scale": "210",
+    "pid_process_denom": "2",
+    "thr_mid": "54",
+    "thr_expo": "68",
+    "tpa_mode": "D",
+    "tpa_rate": "80",
+    "tpa_breakpoint": "1300",
+    "d_max_gain": "28",
+    "d_max_advance": "20",
+    "dterm_lpf1_type": "PT1",
+    "dterm_lpf1_static_hz": "37",
+    "dterm_lpf2_type": "PT1",
+    "dterm_lpf2_static_hz": "75",
+    "yaw_lowpass_hz": "100",
+    "dterm_notch_hz": "0",
+    "dterm_notch_cutoff": "0",
+    "iterm_windup": "85",
+    "iterm_relax": "RP",
+    "iterm_relax_type": "SETPOINT",
+    "iterm_relax_cutoff": "3",
+    "pid_at_min_throttle": "ON",
+    "anti_gravity_gain": "160",
+    "anti_gravity_cutoff_hz": "5",
+    "anti_gravity_p_gain": "100",
+    "abs_control_gain": "0",
+    "use_integrated_yaw": "OFF",
+    "feedforward_transition": "0",
+    "feedforward_averaging": "OFF",
+    "feedforward_smooth_factor": "0",
+    "feedforward_jitter_factor": "7",
+    "feedforward_boost": "0",
+    "feedforward_max_rate_limit": "90",
+    "acc_limit_yaw": "0",
+    "acc_limit": "0",
+    "pidsum_limit": "500",
+    "pidsum_limit_yaw": "400",
+    "deadband": "0",
+    "yaw_deadband": "0",
+    "gyro_hardware_lpf": "NORMAL",
+    "gyro_lpf1_type": "PT1",
+    "gyro_lpf1_static_hz": "200",
+    "gyro_lpf2_type": "PT1",
+    "gyro_lpf2_static_hz": "400",
+    "motor_poles": "14",
+    "acc_lpf_hz": "10",
+    "altitude_prefer_baro": "100",
+    "altitude_lpf": "300",
+    "altitude_d_lpf": "100",
+    "gyro_cal_on_first_arm": "OFF",
+    "use_unsynced_pwm": "OFF",
+    "motor_pwm_rate": "480",
+    "rc_smoothing": "ON",
+    "rc_smoothing_auto_factor": "35",
+    "rc_smoothing_auto_factor_throttle": "28",
+    "rc_smoothing_feedforward_cutoff": "15",
+    "rc_smoothing_setpoint_cutoff": "15",
+    "rc_smoothing_throttle_cutoff": "10",
+    "rates_type": "BETAFLIGHT",
+    "vbat_sag_compensation": "0",
+    "simplified_pids_mode": "RPY",
+    "simplified_master_multiplier": "90",
+    "simplified_i_gain": "70",
+    "simplified_d_gain": "160",
+    "simplified_pi_gain": "100",
+    "simplified_dmax_gain": "40",
+    "simplified_feedforward_gain": "100",
+    "simplified_pitch_d_gain": "110",
+    "simplified_pitch_pi_gain": "130",
+    "simplified_dterm_filter": "ON",
+    "simplified_dterm_filter_multiplier": "50",
+    "simplified_gyro_filter": "OFF",
+    "simplified_gyro_filter_multiplier": "80",
+    "motor_output_limit": "100",
+    "throttle_limit_type": "OFF",
+    "throttle_limit_percent": "100",
+    "throttle_boost": "5",
+    "throttle_boost_cutoff": "15",
+    "p_roll": "40",
+    "i_roll": "50",
+    "d_roll": "48",
+    "p_pitch": "54",
+    "i_pitch": "68",
+    "d_pitch": "61",
+    "p_yaw": "80",
+    "i_yaw": "55",
+    "d_yaw": "0",
+    "f_roll": "108",
+    "f_pitch": "146",
+    "f_yaw": "280",
+    "d_min_roll": "43",
+    "d_min_pitch": "53",
+    "d_min_yaw": "0",
+    "roll_rc_rate": "55",
+    "pitch_rc_rate": "55",
+    "yaw_rc_rate": "57",
+    "roll_expo": "0",
+    "pitch_expo": "0",
+    "yaw_expo": "0",
+    "roll_srate": "75",
+    "pitch_srate": "75",
+    "yaw_srate": "70",
+    "roll_rate_limit": "1998",
+    "pitch_rate_limit": "1998",
+    "yaw_rate_limit": "1998",
+    "dterm_lpf1_dyn_min_hz": "37",
+    "dterm_lpf1_dyn_max_hz": "75",
+    "gyro_lpf1_dyn_min_hz": "200",
+    "gyro_lpf1_dyn_max_hz": "400"
+  },
+  "changes_from_baseline_sitl": {
+    "vbat_scale": {
+      "before": "110",
+      "recorded": "210"
+    },
+    "pid_process_denom": {
+      "before": "16",
+      "recorded": "2"
+    },
+    "tpa_rate": {
+      "before": "65",
+      "recorded": "80"
+    },
+    "tpa_breakpoint": {
+      "before": "1350",
+      "recorded": "1300"
+    },
+    "d_max_gain": {
+      "before": "37",
+      "recorded": "28"
+    },
+    "dterm_lpf1_static_hz": {
+      "before": "75",
+      "recorded": "37"
+    },
+    "dterm_lpf2_static_hz": {
+      "before": "150",
+      "recorded": "75"
+    },
+    "iterm_relax_cutoff": {
+      "before": "15",
+      "recorded": "3"
+    },
+    "anti_gravity_gain": {
+      "before": "80",
+      "recorded": "160"
+    },
+    "feedforward_smooth_factor": {
+      "before": "25",
+      "recorded": "0"
+    },
+    "feedforward_boost": {
+      "before": "15",
+      "recorded": "0"
+    },
+    "acc_lpf_hz": {
+      "before": "25",
+      "recorded": "10"
+    },
+    "rc_smoothing_auto_factor": {
+      "before": "30",
+      "recorded": "35"
+    },
+    "rc_smoothing_auto_factor_throttle": {
+      "before": "30",
+      "recorded": "28"
+    },
+    "rc_smoothing_feedforward_cutoff": {
+      "before": "0",
+      "recorded": "15"
+    },
+    "rc_smoothing_setpoint_cutoff": {
+      "before": "0",
+      "recorded": "15"
+    },
+    "rc_smoothing_throttle_cutoff": {
+      "before": "0",
+      "recorded": "10"
+    },
+    "simplified_master_multiplier": {
+      "before": "100",
+      "recorded": "90"
+    },
+    "simplified_i_gain": {
+      "before": "100",
+      "recorded": "70"
+    },
+    "simplified_d_gain": {
+      "before": "100",
+      "recorded": "160"
+    },
+    "simplified_dmax_gain": {
+      "before": "100",
+      "recorded": "40"
+    },
+    "simplified_pitch_d_gain": {
+      "before": "100",
+      "recorded": "110"
+    },
+    "simplified_pitch_pi_gain": {
+      "before": "100",
+      "recorded": "130"
+    },
+    "simplified_dterm_filter_multiplier": {
+      "before": "100",
+      "recorded": "50"
+    },
+    "simplified_gyro_filter": {
+      "before": "ON",
+      "recorded": "OFF"
+    },
+    "simplified_gyro_filter_multiplier": {
+      "before": "100",
+      "recorded": "80"
+    },
+    "dterm_lpf1_dyn_min_hz": {
+      "before": "75",
+      "recorded": "37"
+    },
+    "dterm_lpf1_dyn_max_hz": {
+      "before": "150",
+      "recorded": "75"
+    }
+  },
+  "unresolved": {
+    "Data version": {
+      "recorded": "2",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "I interval": {
+      "recorded": "128",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "P interval": {
+      "recorded": "2",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "P ratio": {
+      "recorded": "64",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "minthrottle": {
+      "recorded": "1070",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "maxthrottle": {
+      "recorded": "2000",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "acc_1G": {
+      "recorded": "2048",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "vbatref": {
+      "recorded": "2500",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "looptime": {
+      "recorded": "125",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gyro_sync_denom": {
+      "recorded": "1",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "magPID": {
+      "recorded": "40",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gyro_to_use": {
+      "recorded": "0",
+      "sitl": "FIRST",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "dyn_notch_max_hz": {
+      "recorded": "500",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_notch_count": {
+      "recorded": "4",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_notch_q": {
+      "recorded": "400",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_notch_min_hz": {
+      "recorded": "60",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dshot_bidir": {
+      "recorded": "1",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rpm_filter_harmonics": {
+      "recorded": "3",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rpm_filter_q": {
+      "recorded": "500",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rpm_filter_min_hz": {
+      "recorded": "50",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rpm_filter_fade_range_hz": {
+      "recorded": "50",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rpm_filter_lpf_hz": {
+      "recorded": "150",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "acc_hardware": {
+      "recorded": "0",
+      "sitl": "AUTO",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "baro_hardware": {
+      "recorded": "0",
+      "sitl": "AUTO",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "altitude_source": {
+      "recorded": "0",
+      "sitl": "DEFAULT",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "mag_hardware": {
+      "recorded": "0",
+      "sitl": "NONE",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "airmode_activate_throttle": {
+      "recorded": "25",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "serialrx_provider": {
+      "recorded": "9",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "motor_pwm_protocol": {
+      "recorded": "6",
+      "sitl": "PWM",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "dshot_idle_value": {
+      "recorded": "550",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "debug_mode": {
+      "recorded": "6",
+      "sitl": "NONE",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "features": {
+      "recorded": "272893096",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "rc_smoothing_debug_axis": {
+      "recorded": "0",
+      "sitl": "ROLL",
+      "reason": "unresolved enum or required SITL hardware substitute"
+    },
+    "rc_smoothing_rx_average": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "fields_disabled_mask": {
+      "recorded": "2048",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "blackbox_high_resolution": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_idle_min_rpm": {
+      "recorded": "29",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_idle_p_gain": {
+      "recorded": "50",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_idle_i_gain": {
+      "recorded": "50",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_idle_d_gain": {
+      "recorded": "50",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "dyn_idle_max_increase": {
+      "recorded": "150",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_provider": {
+      "recorded": "1",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_set_home_point_once": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_use_3d_speed": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_min_start_dist": {
+      "recorded": "15",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_alt_mode": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_initial_climb": {
+      "recorded": "10",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_ascend_rate": {
+      "recorded": "750",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_return_alt": {
+      "recorded": "30",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_ground_speed": {
+      "recorded": "750",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_max_angle": {
+      "recorded": "45",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_roll_mix": {
+      "recorded": "150",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_pitch_cutoff": {
+      "recorded": "75",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_descent_dist": {
+      "recorded": "20",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_descend_rate": {
+      "recorded": "150",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_landing_alt": {
+      "recorded": "4",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_disarm_threshold": {
+      "recorded": "20",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_min": {
+      "recorded": "1100",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_max": {
+      "recorded": "1700",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_hover": {
+      "recorded": "1275",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_sanity_checks": {
+      "recorded": "2",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_min_sats": {
+      "recorded": "4",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_allow_arming_without_fix": {
+      "recorded": "0",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_p": {
+      "recorded": "15",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_i": {
+      "recorded": "15",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_throttle_d": {
+      "recorded": "20",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_velocity_p": {
+      "recorded": "8",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_velocity_i": {
+      "recorded": "40",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_velocity_d": {
+      "recorded": "12",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_yaw_p": {
+      "recorded": "20",
+      "reason": "absent CLI setting or header-only metadata"
+    },
+    "gps_rescue_use_mag": {
+      "recorded": "1",
+      "reason": "absent CLI setting or header-only metadata"
+    }
+  },
+  "limits": [
+    "SITL retains PWM and synthetic sensors; RPM filtering/dynamic idle and hardware sensor sampling are not reproduced",
+    "Recorded gyro period 125 us and PID denominator 2 require timestep convergence checks; source configuration alone is not dynamic equivalence"
+  ]
+}

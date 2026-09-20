@@ -19,6 +19,9 @@ unit disagreement and packet-burst clock acceleration. Sustained validation
 uses frozen inputs, measured motor mapping, explicit tracking criteria, and a
 50 ms wall-clock motor-output watchdog. Recording audits also retain causal
 camera/IMU age traces for latency and dropout experiments.
+The recorded-flight controller profile is reconstructed separately from the
+current airframe export. Its [configuration evidence](calibrations/aigp_drone691460/recorded_controller/README.md)
+includes the firmware readback, units, virtual motor protocol, and limitations.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

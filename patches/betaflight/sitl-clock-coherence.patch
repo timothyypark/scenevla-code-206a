@@ -1,16 +1,19 @@
 diff --git a/src/main/drivers/serial_tcp.c b/src/main/drivers/serial_tcp.c
-index f6c6551..139e14b 100644
+index f6c6551..4790b31 100644
 --- a/src/main/drivers/serial_tcp.c
 +++ b/src/main/drivers/serial_tcp.c
-@@ -30,6 +30,7 @@
+@@ -28,8 +28,10 @@
+ #include <stdio.h>
+ #include <stdlib.h>
  #include <errno.h>
++#include <stdatomic.h>
  
  #include "platform.h"
 +#include "target/SITL/ports.h"
  
  #include "build/build_config.h"
  
-@@ -38,7 +39,11 @@
+@@ -38,7 +40,11 @@
  #include "io/serial.h"
  #include "serial_tcp.h"
  
@@ -19,37 +22,69 @@ index f6c6551..139e14b 100644
 +
 +// Defined in target/SITL/target.c; serialises stream creation with dyad_update().
 +extern pthread_mutex_t dyadLock;
-+extern volatile int dyadWanted;
++extern atomic_int dyadWanted;
  
  static const struct serialPortVTable tcpVTable; // Forward
  static tcpPort_t tcpSerialPorts[SERIAL_PORT_COUNT];
-@@ -106,6 +111,8 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
+@@ -100,12 +106,19 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
+     }
+ 
+     tcpStart = true;
+-    tcpPortInitialized[id] = true;
+ 
+     s->connected = false;
      s->clientCount = 0;
      s->id = id;
      s->conn = NULL;
-+    __sync_fetch_and_add(&dyadWanted, 1);
++    s->port.rxBufferHead = s->port.rxBufferTail = 0;
++    s->port.txBufferHead = s->port.txBufferTail = 0;
++    s->port.rxBufferSize = RX_BUFFER_SIZE;
++    s->port.txBufferSize = TX_BUFFER_SIZE;
++    s->port.rxBuffer = s->rxBuffer;
++    s->port.txBuffer = s->txBuffer;
++    atomic_fetch_add(&dyadWanted, 1);
 +    pthread_mutex_lock(&dyadLock);
      s->serv = dyad_newStream();
      dyad_setNoDelay(s->serv, 1);
      dyad_addListener(s->serv, DYAD_EVENT_ACCEPT, onAccept, s);
-@@ -115,6 +122,8 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
+@@ -115,6 +128,9 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
      } else {
          fprintf(stderr, "bind port %u for UART%u failed!!\n", (unsigned)BASE_PORT + id + 1, (unsigned)id + 1);
      }
++    tcpPortInitialized[id] = true;
 +    pthread_mutex_unlock(&dyadLock);
-+    __sync_fetch_and_sub(&dyadWanted, 1);
++    atomic_fetch_sub(&dyadWanted, 1);
      return s;
  }
  
-@@ -227,7 +236,21 @@ void tcpWrite(serialPort_t *instance, uint8_t ch)
+@@ -133,12 +149,6 @@ serialPort_t *serTcpOpen(int id, serialReceiveCallbackPtr rxCallback, void *rxCa
+     s->port.vTable = &tcpVTable;
+ 
+     // common serial initialisation code should move to serialPort::init()
+-    s->port.rxBufferHead = s->port.rxBufferTail = 0;
+-    s->port.txBufferHead = s->port.txBufferTail = 0;
+-    s->port.rxBufferSize = RX_BUFFER_SIZE;
+-    s->port.txBufferSize = TX_BUFFER_SIZE;
+-    s->port.rxBuffer = s->rxBuffer;
+-    s->port.txBuffer = s->txBuffer;
+ 
+     // callback works for IRQ-based RX ONLY
+     s->port.rxCallback = rxCallback;
+@@ -221,13 +231,24 @@ void tcpWrite(serialPort_t *instance, uint8_t ch)
+     }
+     pthread_mutex_unlock(&s->txLock);
+ 
+-    tcpDataOut(s);
++    // UART transmission is asynchronous. The TCP worker drains this queue;
++    // the control thread must not wait on select() for every reply byte.
+ }
+ 
  void tcpDataOut(tcpPort_t *instance)
  {
      tcpPort_t *s = (tcpPort_t *)instance;
 -    if (s->conn == NULL) return;
-+    // dyad_write() appends to a buffer that dyad_update() flushes and frees on
-+    // the TCP thread, and onClose() clears s->conn there too.
-+    __sync_fetch_and_add(&dyadWanted, 1);
-+    pthread_mutex_lock(&dyadLock);
++    // Called only by the TCP worker, with dyadLock held. The connection and
++    // dyad buffers have a single owner after stream creation.
 +    if (s->conn == NULL) {
 +        // Nobody to send to: drop it. Left queued, the buffer never empties and
 +        // waitForSerialPortToFinishTransmitting() spins forever -- a client that
@@ -57,22 +92,38 @@ index f6c6551..139e14b 100644
 +        pthread_mutex_lock(&s->txLock);
 +        s->port.txBufferTail = s->port.txBufferHead;
 +        pthread_mutex_unlock(&s->txLock);
-+        pthread_mutex_unlock(&dyadLock);
-+        __sync_fetch_and_sub(&dyadWanted, 1);
 +        return;
 +    }
      pthread_mutex_lock(&s->txLock);
  
      if (s->port.txBufferHead < s->port.txBufferTail) {
-@@ -242,6 +265,8 @@ void tcpDataOut(tcpPort_t *instance)
-     s->port.txBufferTail = s->port.txBufferHead;
- 
+@@ -244,6 +265,14 @@ void tcpDataOut(tcpPort_t *instance)
      pthread_mutex_unlock(&s->txLock);
-+    pthread_mutex_unlock(&dyadLock);
-+    __sync_fetch_and_sub(&dyadWanted, 1);
  }
  
++void tcpFlushTransmitBuffers(void)
++{
++    // Caller holds dyadLock, which also protects publication of new ports.
++    for (int id = 0; id < SERIAL_PORT_COUNT; id++) {
++        if (tcpPortInitialized[id]) tcpDataOut(&tcpSerialPorts[id]);
++    }
++}
++
  void tcpDataIn(tcpPort_t *instance, uint8_t* ch, int size)
+ {
+     tcpPort_t *s = (tcpPort_t *)instance;
+diff --git a/src/main/drivers/serial_tcp.h b/src/main/drivers/serial_tcp.h
+index 4e70f24..fc8bc09 100644
+--- a/src/main/drivers/serial_tcp.h
++++ b/src/main/drivers/serial_tcp.h
+@@ -46,6 +46,7 @@ serialPort_t *serTcpOpen(int id, serialReceiveCallbackPtr rxCallback, void *rxCa
+ // tcpPort API
+ void tcpDataIn(tcpPort_t *instance, uint8_t* ch, int size);
+ void tcpDataOut(tcpPort_t *instance);
++void tcpFlushTransmitBuffers(void);
+ 
+ bool tcpIsStart(void);
+ bool* tcpGetUsed(void);
 diff --git a/src/main/target/SITL/ports.h b/src/main/target/SITL/ports.h
 new file mode 100644
 index 0000000..47eb316
@@ -168,7 +219,7 @@ index 0000000..5181202
 +    return clock->simulationNanoseconds / 1000;
 +}
 diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
-index 24987e5..f8b8863 100644
+index 24987e5..9aaa90b 100644
 --- a/src/main/target/SITL/target.c
 +++ b/src/main/target/SITL/target.c
 @@ -26,6 +26,7 @@
@@ -179,16 +230,17 @@ index 24987e5..f8b8863 100644
  
  #include "common/maths.h"
  
-@@ -56,6 +57,8 @@ const timerHardware_t timerHardware[1]; // unused
+@@ -56,6 +57,9 @@ const timerHardware_t timerHardware[1]; // unused
  
  #include "dyad.h"
  #include "target/SITL/udplink.h"
 +#include "target/SITL/sim_clock.h"
 +#include "target/SITL/ports.h"
++#include <stdatomic.h>
  
  uint32_t SystemCoreClock;
  
-@@ -63,7 +66,10 @@ static fdm_packet fdmPkt;
+@@ -63,11 +67,15 @@ static fdm_packet fdmPkt;
  static servo_packet pwmPkt;
  
  static struct timespec start_time;
@@ -200,7 +252,21 @@ index 24987e5..f8b8863 100644
  static pthread_t tcpWorker, udpWorker;
  static bool workerRunning = true;
  static udpLink_t stateLink, pwmLink;
-@@ -88,15 +94,12 @@ void updateState(const fdm_packet* pkt)
+-static pthread_mutex_t updateLock;
++static atomic_bool motorUpdatePending = false;
++static _Atomic uint64_t lastStateRealUs = 0;
+ static pthread_mutex_t mainLoopLock;
+ 
+ int timeval_sub(struct timespec *result, struct timespec *x, struct timespec *y);
+@@ -80,24 +88,21 @@ int lockMainPID(void)
+ #define RAD2DEG (180.0 / M_PI)
+ #define ACC_SCALE (256 / 9.80665)
+ #define GYRO_SCALE (16.4)
+-void sendMotorUpdate(void)
+-{
+-    udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
+-}
+ void updateState(const fdm_packet* pkt)
  {
      static double last_timestamp = 0; // in seconds
      static uint64_t last_realtime = 0; // in uS
@@ -210,14 +276,20 @@ index 24987e5..f8b8863 100644
 -    clock_gettime(CLOCK_MONOTONIC, &now_ts);
  
      const uint64_t realtime_now = micros64_real();
++    atomic_store(&lastStateRealUs, realtime_now);
++    if (last_realtime && realtime_now - last_realtime > 20000) {
++        fprintf(stderr, "[timing] state gap_us=%lu sim_s=%.6f\n", realtime_now - last_realtime, pkt->timestamp);
++    }
      if (realtime_now > last_realtime + 500*1e3) { // 500ms timeout
          last_timestamp = pkt->timestamp;
          last_realtime = realtime_now;
+-        sendMotorUpdate();
 +        setSimTime(pkt->timestamp, 0, true);
-         sendMotorUpdate();
++        atomic_store(&motorUpdatePending, true);
          return;
      }
-@@ -156,20 +159,13 @@ void updateState(const fdm_packet* pkt)
+ 
+@@ -156,21 +161,16 @@ void updateState(const fdm_packet* pkt)
  #endif
  
  
@@ -237,10 +309,14 @@ index 24987e5..f8b8863 100644
 -    last_ts.tv_sec = now_ts.tv_sec;
 -    last_ts.tv_nsec = now_ts.tv_nsec;
 -
-     pthread_mutex_unlock(&updateLock); // can send PWM output now
+-    pthread_mutex_unlock(&updateLock); // can send PWM output now
++    // A mutex cannot be unlocked by its non-owning UDP worker. This is a
++    // coalescing notification to the main-loop motor publisher, not a lock.
++    atomic_store(&motorUpdatePending, true);
  
  #if defined(SIMULATOR_GYROPID_SYNC)
-@@ -194,16 +190,33 @@ static void* udpThread(void* data)
+     pthread_mutex_unlock(&mainLoopLock); // can run main loop
+@@ -194,16 +194,34 @@ static void* udpThread(void* data)
      return NULL;
  }
  
@@ -251,7 +327,7 @@ index 24987e5..f8b8863 100644
 +// stays bound but is never accepted again. dyadWanted gives the creating
 +// thread priority so the update loop cannot starve it.
 +pthread_mutex_t dyadLock = PTHREAD_MUTEX_INITIALIZER;
-+volatile int dyadWanted = 0;
++atomic_int dyadWanted = 0;
 +
  static void* tcpThread(void* data)
  {
@@ -265,28 +341,35 @@ index 24987e5..f8b8863 100644
 +    dyad_setUpdateTimeout(0.0005f);
  
      while (workerRunning) {
-+        while (dyadWanted) {
++        while (atomic_load(&dyadWanted)) {
 +            const struct timespec ts = { 0, 100000 };
 +            nanosleep(&ts, NULL);
 +        }
 +        pthread_mutex_lock(&dyadLock);
++        tcpFlushTransmitBuffers();
          dyad_update();
 +        pthread_mutex_unlock(&dyadLock);
      }
  
      dyad_shutdown();
-@@ -219,6 +232,11 @@ void systemInit(void)
+@@ -219,12 +237,12 @@ void systemInit(void)
      clock_gettime(CLOCK_MONOTONIC, &start_time);
      printf("[system]Init...\n");
  
+-    SystemCoreClock = 500 * 1e6; // fake 500MHz
 +    // The main loop sleeps 50 us per pass. With Linux's default 50 us timer
 +    // slack that becomes >100 us, the 8 kHz gyro task is always overdue, and
 +    // the scheduler starves SERIAL and RX (MSP round trips of ~15 ms).
 +    prctl(PR_SET_TIMERSLACK, 1UL);
-+
-     SystemCoreClock = 500 * 1e6; // fake 500MHz
  
-     if (pthread_mutex_init(&updateLock, NULL) != 0) {
+-    if (pthread_mutex_init(&updateLock, NULL) != 0) {
+-        printf("Create updateLock error!\n");
+-        exit(1);
+-    }
++    SystemCoreClock = 500 * 1e6; // fake 500MHz
+ 
+     if (pthread_mutex_init(&mainLoopLock, NULL) != 0) {
+         printf("Create mainLoopLock error!\n");
 @@ -237,10 +255,10 @@ void systemInit(void)
          exit(1);
      }
@@ -352,3 +435,20 @@ index 24987e5..f8b8863 100644
  }
  
  void delayMicroseconds_real(uint32_t us)
+@@ -502,7 +514,15 @@ static void pwmCompleteMotorUpdate(void)
+     pwmPkt.motor_speed[2] = motorsPwm[3] / outScale;
+ 
+     // get one "fdm_packet" can only send one "servo_packet"!!
+-    if (pthread_mutex_trylock(&updateLock) != 0) return;
++    if (!atomic_exchange(&motorUpdatePending, false)) return;
++    static uint64_t lastOutputRealUs = 0;
++    const uint64_t realNow = micros64_real();
++    if (lastOutputRealUs && realNow - lastOutputRealUs > 20000) {
++        const uint64_t stateAt = atomic_load(&lastStateRealUs);
++        fprintf(stderr, "[timing] motor gap_us=%lu state_age_us=%lu sim_us=%lu\n",
++            realNow - lastOutputRealUs, realNow > stateAt ? realNow - stateAt : 0, micros64());
++    }
++    lastOutputRealUs = realNow;
+     udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
+ //    printf("[pwm]%u:%u,%u,%u,%u\n", idlePulse, motorsPwm[0], motorsPwm[1], motorsPwm[2], motorsPwm[3]);
+ }

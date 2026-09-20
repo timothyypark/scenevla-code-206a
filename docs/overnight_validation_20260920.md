@@ -251,3 +251,46 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - Saved the paired Kalibr intrinsics, distortion, extrinsic and time offset
   byte-for-byte for the physical observation contract. The old competition
   camera and competition response parameters remain separate.
+
+### 10:25 UTC — recorded configuration and timing fidelity
+
+- The requested 1800 s endurance run **failed at 346.358 simulated seconds**:
+  motor output expired at 54.12 ms. The physics tick gap stayed below 16.28 ms.
+  Stable position tracking before the failure does not qualify the run. The
+  baseline 120 s rate chirp passed, but its response boundary includes MSP and
+  RC smoothing, unlike the blackbox internal-setpoint fit.
+- Comparing all four blackbox headers against the baseline EEPROM exposed
+  omitted controller/filter settings. A separate historical profile now has
+  127 settings read back equal after reboot and passes all 33 firmware checks.
+  [Profile, derivation, and limitations](../calibrations/aigp_drone691460/recorded_controller/README.md).
+  The first attempt incorrectly interpreted accelerometer header units and
+  encountered PWM's PID-period restriction; that failed result is retained.
+- Short 30 s recorded-profile hover/step runs passed at 2 ms and 0.25 ms
+  physics steps, with settled RMS position error 5.36 and 5.66 mm. A subsequent
+  2 ms chirp escaped the envelope at 1.282 s. The 0.25 ms chirp instead failed
+  the 50 ms motor-age check at 6.876 s, and a 0.125 ms attempt failed startup.
+  Short hover stability is insufficient evidence of timing fidelity.
+  [Compact reports, including failures](validation_20260920/sitl_recorded_experiments.json).
+- RC transmission now follows 50 Hz **simulation time**, with physics-step
+  choices down to 125 us. Firmware startup is verified by an MSP status reply
+  before switching to packet-driven time. The 50 ms watchdog is unchanged.
+- Source review found non-owner mutex unlocking in motor notification and a
+  TCP lock acquisition for every outgoing UART byte. The candidate firmware
+  replaces the former with an atomic notification and lets the TCP worker
+  drain UART transmission asynchronously. Its 33 protocol checks pass; two
+  finer-step chirps are running. Endurance remains unqualified. The audit
+  initially attempted MSP after the validator stopped FDM; the paused clock
+  explains that post-validation failure. It now ends that mode after the
+  completed checks and uses a fresh process for a separate CLI audit.
+- The reserved acceleration evaluation now applies the source-confirmed
+  10 Hz PT2 observation filter and excludes its first 100 ms after conditional
+  initialization. Candidate versus loaded-prior RMSE is 1.090 versus
+  1.215 m/s². The paired window-bootstrap improvement interval is
+  **[-0.091, 0.327] m/s²**, which includes zero. Thus the accelerometer does
+  **not resolve a clear physical-lag advantage**, despite the candidate's
+  better RPM prediction. The earlier direct-force comparison overstated the
+  separation. No model parameter was refitted on this reserved flight.
+  [Corrected evaluation](validation_20260920/motor_reserved_pt2.json).
+- Four integration checks pass: the actual compiled C clock functions,
+  actual compiled firmware PT2 versus the observation evaluator, and two real
+  loopback UDP freshness/order checks. Scoped Ruff and ty checks pass.

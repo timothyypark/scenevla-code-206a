@@ -1,0 +1,61 @@
+# SITL-only overlay for the AIGP drone config.
+#
+# Load AFTER aigp_drone691460.bf.txt, and only into Betaflight SITL. NEVER load
+# this onto the real FC: it moves RC away from the pilot's CRSF radio.
+#
+# Every line exists because the 4.4.3 SITL build cannot do what the airframe
+# does. Each one is a place where SITL is NOT the drone -- keep the list short
+# and keep the reasons. `bf_sitl validate` fails if this file drifts from what
+# the SITL build actually accepts.
+
+# --- settings the SITL build does not have --------------------------------------
+# `absent` is a bf_sitl loader directive, not a Betaflight command. It declares
+# that the airframe file's setting is compiled out of SITL, so its INVALID NAME
+# is expected. Anything else rejected -- or anything listed here that SITL
+# accepts -- is an error. These settings are only ever verified on the real FC.
+absent dshot_bidir              # no DSHOT driver
+absent dshot_idle_value
+absent dshot_bitbang
+absent serialrx_provider        # USE_SERIALRX undefined: no CRSF, no serial RX
+absent serialrx_inverted
+absent dyn_notch_count          # dynamic notch compiled out
+absent dyn_notch_q
+absent dyn_notch_min_hz
+absent dyn_notch_max_hz
+absent rpm_filter_harmonics     # needs bidirectional DSHOT
+absent vtx_freq                 # USE_VTX_* undefined
+
+# --- RC source --------------------------------------------------------------------
+# With no serial RX, the only RC source SITL has is MSP_SET_RAW_RC. On the drone
+# `feature RX_MSP` is OFF and the pilot's CRSF radio is in control.
+#
+# So in SITL EVERY channel of the frame is real, throttle and AUX1 (ARM)
+# included. rx/rx.c's rcReadRawFn is rxMspReadRawRC, and rx/msp_override.c
+# returns that same MSP sample with or without the channel's mask bit or the MSP
+# OVERRIDE box: the airframe's msp_override_channels_mask = 11 ("not throttle")
+# decides nothing here, and is left as exported. `bf_sitl validate` proves it on
+# every run; the control stack's side of it is src/control/config/sitl.yaml.
+feature -RX_SERIAL
+feature RX_MSP
+
+# --- motor output -------------------------------------------------------------------
+# With DSHOT300 selected the motor device never initialises and MOTOR_PROTO
+# blocks arming. PWM is what SITL's motor output (udp 9002) implements.
+# MSP_SET_MOTOR and the mixer's disarmed branch do not depend on the protocol,
+# so the path under test is unchanged.
+# Virtual analog motor output: ONESHOT42 permits the recorded 4 kHz PID loop.
+# SITL target.c transports raw 1000..2000 values regardless of analog protocol.
+# This is not a physical ESC configuration or a DShot/RPM-filter emulation.
+set motor_pwm_protocol = ONESHOT42
+
+# --- second MSP port ------------------------------------------------------------------
+# A SITL UART serves exactly one TCP client. UART1 (tcp 5761) belongs to the
+# flight stack; this enables MSP on UART2 (tcp 5762) so tools can look at the FC
+# while the node is connected -- as the real FC has MSP on a UART and on USB.
+serial 1 1 115200 57600 0 115200
+
+# --- features with nothing behind them in SITL ------------------------------------------
+feature -SERVO_TILT
+feature -TELEMETRY
+feature -OSD
+feature -GPS
