@@ -1,0 +1,522 @@
+{
+  "boot_phase_sweep_diagnostic_01": {
+    "report_sha256": "007c483efc304b9dcc2290d0b7d799cf7cb74bae04213d3cf7e7c944a7b784c3",
+    "qualified_trials": 17,
+    "changed_inputs": [],
+    "trials": [
+      {
+        "trial": 0,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -24,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037218270008452237
+      },
+      {
+        "trial": 1,
+        "qualified": false,
+        "failure": "readiness did not clear before simulation deadline",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          14,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003073305000725668
+      },
+      {
+        "trial": 2,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "FcError('no reply to MSP command 200 within 1.5s')",
+        "initial_phase_remaining_period_guard": [
+          19,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003573298999981489
+      },
+      {
+        "trial": 3,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -12,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0038368900059140287
+      },
+      {
+        "trial": 4,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          10,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0035288170038256794
+      },
+      {
+        "trial": 5,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -18,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003660194000985939
+      },
+      {
+        "trial": 6,
+        "qualified": false,
+        "failure": "readiness did not clear before simulation deadline",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          108,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0038136410003062338
+      },
+      {
+        "trial": 7,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          65,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003382424998562783
+      },
+      {
+        "trial": 8,
+        "qualified": false,
+        "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+        "rc_error": "FcError('no reply to MSP command 200 within 1.5s')",
+        "initial_phase_remaining_period_guard": [
+          5,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0031432489995495416
+      },
+      {
+        "trial": 9,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -22,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0034977079994860105
+      },
+      {
+        "trial": 10,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          24,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004276216001017019
+      },
+      {
+        "trial": 11,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          32,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0038285490009002388
+      },
+      {
+        "trial": 12,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          73,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.006523752002976835
+      },
+      {
+        "trial": 13,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          32,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0032385070007876493
+      },
+      {
+        "trial": 14,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          55,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003673801002150867
+      },
+      {
+        "trial": 15,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          68,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.005063062002591323
+      },
+      {
+        "trial": 16,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          21,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.00362168100400595
+      },
+      {
+        "trial": 17,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -38,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004299187996366527
+      },
+      {
+        "trial": 18,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -25,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0038526130010723136
+      },
+      {
+        "trial": 19,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          72,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0036957219999749213
+      }
+    ]
+  },
+  "boot_phase_sweep_aligned_01": {
+    "report_sha256": "2b38541815768cf0b1d188911f248e4888a5bb6e6c170c756411bef2b9c718e1",
+    "qualified_trials": 20,
+    "changed_inputs": [],
+    "trials": [
+      {
+        "trial": 0,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          17,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003975812993303407
+      },
+      {
+        "trial": 1,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -43,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003965816998970695
+      },
+      {
+        "trial": 2,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -31,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0035886370023945346
+      },
+      {
+        "trial": 3,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          40,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0048600529989926144
+      },
+      {
+        "trial": 4,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          56,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003519725003570784
+      },
+      {
+        "trial": 5,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          55,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004001219000201672
+      },
+      {
+        "trial": 6,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -4,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004160019998380449
+      },
+      {
+        "trial": 7,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          75,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004614306999428663
+      },
+      {
+        "trial": 8,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          70,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037337379981181584
+      },
+      {
+        "trial": 9,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          2,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.00446993499645032
+      },
+      {
+        "trial": 10,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          27,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.005246161999821197
+      },
+      {
+        "trial": 11,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          -21,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003512094001052901
+      },
+      {
+        "trial": 12,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          36,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003737814004125539
+      },
+      {
+        "trial": 13,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          17,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003964744995755609
+      },
+      {
+        "trial": 14,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          82,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037132930010557175
+      },
+      {
+        "trial": 15,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          90,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037552409994532354
+      },
+      {
+        "trial": 16,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          60,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037410680015455
+      },
+      {
+        "trial": 17,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          112,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.003848749001917895
+      },
+      {
+        "trial": 18,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          33,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.004160636999586131
+      },
+      {
+        "trial": 19,
+        "qualified": true,
+        "failure": "",
+        "rc_error": "",
+        "initial_phase_remaining_period_guard": [
+          44,
+          125,
+          2
+        ],
+        "maximum_roundtrip_s": 0.0037098999964655377
+      }
+    ]
+  },
+  "host_probes": {
+    "core14.json": {
+      "scope": "125us native host wakeup probe, no firmware or physics",
+      "duration_s": 1200.0,
+      "samples": 8963091,
+      "thread_cpu_s": 17.226839319,
+      "worst_gap_s": 0.007983672,
+      "over_10ms": 0,
+      "over_50ms": 0,
+      "minor_faults": 200,
+      "major_faults": 0,
+      "source_sha256": "1cbeb9b19b9273b0189276134af7a79c53116d8688b0cb512082e7717bfe46de"
+    },
+    "core2.json": {
+      "scope": "125us native host wakeup probe, no firmware or physics",
+      "duration_s": 1200.0,
+      "samples": 8893209,
+      "thread_cpu_s": 16.283545105,
+      "worst_gap_s": 0.008773226,
+      "over_10ms": 0,
+      "over_50ms": 0,
+      "minor_faults": 195,
+      "major_faults": 0,
+      "source_sha256": "ca0c233232a152a21ac4b3de6ef48ecaf4b8de072155ffe09d2eec6e3daca67a"
+    }
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "transfer_comparison_10_gate0": {
+    "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
+    "isaac": "logs/validation_20260920_090830/eval_collective_nominal_10_paired_gate0",
+    "sitl": "logs/validation_20260920_090830/sitl_policy_collective_10_gate0_01",
+    "initial_observation_max_abs_error": 3.5762786865234375e-07,
+    "common_time_s": [
+      0.0,
+      2.7
+    ],
+    "common_samples": 28,
+    "position_rmse_xyz_m": [
+      0.018822556902215456,
+      0.00906110407834392,
+      0.042700547334172084
+    ],
+    "position_max_norm_m": 0.09136492837500851,
+    "velocity_rmse_xyz_m_s": [
+      0.018337629720725616,
+      0.0054936164123494695,
+      0.03790893318739368
+    ],
+    "action_rmse": [
+      0.018489054877664734,
+      0.009547271845277844,
+      0.014709954620439246,
+      0.007290282185543048
+    ],
+    "isaac_episode": {
+      "env_id": 0,
+      "duration_s": 2.7600000000000002,
+      "gates": 0,
+      "completed": false,
+      "termination": [
+        "contact"
+      ],
+      "final_position_local_m": [
+        -9.478973388671875,
+        23.068222045898438,
+        1.3504070043563843
+      ],
+      "reward": -17.141948699951172
+    },
+    "sitl_episode": {
+      "gates": 0,
+      "course_completed": false,
+      "policy_termination": "contact",
+      "simulated_s": 2.7800000000000002
+    },
+    "limits": [
+      "Matched starts isolate these two simulated models, not physical transfer.",
+      "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
+      "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
+      "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately."
+    ],
+    "report_sha256": "0f51fcb76796af31255e77caf07e2ff24c3457d427273e62d4ec0b7e90933f27"
+  },
+  "transfer_comparison_20_gate0": {
+    "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
+    "isaac": "logs/validation_20260920_090830/eval_collective_nominal_20_paired_gate0",
+    "sitl": "logs/validation_20260920_090830/sitl_policy_collective_20_gate0_01",
+    "initial_observation_max_abs_error": 3.5762786865234375e-07,
+    "common_time_s": [
+      0.0,
+      3.6
+    ],
+    "common_samples": 37,
+    "position_rmse_xyz_m": [
+      0.019289346271080338,
+      0.07678760288145461,
+      0.06696365423751778
+    ],
+    "position_max_norm_m": 0.21973666171372022,
+    "velocity_rmse_xyz_m_s": [
+      0.009426745218619815,
+      0.04899937574475253,
+      0.04836336925038456
+    ],
+    "action_rmse": [
+      0.01080634257311226,
+      0.0078286130061057,
+      0.007651999150680957,
+      0.005261356837224682
+    ],
+    "isaac_episode": {
+      "env_id": 0,
+      "duration_s": 3.92,
+      "gates": 1,
+      "completed": false,
+      "termination": [
+        "floor"
+      ],
+      "final_position_local_m": [
+        -7.379951477050781,
+        27.973222732543945,
+        0.24574844539165497
+      ],
+      "reward": 2.419343948364258
+    },
+    "sitl_episode": {
+      "gates": 1,
+      "course_completed": false,
+      "policy_termination": "floor",
+      "simulated_s": 3.68
+    },
+    "limits": [
+      "Matched starts isolate these two simulated models, not physical transfer.",
+      "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
+      "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
+      "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately."
+    ],
+    "report_sha256": "fc749ed104c0ba5b136907c8d5318dbff7bd241e32571f6c5fdd5aa6796f9590"
+  }
+}

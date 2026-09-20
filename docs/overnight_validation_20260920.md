@@ -471,3 +471,63 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   masks in diagnostic traces, and limits action extrema to those episodes.
   Earlier aggregate episode metrics already excluded automatic resets, but
   their raw sampled traces do not have these masks and require that caveat.
+
+### 12:05 UTC — matched policy trials and cold-boot phase correction
+
+- `cbc1da8` is pushed with the collective correction and initial policy
+  evidence. Checkpoints 20/40/60 score 43/0/0 total gates across the same 128
+  deterministic first episodes. No complete course is observed. The declared
+  [continuation comparison](physical_training_comparison_20260920.md) separates
+  nominal training, existing DR, and a longer discount horizon. Before starting
+  these arms, an instrumented stochastic-versus-mean evaluation is checking
+  whether allocator clipping explains the training/deployment discrepancy.
+- The learned actor passes actual CPU/GPU inference comparison, 300 PhysX box
+  overlap checks and 20-gate-plus-finish scoring agreement. Matched-start trials
+  use exactly equal actor/normalizer weights and initial observations differing
+  by at most 3.6e-7. Checkpoint 10 hits the frame at 2.76 s in Isaac and 2.78 s in SITL;
+  position RMS differences are 1.9/0.9/4.3 cm. Checkpoint 20 passes one gate in
+  Isaac but none in SITL, then both reach the floor at 3.92/3.68 s. Their common
+  interval position RMS differences are 1.9/7.7/6.7 cm. These short unsuccessful
+  flights establish neither course robustness nor physical transfer.
+  [Matched results](validation_20260920/policy_transfer_initial.json).
+- Repeated actual cold boots reproduce the readiness problem in 3/20 trials.
+  Diagnostics show arbitrary inherited gyro phase; a fixed packet clock can
+  repeatedly leave inadequate slack for background/RX scheduling. Aligning
+  the gyro schedule to the first FDM sample gives 20/20 readiness, arm and
+  disarm passes with unchanged inputs. A 100-boot sweep is running. The complete
+  patch applies/builds from a new pinned checkout; fresh firmware fault tests,
+  legacy checks and a 120 s chirp are in progress. This correction affects only
+  the explicitly enabled simulator lockstep transition.
+- Two independent native 125 us wakeup probes each run 1200 wall seconds with
+  no gap above 10 ms: maximum 8.77 ms on CPU 2 and 7.98 ms on CPU 14. This does not prove
+  the cause of the earlier 71 ms physics pause; it narrows the evidence beyond
+  merely attributing the failure to host load. The diagnostic endurance run
+  has passed the prior 332.8 s failure point and continues with the 50 ms limit.
+- The new hover-settling chirp keeps all motor commands inside the static-fit
+  range: observed per-motor extrema span 0.27347–0.37406, zero excursions. Earlier
+  calibration-release excursions remain retained and explained.
+
+### 12:16 UTC — completed prefix and exploration-induced lift diagnostic
+
+- The 80-iteration nominal prefix completes 10,485,760 transitions with unchanged
+  inputs. Its final checkpoint 79 scores 68 gates across 128 deterministic first
+  episodes, mean reward 2.96, and zero complete courses. Early regression therefore
+  did not predict the final screen, but neither result qualifies a racing policy.
+- Checkpoint 60 with its learned Gaussian exploration lasts 8.67 s on average
+  and scores 25 gates; its deterministic mean lasts 1.56 s and scores zero. Force
+  instrumentation finds a median 0.985 m/s² of extra collective from independent
+  rotor-force clipping in sampled episodes, versus essentially zero for the mean.
+- A controlled actual-PhysX experiment separates the cause. At fixed normalized
+  collective -0.4828951, constant commands produce 8.433 m/s². Adding only collective
+  noise raises this to 8.534. Adding only rotation noise raises it to 9.580, with
+  55.7% of physics samples saturated: **1.147 m/s² is introduced by allocation**.
+  This is a model diagnostic, not a newly identified physical effect. A second
+  experiment uses matched CPU-generated noise streams, and actual Betaflight
+  counterparts start at 20 m to retain the complete four-second falling trajectory.
+  Continuation training waits for this model check; no correction is yet selected.
+- The aligned 120 s chirp qualifies with 0.0684 m settled position RMS, 14.24 ms
+  maximum exchange gap, 6.14 ms maximum RTT and zero timeouts. The fresh phase-patch
+  build passes all 33 legacy checks and the actual RC-loss/pause fault test
+  (disarm after 5.003125 simulated seconds). A validation attempt without starting
+  its local firmware reports the missing listener; the corrected owned lifecycle
+  runs the full checks. Both frozen 1800 s endurance runs continue.

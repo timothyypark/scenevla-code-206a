@@ -29,6 +29,8 @@ parser.add_argument(
     default="clean",
 )
 parser.add_argument("--randomized-plant", action="store_true")
+parser.add_argument("--sitl-start-report", type=Path)
+parser.add_argument("--stochastic", action="store_true")
 args = parser.parse_args()
 assert bool(args.checkpoint) != args.initialize_hover
 args.output.mkdir(parents=True, exist_ok=False)
@@ -41,6 +43,9 @@ input_paths.update(Path("docs/validation_20260920").glob("*_candidate.json"))
 input_paths.add(Path("drone_racer/tracks/aigp_handoff.yaml"))
 if args.checkpoint:
     input_paths.add(args.checkpoint.resolve())
+if args.sitl_start_report:
+    assert args.num_envs == 1 and not args.randomized_plant
+    input_paths.add(args.sitl_start_report.resolve())
 input_hashes = {
     str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(input_paths)
 }
@@ -63,6 +68,28 @@ try:
     from drone_racer.mdp.commands import GateTargetingCommand
     from drone_racer.mdp.physical_actions import PhysicalRateAction
 
+    class ForceRecordingAction(PhysicalRateAction):
+        def __init__(self, cfg, env) -> None:
+            super().__init__(cfg, env)
+            self.first_episode_active = torch.zeros(
+                self.num_envs, device=self.device, dtype=torch.bool
+            )
+            self.force_statistics = torch.zeros(self.num_envs, 4, device=self.device)
+
+        def apply_actions(self) -> None:
+            super().apply_actions()
+            collective = (self.kf * self.rotor_speed.square()).sum(-1)
+            sample = torch.stack(
+                [
+                    torch.ones_like(collective),
+                    self.wrench_saturation.float(),
+                    collective / self.mass,
+                    (self.force[:, 0, 2] - collective) / self.mass,
+                ],
+                -1,
+            )
+            self.force_statistics += self.first_episode_active[:, None] * sample
+
     class EvaluationEnv(ManagerBasedRLEnv):
         recording: bool = False
         episodes: dict[int, dict[str, Any]]
@@ -70,9 +97,12 @@ try:
         def _reset_idx(self, env_ids: Sequence[int]) -> None:
             if self.recording:
                 command = self.command_manager.get_term("target")
+                control = self.action_manager.get_term("control_action")
                 assert isinstance(command, GateTargetingCommand)
+                assert isinstance(control, ForceRecordingAction)
                 for index in torch.as_tensor(env_ids).tolist():
                     if index not in self.episodes:
+                        statistics = control.force_statistics[index]
                         self.episodes[index] = {
                             "env_id": index,
                             "duration_s": self.episode_length_buf[index].item()
@@ -88,12 +118,23 @@ try:
                                 command.robot.data.root_pos_w[index]
                                 - self.scene.env_origins[index]
                             ).tolist(),
+                            "allocation_saturation_fraction": float(
+                                statistics[1] / statistics[0]
+                            ),
+                            "mean_requested_collective_mps2": float(
+                                statistics[2] / statistics[0]
+                            ),
+                            "mean_allocation_collective_change_mps2": float(
+                                statistics[3] / statistics[0]
+                            ),
                         }
+                        control.first_episode_active[index] = False
             super()._reset_idx(env_ids)
 
     cfg = PhysicalTrainingEnvCfg()
     cfg.seed = args.seed
     cfg.scene.num_envs = args.num_envs
+    cfg.actions.control_action.class_type = ForceRecordingAction
     cfg.actions.control_action.domain_randomization = args.randomized_plant
     cfg.observations.policy.physical.params["timing_role"] = args.timing_role
     if args.start == "handoff":
@@ -122,7 +163,27 @@ try:
     policy = runner.alg.policy
     observations, _ = env.reset()
     action = env.action_manager.get_term("control_action")
-    assert isinstance(action, PhysicalRateAction)
+    assert isinstance(action, ForceRecordingAction)
+    command = env.command_manager.get_term("target")
+    assert isinstance(command, GateTargetingCommand)
+    if args.sitl_start_report:
+        start_report = json.loads(args.sitl_start_report.read_text())
+        assert args.timing_role == start_report["timing_role"] == "clean"
+        assert abs(start_report.get("voltage", 22.0) - 22.0) < 1e-9
+        state = torch.tensor(
+            [start_report["initial_state"]], device=env.device, dtype=torch.float32
+        )
+        state[:, :3] += env.scene.env_origins
+        action.robot.write_root_pose_to_sim(state[:, :7])
+        action.robot.write_root_velocity_to_sim(state[:, 7:13])
+        env.scene.update(env.physics_dt)
+        command.prev_robot_pos_w = state[:, :3].clone()
+        command.next_gate_idx[:] = start_report["gate"]
+        command._gates_passed_count[:] = 0
+        command._track_completed[:] = False
+        command._update_command()
+        action.state_history.pending_reset[:] = True
+        observations = env.observation_manager.compute()
     if args.initialize_hover:
         assert not args.randomized_plant
         last = policy.actor[-1]
@@ -151,20 +212,26 @@ try:
     exported.save(str(args.output / "actor_normalized.pt"))
     initial_state = action.robot.data.root_state_w.clone()
     initial_state[:, :3] -= env.scene.env_origins
+    initial_gate = command.next_gate_idx.clone()
     env.recording = True
+    action.first_episode_active[:] = True
     rewards = torch.zeros(args.num_envs, device=env.device)
     max_abs_action = torch.zeros(4, device=env.device)
     max_export_error = 0.0
     sampled = []
     sampled_active = []
+    sampled_state = []
+    sampled_gate = []
+    sampled_step = []
     with torch.inference_mode():
         for step in range(env.max_episode_length + 1):
             physical = observations["policy"]
             assert isinstance(physical, torch.Tensor)
-            raw_action = policy.act_inference(observations)
+            mean_action = policy.act_inference(observations)
+            raw_action = policy.act(observations) if args.stochastic else mean_action
             direct = exported(physical)
             max_export_error = max(
-                max_export_error, float((raw_action - direct).abs().max())
+                max_export_error, float((mean_action - direct).abs().max())
             )
             active = torch.tensor(
                 [i not in env.episodes for i in range(args.num_envs)], device=env.device
@@ -177,6 +244,11 @@ try:
                     torch.cat([physical[:8], raw_action[:8]], -1).cpu().numpy()
                 )
                 sampled_active.append(active[:8].cpu().numpy())
+                state = action.robot.data.root_state_w[:8].clone()
+                state[:, :3] -= env.scene.env_origins[:8]
+                sampled_state.append(state.cpu().numpy())
+                sampled_gate.append(command.next_gate_idx[:8].cpu().numpy())
+                sampled_step.append(step)
             observations, reward, _, _, _ = env.step(raw_action)
             rewards += active * reward
             if step % 100 == 0:
@@ -207,6 +279,10 @@ try:
         "start": args.start,
         "timing_role": args.timing_role,
         "randomized_plant": args.randomized_plant,
+        "stochastic": args.stochastic,
+        "sitl_start_report": str(args.sitl_start_report)
+        if args.sitl_start_report
+        else None,
         "initialization": initialization,
         "mean_gates": float(np.mean([e["gates"] for e in episodes])),
         "completed": sum(e["completed"] for e in episodes),
@@ -226,8 +302,12 @@ try:
     np.savez_compressed(
         args.output / "trace.npz",
         initial_state=initial_state.cpu().numpy(),
+        initial_gate=initial_gate.cpu().numpy(),
         observation_action=np.array(sampled),
         first_episode_active=np.array(sampled_active),
+        state_samples=np.array(sampled_state),
+        target_gate=np.array(sampled_gate),
+        sample_step=np.array(sampled_step),
     )
     print(
         json.dumps({k: v for k, v in report.items() if k != "episodes"}, indent=2),

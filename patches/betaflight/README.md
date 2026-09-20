@@ -61,6 +61,13 @@ sample timestamp. It executes the gyro/PID scheduler pass and the ordinary
 background-task pass before acknowledging the sample. Between samples the
 clock is frozen. No PID gains, filtering equations, or physical-target scheduler
 behavior are changed. Boot uses wall time until the first FDM sample.
+On that transition, the gyro schedule is aligned to the first sample. Retaining
+the arbitrary wall-clock boot phase can leave too little remaining time in
+every fixed packet interval for background tasks, reproducing persistent
+RXLOSS/ANGLE/BOOTGRACE or MSP starvation. The simulator-only alignment retains
+the normal task priorities and scheduling equations. An initial cold-boot sweep
+improved from 17/20 ready-and-arm/disarm passes to 20/20; a larger sweep and the
+fresh-build regression checks are recorded in the campaign log.
 
 The loopback acknowledgement port is **9005 + BF_SITL_PORT_OFFSET**. Each
 24-byte native-endian response contains a float64 FDM timestamp followed by

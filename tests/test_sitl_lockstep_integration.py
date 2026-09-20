@@ -22,7 +22,9 @@ from run_sitl_stability import MotorTransport, RecordedRCStream, encode_fdm
 
 ROOT = Path(__file__).parents[1]
 CAMPAIGN = ROOT / "logs/validation_20260920_090830"
-SOURCE = Path("/tmp/aigp-betaflight-lockstep-patch-check")
+SOURCE = Path(
+    os.environ.get("AIGP_BF_SITL_SOURCE", "/tmp/aigp-betaflight-lockstep-patch-check")
+)
 DEPENDENCY = CAMPAIGN / "dependencies_recorded_02/sitl"
 EEPROM = CAMPAIGN / "sitl_recorded_profile_validation_02/eeprom/eeprom.bin"
 

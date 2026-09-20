@@ -44,6 +44,13 @@ The collective model includes the recorded throttle boost and the current
 profile's thrust linearization, checked against compiled firmware and actual
 SITL outputs. Evaluation retains first-episode masks and source hashes so later
 automatic resets or code changes cannot silently qualify a checkpoint.
+`scripts/validation/evaluate_sitl_policy.py` runs that exported actor through
+actual packet-lockstep Betaflight and the native measured motor plant. The
+matching CPU adapter is checked against Isaac observations, learned CPU/GPU
+inference, 300 PhysX contact queries and complete two-lap scoring. Matched-start
+Isaac trials and `compare_policy_transfer.py` retain disagreements between the
+two simulated plants. These are local simulation experiments with ideal
+estimation, not physical flight qualification.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

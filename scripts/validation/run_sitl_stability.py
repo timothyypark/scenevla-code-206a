@@ -16,6 +16,7 @@ import gc
 import hashlib
 import json
 import os
+import resource
 import select
 import shutil
 import signal
@@ -69,12 +70,40 @@ class MotorTransport:
         self.wait_s = wait_s
         self.started = time.monotonic()
         self.last_exchange = self.started
+        self.last_thread_cpu = time.thread_time()
+        self.last_process_cpu = time.process_time()
+        self.slow_gaps: list[dict[str, float]] = []
+        self.initial_usage = resource.getrusage(resource.RUSAGE_THREAD)
         self.lockstep = lockstep
         self.maximum_exchange_gap_s = 0.0
         self.maximum_roundtrip_s = 0.0
 
     def exchange(self, packet: bytes) -> np.ndarray:
         now = time.monotonic()
+        thread_cpu, process_cpu = time.thread_time(), time.process_time()
+        if now - self.last_exchange > 0.010 and len(self.slow_gaps) < 200:
+            usage = resource.getrusage(resource.RUSAGE_THREAD)
+            self.slow_gaps.append(
+                {
+                    "since_start_s": now - self.started,
+                    "wall_gap_s": now - self.last_exchange,
+                    "thread_cpu_s": thread_cpu - self.last_thread_cpu,
+                    "process_cpu_s": process_cpu - self.last_process_cpu,
+                    "thread_minor_faults": float(
+                        usage.ru_minflt - self.initial_usage.ru_minflt
+                    ),
+                    "thread_major_faults": float(
+                        usage.ru_majflt - self.initial_usage.ru_majflt
+                    ),
+                    "thread_voluntary_switches": float(
+                        usage.ru_nvcsw - self.initial_usage.ru_nvcsw
+                    ),
+                    "thread_involuntary_switches": float(
+                        usage.ru_nivcsw - self.initial_usage.ru_nivcsw
+                    ),
+                }
+            )
+        self.last_thread_cpu, self.last_process_cpu = thread_cpu, process_cpu
         self.maximum_exchange_gap_s = max(
             self.maximum_exchange_gap_s, now - self.last_exchange
         )
@@ -462,6 +491,7 @@ class FlightLoop(threading.Thread):
                 self.telemetry.drain()
                 self.telemetry.socket.close()
             self.transport_report = {
+                "slow_exchange_gaps": link.slow_gaps,
                 "packets": link.packets,
                 "timeouts": link.timeouts,
                 "maximum_output_age_s": link.maximum_age_s,
@@ -653,6 +683,17 @@ def run(args: argparse.Namespace) -> None:
                     < profile.gravity_mps2
                     < physics.throttle_table[-1, 1]
                 ), "hover outside calibrated collective range"
+                channels[2] = round(
+                    np.interp(
+                        profile.gravity_mps2,
+                        physics.throttle_table[:, 1],
+                        physics.throttle_table[:, 0],
+                    )
+                )
+                hover_until = physics.sim_time + 0.5
+                while physics.sim_time < hover_until:
+                    assert not physics.error, physics.error
+                    time.sleep(0.01)
                 physics.activate.set()
                 started = last_report = time.monotonic()
                 while not physics.done.wait(0.1):
@@ -681,13 +722,14 @@ def run(args: argparse.Namespace) -> None:
         finally:
             if physics:
                 physics.channels[2], physics.channels[4] = 1000, 1000
+            if rc:
+                rc.stop()
+            if physics:
                 physics.halt.set()
                 if physics.ident is not None:
                     physics.join(2)
                 if physics.error and not outcome["failure"]:
                     outcome["failure"] = physics.error
-            if rc:
-                rc.stop()
             if process.poll() is None:
                 os.killpg(process.pid, signal.SIGTERM)
                 try:
