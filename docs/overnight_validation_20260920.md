@@ -425,3 +425,49 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   finish and Kit cleanup stalled. The owned process was stopped; reloading
   that checkpoint completed evaluation. The exporter now writes its explicit
   initialization checkpoint and reports exceptions before closing the env.
+
+### 11:52 UTC — collective correction, policy transfer checks, endurance failure
+
+- Interim `2ff23b1` is pushed. The campaign remains active until 17:08:30 UTC.
+- The corrected collective transition matches 850 samples from compiled
+  upstream PT3, PT1 boost and thrust-linearization functions within 3e-6.
+  All three command integration tests pass; actual nominal and randomized
+  PhysX integration tests also pass. Historical boost settings are supported
+  by blackbox headers, while thrust linearization40 is explicitly sourced
+  from the current export. [DC evidence](validation_20260920/collective_boundary.json).
+- The pre-correction hover-initialized ten-iteration policy is evaluated in
+  its frozen original package: 16 gates across 128 first episodes, no course
+  completions. A corrected static-hover initialization uses RC1195. Its
+  32-episode jittered evaluation scores one incidental crossing and no course
+  completion; this constant actor cannot steer. The corrected nominal policy's
+  checkpoint10 scores 26 gates across 128 first episodes, no completion.
+  An 80-iteration, 1024-environment run is active with unchanged model inputs.
+  [Early policy results](validation_20260920/policy_initial_screens.json).
+- The standalone CPU adapter matches actual Isaac 39-D observations and
+  integer RC commands. Its oriented body/gate-box collision check agrees
+  with 300 actual PhysX queries, including 151 overlaps. Actual exported actors
+  now run through integer MSP, recorded-profile firmware and the native plant:
+  the constant actor reaches the floor at 9.68 s; checkpoint10 contacts gate0
+  at 2.78 s. Both preserve input hashes, remain armed until commanded disarm,
+  and have no transport timeout. Neither succeeds at the course.
+- Policy-runner setup attempts retain a missing Python path and an occupied
+  port failure without touching the other workload. A later preflight stalls
+  with RXLOSS/ANGLE/BOOTGRACE; the next instrumented attempt and the learned
+  actor attempt boot successfully. This intermittent startup remains unresolved.
+- The frozen 1800 s lockstep endurance attempt stops at **332.83475 simulated
+  seconds** on a **71.003 ms physics exchange gap**. Prior tracking is stable
+  (0.0134 m settled RMS); maximum RTT is 27.819 ms, zero ACK timeouts and GC
+  pauses below 18 us. Long-duration stability is therefore still unqualified.
+  Added thread/process CPU and page-fault diagnostics preserve the 50 ms limit.
+  A new 30 s chirp passes, followed by another frozen 1800 s diagnostic run.
+  Native host wakeup probes run separately to distinguish Python computation
+  from scheduler delays.
+- Prior chirps briefly exceed the static-fit command envelope during the
+  first 25–34 ms because calibration ends at RC1700. The new harness settles
+  at its measured hover command for 0.5 simulated seconds before releasing the
+  held body. The old reports remain valid transport/tracking evidence but do
+  not establish whole-trajectory operation inside the fitted command range.
+- Evaluation now hashes source inputs before/after, includes first-episode
+  masks in diagnostic traces, and limits action extrema to those episodes.
+  Earlier aggregate episode metrics already excluded automatic resets, but
+  their raw sampled traces do not have these masks and require that caveat.

@@ -35,6 +35,9 @@ class PhysicalCommandContract:
     firmware_dt_s: float = 0.00025
     setpoint_cutoff_hz: float = 15.0
     throttle_cutoff_hz: float = 10.0
+    throttle_boost: float = 0.5
+    throttle_boost_cutoff_hz: float = 15.0
+    thrust_linearization: float = 0.4  # current export; absent from historical header
 
 
 class PhysicalCommands:

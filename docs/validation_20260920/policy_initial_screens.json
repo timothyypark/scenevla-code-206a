@@ -1,0 +1,92 @@
+{
+  "scope": "Deterministic first-episode evaluation of early physical-model policies; no course completion or physical transfer",
+  "evaluations": [
+    {
+      "experiment": "eval_clean_screen_01",
+      "report_sha256": "3c27f4fb5984ef7b40ef590db7a9387362ac8fe09eade6293f6a9fbca3f34377",
+      "seed": 20260921,
+      "num_envs": 128,
+      "start": "approaches",
+      "mean_gates": 0.0,
+      "completed": 0,
+      "mean_reward": -67.47994232177734,
+      "max_export_error": 0.0,
+      "terminations": {
+        "stalled": 99,
+        "flyaway": 29
+      },
+      "model": "pre-collective-correction",
+      "actor_sha256": "8081fb64558d0cd83472a3fbe78c78bf80a3a8ac83e98f7e5c51021ff82b89c8"
+    },
+    {
+      "experiment": "eval_hover_initialization_02",
+      "report_sha256": "581c4a8ee565b403023f739034c32c9694d03ec22b95c438cdf2fda5b865b942",
+      "seed": 20260921,
+      "num_envs": 128,
+      "start": "approaches",
+      "mean_gates": 0.0,
+      "completed": 0,
+      "mean_reward": -10.229591369628906,
+      "max_export_error": 0.0,
+      "terminations": {
+        "stalled": 115,
+        "contact": 13
+      },
+      "model": "pre-collective-correction",
+      "actor_sha256": "eb41078733c99fd1774538cf5188aac24213fec2d5ca2236020f0d135104d313"
+    },
+    {
+      "experiment": "eval_hover_screen_01",
+      "report_sha256": "5496324a2fd2e7df1c15491f1fa18080fb698fc97d852b40e726d41efe930be1",
+      "seed": 20260921,
+      "num_envs": 128,
+      "start": "approaches",
+      "mean_gates": 0.125,
+      "completed": 0,
+      "mean_reward": -24.187400817871094,
+      "max_export_error": 0.0,
+      "terminations": {
+        "floor": 48,
+        "stalled": 34,
+        "contact": 46
+      },
+      "model": "pre-collective-correction",
+      "actor_sha256": "dd1396a85e01808db7cc9319f5479e0c497a5b3db600dfe94934a7c5844d106a"
+    },
+    {
+      "experiment": "eval_collective_hover_initialization_01",
+      "report_sha256": "32af400406f570cea421974926babf151a3edfbad112a19b0106ba1e6cf4bc8c",
+      "seed": 20260921,
+      "num_envs": 32,
+      "start": "approaches",
+      "mean_gates": 0.03125,
+      "completed": 0,
+      "mean_reward": -9.301791191101074,
+      "max_export_error": 0.0,
+      "terminations": {
+        "stalled": 28,
+        "contact": 4
+      },
+      "model": "corrected-collective",
+      "actor_sha256": "2f1d04fac480c8ae69ddcdd8245f880569da89a9c4ec14114ab2ddedb34ba0af"
+    },
+    {
+      "experiment": "eval_collective_nominal_10",
+      "report_sha256": "5442ca131e796f97d2bd99f861cfdf85a9ed30c55cc31e090fde53cf14947e87",
+      "seed": 20260921,
+      "num_envs": 128,
+      "start": "approaches",
+      "mean_gates": 0.203125,
+      "completed": 0,
+      "mean_reward": -13.919937133789062,
+      "max_export_error": 0.0,
+      "terminations": {
+        "contact": 64,
+        "floor": 60,
+        "stalled": 4
+      },
+      "model": "corrected-collective",
+      "actor_sha256": "5dfb9d6551a0a614f5380f6470da61a425570371bdc8b5a5bc89e6598cdf4794"
+    }
+  ]
+}

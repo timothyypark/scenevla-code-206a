@@ -113,3 +113,88 @@ int main(void) {
     for value in values:
         modeled.append(float(response.step(torch.full((1, 4), float(value)))[0, 0]))
     np.testing.assert_allclose(modeled, firmware, atol=2e-6, rtol=3e-6)
+
+
+def test_collective_boost_and_linearization_match_compiled_firmware(
+    tmp_path: Path,
+) -> None:
+    from drone_racer.dynamics.physical_collective import FirmwareCollective
+
+    source = (SOURCE / "src/main/common/filter.c").read_text()
+    header = (SOURCE / "src/main/common/filter.h").read_text()
+    declarations = []
+    for kind in ["pt1", "pt3"]:
+        declaration = re.search(
+            rf"typedef struct {kind}Filter_s \{{.*?\}} {kind}Filter_t;",
+            header,
+            re.DOTALL,
+        )
+        assert declaration
+        declarations.append(declaration.group())
+    functions = "\n".join(
+        function(source, signature)
+        for signature in [
+            "float pt3FilterGain(",
+            "void pt3FilterInit(",
+            "FAST_CODE float pt3FilterApply(",
+            "float pt1FilterGain(",
+            "void pt1FilterInit(",
+            "FAST_CODE float pt1FilterApply(",
+        ]
+    )
+    pid = (SOURCE / "src/main/flight/pid.c").read_text()
+    thrust = "\n".join(
+        function(pid, signature)
+        for signature in [
+            "float pidCompensateThrustLinearization(",
+            "float pidApplyThrustLinearization(",
+        ]
+    )
+    code = (
+        """#include <stdio.h>
+#include <math.h>
+#define FAST_CODE
+#define M_PIf 3.14159265358979323846f
+#define sq(x) ((x)*(x))
+static struct { float thrustLinearization; float throttleCompensateAmount; } pidRuntime = {.4f,.32f};
+"""
+        + "\n".join(declarations)
+        + "\n"
+        + functions
+        + "\n"
+        + thrust
+        + r"""
+int main(void) {
+    pt3Filter_t rc;
+    pt1Filter_t boost;
+    pt3FilterInit(&rc,pt3FilterGain(10.f,.00025f));
+    pt1FilterInit(&boost,pt1FilterGain(15.f,.00025f));
+    float input,output;
+    while (scanf("%f",&input)==1) {
+        for (int i=0;i<8;i++) {
+            float throttle=pt3FilterApply(&rc,input);
+            const float throttleHpf=throttle-pt1FilterApply(&boost,throttle);
+            throttle=fminf(1.f,fmaxf(0.f,throttle+.5f*throttleHpf));
+            output=pidApplyThrustLinearization(pidCompensateThrustLinearization(throttle));
+        }
+        printf("%.9g\n",output);
+    }
+    return 0;
+}
+"""
+    )
+    values = np.concatenate(
+        [
+            np.zeros(50),
+            np.full(100, 0.3),
+            np.full(100, 0.5),
+            np.full(100, 0.1),
+            0.3 + 0.2 * np.sin(2 * np.pi * 8 * np.arange(500) * 0.002),
+        ]
+    )
+    firmware = compile_and_run(tmp_path, code, "\n".join(map(str, values)))
+    response = FirmwareCollective(1, 0.002, PhysicalCommandContract(), "cpu")
+    modeled = np.array(
+        [float(response.step(torch.tensor([[v]], dtype=torch.float32))) for v in values]
+    )
+    np.testing.assert_allclose(modeled, firmware, atol=3e-6, rtol=4e-6)

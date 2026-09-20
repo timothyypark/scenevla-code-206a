@@ -40,6 +40,10 @@ provides matching-sample acknowledgements plus internal rate telemetry. The
 watchdogs. `scripts/validation/evaluate_physical_policy.py` measures first
 episodes and exports the actual actor together with its learned normalization;
 training reward alone is not a course-completion result.
+The collective model includes the recorded throttle boost and the current
+profile's thrust linearization, checked against compiled firmware and actual
+SITL outputs. Evaluation retains first-episode masks and source hashes so later
+automatic resets or code changes cannot silently qualify a checkpoint.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

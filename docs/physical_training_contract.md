@@ -14,7 +14,7 @@ The [campaign log](overnight_validation_20260920.md) records current outcomes.
 | Motor map | Frozen whole-flight-separated command/voltage-to-RPM fit, canonical FL/FR/RR/RL order | The trained upper command 0.52876 bounds rotor-force allocation; full-throttle extrapolation is excluded |
 | Collective response | Loaded prior 6/11 ms or observed RPM candidate 24.49/36.90 ms | RPM observation filtering is unresolved; filtered accelerometer validation does not significantly distinguish these physical-lag hypotheses |
 | Rotation | Frozen internal-setpoint-to-filtered-gyro model; pooled tau 4/3/12 ms, delay 8/8/2 ms | Effective dynamics include observation filtering; this is not an identified physical torque law |
-| RC | Reconstructed recorded profile, integer throttle lookup, 15 Hz rate PT3 and 10 Hz collective PT3 | Custom hardware firmware and DShot/RPM filtering are not reproduced by upstream SITL |
+| RC | Reconstructed recorded profile, integer throttle lookup, 15 Hz rate PT3, 10 Hz collective PT3, throttle boost 5 with 15 Hz PT1, thrust linearization 40 | Boost is in the historical blackbox headers; thrust linearization comes from the current export because the historical headers omit it. Custom hardware firmware and DShot/RPM filtering are not reproduced by upstream SITL |
 | Camera | Paired Kalibr pinhole/radtan solve, full `T_cam_imu`, translation and 22.35° optical-axis uptilt | IMU axes/origin are provisionally aligned with the simulated body/COM frame |
 | Sensors | Contiguous, paired recorder-age sequences from two training flights | Recorder arrival is not detector, AHRS or VIO completion time; their error distributions remain unmeasured |
 | Estimation | Ideal attitude/rate at IMU age; ideal velocity and projected corners at camera age | Camera-driven velocity timing is a hypothesis. Gate association is ideal; frustum visibility omits occlusion and detector failures |
@@ -69,6 +69,13 @@ authority. The shared converter produces integer AETR MSP channels, reverses
 yaw for that boundary, and decodes the actual quantized sticks before filtering.
 The policy runs at 50 Hz, physics at 500 Hz; the RC PT3 update equals eight
 updates at the recorded 250 µs PID period.
+Collective uses the coupled PT3/boost filter's exact eight-update transition,
+then the firmware's thrust compensation and linearization functions. A compiled
+upstream C transient test checks all of these stages together. The correction
+changes nominal static-hover initialization from RC1206 to RC1195; the earlier
+training screens retain their original model and are not relabeled. Analog
+SITL output truncates to integer PWM, while the surrogate retains continuous
+motor fractions; their residual steady-thrust difference remains explicit.
 
 ## Tasks and reproduction
 
@@ -112,12 +119,19 @@ resets. GPU state writes leave CPU scene-query dynamic transforms stale in
 this runtime: shape queries therefore run at initialization, and moving-body
 contact is independently checked through physical ground support.
 
-Compiled upstream C checks cover the integer throttle table and repeated PT3
-updates. Independent OpenCV projection agrees with the shared camera model;
+Compiled upstream C checks cover the integer throttle table, repeated PT3
+updates, and the collective PT1 boost and thrust-linearization trajectory.
+Seven actual SITL steady outputs agree within one PWM unit; see
+[the collective boundary report](validation_20260920/collective_boundary.json).
+Independent OpenCV projection agrees with the shared camera model;
 actual stressed timing samples verify causal history selection within one
 physics tick. The Isaac pytest wrapper preserves the test result through Kit's
 fast shutdown; a failed test cannot be reported solely from a zero process exit.
 
 Training and full-course success are tracked separately from these checks.
+`scripts/validation/evaluate_physical_policy.py` records one complete first
+episode per environment, retains active masks in diagnostic traces, checks
+input hashes before/after evaluation, and exports the actor with normalization.
+Its export is compared against the runner's inference throughout evaluation.
 The hardware/SITL response discrepancy, detector/estimator errors, and actual
 physical transfer remain qualification items even when the software checks pass.

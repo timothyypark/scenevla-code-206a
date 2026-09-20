@@ -30,6 +30,10 @@ from drone_racer.dynamics.physical import (
     PhysicalCommands,
     rotor_speed_from_command,
 )
+from drone_racer.dynamics.physical_collective import (
+    FirmwareCollective,
+    collective_motor_fraction,
+)
 from drone_racer.dynamics.physical_observations import PhysicalStateHistory
 
 if TYPE_CHECKING:
@@ -47,6 +51,9 @@ class PhysicalRateAction(ActionTerm):
         self.contract = PhysicalCommandContract()
         self.commands = PhysicalCommands(self.contract, self.device)
         self.filter = FirmwarePT3(
+            self.num_envs, env.physics_dt, self.contract, self.device
+        )
+        self.collective_filter = FirmwareCollective(
             self.num_envs, env.physics_dt, self.contract, self.device
         )
         n, dev = self.num_envs, self.device
@@ -149,10 +156,9 @@ class PhysicalRateAction(ActionTerm):
         moment = self.inertia * acceleration + torch.linalg.cross(
             rate, self.inertia * rate
         )
-        command = (
-            self.contract.digital_idle
-            + (1 - self.contract.digital_idle) * smoothed[:, 3:4]
-        )
+        command = self.contract.digital_idle + (
+            1 - self.contract.digital_idle
+        ) * self.collective_filter.step(delayed[:, 3:4])
         target = rotor_speed_from_command(command, self.voltage, self.coefficients)
         tau = torch.where(
             target >= self.rotor_speed, self.motor_tau[:, :1], self.motor_tau[:, 1:]
@@ -216,9 +222,9 @@ class PhysicalRateAction(ActionTerm):
         for _ in range(9):
             rc[:, 2] = (low + high) // 2
             shaped = self.commands.rc_to_raw_setpoint(rc)[:, 3:4]
-            digital = (
-                self.contract.digital_idle + (1 - self.contract.digital_idle) * shaped
-            )
+            digital = self.contract.digital_idle + (
+                1 - self.contract.digital_idle
+            ) * collective_motor_fraction(shaped, self.contract.thrust_linearization)
             speed = rotor_speed_from_command(
                 digital, self.voltage[ids], self.coefficients
             )
@@ -232,10 +238,15 @@ class PhysicalRateAction(ActionTerm):
         self._raw_actions[ids] = 0
         self._raw_actions[ids, 3] = 2 * (high - 1100) / 300 - 1
         self.filter.reset(ids, raw)
+        self.collective_filter.reset(ids, raw[:, 3:4])
         self.input_history[ids] = raw[:, None]
         self.rate_history[ids] = 0
         self.rotor_speed[ids] = rotor_speed_from_command(
-            self.contract.digital_idle + (1 - self.contract.digital_idle) * raw[:, 3:4],
+            self.contract.digital_idle
+            + (1 - self.contract.digital_idle)
+            * collective_motor_fraction(
+                raw[:, 3:4], self.contract.thrust_linearization
+            ),
             self.voltage[ids],
             self.coefficients,
         )

@@ -1,0 +1,76 @@
+{
+  "scope": "Recorded-profile collective boundary; actual lockstep firmware DC data plus compiled upstream filter/linearization transient integration tests",
+  "source_report": "logs/validation_20260920_090830/sitl_lockstep_loaded_03/report.json",
+  "source_sha256": "f2681278ad6f7f9b868f1088d8a6de844deecc6b903fceec00648389da3450ff",
+  "parameters": {
+    "thrust_linearization": 0.4,
+    "throttle_boost": 0.5,
+    "boost_cutoff_hz": 15,
+    "rc_pt3_cutoff_hz": 10,
+    "firmware_dt_s": 0.00025
+  },
+  "steady_outputs": [
+    {
+      "rc": 1100,
+      "measured_sitl_pwm": 0.17299999296665192,
+      "predicted_pwm_continuous": 0.17383736371994019,
+      "old_collective_mps2": 2.294860546405499,
+      "corrected_collective_mps2": 2.479746305025541,
+      "measured_sitl_collective_mps2": 2.454331008817988
+    },
+    {
+      "rc": 1150,
+      "measured_sitl_pwm": 0.2759999930858612,
+      "predicted_pwm_continuous": 0.27612778544425964,
+      "old_collective_mps2": 5.928192138671875,
+      "corrected_collective_mps2": 6.474186237041767,
+      "measured_sitl_collective_mps2": 6.468134670772738
+    },
+    {
+      "rc": 1200,
+      "measured_sitl_pwm": 0.34599998593330383,
+      "predicted_pwm_continuous": 0.34685182571411133,
+      "old_collective_mps2": 9.374754685621996,
+      "corrected_collective_mps2": 10.206166194035458,
+      "measured_sitl_collective_mps2": 10.156770736804813
+    },
+    {
+      "rc": 1250,
+      "measured_sitl_pwm": 0.41200000047683716,
+      "predicted_pwm_continuous": 0.4125494360923767,
+      "old_collective_mps2": 13.260230431189903,
+      "corrected_collective_mps2": 14.327526385967548,
+      "measured_sitl_collective_mps2": 14.290558373509723
+    },
+    {
+      "rc": 1300,
+      "measured_sitl_pwm": 0.4569999873638153,
+      "predicted_pwm_continuous": 0.45752018690109253,
+      "old_collective_mps2": 16.30262404221755,
+      "corrected_collective_mps2": 17.491248497596153,
+      "measured_sitl_collective_mps2": 17.453114682010117
+    },
+    {
+      "rc": 1350,
+      "measured_sitl_pwm": 0.4950000047683716,
+      "predicted_pwm_continuous": 0.49545469880104065,
+      "old_collective_mps2": 19.111839881310097,
+      "corrected_collective_mps2": 20.36658184344952,
+      "measured_sitl_collective_mps2": 20.331026398279924
+    },
+    {
+      "rc": 1400,
+      "measured_sitl_pwm": 0.5230000019073486,
+      "predicted_pwm_continuous": 0.5238575339317322,
+      "old_collective_mps2": 21.3602787898137,
+      "corrected_collective_mps2": 22.63909442608173,
+      "measured_sitl_collective_mps2": 22.56901099635348
+    }
+  ],
+  "limits": [
+    "Thrust linearization40 is inherited from current exported profile; absent from historical blackbox header.",
+    "The model reproduces collective with zero PID mix, not the full firmware allocator.",
+    "SITL analog motor outputs truncate to integer PWM; physical DShot uses a different quantization.",
+    "No historical policy result is relabeled as trained on the correction."
+  ]
+}
