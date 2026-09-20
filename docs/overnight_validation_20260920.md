@@ -332,3 +332,52 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   Scoped Ruff and ty checks pass for the native harness and evaluator.
   The new physical Isaac training body and action contract remain candidates
   under integration testing; no physical-course training checkpoint is claimed.
+
+### 11:11 UTC — physical training integration and synchronization diagnosis
+
+- The frozen 1800 s asynchronous endurance attempt failed at **140.700 s**
+  on a 51 ms physics-exchange stall. GC pauses were below 28 us, so the earlier
+  ctypes-cycle explanation does not explain this failure. Maximum reported
+  completed-step gap excluded the failing step; the developing harness now
+  separately records maximum exchange and round-trip gaps, including failures.
+- Optional internal setpoint/filtered-gyro telemetry exposed another failure:
+  the asynchronous 250 us candidate developed pitch oscillation and escaped
+  the position envelope at 73.371 s. Its telemetry intervals had a 1.08 ms
+  p99 and 15.51 ms maximum, despite a 250 us median. CPU/GIL/scheduler coupling
+  therefore remains part of the investigation; short successes do not prove
+  asynchronous temporal fidelity.
+- A lockstep candidate queues FDM for the main firmware thread, freezes time
+  between samples, and acknowledges each 125 us sample with its motor output.
+  Its first attempt starved SERIAL because only the gyro scheduler pass ran.
+  Running the ordinary background-task pass in the same interval resolves
+  that failure without modifying the PID equations. The next 30 s chirp
+  qualifies, including disarm: maximum round-trip 13.00 ms, exchange gap
+  14.51 ms, settled position RMS 0.0147 m. The unchanged 50 ms watchdog remains
+  enforced. A 120 s candidate is running; longer lockstep stability is not yet
+  claimed. These firmware changes are still under qualification at this entry.
+- The separate [physical training contract](physical_training_contract.md)
+  now has actual GPU body/contact and nominal/DR end-to-end integration checks.
+  The body tests pass mass, inertia, collision dimensions, free fall, torque
+  and settled support impulse. The first collision query used a stale CPU
+  query transform after a GPU pose write; physical contact independently
+  verifies the moving collider. A DR reset test initially supplied a Python
+  list to an upstream collection requiring tensor indices; the corrected real
+  reset path passes. These are recorded test failures, not removed assertions.
+- Shared physical command conversion and RC PT3 agree with compiled firmware
+  C. The full paired Kalibr transform and radtan projection agree with OpenCV.
+  Stressed recorded camera/IMU ages select past root states with less than
+  2 ms added quantization delay. Full contiguous paired traces are archived
+  with hashes and train/validation/reserved roles. No detector/VIO error
+  distribution is inferred from these recorder-age traces.
+- The initial PPO screen is actually running on **512 physical Isaac
+  environments**, with separate 39-D actor and 59-D critic inputs. The first
+  four iterations produced essentially no gate success. This is a baseline,
+  not a promoted policy. Initial launcher attempts failed on a misplaced
+  `uv` option and a missing dependency; installing repository-pinned RSL-RL
+  3.0.1 preserved Torch 2.7 and NumPy 1.26.4. Source hashes are retained before
+  training, and the existing competition policies remain separate.
+- The Isaac pytest launcher now emits an explicit test result and posts that
+  result to Kit before fast shutdown. Previously Kit could exit zero before
+  the wrapper's final `SystemExit`; disabling fast shutdown instead exposed a
+  runtime cleanup crash. The current path reports both successful and failing
+  real integration results correctly.

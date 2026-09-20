@@ -39,6 +39,21 @@ import gymnasium as gym
 
 from . import agents
 
+for suffix, config in [
+    ("Train", "PhysicalTrainingEnvCfg"),
+    ("DR", "PhysicalTrainingDREnvCfg"),
+    ("Eval", "PhysicalEvaluationEnvCfg"),
+]:
+    gym.register(
+        id=f"Isaac-Archer-B2-Physical-{suffix}-v1",
+        entry_point="isaaclab.envs:ManagerBasedRLEnv",
+        disable_env_checker=True,
+        kwargs={
+            "env_cfg_entry_point": f"{__name__}.physical_training:{config}",
+            "rsl_rl_cfg_entry_point": f"{agents.__name__}.physical_ppo_cfg:PhysicalRunnerCfg",
+        },
+    )
+
 gym.register(
     id="Isaac-Drone-Racer-Q1-106B-v7",
     entry_point="isaaclab.envs:ManagerBasedRLEnv",

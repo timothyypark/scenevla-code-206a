@@ -1,0 +1,34 @@
+{
+  "scope": "causal paired recorder-arrival ages, camera corrected by paired Kalibr offset; not detector or VIO processing latency",
+  "policy_dt_s": 0.02,
+  "files": {
+    "flight_20260917_204052.npz": {
+      "role": "train",
+      "mcap_sha256": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad",
+      "source_trace_sha256": "7095197471a3290668acb9fe74ea453a9a758a8a33fb6b3e97a45a0a7e078aeb",
+      "sha256": "21b6a3bd536e503d5e655a1ed9e10d4639d4e49631ce9150314dd72fdab32ab7",
+      "samples": 7566
+    },
+    "flight_20260920_004257.npz": {
+      "role": "train",
+      "mcap_sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+      "source_trace_sha256": "2f8f2a03b1027f43fb37eb909e539397d5092361781a8821d4cfeb328c784bb2",
+      "sha256": "835b58090c7757b9fbb4e704d31842ca0f746fb86d33f569878c0af9460190ad",
+      "samples": 18256
+    },
+    "flight_20260918_224118.npz": {
+      "role": "validation_stress",
+      "mcap_sha256": "093c9b52c5fba7aedbc2021bfdc32da6152740d125b4fe91267e6b2eb1fafb59",
+      "source_trace_sha256": "463b40b60ed3cdb35ca17cc7a4418204b6f3fb3f67bcfb6b9f7780b69cedfea7",
+      "sha256": "5a6eadca6663af0d5991f1187bdf753be43142e59a8ee2619ca95ba30ccb9a42",
+      "samples": 19597
+    },
+    "flight_20260920_010049.npz": {
+      "role": "reserved",
+      "mcap_sha256": "eea2845242671f13dd163aaf23bcd3edfdd3c1f61de24824efb35324fa92d897",
+      "source_trace_sha256": "f6b2c6fb8d86cea762ea5a6060fb6941b3179bc230dbc416ecced3e2dedc548a",
+      "sha256": "93a9393a0983bc762a7daab937138e476d9afdd95848689e26f7c52513659efe",
+      "samples": 10943
+    }
+  }
+}

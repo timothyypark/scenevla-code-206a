@@ -28,6 +28,12 @@ It reuses allocation buffers so Python garbage collection does not consume
 the watchdog budget. [Native flight results](docs/validation_20260920/sitl_native_experiments.json)
 include failed attempts as well as qualified 120-second chirps; longer endurance
 and the hardware-to-SITL yaw response discrepancy remain under investigation.
+The separate [physical training candidate](docs/physical_training_contract.md)
+uses measured Archer B2 body properties, recorded RC filters, the corrected
+course, paired Kalibr projection, and replayed sensor ages. Its nominal and
+randomized paths pass actual GPU integration tests. Policy success and
+physical transfer require separate evaluation; the contract lists the remaining
+model and perception assumptions explicitly.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

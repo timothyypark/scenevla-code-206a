@@ -1,0 +1,123 @@
+# Physical Archer B2 training candidate
+
+This is a separate physical-airframe experiment. It does not reuse the
+competition simulator's plant, detector statistics, camera, or 33-D policies.
+Passing software integration checks does not establish zero-shot flight transfer.
+The [campaign log](overnight_validation_20260920.md) records current outcomes.
+
+## Evidence and explicit assumptions
+
+| Component | Candidate and evidence | Remaining uncertainty |
+| --- | --- | --- |
+| Body | Bench mass 1.625 kg; principal inertia `[0.00829, 0.00966, 0.01793]` kg m² | No mass/inertia distribution is inferred from the small source set |
+| Collision envelope | 219 × 283 mm motor rectangle plus 203 mm swept prop diameter: 422 × 486 mm | The 200 mm vertical envelope is an unmeasured clearance assumption; this box is not an appearance model |
+| Motor map | Frozen whole-flight-separated command/voltage-to-RPM fit, canonical FL/FR/RR/RL order | The trained upper command 0.52876 bounds rotor-force allocation; full-throttle extrapolation is excluded |
+| Collective response | Loaded prior 6/11 ms or observed RPM candidate 24.49/36.90 ms | RPM observation filtering is unresolved; filtered accelerometer validation does not significantly distinguish these physical-lag hypotheses |
+| Rotation | Frozen internal-setpoint-to-filtered-gyro model; pooled tau 4/3/12 ms, delay 8/8/2 ms | Effective dynamics include observation filtering; this is not an identified physical torque law |
+| RC | Reconstructed recorded profile, integer throttle lookup, 15 Hz rate PT3 and 10 Hz collective PT3 | Custom hardware firmware and DShot/RPM filtering are not reproduced by upstream SITL |
+| Camera | Paired Kalibr pinhole/radtan solve, full `T_cam_imu`, translation and 22.35° optical-axis uptilt | IMU axes/origin are provisionally aligned with the simulated body/COM frame |
+| Sensors | Contiguous, paired recorder-age sequences from two training flights | Recorder arrival is not detector, AHRS or VIO completion time; their error distributions remain unmeasured |
+| Estimation | Ideal attitude/rate at IMU age; ideal velocity and projected corners at camera age | Camera-driven velocity timing is a hypothesis. Gate association is ideal; frustum visibility omits occlusion and detector failures |
+| Course | Primary handoff: 10 stations, 11 physical openings, either stacked opening, two laps then timing line | Terrain and objects absent from the supplied physical geometry are not invented |
+
+The rotation surrogate receives the RC-smoothed setpoint. It does **not** add
+the motor lag beneath the identified rate loop. Collective rotor speed has its
+own lag. Requested thrust and moments are projected through the rectangular
+rotor allocation and capped at the static fit's command envelope. This feasibility
+projection is a model assumption, not Betaflight's mixer implementation.
+
+Nominal voltage is 22 V, thrust coefficient 7.611e-6, horizontal body drag
+0.315/s, vertical drag zero. The latter is unmeasured. Roll moment uses the
+source prior's 0.5 effectiveness factor; pitch 1.0 and reaction arm 0.015 m
+are retained priors. PhysX integrates gravity and gyroscopic forces with the
+measured mass/inertia and without hidden linear or angular damping.
+
+The randomized task draws whole per-flight rate models jointly, rather than
+independently scrambling axis poles/gains/delays. It draws one of the two motor
+hypotheses, voltage uniformly in 22–25 V, thrust coefficient in 7.5–7.7e-6,
+and horizontal drag in 0.30–0.33/s. These bounded priors are not confidence
+intervals. Additional transport delay spans 0–20 ms in 2 ms steps, an explicit
+one-policy-period design uncertainty outside the internal-setpoint fit.
+
+Sensor replay draws a contiguous window long enough for the whole episode
+from one training flight. The stressed and reserved flights remain separate.
+The 500 Hz root-state buffer samples causally by rounding each recorded age
+backward; discretization adds less than 2 ms. The actor receives the age that
+was actually used. Reset fills that environment's history with its new handoff
+state; it does not leak the preceding episode into the next.
+
+## Actor and command contract
+
+The actor takes 39 values in this order:
+
+1. Body gravity unit vector (3).
+2. Body gyro in rad/s (3).
+3. Body velocity in m/s (3).
+4. Current then next gate's four inner corners, each `[u,v,visible]` (24).
+   Distorted pixels use `u=2*x/1920-1`, `v=2*y/1080-1`; invisible corners are
+   `[0,0,0]`. This includes camera translation and the full calibrated rotation.
+5. Camera and IMU ages in seconds (2).
+6. Previous clipped policy action (4).
+
+Network normalization is learned by RSL-RL and must accompany any export.
+The critic additionally receives 20 simulator geometry/velocity values.
+
+Actions are normalized `[roll,pitch,yaw,collective]`, clipped to `[-1,1]`.
+Their candidate bounds are `[2,1,2]` rad/s and throttle RC 1100–1400. They
+are deliberately bounded training choices, not measured maximum aircraft
+authority. The shared converter produces integer AETR MSP channels, reverses
+yaw for that boundary, and decodes the actual quantized sticks before filtering.
+The policy runs at 50 Hz, physics at 500 Hz; the RC PT3 update equals eight
+updates at the recorded 250 µs PID period.
+
+## Tasks and reproduction
+
+- `Isaac-Archer-B2-Physical-Train-v1`: clean nominal model; randomized gate
+  approaches, with 25% airborne starts at the actual course handoff.
+- `Isaac-Archer-B2-Physical-DR-v1`: the same starts with the declared plant
+  hypotheses and training-only paired timing replay.
+- `Isaac-Archer-B2-Physical-Eval-v1`: nominal, fixed course handoff, two-lap
+  scoring. This is an airborne handoff; takeoff is outside this experiment.
+
+All use separate 3×512 actor/critic PPO networks. The 100 Hz baseline discount
+and GAE factors are squared at 50 Hz to retain their time horizons. Rewards
+and reset ranges are declared design choices and need outcome-based evaluation.
+
+```bash
+OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="$PWD" \
+uv run --no-project --python /path/to/isaac/python python -u \
+  drone_racer/rl/rsl_rl/train.py \
+  --task Isaac-Archer-B2-Physical-Train-v1 --headless \
+  --num_envs 512 --max_iterations 10 --seed 20260920 --logger tensorboard
+
+OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="$PWD" \
+uv run --no-project --python /path/to/isaac/python \
+  scripts/validation/isaac_pytest.py -q tests/isaac/test_physical_training_integration.py
+
+AIGP_PHYSICAL_DR=1 OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="$PWD" \
+uv run --no-project --python /path/to/isaac/python \
+  scripts/validation/isaac_pytest.py -q tests/isaac/test_physical_training_integration.py
+```
+
+The campaign uses Isaac Sim 5.1, IsaacLab 2.3.1, Torch 2.7, NumPy 1.26.4 and
+the repository-pinned `rsl-rl-lib==3.0.1`. Its initial trainer environment lacked
+RSL-RL; installing that pinned dependency preserved the Isaac NumPy requirement.
+
+## Integration evidence
+
+Actual GPU tests verify USD mass/inertia, all three collision extents, free
+fall, applied torque, settled ground-support impulse, nominal and randomized
+hover, each rate-axis response, 39-D observations, and partial environment
+resets. GPU state writes leave CPU scene-query dynamic transforms stale in
+this runtime: shape queries therefore run at initialization, and moving-body
+contact is independently checked through physical ground support.
+
+Compiled upstream C checks cover the integer throttle table and repeated PT3
+updates. Independent OpenCV projection agrees with the shared camera model;
+actual stressed timing samples verify causal history selection within one
+physics tick. The Isaac pytest wrapper preserves the test result through Kit's
+fast shutdown; a failed test cannot be reported solely from a zero process exit.
+
+Training and full-course success are tracked separately from these checks.
+The hardware/SITL response discrepancy, detector/estimator errors, and actual
+physical transfer remain qualification items even when the software checks pass.

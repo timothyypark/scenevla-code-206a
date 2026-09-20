@@ -1,0 +1,32 @@
+# Copyright (c) 2026, C.K. Wolfe
+# All rights reserved.
+# SPDX-License-Identifier: LicenseRef-Proprietary
+
+"""Measured all-up physical body with an explicit conservative collision envelope."""
+
+from pathlib import Path
+
+import isaaclab.sim as sim_utils
+from isaaclab.assets import RigidObjectCfg
+
+ARCHER_B2_MASS = 1.625
+ARCHER_B2_INERTIA = (0.00829, 0.00966, 0.01793)
+ARCHER_B2_ENVELOPE = (0.422, 0.486, 0.2)
+
+ARCHER_B2 = RigidObjectCfg(
+    prim_path="{ENV_REGEX_NS}/Robot",
+    spawn=sim_utils.UsdFileCfg(
+        usd_path=str(
+            Path(__file__).parent / "drones/archer_b2/archer_b2_envelope.usda"
+        ),
+        activate_contact_sensors=True,
+        rigid_props=sim_utils.RigidBodyPropertiesCfg(
+            disable_gravity=False,
+            enable_gyroscopic_forces=True,
+            linear_damping=0.0,
+            angular_damping=0.0,
+            max_depenetration_velocity=2.0,
+        ),
+    ),
+    init_state=RigidObjectCfg.InitialStateCfg(pos=(0.0, 0.0, 1.35)),
+)
