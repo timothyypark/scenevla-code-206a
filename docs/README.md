@@ -6,6 +6,7 @@
 - [Physical training contract](physical_training_contract.md): plant, camera and observation conventions; its handoff-course experiment is historical.
 - [Validation log](overnight_validation_20260920.md): recorded evidence and unresolved assumptions.
 - [Warp dynamics](warp_dynamics.md): GPU dynamics implementation.
+- [Eight-reviewer organization plan](reviews/20260920/README.md): prioritized repairs and proposed ownership boundaries.
 
 The root [README](../README.md) describes package ownership and current commands.
 Superseded campaign scripts, imported Rohan experiments and duplicated perception

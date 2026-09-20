@@ -1,0 +1,27 @@
+# Maps, gate assets and provenance structural review
+
+Reviewed commit `f18b361`; read-only inspection plus CPU YAML/JSON and USD Sdf dependency scans. No simulator/GPU jobs. Preserve the requested top-level `maps/`, `hardware/`, and `train/` ownership.
+
+## Strengths
+
+- Extraction has real boundaries: layouts and scenery live under `maps/`, aircraft assets under `hardware/`, and packaging includes both (`setup.py:30`, `setup.py:48`). All 15 top-level runnable YAMLs point to existing gate assets.
+- The current physical handoff preserves hashed source evidence (`maps/source/physical_course_handoff/SOURCE.json:2`) and represents 10 stations, alternative stacked openings, two laps, and a separate finish line (`maps/aigp_handoff.yaml:19`). Its USD wrapper and relative texture references resolve.
+- Scene construction preserves virtual targets and disables their collision/rendering (`maps/track_generator.py:104`, `maps/track_generator.py:175`). Existing integration checks exercise actual PhysX apertures, alternative openings, crossing geometry, and finish timing (`tests/isaac/test_physical_course_integration.py:82`, `:118`, `:150`); the parent reports these four GPU tests passed.
+
+## Prioritized findings
+
+1. **P1 — Registered rail tasks default to mismatched map/trajectory pairs.** `drone_racer/envs/q3_physical.py:51` selects the 24-target Costa Mesa splits course, while `:84` defaults to `aigp_physical_rail.json`. That rail explicitly declares `aigp_physical_2lap_v7.yaml`, a different 28-target sequence (`maps/aigp_physical_rail.json:1`; CPU parse confirmed indices 0–27). `_load_rail` silently clamps these indices to the current course limit (`drone_racer/mdp/commands.py:792`) instead of checking identity. The registered Q3Phys rail task invokes these defaults (`drone_racer/envs/__init__.py:313`). This is an executable contract mismatch, not an obsolete filename in historical provenance. Bind a course and compatible rail together; validate their course digest and target sequence before reset sampling.
+
+2. **P2 — One bundled gate still has a genuinely broken texture dependency.** `maps/track_generator.py:38` defaults to `maps/assets/gate/gate.usd`. CPU Sdf inspection found its `/gate/geometry/Looks/Material_002/baseColorTex.inputs:texture` asset points to `/home/kousheek/Dev/saxion/isaac_drone_racer/assets/gate/textures/bitmap.png`, which does not exist here. The repository supplies `maps/assets/gate/textures/bitmap.png`. Rewrite the embedded reference relatively and validate binary USDs, not only text grep results. Scope: the reusable default asset; the verified physical-handoff asset is unaffected. Several USDs also reference `gltf/pbr.mdl`; a missing adjacent file alone does not establish failure because MDL resolution uses runtime search paths.
+
+3. **P2 — Map meaning is distributed among incompatible consumers.** `maps/course.py:19` loads raw YAML, hardcodes a 1.35 m center lift and Ben's collision bars (`:22`, `:41`), and treats every entry as one sequential target (`:26`, `:105`). `track_generator.py:87` separately applies origin/yaw transforms and returns only selected metadata (`:122`). The handoff adapter then rereads YAML for lap/alternative/finish semantics (`drone_racer/envs/physical_handoff.py:22`, `:47`); Q3 rereads it for virtual gates and obstacles (`drone_racer/envs/q3_physical.py:55`, `:102`). Consequently, passing the canonical handoff YAML to `PhysicalCourse` cannot reproduce the validated 10-station/two-lap contract. Introduce one Isaac-independent parsed course model, explicit route modes, and adapters for scene creation and scoring. Keep deliberate legacy routes identified separately.
+
+4. **P2 — Geometry and asset provenance lack a single catalog.** Q2's YAML specifies 1.35 m outer half-dimensions (`maps/q2_17gate_official.yaml:14`), but selects `grand_prix_gate.usda`, whose bars reach 1.36 m (`maps/assets/gate/grand_prix_gate.usda:20`). Geometry is also repeated in environment code (`drone_racer/envs/physical_handoff.py:44`). Asset documentation remains in `hardware/assets.md:1`, omits current physical assets, and `NOTICE:27` links a deleted location. Place the gate inventory and dimensions beside maps assets, including provenance/license, intended course family, and current/experimental status.
+
+## Target structure and migration
+
+Keep `maps/` as the package. Group course-family layouts and rails under `maps/courses/<family>/`; preserve original inputs and hashes under `maps/source/`; retain `maps/assets/` with its own catalog. Move map conversion/build commands from `drone_racer/tools/` to `maps/tools/`. Put parsing and geometry in a small shared module; retain an Isaac scene adapter. Hardware dimensions should be supplied to collision evaluation rather than selected by maps itself (`maps/course.py:11`, `:47`).
+
+First inventory course/rail/asset relationships and fix the two executable defects. Then introduce the common contract and migrate consumers, followed by directory moves and documentation. Preserve frozen archive paths and hashes in source records: `maps/aigp_costa_mesa_SOURCE.json:2` and `:8` record historical origins, not active asset lookups.
+
+Acceptance: resolve every YAML asset and USD texture/reference from an installed package outside the checkout; verify geometry against USD bounds; reject wrong rail identity/indices; reproduce source-derived layouts deterministically; compare CPU and Isaac station/lap/finish outcomes; rerun existing physical-course and physical-training integration checks after migration.
