@@ -1,0 +1,128 @@
+{
+  "declared_utc": "2026-09-20T15:53:25.374273+00:00",
+  "source_hashes": {
+    "logs/validation_20260920_090830/colmap_map_172311_01/report.json": "ab868b37b909073c78855c9f490d467c9a8bd49bf7cf77a8f038959c66c9d67b",
+    "logs/validation_20260920_090830/colmap_gyro_172311_02/report.json": "a749dd732192f5193a31cf48f08e85d7d7ce2f57f5474651cd5ed048cfcc2c1b",
+    "logs/validation_20260920_090830/bag_audit/sysid_20260918_172311.json": "720d20c9cc1fe61a1f3ede0c99194358b61ca5c1d4fc7912cba7d2f74e421028",
+    "logs/validation_20260920_090830/bag_audit/sysid_20260918_172311.npz": "40fe3554b4430e2a16ba7f88f26230b243f608608d9739c4e2e243aaa938110e",
+    "/home/ckwolfe/AIGP/AIGP_main_flightstack/config/aigp_drone691460/kalibr_results/camimu_first_pass_equidistant_rawnoise/aigp_cam_imu_chain_20260918-camchain-imucam.yaml": "0773916d2dead496524b4e2e24e7105512bb54dc82f364a876b15fcb1a37162a",
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/check_reconstruction_accel.py": "2d3dfff3ac2621a947834494cec42aa013cb7d76f5697b27adffc342760c2e86"
+  },
+  "split": "Even five-second blocks fit bias/scale; odd blocks check. Same visual rotation and fitted gyro alignment, so this is a conditional acceleration consistency check.",
+  "window_choice": "Greedy registered frames at least 0.45 s apart, retain triples with both intervals at most 0.75 s. Triangular integration step at most 0.01 s.",
+  "gravity_world_m_s2": [
+    0,
+    0,
+    -9.80665
+  ],
+  "robust_loss_scale_m_s": 0.1,
+  "scale_ratio_bounds": [
+    0.1,
+    3
+  ],
+  "lever_arm": "Historical T_cam_imu translation, unmodified. Camera center is converted to IMU center.",
+  "scope": "Diagnostic consistency, not validated position/velocity labels. Accelerometer bias and map tilt can be confounded; inspect fit conditioning and held-out errors before tuning any plant.",
+  "gate_metric_scale": 0.47857188352079333,
+  "comparison": {
+    "gate_scale_zero_bias": {
+      "metric_scale_ratio": 1.0,
+      "accelerometer_bias_m_s2": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "metrics": {
+        "fit_even_blocks": {
+          "windows": 93,
+          "residual_vector_rms_m_s": 0.24748609184870124,
+          "residual_norm_p50_p90_max_m_s": [
+            0.2110698567047589,
+            0.28512206897111675,
+            0.8187805409665997
+          ],
+          "visual_velocity_change_rms_m_s": 0.6491189850778311
+        },
+        "withheld_odd_blocks": {
+          "windows": 98,
+          "residual_vector_rms_m_s": 0.23581211770213292,
+          "residual_norm_p50_p90_max_m_s": [
+            0.1976021489503941,
+            0.3013799535449736,
+            0.4836750617056
+          ],
+          "visual_velocity_change_rms_m_s": 0.514816413727047
+        }
+      }
+    },
+    "gate_scale_fit_bias": {
+      "metric_scale_ratio": 1.0,
+      "accelerometer_bias_m_s2": [
+        0.303643517550509,
+        0.10240246229769241,
+        -0.12529825460910365
+      ],
+      "metrics": {
+        "fit_even_blocks": {
+          "windows": 93,
+          "residual_vector_rms_m_s": 0.14336214302493913,
+          "residual_norm_p50_p90_max_m_s": [
+            0.05332266067570687,
+            0.15309055765557267,
+            0.6339839801523371
+          ],
+          "visual_velocity_change_rms_m_s": 0.6491189850778311
+        },
+        "withheld_odd_blocks": {
+          "windows": 98,
+          "residual_vector_rms_m_s": 0.11810683536387426,
+          "residual_norm_p50_p90_max_m_s": [
+            0.05965252706120043,
+            0.20455181629576977,
+            0.3251560413461338
+          ],
+          "visual_velocity_change_rms_m_s": 0.514816413727047
+        }
+      }
+    },
+    "fit_scale_and_bias": {
+      "metric_scale_ratio": 0.9484291455766615,
+      "accelerometer_bias_m_s2": [
+        0.3043823110785142,
+        0.10095247535249262,
+        -0.13161530027925808
+      ],
+      "metrics": {
+        "fit_even_blocks": {
+          "windows": 93,
+          "residual_vector_rms_m_s": 0.14139878516209695,
+          "residual_norm_p50_p90_max_m_s": [
+            0.053748357359702265,
+            0.14813498103642284,
+            0.6359634591698121
+          ],
+          "visual_velocity_change_rms_m_s": 0.6491189850778311
+        },
+        "withheld_odd_blocks": {
+          "windows": 98,
+          "residual_vector_rms_m_s": 0.11681732403337654,
+          "residual_norm_p50_p90_max_m_s": [
+            0.0529704443336832,
+            0.2002826625014154,
+            0.3304427759118501
+          ],
+          "visual_velocity_change_rms_m_s": 0.514816413727047
+        }
+      }
+    },
+    "fit_diagnostics": {
+      "fixed_scale_optimizer_success": true,
+      "free_scale_optimizer_success": true,
+      "free_scale_jacobian_singular_values": [
+        5.1327427014858795,
+        5.099530093102903,
+        4.997764193238328,
+        4.494191350842282
+      ]
+    }
+  }
+}

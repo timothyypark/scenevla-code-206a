@@ -1,0 +1,34 @@
+{
+  "duration_s": 151.0381429195404,
+  "camera_position_min_m": [
+    5.575212244996335,
+    37.095378423534555,
+    -0.02720860633064126
+  ],
+  "camera_position_max_m": [
+    10.068863224364415,
+    41.14689782748678,
+    3.9350586705282593
+  ],
+  "adjacent_camera_speed_p50_p90_p99_max_m_s": [
+    0.33518351067486546,
+    1.0472079221975117,
+    1.8253528026331116,
+    2.1183645861918663
+  ],
+  "registered_time_gap_p50_p90_max_s": [
+    0.5012364387512207,
+    0.6169114589691163,
+    12.316874742507935
+  ],
+  "registered_gaps_over_one_second": 6,
+  "overlay_samples": [
+    1,
+    21,
+    41,
+    61,
+    81,
+    101
+  ],
+  "limits": "Differenced camera speed is unsmoothed and includes reconstruction error. Plotted selected-trajectory lines break at gaps over one second, and the speed plot omits those intervals. Reported speed percentiles retain all intervals. Alternative map placements are not resolved by selecting the smallest residual."
+}

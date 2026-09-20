@@ -1192,3 +1192,38 @@ seeds are refined with a 5 px robust loss and 60 px association threshold.
 All alternatives are retained. The same choices apply to both bags. Two
 known-geometry integration cases pass (1.86 s), including recovery of metric
 scale and withheld reprojection. Real alignment results remain pending.
+
+## 15:56 UTC — first offline metric trajectory checked against the IMU
+
+sysID172311 now has a 280-image, 151.04 s camera trajectory candidate. Its
+survey scale is 0.47857 m/SfM unit. Withheld map observations: 41/47 below
+15 px; median 5.67 px, p90 37.83 px. Two distinct survey placements remain
+almost tied (12.894 versus 12.920 px fitting score), so absolute gate identity
+is not resolved. Fixed odd-frame overlays and the trajectory plot were
+inspected; missing registrations remain visible, and all fit alternatives
+are preserved under `offline_reconstruction/sysid_172311`.
+
+Recorded gyro integration checks 273 visual rotation intervals. Fitting only
+even five-second blocks yields −17.354 ms camera-to-IMU offset and a 2.51-degree
+rotation change from the historical near-level mount. The 130 withheld
+intervals have 0.231-degree RMS disagreement, versus 0.307 with that prior.
+Independent ODE integration recovers known extrinsic rotation, lag and bias
+in the integration test (1 pass, 0.28 s). Typed matrix composition replaced
+SciPy Rotation multiplication to avoid its NotImplemented return-type union;
+the real check was rerun with the final calculation and preserved separately.
+
+Triangular specific-force integrals check metric displacement without
+twice-differentiated position. With surveyed scale and a bias fitted on even
+blocks, 98 withheld windows have 0.118 m/s vector RMS residual versus 0.515 m/s
+visual velocity-change RMS. Free scale/bias fitting favors scale ratio 0.9484
+and 0.117 m/s withheld residual. The discrepancy is retained; accelerometer
+bias, visual calibration and map tilt are not uniquely identified. A known
+sinusoidal translation plus rotating-lever-arm test recovers scale and bias
+(1 pass, 0.28 s). Its initial failure was a SciPy single-axis Euler fixture
+shape error, corrected without changing the acceleration calculation.
+
+The same reconstruction settings are now running on sysID172602. Its unchanged
+detector supplies 124 openings across 100/120 sampled frames. The gyro fit from
+172311 is frozen for an entire-bag check on 172602; no gyro refit will be used
+for that check. Nominal Betaflight training has reached update15; randomized
+training is complete at16. Final policy evaluation still waits for nominal16.

@@ -1,0 +1,26 @@
+{
+  "declared_utc": "2026-09-20T15:43:43.383810+00:00",
+  "source": "/home/ckwolfe/AIGP/ROSBAGS/sysid_20260918_172311/sysid_20260918_172311_0.mcap",
+  "source_sha256_from_integrity_audit": "8f6ac5c275e44a3c31857a9c27db7e2cf4c071270248757a4c8aaaada7a6df71",
+  "observation_sha256": "1c140924277b4ccb2b4099324bd70f11c4b21dd96d5b328088468e0c7b4f01c7",
+  "source_code_sha256": "83c6dcf28b10a2c2676ee46ddfc34541eed367a063a516011bc851e1b8f34e89",
+  "pycolmap": "4.2.0",
+  "cuda_available": false,
+  "sampling_hz": 2,
+  "additional_images": "All original sampled GateNet audit frames included by exact log timestamp.",
+  "image_transform": "JPEG decode grayscale, one cv2.pyrDown to 960x540, lossless PNG. Recorded focal lengths/principal point divided by two; distortion unchanged.",
+  "camera_model": "OPENCV",
+  "camera_params_fixed": [
+    612.115352,
+    610.222345,
+    484.3345955,
+    240.9226575,
+    -0.017229,
+    -0.047898,
+    -0.003699,
+    -0.000131
+  ],
+  "matching": "RootSIFT max_num_features configured to 2048 (orientation/scale selection can emit more descriptors), official sequential matching overlap10 with quadratic overlap, geometric verification enabled. No vocabulary-tree loop retrieval.",
+  "mapping_limit_s": 1200,
+  "scope": "Offline image geometry only. Scale and world alignment remain unknown until surveyed-map fitting; registration and pixel residuals are not independent trajectory truth."
+}

@@ -1,0 +1,122 @@
+{
+  "optimizer_success": true,
+  "optimizer_message": "`ftol` termination condition is satisfied.",
+  "optimizer_evaluations": 9,
+  "jacobian_singular_values": [
+    5.659111720394859,
+    5.612536561037491,
+    5.578777826706662,
+    3.898443660798017,
+    0.8557051955396583,
+    0.7243195888205287,
+    0.4589238164161085
+  ],
+  "parameters_rotation_vector_offset_bias": [
+    1.2229590212852315,
+    -1.2285241298830125,
+    1.2041683460891457,
+    -0.01735423919756389,
+    -0.00018671725991900327,
+    0.0006574271221295419,
+    0.0012444921848889672
+  ],
+  "rotation_camera_imu": [
+    [
+      -0.005729819503098976,
+      -0.9999828460871578,
+      0.0012151954122288644
+    ],
+    [
+      -0.02123632744739906,
+      -0.0010932590700544753,
+      -0.999773886026812
+    ],
+    [
+      0.9997580645161155,
+      -0.00575433019853222,
+      -0.02122969898414745
+    ]
+  ],
+  "camera_to_imu_timestamp_offset_s": -0.01735423919756389,
+  "gyro_bias_rad_s": [
+    -0.00018671725991900327,
+    0.0006574271221295419,
+    0.0012444921848889672
+  ],
+  "rotation_change_from_prior_deg": 2.5107818035774976,
+  "metrics": {
+    "prior": {
+      "fit_even_blocks": {
+        "intervals": 143,
+        "rms_deg": 0.2929090791619169,
+        "p50_p90_max_deg": [
+          0.08286461203002052,
+          0.3733332402680723,
+          1.6601062805058568
+        ]
+      },
+      "withheld_odd_blocks": {
+        "intervals": 130,
+        "rms_deg": 0.3068019520121678,
+        "p50_p90_max_deg": [
+          0.08624435486179932,
+          0.31541289752713214,
+          1.9788638558708664
+        ]
+      }
+    },
+    "fitted": {
+      "fit_even_blocks": {
+        "intervals": 143,
+        "rms_deg": 0.2272978840531195,
+        "p50_p90_max_deg": [
+          0.05121249162031115,
+          0.2885368598264875,
+          1.2431586793214553
+        ]
+      },
+      "withheld_odd_blocks": {
+        "intervals": 130,
+        "rms_deg": 0.23088723645177825,
+        "p50_p90_max_deg": [
+          0.05330249482107389,
+          0.21128328506186558,
+          1.5709586170358165
+        ]
+      }
+    }
+  },
+  "declared_utc": "2026-09-20T15:51:00.528650+00:00",
+  "source_hashes": {
+    "logs/validation_20260920_090830/colmap_172311_01/report.json": "4ad534f6afd1f5d759c8fbb9ac75eefb8334f0631b12ad416196a3af7f3b27ee",
+    "logs/validation_20260920_090830/colmap_172311_01/images.json": "cf9d891a06342f19648571252b361f9d1d96fc08274c058a705098d0546b1867",
+    "logs/validation_20260920_090830/bag_audit/sysid_20260918_172311.json": "720d20c9cc1fe61a1f3ede0c99194358b61ca5c1d4fc7912cba7d2f74e421028",
+    "logs/validation_20260920_090830/bag_audit/sysid_20260918_172311.npz": "40fe3554b4430e2a16ba7f88f26230b243f608608d9739c4e2e243aaa938110e",
+    "/home/ckwolfe/AIGP/AIGP_main_flightstack/config/aigp_drone691460/kalibr_results/camimu_first_pass_equidistant_rawnoise/aigp_cam_imu_chain_20260918-camchain-imucam.yaml": "0773916d2dead496524b4e2e24e7105512bb54dc82f364a876b15fcb1a37162a",
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/check_reconstruction_gyro.py": "9b0fd7381afb29eb1a9d48c269ed9db5afb3f437ed4bf0a13b7da5b6ef457b49"
+  },
+  "selected_component": 0,
+  "intervals": 273,
+  "split": "Even five-second blocks fit; odd blocks withheld. Blocks start at first registered camera stamp.",
+  "interval_duration_bounds_s": [
+    0.05,
+    1
+  ],
+  "timestamp_offset_bounds_s": [
+    -0.1,
+    0.1
+  ],
+  "bias_bounds_rad_s": [
+    -0.05,
+    0.05
+  ],
+  "integration_max_step_s": 0.01,
+  "robust_loss_scale_deg": 1,
+  "timestamp_equation": "imu_time = camera_header_time + offset",
+  "scope": "Rotation consistency only; no position ground truth, scale or deployment-calibration update. Offset is empirical stream alignment and may include sensor/filter delay.",
+  "observed_increment_p50_p90_max_deg": [
+    0.8267179123031563,
+    6.328308157678635,
+    36.987592652801965
+  ]
+}

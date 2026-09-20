@@ -128,6 +128,66 @@ PYTHONPATH="$PWD" uv run --no-project --python "$ANALYSIS_PYTHON" \
   --output /absolute/path/to/new-map-alignment
 ```
 
+The first completed metric reconstruction, sysID172311, registers 280/350
+images in its largest component across 151.04 s. The surveyed gate scale is
+0.47857 m per arbitrary SfM unit. Its 47 withheld opening observations have
+5.67 px median and 37.83 px p90 corner RMS; 41 are below 15 px. The best two
+distinct map placements score 12.894 and 12.920 px on fitting frames. Their
+near equality leaves absolute gate identity unresolved. Camera height spans
+−0.027 to 3.935 m; the unsmoothed adjacent-frame speed peaks at 2.118 m/s.
+Registration gaps remain visible, rather than being filled with fabricated poses.
+The [trajectory and alternatives](validation_20260920/offline_reconstruction/sysid_172311/trajectory.svg)
+and [fixed withheld overlays](validation_20260920/offline_reconstruction/sysid_172311/withheld_overlays.jpg)
+were visually inspected. Full reconstruction, map alternatives, timestamps and
+hashes are preserved alongside them.
+
+`check_reconstruction_gyro.py` independently integrates recorded body rates
+and compares camera-relative rotations. It fits extrinsic rotation, a constant
+gyro bias and timestamp offset on even five-second blocks, withholding odd
+blocks. On sysID172311, the fitted offset is −17.354 ms; extrinsic rotation
+moves 2.51 degrees from the historical near-level mount prior. Withheld
+rotational disagreement falls from 0.307 to 0.231 degrees RMS over 130
+intervals, whose observed increments include substantial motion. These are
+stream-consistency estimates, not a replacement calibration or independent
+position accuracy. `--frozen-fit` evaluates another complete bag without
+refitting any parameter. The newer 22-degree remount is not substituted for
+the historical mount on this bag.
+
+`check_reconstruction_accel.py` integrates recorded specific force with
+triangular weights, predicting changes in interval-average velocity. This
+cancels constant velocity without differentiating or smoothing position twice.
+It includes the historical camera/IMU lever arm, reconstructed orientation,
+fitted gyro timing and surveyed vertical gravity. It retains contiguous triples
+with adjacent camera intervals of 0.45–0.75 s. On 98 withheld windows, the
+gate-scale result has 0.118 m/s vector RMS residual after fitting a constant
+accelerometer bias on separate blocks, against 0.515 m/s RMS visual velocity
+change. A free scale fit favors a ratio of 0.9484 relative to the gate scale
+and only slightly reduces withheld residual to 0.117 m/s. This roughly 5%
+scale disagreement and the possible confounding between bias and map tilt
+remain explicit; no plant calibration is changed from these estimates.
+
+Independent synthetic integration tests verify camera-frame/time-offset/bias
+recovery and metric-scale/bias recovery with a rotating lever arm. Each passes
+in 0.28 s; these verify the calculation, while the real-bag reports supply the
+empirical checks. Scoped Ruff and ty pass. Reproduce the checks with:
+
+```bash
+uv run --no-project --python "$ANALYSIS_PYTHON" \
+  python scripts/validation/check_reconstruction_gyro.py \
+  --reconstruction /absolute/path/to/reconstruction/report.json \
+  --images /absolute/path/to/reconstruction/images.json \
+  --audit /absolute/path/to/bag-audit.json \
+  --calibration /absolute/path/to/historical-camchain.yaml \
+  --output /absolute/path/to/new-gyro-check
+uv run --no-project --python "$ANALYSIS_PYTHON" \
+  python scripts/validation/check_reconstruction_accel.py \
+  --alignment /absolute/path/to/map-alignment/report.json \
+  --gyro-check /absolute/path/to/gyro-check/report.json \
+  --audit /absolute/path/to/bag-audit.json \
+  --calibration /absolute/path/to/historical-camchain.yaml \
+  --output /absolute/path/to/new-accel-check
+```
+
 The remaining localization work needs continuous calibrated image/IMU
 segments, temporal gate tracks, multiple pose hypotheses and surveyed-map
 association. Association must not use true simulated pose as if it were

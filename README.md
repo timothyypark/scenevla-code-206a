@@ -25,6 +25,9 @@ retains alternative locations, with additional openings withheld for checking.
 COLMAP; `align_reconstruction_gate_map.py` fits a metric survey transform using
 even gate-audit frames and reports the withheld odd-frame residuals. These
 offline estimates remain candidates until the real-data checks support them.
+The first completed sysID trajectory has withheld gate, gyro and integrated
+acceleration checks; its [report](docs/bag_localization_audit.md) retains map
+ambiguity, registration gaps and a roughly 5% metric-scale discrepancy.
 
 The earlier handoff-map, surrogate-controller training comparison was stopped
 on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and
