@@ -294,3 +294,41 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - Four integration checks pass: the actual compiled C clock functions,
   actual compiled firmware PT2 versus the observation evaluator, and two real
   loopback UDP freshness/order checks. Scoped Ruff and ty checks pass.
+
+### 10:51 UTC — fine-step chirps and native-plant qualification
+
+- Two asynchronous-UART/Torch chirps failed the unchanged 50 ms wall-time
+  watchdog. Instrumentation now preserves worker errors, kernel packet age,
+  physics gaps, per-step cost and garbage-collection pauses separately.
+- A compiled single-body implementation matches the independent frozen
+  Torch plant across six 2000-step trajectories (125 us, 250 us, 2 ms;
+  loaded and observed motor hypotheses). Every compared state, rotor speed
+  and specific-force value agrees within 2e-10 absolute/relative tolerance.
+  The first native implementation still failed: repeated ctypes pointer
+  conversion created ownership cycles, producing 60–65 ms gen-2 GC pauses.
+  Reusing pointer objects removes that allocation pattern without disabling
+  GC or changing the watchdog. A 100,000-step follow-up had median 3.75 us,
+  p99 4.90 us, maximum 1.45 ms, and no garbage collections.
+- Loaded-prior 120 s chirps now qualify at **both 250 us and 125 us**, including
+  continuous arming, confirmed disarm, unchanged input hashes, tracking and
+  freshness criteria. Settled coordinate RMS errors are 0.0680 and 0.0664 m;
+  maximum motor ages 45.97 and 45.24 ms. A separate 250 us observed-motor
+  chirp also qualifies, with settled RMS 0.0732 m and maximum age 42.51 ms.
+  [Compact reports, including failures](validation_20260920/sitl_native_experiments.json).
+- The first attempt to freeze runtime inputs lost the copied ELF's executable
+  mode and failed before flight. The corrected snapshot records file hashes
+  and modes. Its **1800 s endurance run remains active**, so no endurance
+  success is claimed here. Source development cannot alter its frozen inputs.
+- Comparing the frozen hardware rate fit plus the recorded 15 Hz RC PT3
+  against SITL produces normalized chirp RMSE of approximately 24% roll,
+  10–15% pitch, and **51–52% yaw**. Send/ack times bracket MSP receipt and
+  are converted into simulation time. The hardware fit predicts filtered
+  gyro from internal setpoint; SITL currently supplies ideal body rate.
+  The discrepancy is retained as a model limitation, not fitted away on a
+  reserved hardware flight. [Boundary comparison](validation_20260920/sitl_rate_boundary.json).
+- Nine integration tests pass: six independent native/Torch trajectories,
+  actual firmware C throttle lookup and PT3 versus the candidate command
+  contract, and actual firmware PT2 versus the motor observation evaluator.
+  Scoped Ruff and ty checks pass for the native harness and evaluator.
+  The new physical Isaac training body and action contract remain candidates
+  under integration testing; no physical-course training checkpoint is claimed.

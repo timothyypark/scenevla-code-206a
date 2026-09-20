@@ -1,0 +1,200 @@
+{
+  "rate_boundary_250us_02": {
+    "scope": "frozen hardware internal-rate response plus 15 Hz firmware PT3, evaluated against ideal-state SITL gyro",
+    "run": "logs/validation_20260920_090830/sitl_native_chirp_250us_02",
+    "physics_dt_s": 0.00025,
+    "firmware_dt_s": 0.00025,
+    "setpoint_cutoff_hz": 15.0,
+    "motor_response": "loaded_prior",
+    "input_hashes": {
+      "docs/validation_20260920/closed_rate_candidate.json": "c2e7eba22cf108694dbc4bf923f4eb9a27452db15d9f8984f8cdd3a9017ad6fc",
+      "logs/validation_20260920_090830/sitl_native_chirp_250us_02/report.json": "da37d19d346e04d0cb567b83f6cc07b58e7b48c65413e70b51d4c6e15d15606c",
+      "logs/validation_20260920_090830/sitl_native_chirp_250us_02/trace.npz": "cf0a46062ed7e84ab4b40fec8191e45e19933547d02956e1a536585f055f5562",
+      "logs/validation_20260920_090830/sitl_native_chirp_250us_02/rc_trace.npz": "55928b43135c27f61418b29df067763fc0dda8d94481f92e1163c2e1adde1bc3",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/evaluate_sitl_rate_response.py": "a23988a683c31a8ace3e8b07ed01a6d7b55dc1c6269e05f7a0dd536c639b6537"
+    },
+    "arrival_brackets": {
+      "send": [
+        {
+          "axis": "roll",
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "rmse_rad_s": 0.06332932510591344,
+          "observed_std_rad_s": 0.2667267058852564,
+          "normalized_rmse": 0.23743151213796038,
+          "bias_rad_s": -0.0004263620098373756,
+          "p95_abs_error_rad_s": 0.10473691084310638
+        },
+        {
+          "axis": "pitch",
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "rmse_rad_s": 0.02786910698052365,
+          "observed_std_rad_s": 0.27330293637714287,
+          "normalized_rmse": 0.10197148757328325,
+          "bias_rad_s": 0.0003830563773211542,
+          "p95_abs_error_rad_s": 0.05413498298133633
+        },
+        {
+          "axis": "yaw",
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "rmse_rad_s": 0.10586061765244373,
+          "observed_std_rad_s": 0.20898395200705083,
+          "normalized_rmse": 0.5065490275007917,
+          "bias_rad_s": -0.00015449218274644986,
+          "p95_abs_error_rad_s": 0.19175703340586886
+        }
+      ],
+      "ack": [
+        {
+          "axis": "roll",
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "rmse_rad_s": 0.05878132048006808,
+          "observed_std_rad_s": 0.2667267058852564,
+          "normalized_rmse": 0.2203803338138751,
+          "bias_rad_s": -0.00048618188811447077,
+          "p95_abs_error_rad_s": 0.09744381556016928
+        },
+        {
+          "axis": "pitch",
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "rmse_rad_s": 0.025705139249167605,
+          "observed_std_rad_s": 0.27330293637714287,
+          "normalized_rmse": 0.09405365192892015,
+          "bias_rad_s": 0.0003638766379216513,
+          "p95_abs_error_rad_s": 0.050189269252881426
+        },
+        {
+          "axis": "yaw",
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "rmse_rad_s": 0.11027418058596168,
+          "observed_std_rad_s": 0.20898395200705083,
+          "normalized_rmse": 0.527668175124955,
+          "bias_rad_s": -0.00010695862619660604,
+          "p95_abs_error_rad_s": 0.20102310830080974
+        }
+      ]
+    },
+    "limits": [
+      "MSP send and reply bracket receipt but do not reveal its exact firmware processing timestamp.",
+      "SITL ideal gyro lacks custom hardware RPM filtering, vibration, and gyro sensor filtering.",
+      "No parameter is retuned on these experiments; discrepancies remain model limitations.",
+      "Full rotational saturation and collective dynamics require separate force/torque evaluation."
+    ]
+  },
+  "rate_boundary_125us_02": {
+    "scope": "frozen hardware internal-rate response plus 15 Hz firmware PT3, evaluated against ideal-state SITL gyro",
+    "run": "logs/validation_20260920_090830/sitl_native_chirp_125us_02",
+    "physics_dt_s": 0.000125,
+    "firmware_dt_s": 0.00025,
+    "setpoint_cutoff_hz": 15.0,
+    "motor_response": "loaded_prior",
+    "input_hashes": {
+      "docs/validation_20260920/closed_rate_candidate.json": "c2e7eba22cf108694dbc4bf923f4eb9a27452db15d9f8984f8cdd3a9017ad6fc",
+      "logs/validation_20260920_090830/sitl_native_chirp_125us_02/report.json": "933ec6f4115484545a5b995923f8561c0b8528331e3f542055191028913efa53",
+      "logs/validation_20260920_090830/sitl_native_chirp_125us_02/trace.npz": "0de4f15c0d04cb66c8d303c1a091063b1d996201c3843e49483bad07e3ffae3f",
+      "logs/validation_20260920_090830/sitl_native_chirp_125us_02/rc_trace.npz": "9bb31598576f58edc7c3e5a609b24c72f77f18e0aff7343a5a46fde43afa811c",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/evaluate_sitl_rate_response.py": "a23988a683c31a8ace3e8b07ed01a6d7b55dc1c6269e05f7a0dd536c639b6537"
+    },
+    "arrival_brackets": {
+      "send": [
+        {
+          "axis": "roll",
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "rmse_rad_s": 0.06421117432024476,
+          "observed_std_rad_s": 0.2649543112375588,
+          "normalized_rmse": 0.24234810152861724,
+          "bias_rad_s": -0.0007951459625122697,
+          "p95_abs_error_rad_s": 0.10496188719895201
+        },
+        {
+          "axis": "pitch",
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "rmse_rad_s": 0.03923871235272405,
+          "observed_std_rad_s": 0.27040882181292497,
+          "normalized_rmse": 0.14510884700304008,
+          "bias_rad_s": 0.0002337609969273577,
+          "p95_abs_error_rad_s": 0.0810363611342802
+        },
+        {
+          "axis": "yaw",
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "rmse_rad_s": 0.10989493653649607,
+          "observed_std_rad_s": 0.20987964698197026,
+          "normalized_rmse": 0.5236093071279876,
+          "bias_rad_s": 0.00027622852424151646,
+          "p95_abs_error_rad_s": 0.20126492057875867
+        }
+      ],
+      "ack": [
+        {
+          "axis": "roll",
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "rmse_rad_s": 0.06003733397433931,
+          "observed_std_rad_s": 0.2649543112375588,
+          "normalized_rmse": 0.2265950446094446,
+          "bias_rad_s": -0.0009209205488511536,
+          "p95_abs_error_rad_s": 0.09914492940579105
+        },
+        {
+          "axis": "pitch",
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "rmse_rad_s": 0.03641746685447937,
+          "observed_std_rad_s": 0.27040882181292497,
+          "normalized_rmse": 0.1346755871732388,
+          "bias_rad_s": 0.000380096374446618,
+          "p95_abs_error_rad_s": 0.07636948702176463
+        },
+        {
+          "axis": "yaw",
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "rmse_rad_s": 0.11409271165344757,
+          "observed_std_rad_s": 0.20987964698197026,
+          "normalized_rmse": 0.5436101751364616,
+          "bias_rad_s": 0.00025640186125871817,
+          "p95_abs_error_rad_s": 0.20970738569925026
+        }
+      ]
+    },
+    "limits": [
+      "MSP send and reply bracket receipt but do not reveal its exact firmware processing timestamp.",
+      "SITL ideal gyro lacks custom hardware RPM filtering, vibration, and gyro sensor filtering.",
+      "No parameter is retuned on these experiments; discrepancies remain model limitations.",
+      "Full rotational saturation and collective dynamics require separate force/torque evaluation."
+    ]
+  }
+}

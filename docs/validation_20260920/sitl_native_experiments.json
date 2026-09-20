@@ -1,0 +1,1819 @@
+{
+  "scope": "actual native Betaflight plus measured motor/rigid-body model; ideal state outer control; no transfer claim",
+  "experiments": [
+    {
+      "run": "logs/validation_20260920_090830/sitl_async_chirp_250us_01",
+      "report_sha256": "ffd0b160bfed84b4182bb3a3dad87b96ee96b9f17453dcb34ea74aa2215d943a",
+      "completed": false,
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "qualified": false,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.14599062957149325,
+          0.0949355318168479,
+          0.03087159056716456
+        ],
+        "max_position_error_m": 1.0437686735260925,
+        "max_tilt_deg": 10.73705171334554,
+        "simulated_s": 117.65325,
+        "samples": 470614,
+        "wall_s": 362.581920988996,
+        "simulation_to_wall_ratio": 0.32448735910241555,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.554106998606585,
+          2.1938457211945255,
+          20.308557999669574
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.4835839972656686,
+          1.9793355002184405,
+          56.85854500188725
+        ],
+        "settled_position_rmse_m": 0.06924514614336515
+      },
+      "transport": {
+        "packets": 494933,
+        "timeouts": 146284,
+        "maximum_output_age_s": 0.020254062001185957,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 800,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_samples": {
+        "count": 3386,
+        "full_trace": "original local report.json"
+      },
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          54.75857800411177,
+          130.3414563976548,
+          254.4121559985797
+        ],
+        "ack_ms_p50_p99_max": [
+          1.6132920063682832,
+          6.652568879944738,
+          49.09033700096188
+        ]
+      },
+      "gc_pauses_count": 0,
+      "gc_pause_max_ms": 0,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "7488e6c450eca9711dd0cea1b4b1882c69e63b0f51a529a987da36be8d84bc8d",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_async_chirp_125us_01",
+      "report_sha256": "b4b83b62f1068be942b5ff0310813d85bcf13f294a766a2af613fca9fb8ba991",
+      "completed": false,
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "qualified": false,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.1168024681143436,
+          0.0525183924832164,
+          0.03161104215941998
+        ],
+        "max_position_error_m": 1.0012014781601417,
+        "max_tilt_deg": 10.856734356532774,
+        "simulated_s": 61.773125,
+        "samples": 494186,
+        "wall_s": 358.4702968769998,
+        "simulation_to_wall_ratio": 0.17232424984208922,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.50410700350767,
+          1.5928062394959817,
+          18.665515999600757
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.43613500020001084,
+          1.494214080448725,
+          18.617977999383584
+        ],
+        "settled_position_rmse_m": 0.012562681340391705
+      },
+      "transport": {
+        "packets": 274203,
+        "timeouts": 305477,
+        "maximum_output_age_s": 0.05207887000142364,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 1200,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_samples": {
+        "count": 3213,
+        "full_trace": "original local report.json"
+      },
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          99.78829499959829,
+          228.7302983673726,
+          324.5854370034067
+        ],
+        "ack_ms_p50_p99_max": [
+          3.090493999479804,
+          10.685384197859094,
+          39.472873002523556
+        ]
+      },
+      "gc_pauses_count": 0,
+      "gc_pause_max_ms": 0,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "7488e6c450eca9711dd0cea1b4b1882c69e63b0f51a529a987da36be8d84bc8d",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_native_chirp_250us_01",
+      "report_sha256": "711b24fb9fb5d21f165d989da433578c4f05b5a57b29b22d6912894b0c865f49",
+      "completed": false,
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "qualified": false,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.0013751312569223917,
+          0.08242401178200622,
+          0.23726473736085513
+        ],
+        "max_position_error_m": 0.30327656527143004,
+        "max_tilt_deg": 6.250466272709589,
+        "simulated_s": 1.572,
+        "samples": 6289,
+        "wall_s": 2.6638175369953387,
+        "simulation_to_wall_ratio": 0.5901305093790854,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.394947001041146,
+          2.419994520460023,
+          14.402842003619298
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.25317600375274196,
+          0.551811280020047,
+          14.35516300261952
+        ],
+        "settled_position_rmse_m": null
+      },
+      "transport": {
+        "packets": 45698,
+        "timeouts": 6526,
+        "maximum_output_age_s": 0.023389486996165942,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.065 s')",
+        "rc": ""
+      },
+      "plant_backend": "native",
+      "runtime": {
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "numpy": "2.5.3",
+        "torch": "2.6.0+cu124"
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 800,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_samples": [
+        {
+          "wall_t": 42022.886596365,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1509,
+            1498,
+            1500,
+            1173,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42022.990886627,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1517,
+            1497,
+            1500,
+            1165,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.095022644,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1529,
+            1498,
+            1500,
+            1167,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.200373667,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1534,
+            1499,
+            1500,
+            1169,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.311697724,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1535,
+            1499,
+            1500,
+            1170,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.423797257,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1537,
+            1499,
+            1500,
+            1172,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.526691374,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1535,
+            1499,
+            1500,
+            1174,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.629373208,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1524,
+            1500,
+            1500,
+            1178,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.733105484,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1512,
+            1500,
+            1500,
+            1180,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.837558824,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1498,
+            1500,
+            1500,
+            1182,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42023.93992483,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1478,
+            1500,
+            1500,
+            1184,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.043892061,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1463,
+            1500,
+            1500,
+            1186,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.146778968,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1445,
+            1500,
+            1500,
+            1187,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.25019321,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1434,
+            1500,
+            1500,
+            1189,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.353152214,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1426,
+            1500,
+            1500,
+            1190,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.456314872,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1423,
+            1499,
+            1500,
+            1192,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.558825402,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1425,
+            1500,
+            1500,
+            1192,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.670566072,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1432,
+            1500,
+            1500,
+            1193,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.773017326,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1449,
+            1500,
+            1500,
+            1194,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.876851127,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1467,
+            1500,
+            1500,
+            1194,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42024.979250304,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1490,
+            1500,
+            1500,
+            1195,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42025.083085749,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1517,
+            1500,
+            1500,
+            1195,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42025.187792254,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1551,
+            1500,
+            1500,
+            1195,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42025.292974188,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1571,
+            1500,
+            1500,
+            1196,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42025.396112786,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1586,
+            1500,
+            1500,
+            1196,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        }
+      ],
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          23.61115450185025,
+          46.087026522000045,
+          134.0914239990525
+        ],
+        "ack_ms_p50_p99_max": [
+          1.100506000511814,
+          3.249150100600673,
+          7.550243004516233
+        ]
+      },
+      "gc_pauses_count": 51,
+      "gc_pause_max_ms": 64.5162770015304,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.py": "1ec933147aa05a2d0c6eb6da4887c127cc3b0516d50f855407e636a2c5f57b82",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "e6fbae504de97d196e91a1e95bb6e3b4fe99e7d8542f3bd6ca3f4ebf92132af3",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_native_chirp_125us_01",
+      "report_sha256": "d3f019f1add69fb060973b2c0a65988708b3449effbb1c2371c1e9dca61cdec7",
+      "completed": false,
+      "failure": "AssertionError(\"AssertionError('physics exchange stalled: 0.060 s')\")",
+      "qualified": false,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.0004776193971802023,
+          0.024518725939073522,
+          0.13422928833427766
+        ],
+        "max_position_error_m": 0.18134361934266183,
+        "max_tilt_deg": 3.2662762633598565,
+        "simulated_s": 0.796375,
+        "samples": 6372,
+        "wall_s": 2.1333419930015225,
+        "simulation_to_wall_ratio": 0.37329926594635393,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3632459993241355,
+          0.5605044025287501,
+          4.0110159970936365
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.2237980042991694,
+          0.41094804837484833,
+          4.004887996416073
+        ],
+        "settled_position_rmse_m": null
+      },
+      "transport": {
+        "packets": 37708,
+        "timeouts": 52606,
+        "maximum_output_age_s": 0.032055586998467334,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.060 s')",
+        "rc": ""
+      },
+      "plant_backend": "native",
+      "runtime": {
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "numpy": "2.5.3",
+        "torch": "2.6.0+cu124"
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 1200,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_samples": [
+        {
+          "wall_t": 42028.879614591,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1505,
+            1499,
+            1500,
+            1187,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42028.984484252,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1514,
+            1498,
+            1500,
+            1178,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.089767791,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1519,
+            1499,
+            1500,
+            1178,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.196125277,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1530,
+            1499,
+            1500,
+            1179,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.301621238,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1533,
+            1499,
+            1500,
+            1180,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.406195144,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1537,
+            1500,
+            1500,
+            1181,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.511376368,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1538,
+            1500,
+            1500,
+            1182,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.616637817,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1538,
+            1500,
+            1500,
+            1183,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.721854103,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1536,
+            1500,
+            1500,
+            1183,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.826717242,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1535,
+            1500,
+            1500,
+            1184,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42029.930672211,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1528,
+            1500,
+            1500,
+            1185,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.035178051,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1517,
+            1500,
+            1500,
+            1186,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.140112424,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1512,
+            1500,
+            1500,
+            1187,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.244062643,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1503,
+            1500,
+            1500,
+            1187,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.348478495,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1488,
+            1500,
+            1500,
+            1188,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.450659498,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1478,
+            1500,
+            1500,
+            1189,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.555540761,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1468,
+            1500,
+            1500,
+            1189,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.660967658,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1454,
+            1500,
+            1500,
+            1190,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.765056166,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1449,
+            1499,
+            1500,
+            1191,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        },
+        {
+          "wall_t": 42030.870586398,
+          "armed": true,
+          "blockers": [],
+          "rc": [
+            1441,
+            1499,
+            1500,
+            1191,
+            1800,
+            1000,
+            1000,
+            1000,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500,
+            1500
+          ]
+        }
+      ],
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          38.024963501811726,
+          65.84693615797732,
+          143.39691699569812
+        ],
+        "ack_ms_p50_p99_max": [
+          1.5768820012453943,
+          3.544906899624032,
+          5.157708001206629
+        ]
+      },
+      "gc_pauses_count": 51,
+      "gc_pause_max_ms": 59.592571000393946,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.py": "1ec933147aa05a2d0c6eb6da4887c127cc3b0516d50f855407e636a2c5f57b82",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "e6fbae504de97d196e91a1e95bb6e3b4fe99e7d8542f3bd6ca3f4ebf92132af3",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_native_chirp_250us_02",
+      "report_sha256": "da37d19d346e04d0cb567b83f6cc07b58e7b48c65413e70b51d4c6e15d15606c",
+      "completed": true,
+      "failure": "",
+      "qualified": true,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.14384625382309485,
+          0.09331765206413054,
+          0.038643588677091834
+        ],
+        "max_position_error_m": 1.04430653964369,
+        "max_tilt_deg": 10.76645642417008,
+        "simulated_s": 120.0,
+        "samples": 480001,
+        "wall_s": 193.1845365029949,
+        "simulation_to_wall_ratio": 0.6211677299447809,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3755229990929365,
+          2.301787637188682,
+          15.66206900315592
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.36660550176748075,
+          2.249390992510598,
+          15.610125999955926
+        ],
+        "settled_position_rmse_m": 0.06802493920547334
+      },
+      "transport": {
+        "packets": 484024,
+        "timeouts": 45612,
+        "maximum_output_age_s": 0.04597424800158478,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "worker_errors": {
+        "physics": "",
+        "rc": ""
+      },
+      "plant_backend": "native",
+      "runtime": {
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "numpy": "2.5.3",
+        "torch": "2.6.0+cu124"
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 800,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_trace": "status_trace.npz",
+      "status_samples": 1864,
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          33.22115199989639,
+          52.01004884089344,
+          136.4825250057038
+        ],
+        "ack_ms_p50_p99_max": [
+          1.1885454987350386,
+          4.104606029795826,
+          17.28462799655972
+        ]
+      },
+      "gc_pauses_count": 3,
+      "gc_pause_max_ms": 0.021947002096567303,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "1059bec4f934ea95c61f745435ba95922dd9674830d05fbfb81cc4d771cbd3f7",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_native_chirp_125us_02",
+      "report_sha256": "933ec6f4115484545a5b995923f8561c0b8528331e3f542055191028913efa53",
+      "completed": true,
+      "failure": "",
+      "qualified": true,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.14164552226945937,
+          0.09372031247569325,
+          0.03476807821821268
+        ],
+        "max_position_error_m": 1.0413194231041942,
+        "max_tilt_deg": 10.650137309016584,
+        "simulated_s": 120.0,
+        "samples": 960001,
+        "wall_s": 258.9341652220028,
+        "simulation_to_wall_ratio": 0.46343826391977055,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.1968240030691959,
+          0.9261571611568798,
+          14.280337003583554
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.20350599515950307,
+          0.7732685007795226,
+          14.240832002542447
+        ],
+        "settled_position_rmse_m": 0.06638474026665912
+      },
+      "transport": {
+        "packets": 496120,
+        "timeouts": 549397,
+        "maximum_output_age_s": 0.04524445800780086,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "worker_errors": {
+        "physics": "",
+        "rc": ""
+      },
+      "plant_backend": "native",
+      "runtime": {
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "numpy": "2.5.3",
+        "torch": "2.6.0+cu124"
+      },
+      "response": "loaded_prior",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 1200,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_trace": "status_trace.npz",
+      "status_samples": 2465,
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          40.19825900468277,
+          90.33452912030043,
+          173.0537839976023
+        ],
+        "ack_ms_p50_p99_max": [
+          1.5893030031293165,
+          4.815871519604115,
+          24.433352002233732
+        ]
+      },
+      "gc_pauses_count": 3,
+      "gc_pause_max_ms": 0.0289149975287728,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "1059bec4f934ea95c61f745435ba95922dd9674830d05fbfb81cc4d771cbd3f7",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_native_chirp_observed_04",
+      "report_sha256": "0871dc10b529a873aa894ddb005b7cc5029fffdf11f40f8e56d633366b34a846",
+      "completed": true,
+      "failure": "",
+      "qualified": true,
+      "acceptance": {
+        "requested_duration_s": 120.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.14278322674644586,
+          0.0945867832368663,
+          0.056090006161264194
+        ],
+        "max_position_error_m": 1.0485184882115035,
+        "max_tilt_deg": 10.893475648477493,
+        "simulated_s": 120.0,
+        "samples": 480001,
+        "wall_s": 194.17787546600448,
+        "simulation_to_wall_ratio": 0.617990075913715,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.37459999293787405,
+          2.3114011136931367,
+          19.07766699878266
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.36568700306816027,
+          2.276385981676867,
+          19.03685800061794
+        ],
+        "settled_position_rmse_m": 0.07323132108840757
+      },
+      "transport": {
+        "packets": 478430,
+        "timeouts": 49077,
+        "maximum_output_age_s": 0.042511964005825575,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "worker_errors": {
+        "physics": "",
+        "rc": ""
+      },
+      "plant_backend": "native",
+      "runtime": {
+        "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+        "numpy": "2.5.3",
+        "torch": "2.6.0+cu124"
+      },
+      "response": "observed",
+      "rate_excitation_rad_s": 0.35,
+      "voltage": 22,
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "port_offset": 1200,
+      "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+      "status_trace": "status_trace.npz",
+      "status_samples": 1872,
+      "rc_timing": {
+        "send_gap_ms_p50_p99_max": [
+          33.26328499679221,
+          50.83849929353163,
+          149.96768799755955
+        ],
+        "ack_ms_p50_p99_max": [
+          1.1979279952356592,
+          4.156749639660118,
+          27.24334799859207
+        ]
+      },
+      "gc_pauses_count": 3,
+      "gc_pause_max_ms": 0.02240799949504435,
+      "source_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_04/firmware/obj/main/betaflight_SITL.elf": "f596beb306baf74e4df8f7beb08add83a67286aa28d04a54b787a1d7e2e63b88",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_04/harness/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_04/harness/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_04/harness/run_sitl_stability.py": "6499bc26e3b3fbfd3aa5d688bf322e20280f27fd205c65e075a459deee175f05"
+      }
+    }
+  ],
+  "native_benchmarks": [
+    {
+      "native": {
+        "microseconds_p50_p99_max": [
+          6.037000275682658,
+          23.384558808174994,
+          664.4269960816018
+        ]
+      },
+      "torch": {
+        "microseconds_p50_p99_max": [
+          604.8360010026954,
+          660.0172177422792,
+          880.1160001894459
+        ]
+      }
+    },
+    {
+      "steps": 100000,
+      "microseconds_p50_p99_max": [
+        3.7479985621757805,
+        4.902011787635269,
+        1450.7460000459105
+      ],
+      "gc_events": []
+    }
+  ],
+  "harness_failures": [
+    {
+      "runs": [
+        "sitl_native_endurance_loaded_03",
+        "sitl_native_chirp_observed_03"
+      ],
+      "reason": "frozen ELF copy lost executable mode; boot PermissionError, followed by obsolete physics-is-not-None assertion; no flight data",
+      "correction": "copy executable mode into runtime_snapshot_04 and preserve early startup failure report"
+    }
+  ]
+}

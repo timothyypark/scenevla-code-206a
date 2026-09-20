@@ -12,6 +12,7 @@ No serial devices or aircraft interfaces are opened.
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import json
 import os
@@ -42,6 +43,7 @@ from cakeflight_numeric_sim.motor_dynamics import (
     MotorPlantProfile,
 )
 from fit_motor_response import speed
+from native_motor_plant import NativeMotorQuadrotor, build_native
 
 
 class MotorTransport:
@@ -175,6 +177,8 @@ class FlightLoop(threading.Thread):
         ports: tuple[int, int],
         rate_excitation: float,
         physics_dt: float,
+        backend: str,
+        native_library: Path,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -186,7 +190,11 @@ class FlightLoop(threading.Thread):
         self.motor_wait_s = motor_wait_s
         self.ports = ports
         self.rate_excitation = rate_excitation
-        self.plant = BatchedMotorQuadrotor(profile, dt=physics_dt)
+        self.plant = (
+            NativeMotorQuadrotor(profile, physics_dt, native_library)
+            if backend == "native"
+            else BatchedMotorQuadrotor(profile, dt=physics_dt)
+        )
         self.control_decimation = round(0.020 / physics_dt)
         self.sim_time = 0.0
         self.rates = rates_from_export(export)
@@ -213,8 +221,23 @@ class FlightLoop(threading.Thread):
         self.latest_pwm = np.zeros(4)
         self.throttle_table = np.zeros((0, 2))
         self.transport_report: dict[str, Any] = {}
-        self.step_wall: list[float] = []
+        self.step_wall = np.empty(round((duration + 90) / physics_dt) + 2)
+        self.step_count = 0
+        self.gc_pauses = np.empty((100000, 3))
+        self.gc_count = 0
+        self.gc_started = 0.0
         self.done = threading.Event()
+
+    def record_gc(self, phase: str, info: dict[str, int]) -> None:
+        if phase == "start":
+            self.gc_started = time.monotonic()
+        elif self.gc_count < len(self.gc_pauses):
+            self.gc_pauses[self.gc_count] = [
+                self.gc_started,
+                time.monotonic() - self.gc_started,
+                info["generation"],
+            ]
+            self.gc_count += 1
 
     def motor_speed(self, pwm: np.ndarray) -> np.ndarray:
         return speed(hardware_command(pwm), np.array(self.voltage), self.coefficients)
@@ -266,6 +289,7 @@ class FlightLoop(threading.Thread):
 
     def run(self) -> None:
         link = MotorTransport(self.motor_wait_s, self.ports)
+        gc.callbacks.append(self.record_gc)
         tick = time.monotonic()
         count, flight_steps = 0, 0
         active = False
@@ -357,7 +381,8 @@ class FlightLoop(threading.Thread):
                             # Keep FDM timestamps advancing until the owner
                             # confirms disarm. The packet-driven firmware clock
                             # intentionally pauses when FDM stops.
-                    self.step_wall.append(time.monotonic() - started)
+                    self.step_wall[self.step_count] = time.monotonic() - started
+                    self.step_count += 1
                     count += 1
                     self.sim_time = count * self.plant.dt
                     # Slow simulation time when overloaded; never catch up with
@@ -367,6 +392,7 @@ class FlightLoop(threading.Thread):
         except Exception as exc:  # noqa: BLE001 -- worker failure is recorded and fails the run
             self.error = repr(exc)
         finally:
+            gc.callbacks.remove(self.record_gc)
             self.transport_report = {
                 "packets": link.packets,
                 "timeouts": link.timeouts,
@@ -394,6 +420,11 @@ def run(args: argparse.Namespace) -> None:
     assert runtime.listener() is None, "SITL port belongs to another process"
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
+    native_library = (
+        build_native(output / "native")
+        if args.plant_backend == "native"
+        else output / "unused-native-library"
+    )
     rundir = output / "eeprom"
     rundir.mkdir()
     shutil.copyfile(args.eeprom, rundir / "eeprom.bin")
@@ -417,8 +448,13 @@ def run(args: argparse.Namespace) -> None:
         runtime.airframe_config().resolve(),
         runtime.sitl_overlay().resolve(),
         Path(__file__).resolve(),
+        Path(__file__).with_name("fit_motor_response.py").resolve(),
+        Path(__file__).with_name("native_motor_plant.py").resolve(),
+        Path(__file__).with_name("native_motor_plant.c").resolve(),
         (args.source / "obj/main/betaflight_SITL.elf").resolve(),
     }
+    if args.plant_backend == "native":
+        inputs.add(native_library)
     for root in dependency_roots:
         inputs.update(root.rglob("*.py"))
     hashes = {
@@ -446,7 +482,9 @@ def run(args: argparse.Namespace) -> None:
     )
     physics = rc = None
     outcome = {"completed": False, "failure": ""}
-    status_samples: list[dict[str, Any]] = []
+    maximum_wall_s = args.duration * max(3, 0.006 / args.physics_dt) + 30
+    status_samples = np.empty((round(maximum_wall_s * 11) + 100, 20))
+    status_count = 0
     with (output / "firmware.log").open("w") as log:
         process = subprocess.Popen(
             [sys.executable, "-m", "bf_sitl", "run"],
@@ -469,11 +507,14 @@ def run(args: argparse.Namespace) -> None:
                 (runtime.STATE_PORT, runtime.MOTOR_PORT),
                 args.rate_excitation,
                 args.physics_dt,
+                args.plant_backend,
+                native_library,
             )
             with Msp(runtime.MSP) as msp:
                 # A listening socket precedes application readiness. Do not
                 # switch to packet time until the main loop can answer MSP.
                 assert not msp.status()[0], "new SITL instance must be disarmed"
+                gc.collect()  # collect startup/import cycles before timed I/O
                 physics.start()
                 rc = RecordedRCStream(
                     runtime.TOOLS,
@@ -536,14 +577,8 @@ def run(args: argparse.Namespace) -> None:
                 while not physics.done.wait(0.1):
                     assert not rc.error, str(rc.error)
                     armed, blockers = msp.status()
-                    status_samples.append(
-                        {
-                            "wall_t": time.monotonic(),
-                            "armed": armed,
-                            "blockers": blockers,
-                            "rc": msp.rc(),
-                        }
-                    )
+                    status_samples[status_count] = [time.monotonic(), armed, *msp.rc()]
+                    status_count += 1
                     assert armed, f"firmware disarmed: {blockers}"
                     assert (
                         time.monotonic() - started
@@ -579,7 +614,10 @@ def run(args: argparse.Namespace) -> None:
                 except subprocess.TimeoutExpired:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait()
-    assert physics is not None
+    if physics is None:
+        report = {**outcome, "qualified": False, "hashes": hashes, "stage": "startup"}
+        (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+        raise AssertionError(outcome["failure"])
     samples = {
         name: values[: physics.sample_count] for name, values in physics.samples.items()
     }
@@ -610,7 +648,8 @@ def run(args: argparse.Namespace) -> None:
                 1000 * np.percentile(np.diff(samples["wall_t"]), [50, 99, 100])
             ).tolist(),
             "step_wall_ms_p50_p99_max": (
-                1000 * np.percentile(physics.step_wall, [50, 99, 100])
+                1000
+                * np.percentile(physics.step_wall[: physics.step_count], [50, 99, 100])
             ).tolist(),
             "settled_position_rmse_m": float(np.sqrt(np.mean(error[settled_mask] ** 2)))
             if settled_mask.any()
@@ -638,6 +677,16 @@ def run(args: argparse.Namespace) -> None:
         "changed_inputs": changed_inputs,
         "metrics": metrics,
         "transport": physics.transport_report,
+        "worker_errors": {"physics": physics.error, "rc": rc.error if rc else ""},
+        "gc_pauses_wall_t_duration_s_generation": physics.gc_pauses[
+            : physics.gc_count
+        ].tolist(),
+        "plant_backend": args.plant_backend,
+        "runtime": {
+            "python": sys.version,
+            "numpy": np.__version__,
+            "torch": torch.__version__,
+        },
         "response": args.response,
         "rate_excitation_rad_s": args.rate_excitation,
         "voltage": args.voltage,
@@ -646,8 +695,15 @@ def run(args: argparse.Namespace) -> None:
         "hashes": hashes,
         "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
         "calibration": physics.calibration,
-        "status_samples": status_samples,
+        "status_trace": "status_trace.npz",
+        "status_samples": status_count,
     }
+    np.savez_compressed(
+        output / "status_trace.npz",
+        wall_t=status_samples[:status_count, 0],
+        armed=status_samples[:status_count, 1],
+        rc=status_samples[:status_count, 2:],
+    )
     if rc and rc.sample_count > 1:
         rc_samples = rc.samples[: rc.sample_count]
         report["rc_timing"] = {
@@ -696,6 +752,9 @@ if __name__ == "__main__":
     parser.add_argument("--port-offset", type=int, default=400)
     parser.add_argument("--rate-excitation", type=float, default=0.0)
     parser.add_argument("--physics-dt", type=float, default=0.002)
+    parser.add_argument(
+        "--plant-backend", choices=["native", "torch"], default="native"
+    )
     parser.add_argument(
         "--response", choices=["loaded_prior", "observed"], default="loaded_prior"
     )

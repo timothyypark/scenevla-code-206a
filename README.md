@@ -22,6 +22,12 @@ camera/IMU age traces for latency and dropout experiments.
 The recorded-flight controller profile is reconstructed separately from the
 current airframe export. Its [configuration evidence](calibrations/aigp_drone691460/recorded_controller/README.md)
 includes the firmware readback, units, virtual motor protocol, and limitations.
+The SITL validation harness also provides a compiled single-vehicle plant,
+checked against the independent Torch equations at three integration steps.
+It reuses allocation buffers so Python garbage collection does not consume
+the watchdog budget. [Native flight results](docs/validation_20260920/sitl_native_experiments.json)
+include failed attempts as well as qualified 120-second chirps; longer endurance
+and the hardware-to-SITL yaw response discrepancy remain under investigation.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
