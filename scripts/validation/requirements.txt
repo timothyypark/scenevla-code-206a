@@ -1,0 +1,8 @@
+# Separate Python 3.12 analysis environment; do not install into Isaac's NumPy<2 runtime.
+mcap==1.4.0
+mcap-ros2-support==0.5.7
+numpy==2.5.3
+scipy==1.18.1
+pytest==9.1.1
+ruff==0.16.8
+ty==0.0.82

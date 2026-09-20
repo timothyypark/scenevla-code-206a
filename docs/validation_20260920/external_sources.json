@@ -1,0 +1,17 @@
+{
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/tools/prepare_blackbox.py": "ca8926f6c7adab9d24cfa56e6d3c7fb4ce0837d1ef559911668279d7cf04b2b2",
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/tools/analyze_blackbox.py": "9f2ec76b7c918db536c726b36bce6e981377b59c6e4227ef3c66d98ac5a6ea90",
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/tools/run_betaflight_sitl.py": "728fb37e69f1cd1101ded4ace3e4a51f2358a9319bb708afe619ae7860138a0e",
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/src/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/src/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+  "/home/ckwolfe/AIGP/cakeflight-numeric-sim/src/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/runtime.py": "aeba8e10af9551b6b14f9be464f88f8560cbaf053412d52e093e48d588f128ee",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/sim.py": "4b5e1251527e8d9a5729ddf53e0ffab7e568effca6a4d2c421f1642025aeb138",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/sitl_overlay.bf.txt": "d8fc1a6132bad0c262b2fd5277131be360ba28c033b2f69bbc4db46a5318f083",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/config/aigp_drone691460.bf.txt": "4d41657066280be7aa622798e2ed7e898a0bb04ef88625926d5f96f41be980ee",
+  "/home/ckwolfe/AIGP/AIGP_main_flightstack/sitl/patches/sitl-tcp-uart.patch": "aedeec184ec0d642ba14ac8d4f595598b75da39ae68b3357603becaec9c1c88a"
+}

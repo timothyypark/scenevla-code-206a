@@ -48,3 +48,50 @@ Priorities, in order:
 
 Results will be entered as experiments finish. Failed experiments and rejected
 models remain recorded; held-out data must not silently become training data.
+
+### 09:25 UTC — integrity, loaded motors and firmware baseline
+
+- Audited all 16 primary MCAPs, 1,741,716 messages. Nine have complete endings;
+  seven truncated recordings are quarantined. No ROS decoding errors. Every
+  source was SHA-256 fingerprinted. These recordings contain zero-valued chunk
+  and data CRC fields: parsing succeeded, but source CRC verification is not
+  possible. [Compact inventory](validation_20260920/recording_integrity.json).
+- The first audit prototype omitted numeric fields from generated ROS messages
+  because their fields use `__slots__`. Corrected, tested against the official
+  ROS2 writer (including corrupt-chunk and truncated-footer cases), and reran
+  the entire audit. Initial outputs remain separately labeled in local logs.
+- Independently decoded four unique blackbox flights using the official
+  decoder. Static command/RPM fit uses `clean_lap` and `flat_orbit`; model
+  validation uses `slow_quick_orbit`; `step_response` is reserved. The preliminary
+  blackbox summarizer computed descriptive statistics for all four flights,
+  including the reserve; those statistics do not enter this candidate fit.
+- On the validation flight, quasi-steady RPM RMSE improves from 54.49 to
+  24.74 rad/s versus the provisional sqrt(command) mapping. Conditional 0.25 s
+  transient RMSE is 14.91 rad/s (loaded 6/11 ms prior: 20.84; unloaded 132/136 ms
+  prior: 32.07). Candidate observed lags are 24.49/36.90 ms. This includes
+  telemetry filtering and static-model error; it is **not** a pure motor-lag
+  identification. Training quasi-steady commands span only 0.096–0.529, so
+  full-command extrapolation is not qualified.
+  [Candidate and metrics](validation_20260920/motor_response_candidate.json).
+- Betaflight 4.4.3 SITL passes all 33 firmware/configuration/protocol checks.
+  The provisional four-second open-loop pulse run remains armed but ends at
+  93.29 m altitude: this is a transport smoke test, **not stable flight**.
+- The primary handoff explicitly makes openings 11 and 11b alternatives at
+  one station, identifies element 7 as the timing line, and excludes venue
+  circles from race obstacles. The inherited split-S route contradicts it.
+  Immutable handoff files and hashes are saved under
+  `calibrations/physical_course_handoff/`; the baseline map recommendation is
+  superseded pending the corrected implementation and tests.
+
+Reproduction uses a separate Python 3.12 environment with
+`scripts/validation/requirements.txt`. Do not upgrade Isaac's NumPy for analysis.
+
+```bash
+uv run --no-project --python /path/to/analysis/python python \
+  scripts/validation/audit_recordings.py /home/ckwolfe/AIGP/ROSBAGS \
+  --output logs/validation_20260920_090830/bag_audit
+uv run --no-project --python /path/to/analysis/python python \
+  scripts/validation/fit_motor_response.py \
+  logs/validation_20260920_090830/blackbox_signals \
+  --output logs/validation_20260920_090830/motor_response_candidate.json
+```

@@ -1,0 +1,224 @@
+{
+  "schema": "aigp.loaded-motor-candidate/1",
+  "train_flights": [
+    "clean_lap",
+    "flat_orbit"
+  ],
+  "validation_flight": "slow_quick_orbit",
+  "reserved_flight": "step_response",
+  "motor_order": [
+    "RR",
+    "FR",
+    "RL",
+    "FL"
+  ],
+  "static_equation": "command * voltage = a * omega + b * omega^2",
+  "coefficients_a_b": [
+    [
+      0.009451046583656137,
+      8.415523057925843e-07
+    ],
+    [
+      0.009407687329639449,
+      1.0073617742043117e-06
+    ],
+    [
+      0.009473502609338443,
+      6.027036919092925e-07
+    ],
+    [
+      0.009253414878112163,
+      9.62268990283313e-07
+    ]
+  ],
+  "tau_up_s": 0.024492758085560416,
+  "tau_down_s": 0.03689793327637358,
+  "observed_delay_s": 5.3669368532229714e-05,
+  "trials": [
+    {
+      "initial": [
+        0.006,
+        0.011,
+        0.0
+      ],
+      "parameters": [
+        0.024492758085560416,
+        0.03689793327637358,
+        5.3669368532229714e-05
+      ],
+      "cost": 136.46206677333316,
+      "evaluations": 17,
+      "converged": true
+    },
+    {
+      "initial": [
+        0.012,
+        0.024,
+        0.004
+      ],
+      "parameters": [
+        0.02307896975432666,
+        0.03511239665524687,
+        0.0016658303764466647
+      ],
+      "cost": 138.55876512321515,
+      "evaluations": 26,
+      "converged": true
+    },
+    {
+      "initial": [
+        0.03,
+        0.04,
+        0.01
+      ],
+      "parameters": [
+        0.02277516384505118,
+        0.034690076574629206,
+        0.001976997149484566
+      ],
+      "cost": 139.18958608679586,
+      "evaluations": 37,
+      "converged": true
+    }
+  ],
+  "flights": {
+    "clean_lap": {
+      "role": "train",
+      "source_sha256": "0baddef7afb0eebe724d539952daf72841808d8c8c37b54816a9ee0226a796a0",
+      "quasi_steady_samples": 318354,
+      "command_range_selected": [
+        0.09554777388694347,
+        0.5287643821910956
+      ],
+      "voltage_range": [
+        13.97,
+        25.12
+      ],
+      "static_candidate": {
+        "rmse_rad_s": 18.519718010659858,
+        "mae_rad_s": 14.288866563943436,
+        "p95_abs_error_rad_s": 36.81549055332211,
+        "bias_rad_s": 1.854146736479117
+      },
+      "static_sqrt_baseline": {
+        "rmse_rad_s": 60.188434773121244,
+        "mae_rad_s": 49.796528588020536,
+        "p95_abs_error_rad_s": 110.57588973391103,
+        "bias_rad_s": 42.0377203239901
+      },
+      "transient_windows": 120,
+      "dynamic_candidate": {
+        "rmse_rad_s": 12.116166841817794,
+        "mae_rad_s": 9.250436014129779,
+        "p95_abs_error_rad_s": 24.05339322298742,
+        "bias_rad_s": 2.7012983969532898
+      },
+      "loaded_prior": {
+        "rmse_rad_s": 21.91770737353317,
+        "mae_rad_s": 15.273573797526225,
+        "p95_abs_error_rad_s": 43.26381789668504,
+        "bias_rad_s": 1.9984886624946745
+      },
+      "props_off_prior": {
+        "rmse_rad_s": 34.64924422286774,
+        "mae_rad_s": 25.009303249324425,
+        "p95_abs_error_rad_s": 72.3787021506516,
+        "bias_rad_s": -0.6635033230566588
+      }
+    },
+    "flat_orbit": {
+      "role": "train",
+      "source_sha256": "5e3dc8c9a77cbc468a55a0cd8b67f1dec7fd47955cdb20c3f333277e913ec1d5",
+      "quasi_steady_samples": 373679,
+      "command_range_selected": [
+        0.1330665332666333,
+        0.527263631815908
+      ],
+      "voltage_range": [
+        14.95,
+        24.57
+      ],
+      "static_candidate": {
+        "rmse_rad_s": 18.39245269160763,
+        "mae_rad_s": 14.196290142119036,
+        "p95_abs_error_rad_s": 36.608389496806126,
+        "bias_rad_s": -1.8278329140189344
+      },
+      "static_sqrt_baseline": {
+        "rmse_rad_s": 51.85700090526778,
+        "mae_rad_s": 43.61425812480334,
+        "p95_abs_error_rad_s": 92.88687565737405,
+        "bias_rad_s": 39.294123166579254
+      },
+      "transient_windows": 89,
+      "dynamic_candidate": {
+        "rmse_rad_s": 11.278933067541798,
+        "mae_rad_s": 8.674180284890593,
+        "p95_abs_error_rad_s": 22.931597624599817,
+        "bias_rad_s": 0.36060646311480665
+      },
+      "loaded_prior": {
+        "rmse_rad_s": 17.646580955815693,
+        "mae_rad_s": 12.878442776771593,
+        "p95_abs_error_rad_s": 37.44229221683647,
+        "bias_rad_s": 1.0295648704361107
+      },
+      "props_off_prior": {
+        "rmse_rad_s": 34.79716217985283,
+        "mae_rad_s": 24.3305360522904,
+        "p95_abs_error_rad_s": 70.83361856538511,
+        "bias_rad_s": -4.540669409937699
+      }
+    },
+    "slow_quick_orbit": {
+      "role": "validation",
+      "source_sha256": "552492e08fb15778034162344e800e10505aadbb9fe6885182860b73780df672",
+      "quasi_steady_samples": 292312,
+      "command_range_selected": [
+        0.09004502251125562,
+        0.6043021510755378
+      ],
+      "voltage_range": [
+        17.35,
+        25.67
+      ],
+      "static_candidate": {
+        "rmse_rad_s": 24.737975510931875,
+        "mae_rad_s": 18.92097850574395,
+        "p95_abs_error_rad_s": 50.107764284828065,
+        "bias_rad_s": -0.05049978344204133
+      },
+      "static_sqrt_baseline": {
+        "rmse_rad_s": 54.48812921022685,
+        "mae_rad_s": 43.478835371664914,
+        "p95_abs_error_rad_s": 105.8505993469469,
+        "bias_rad_s": 6.784266332603127
+      },
+      "transient_windows": 148,
+      "dynamic_candidate": {
+        "rmse_rad_s": 14.91462604162851,
+        "mae_rad_s": 11.232112205018902,
+        "p95_abs_error_rad_s": 30.6096049612979,
+        "bias_rad_s": 3.1553025580972625
+      },
+      "loaded_prior": {
+        "rmse_rad_s": 20.842944890711376,
+        "mae_rad_s": 15.504123843744196,
+        "p95_abs_error_rad_s": 42.679046164080695,
+        "bias_rad_s": 3.7437887147211404
+      },
+      "props_off_prior": {
+        "rmse_rad_s": 32.073204679489805,
+        "mae_rad_s": 23.293839359551622,
+        "p95_abs_error_rad_s": 67.67312502769985,
+        "bias_rad_s": -1.3442112291497794
+      }
+    }
+  },
+  "limitations": [
+    "Conditional 0.25 s motor rollouts initialized from measured RPM",
+    "Timing includes blackbox and RPM telemetry filters; pure motor lag is not established",
+    "Command map is qualified only within recorded excitation/voltage ranges",
+    "No step_response data were read by this fitting command"
+  ]
+}

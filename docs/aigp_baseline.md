@@ -9,6 +9,13 @@ The independent `rohan/dev`, `timothy/full-data-collection`, and
 
 ## Map and entry point
 
+**Superseded map recommendation (09:25 UTC):** the primary physical-course
+handoff specifies the stacked openings as alternatives at one station. The
+split-S route below reproduces the upstream pilot but contradicts that source.
+Use the [ongoing validation log](overnight_validation_20260920.md) for the
+corrected course and its validation status. The historical description below
+is retained to make existing checkpoints reproducible.
+
 Use [the Costa Mesa pilot](../RUN_PILOT_COSTA_MESA.md) and its existing launcher:
 
 ```bash

@@ -5,6 +5,11 @@ The `aigp` branch starts from the latest `richik-dev` snapshot fetched on
 map selection, current hardware sys-ID evidence, and domain-randomization
 contract before starting a new training or transfer run.
 
+The [eight-hour empirical campaign](docs/overnight_validation_20260920.md)
+tracks recording integrity, held-out system identification, physical-course
+corrections, SITL stability and training evidence. Its primary-source map
+correction supersedes the initial split-S pilot recommendation.
+
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
 in [docs/measured_plant_retraining.md](docs/measured_plant_retraining.md).

@@ -1,0 +1,227 @@
+{
+  "schema": "aigp.empirical-audit/1",
+  "bags": [
+    {
+      "bag": "sysid_20260918_033055",
+      "size_bytes": 1243267072,
+      "sha256": "866f8670466b018afb00c0f339b1850968bc5ecc36ec557a61945146e441de93",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 1404,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 43285
+    },
+    {
+      "bag": "sysid_20260918_034003",
+      "size_bytes": 401887232,
+      "sha256": "57664fdd392317e5ada3db61116c23f42938737d98d4f13efddc15fb474d314e",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 451,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 16108
+    },
+    {
+      "bag": "sysid_20260918_045502",
+      "size_bytes": 539918336,
+      "sha256": "91b551426f5d7d9d6398fe7310202fe76528f654779ccf1fc84617c2c521bf7d",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 611,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 18936
+    },
+    {
+      "bag": "sysid_20260918_045736",
+      "size_bytes": 2418925568,
+      "sha256": "fe91da2838db652b0d3f15351b424616de6e0a643d02b2b029c9c804672d4b1d",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 2691,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 95239
+    },
+    {
+      "bag": "sysid_20260918_170322",
+      "size_bytes": 41853940,
+      "sha256": "e12a03d2b5a52d923232ccb5760830913dd4e3516da54b5047ce903c97a5b935",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 47,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 461
+    },
+    {
+      "bag": "sysid_20260918_172311",
+      "size_bytes": 318854903,
+      "sha256": "8f6ac5c275e44a3c31857a9c27db7e2cf4c071270248757a4c8aaaada7a6df71",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 367,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 77441
+    },
+    {
+      "bag": "sysid_20260918_172602",
+      "size_bytes": 116872912,
+      "sha256": "24d130015b158b5bcb96a8ebf1132b354f55024a5611ba58f7210579ae4d977a",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 137,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 33993
+    },
+    {
+      "bag": "cam_imu_20_degrees_up",
+      "size_bytes": 7255489693,
+      "sha256": "b82607226a2eaef09bb4ed547aeb5d7cf9626eb72513336d246c4ac66c4b8afc",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 5899,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 123994
+    },
+    {
+      "bag": "cam_imu_20_degrees_up_10_by_7_63_5mm",
+      "size_bytes": 6909219855,
+      "sha256": "7b595265f5d9af886eba06eed3b0eaa3db82a981a77481a3a0ad60120e23a2b4",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 5219,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 109685
+    },
+    {
+      "bag": "flight_20260917_204052",
+      "size_bytes": 7948227557,
+      "sha256": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 8334,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 129575
+    },
+    {
+      "bag": "flight_20260918_034919",
+      "size_bytes": 2524168192,
+      "sha256": "01e39feb413e4151523a9e6a797c50914467b7a99ceb10edeb3a5c4f8eea4b01",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 2817,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 89047
+    },
+    {
+      "bag": "flight_20260918_224118",
+      "size_bytes": 19603163301,
+      "sha256": "093c9b52c5fba7aedbc2021bfdc32da6152740d125b4fe91267e6b2eb1fafb59",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 21131,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 242431
+    },
+    {
+      "bag": "flight_20260919_041120",
+      "size_bytes": 18862309376,
+      "sha256": "6d41703c5569b0d856d8480df145261102371cbc56ec2318fad92108953c65ba",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 19365,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "EndOfFile: "
+      ],
+      "decode_errors": {},
+      "messages": 207013
+    },
+    {
+      "bag": "flight_20260920_004257",
+      "size_bytes": 18672648855,
+      "sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 20684,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 226604
+    },
+    {
+      "bag": "flight_20260920_005215",
+      "size_bytes": 15325986816,
+      "sha256": "40a93cfdff07a90c729633d478babab0b603e31a83e8408ff62d6eab142dab91",
+      "complete": false,
+      "quarantined": true,
+      "complete_chunks": 16413,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [
+        "error: unpack requires a buffer of 8 bytes"
+      ],
+      "decode_errors": {},
+      "messages": 191992
+    },
+    {
+      "bag": "flight_20260920_010049",
+      "size_bytes": 10935276608,
+      "sha256": "eea2845242671f13dd163aaf23bcd3edfdd3c1f61de24824efb35324fa92d897",
+      "complete": true,
+      "quarantined": false,
+      "complete_chunks": 11913,
+      "checksummed_chunks": 0,
+      "data_section_crc_present_and_checked": false,
+      "errors": [],
+      "decode_errors": {},
+      "messages": 135912
+    }
+  ]
+}

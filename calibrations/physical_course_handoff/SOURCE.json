@@ -1,0 +1,8 @@
+{
+  "archive": "/home/ckwolfe/AIGP/ROSBAGS/_archives/AIGP_handoff.zip",
+  "archive_sha256": "a8401673f09461dfb8f3dc4ddfb7dbc9592a2a782bd69a06b8c814b2c923b47d",
+  "members_sha256": {
+    "AIGP_handoff/README.md": "3d03e7dc9e97d10a705321e689bd6bd956898683890bb557ae214d306bcd46ef",
+    "AIGP_handoff/tracks/aigp_physical_qualifier.yaml": "2d74789c3f1b95969dc8ccf64ecdf7878d2f398088512cd6ddc7fb7dfd7251e8"
+  }
+}
