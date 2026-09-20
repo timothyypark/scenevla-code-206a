@@ -1,5 +1,10 @@
 # Isaac Drone Racer
 
+The `aigp` branch starts from the latest `richik-dev` snapshot fetched on
+2026-09-20. Read [the AIGP baseline](docs/aigp_baseline.md) for the Costa Mesa
+map selection, current hardware sys-ID evidence, and domain-randomization
+contract before starting a new training or transfer run.
+
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
 in [docs/measured_plant_retraining.md](docs/measured_plant_retraining.md).

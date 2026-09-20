@@ -1,0 +1,76 @@
+{
+  "schema": "aigp.sysid.motor/1",
+  "timestamp": "20260920_030910",
+  "provenance": {
+    "device": "/dev/ttyTHS1",
+    "motor_poles": {
+      "value": 14,
+      "source": "assumed",
+      "note": "from sitl/config/aigp_drone69146.bf.txt"
+    },
+    "battery_v_end": 23.0,
+    "command_range_us": [
+      1000,
+      2000
+    ],
+    "tested_range_us": [
+      1040,
+      1100
+    ]
+  },
+  "measured": {
+    "omega_curve": [
+      {
+        "cmd_us": 1040,
+        "u": 0.04,
+        "omega": 14.268066635053644
+      },
+      {
+        "cmd_us": 1050,
+        "u": 0.05,
+        "omega": 18.386865574938632
+      },
+      {
+        "cmd_us": 1060,
+        "u": 0.06,
+        "omega": 22.586341469022948
+      },
+      {
+        "cmd_us": 1070,
+        "u": 0.07,
+        "omega": 27.134170834219596
+      },
+      {
+        "cmd_us": 1080,
+        "u": 0.08,
+        "omega": 31.080930176408
+      },
+      {
+        "cmd_us": 1090,
+        "u": 0.09,
+        "omega": 35.18744057360037
+      },
+      {
+        "cmd_us": 1100,
+        "u": 0.1,
+        "omega": 38.910869009462154
+      }
+    ],
+    "tau_up_s": 0.13225817680358887,
+    "tau_down_s": 0.13598418235778809,
+    "omega_at_test_cap": 38.910869009462154,
+    "u_at_test_cap": 0.1
+  },
+  "extrapolated": {
+    "omega_max_rad_s": 389.1086900946215,
+    "warning": "LINEAR extrapolation from a <=10% throttle band to u=1. Rotor speed is not linear in command over the full range. Do not treat as measured.",
+    "current_assumed_value": 5145.0,
+    "note": "multiwii_launch.py motor_omega_max, no measurement behind it"
+  },
+  "not_measured": {
+    "k_thrust": "requires props ON and a load cell",
+    "k_torque": "requires props ON and a load cell",
+    "inertia": "requires a bifilar pendulum or CAD",
+    "note": "props-off gives rotor speed, never force"
+  }
+}

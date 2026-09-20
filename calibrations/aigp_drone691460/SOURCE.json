@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/airobotics-ucberkeley/AIGP_main_flightstack",
+  "revision": "0f2ca5542b1145267e7e9dfa02194dd13df84aab",
+  "source_path": "sysid/sysid_20260920_030910.json",
+  "source_commit": "ae3e2197bab5c429c818de1b4c7910b8030fd63e",
+  "snapshot": "sysid_20260920_030910.json",
+  "sha256": "e5e5f571e8cd79e0bb9087199989f4f552ce94ba7ae1ee1f94123fb142577e71",
+  "scope": "Props-off motor response over 1040-1100 us; 14 motor poles assumed; end-of-test battery 23.0 V.",
+  "application": "Evidence only. Does not replace the competition-simulator plant or establish loaded thrust, torque, inertia, full-range rotor speed, or flight-controller rate response."
+}
