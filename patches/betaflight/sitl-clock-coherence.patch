@@ -124,6 +124,49 @@ index 4e70f24..fc8bc09 100644
  
  bool tcpIsStart(void);
  bool* tcpGetUsed(void);
+diff --git a/src/main/main.c b/src/main/main.c
+index 5e4826d..94ba491 100644
+--- a/src/main/main.c
++++ b/src/main/main.c
+@@ -41,9 +41,17 @@ int main(void)
+ void FAST_CODE run(void)
+ {
+     while (true) {
++#ifdef SIMULATOR_BUILD
++        const bool lockstep = sitlBeginStep();
++#endif
+         scheduler();
+ #ifdef SIMULATOR_BUILD
+-        delayMicroseconds_real(50); // max rate 20kHz
++        // The gyro pass leaves nextTargetCycles at the boundary it just ran.
++        // A second scheduler pass exposes the next interval to background
++        // tasks (SERIAL/RX), just as the ordinary free-running loop does.
++        if (lockstep) scheduler();
++        sitlEndStep();
++        if (!lockstep) delayMicroseconds_real(50); // boot / asynchronous mode
+ #endif
+     }
+ }
+diff --git a/src/main/scheduler/scheduler.c b/src/main/scheduler/scheduler.c
+index 95a598a..162948e 100644
+--- a/src/main/scheduler/scheduler.c
++++ b/src/main/scheduler/scheduler.c
+@@ -483,7 +483,14 @@ FAST_CODE void scheduler(void)
+         }
+ 
+         // Once close to the timing boundary, poll for it's arrival
+-        if (schedLoopRemainingCycles < schedLoopStartCycles) {
++        bool gyroBoundaryReady = schedLoopRemainingCycles < schedLoopStartCycles;
++#ifdef SIMULATOR_BUILD
++        // A packet-driven lockstep clock cannot advance inside a busy wait.
++        // Preserve the scheduler's due-time test without spinning past the
++        // next sensor sample. This does not change physical-target scheduling.
++        if (sitlLockstepActive()) gyroBoundaryReady = schedLoopRemainingCycles <= 0;
++#endif
++        if (gyroBoundaryReady) {
+             if (schedLoopStartCycles > schedLoopStartMinCycles) {
+                 schedLoopStartCycles -= schedLoopStartDeltaDownCycles;
+             }
 diff --git a/src/main/target/SITL/ports.h b/src/main/target/SITL/ports.h
 new file mode 100644
 index 0000000..47eb316
@@ -219,7 +262,7 @@ index 0000000..5181202
 +    return clock->simulationNanoseconds / 1000;
 +}
 diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
-index 24987e5..9aaa90b 100644
+index 24987e5..f566de7 100644
 --- a/src/main/target/SITL/target.c
 +++ b/src/main/target/SITL/target.c
 @@ -26,6 +26,7 @@
@@ -230,7 +273,16 @@ index 24987e5..9aaa90b 100644
  
  #include "common/maths.h"
  
-@@ -56,6 +57,9 @@ const timerHardware_t timerHardware[1]; // unused
+@@ -44,6 +45,8 @@ const timerHardware_t timerHardware[1]; // unused
+ 
+ #include "drivers/accgyro/accgyro_fake.h"
+ #include "flight/imu.h"
++#include "flight/pid.h"
++#include "sensors/gyro.h"
+ 
+ #include "config/feature.h"
+ #include "config/config.h"
+@@ -56,6 +59,9 @@ const timerHardware_t timerHardware[1]; // unused
  
  #include "dyad.h"
  #include "target/SITL/udplink.h"
@@ -240,7 +292,7 @@ index 24987e5..9aaa90b 100644
  
  uint32_t SystemCoreClock;
  
-@@ -63,11 +67,15 @@ static fdm_packet fdmPkt;
+@@ -63,11 +69,25 @@ static fdm_packet fdmPkt;
  static servo_packet pwmPkt;
  
  static struct timespec start_time;
@@ -253,12 +305,22 @@ index 24987e5..9aaa90b 100644
  static bool workerRunning = true;
  static udpLink_t stateLink, pwmLink;
 -static pthread_mutex_t updateLock;
++static udpLink_t rateLink;
++static bool rateTelemetryEnabled = false;
++static bool lockstepEnabled = false;
++static bool lockstepActive = false; // main-thread state only
++static bool stateReady = false; // guarded by stepLock
++static fdm_packet pendingState;
++static double stepTimestamp;
++static udpLink_t stepLink;
++static pthread_mutex_t stepLock = PTHREAD_MUTEX_INITIALIZER;
++static pthread_cond_t stepReady = PTHREAD_COND_INITIALIZER;
 +static atomic_bool motorUpdatePending = false;
 +static _Atomic uint64_t lastStateRealUs = 0;
  static pthread_mutex_t mainLoopLock;
  
  int timeval_sub(struct timespec *result, struct timespec *x, struct timespec *y);
-@@ -80,24 +88,21 @@ int lockMainPID(void)
+@@ -80,24 +100,21 @@ int lockMainPID(void)
  #define RAD2DEG (180.0 / M_PI)
  #define ACC_SCALE (256 / 9.80665)
  #define GYRO_SCALE (16.4)
@@ -276,11 +338,12 @@ index 24987e5..9aaa90b 100644
 -    clock_gettime(CLOCK_MONOTONIC, &now_ts);
  
      const uint64_t realtime_now = micros64_real();
+-    if (realtime_now > last_realtime + 500*1e3) { // 500ms timeout
 +    atomic_store(&lastStateRealUs, realtime_now);
 +    if (last_realtime && realtime_now - last_realtime > 20000) {
 +        fprintf(stderr, "[timing] state gap_us=%lu sim_s=%.6f\n", realtime_now - last_realtime, pkt->timestamp);
 +    }
-     if (realtime_now > last_realtime + 500*1e3) { // 500ms timeout
++    if (!last_realtime || (!lockstepEnabled && realtime_now > last_realtime + 500*1e3)) {
          last_timestamp = pkt->timestamp;
          last_realtime = realtime_now;
 -        sendMotorUpdate();
@@ -289,7 +352,7 @@ index 24987e5..9aaa90b 100644
          return;
      }
  
-@@ -156,21 +161,16 @@ void updateState(const fdm_packet* pkt)
+@@ -156,21 +173,16 @@ void updateState(const fdm_packet* pkt)
  #endif
  
  
@@ -316,10 +379,63 @@ index 24987e5..9aaa90b 100644
  
  #if defined(SIMULATOR_GYROPID_SYNC)
      pthread_mutex_unlock(&mainLoopLock); // can run main loop
-@@ -194,16 +194,34 @@ static void* udpThread(void* data)
+@@ -186,7 +198,15 @@ static void* udpThread(void* data)
+         n = udpRecv(&stateLink, &fdmPkt, sizeof(fdm_packet), 100);
+         if (n == sizeof(fdm_packet)) {
+ //            printf("[data]new fdm %d\n", n);
+-            updateState(&fdmPkt);
++            if (lockstepEnabled) {
++                pthread_mutex_lock(&stepLock);
++                pendingState = fdmPkt;
++                stateReady = true;
++                pthread_cond_signal(&stepReady);
++                pthread_mutex_unlock(&stepLock);
++            } else {
++                updateState(&fdmPkt);
++            }
+         }
+     }
+ 
+@@ -194,16 +214,70 @@ static void* udpThread(void* data)
      return NULL;
  }
  
++bool sitlLockstepActive(void)
++{
++    return lockstepActive;
++}
++
++bool sitlBeginStep(void)
++{
++    if (!lockstepEnabled) return false;
++    pthread_mutex_lock(&stepLock);
++    if (!lockstepActive && !stateReady) {
++        pthread_mutex_unlock(&stepLock);
++        return false; // normal wall-clock boot before the first FDM packet
++    }
++    while (!stateReady) pthread_cond_wait(&stepReady, &stepLock);
++    const fdm_packet packet = pendingState;
++    stateReady = false;
++    pthread_mutex_unlock(&stepLock);
++    lockstepActive = true;
++    stepTimestamp = packet.timestamp;
++    updateState(&packet); // fake sensors and scheduler now have one owner
++    return true;
++}
++
++void sitlEndStep(void)
++{
++    if (!lockstepActive) return;
++    // Acknowledge every gyro-rate physics sample, including ticks between PID
++    // updates. The motors remain held until the unchanged PID task updates them.
++    struct {
++        double timestamp;
++        float motorSpeed[4];
++    } response = { .timestamp = stepTimestamp };
++    memcpy(response.motorSpeed, pwmPkt.motor_speed, sizeof(response.motorSpeed));
++    udpSend(&stepLink, &response, sizeof(response));
++}
++
 +// dyad is not thread safe. serial_tcp.c creates streams from the main thread
 +// while this thread runs dyad_update(), whose first act is to free every
 +// stream in DYAD_STATE_CLOSED -- the state a new stream is in until
@@ -352,9 +468,12 @@ index 24987e5..9aaa90b 100644
      }
  
      dyad_shutdown();
-@@ -219,12 +237,12 @@ void systemInit(void)
+@@ -218,13 +292,15 @@ void systemInit(void)
+ 
      clock_gettime(CLOCK_MONOTONIC, &start_time);
      printf("[system]Init...\n");
++    const char *lockstep = getenv("SITL_LOCKSTEP");
++    lockstepEnabled = lockstep && strcmp(lockstep, "1") == 0;
  
 -    SystemCoreClock = 500 * 1e6; // fake 500MHz
 +    // The main loop sleeps 50 us per pass. With Linux's default 50 us timer
@@ -370,7 +489,7 @@ index 24987e5..9aaa90b 100644
  
      if (pthread_mutex_init(&mainLoopLock, NULL) != 0) {
          printf("Create mainLoopLock error!\n");
-@@ -237,10 +255,10 @@ void systemInit(void)
+@@ -237,11 +313,25 @@ void systemInit(void)
          exit(1);
      }
  
@@ -381,9 +500,24 @@ index 24987e5..9aaa90b 100644
 -    ret = udpInit(&stateLink, NULL, 9003, true);
 +    ret = udpInit(&stateLink, "127.0.0.1", sitlPort(9003), true);
      printf("start UDP server...%d\n", ret);
++    if (lockstepEnabled && udpInit(&stepLink, "127.0.0.1", sitlPort(9005), false) != 0) {
++        fprintf(stderr, "lockstep UDP init failed\n");
++        exit(1);
++    }
++
++    const char *telemetry = getenv("SITL_RATE_TELEMETRY");
++    rateTelemetryEnabled = telemetry && strcmp(telemetry, "1") == 0;
++    if (rateTelemetryEnabled) {
++        ret = udpInit(&rateLink, "127.0.0.1", sitlPort(9004), false);
++        if (ret != 0) {
++            fprintf(stderr, "rate telemetry UDP init failed: %d\n", ret);
++            exit(1);
++        }
++    }
  
      ret = pthread_create(&udpWorker, NULL, udpThread, NULL);
-@@ -314,30 +332,24 @@ uint64_t millis64_real(void)
+     if (ret != 0) {
+@@ -314,30 +404,25 @@ uint64_t millis64_real(void)
      return 1.0e3*((ts.tv_sec + (ts.tv_nsec*1.0e-9)) - (start_time.tv_sec + (start_time.tv_nsec*1.0e-9)));
  }
  
@@ -398,6 +532,7 @@ index 24987e5..9aaa90b 100644
 -    last = now;
 +    pthread_mutex_lock(&simClockLock);
 +    sitlClockPacket(&simClock, nanos64_real(), timestamp, interval, reset);
++    if (lockstepEnabled) simClock.rate = 0.0;
 +    pthread_mutex_unlock(&simClockLock);
 +}
  
@@ -426,7 +561,7 @@ index 24987e5..9aaa90b 100644
  }
  
  uint32_t micros(void)
-@@ -379,7 +391,7 @@ void microsleep(uint32_t usec)
+@@ -379,7 +464,7 @@ void microsleep(uint32_t usec)
  
  void delayMicroseconds(uint32_t us)
  {
@@ -435,11 +570,12 @@ index 24987e5..9aaa90b 100644
  }
  
  void delayMicroseconds_real(uint32_t us)
-@@ -502,7 +514,15 @@ static void pwmCompleteMotorUpdate(void)
+@@ -502,8 +587,34 @@ static void pwmCompleteMotorUpdate(void)
      pwmPkt.motor_speed[2] = motorsPwm[3] / outScale;
  
      // get one "fdm_packet" can only send one "servo_packet"!!
 -    if (pthread_mutex_trylock(&updateLock) != 0) return;
+-    udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
 +    if (!atomic_exchange(&motorUpdatePending, false)) return;
 +    static uint64_t lastOutputRealUs = 0;
 +    const uint64_t realNow = micros64_real();
@@ -449,6 +585,59 @@ index 24987e5..9aaa90b 100644
 +            realNow - lastOutputRealUs, realNow > stateAt ? realNow - stateAt : 0, micros64());
 +    }
 +    lastOutputRealUs = realNow;
-     udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
++    if (!lockstepActive) udpSend(&pwmLink, &pwmPkt, sizeof(servo_packet));
++    if (rateTelemetryEnabled) {
++        // Optional diagnostic at the exact blackbox rate boundary. Native
++        // doubles, BF axis signs and deg/s, localhost only; no control input.
++        double ratePacket[14] = { 0 };
++        pthread_mutex_lock(&simClockLock);
++        ratePacket[0] = sitlClockMicroseconds(&simClock, nanos64_real()) * 1e-6
++            - simClock.packetEpochNanoseconds * 1e-9;
++        pthread_mutex_unlock(&simClockLock);
++        for (int axis = 0; axis < 3; ++axis) {
++            ratePacket[1 + axis] = pidGetPreviousSetpoint(axis);
++            ratePacket[4 + axis] = gyro.gyroADCf[axis];
++            ratePacket[7 + axis] = pidData[axis].Sum;
++        }
++        for (int motor = 0; motor < 4; ++motor) {
++            ratePacket[10 + motor] = motorsPwm[motor] / outScale;
++        }
++        udpSend(&rateLink, ratePacket, sizeof(ratePacket));
++    }
  //    printf("[pwm]%u:%u,%u,%u,%u\n", idlePulse, motorsPwm[0], motorsPwm[1], motorsPwm[2], motorsPwm[3]);
  }
+ 
+diff --git a/src/main/target/SITL/target.h b/src/main/target/SITL/target.h
+index 14733e9..f0a0c1a 100644
+--- a/src/main/target/SITL/target.h
++++ b/src/main/target/SITL/target.h
+@@ -26,6 +26,7 @@
+ #include <stddef.h>
+ 
+ #include "common/utils.h"
++#include <stdbool.h>
+ 
+ #define TARGET_BOARD_IDENTIFIER "SITL"
+ 
+@@ -262,5 +263,6 @@ uint64_t micros64(void);
+ uint64_t millis64(void);
+ 
+ int lockMainPID(void);
+-
+-
++bool sitlBeginStep(void);
++void sitlEndStep(void);
++bool sitlLockstepActive(void);
+diff --git a/src/main/target/SITL/udplink.c b/src/main/target/SITL/udplink.c
+index d1ebbc7..f8c0d2e 100644
+--- a/src/main/target/SITL/udplink.c
++++ b/src/main/target/SITL/udplink.c
+@@ -64,7 +64,7 @@ int udpRecv(udpLink_t* link, void* data, size_t size, uint32_t timeout_ms)
+         return -1;
+     }
+ 
+-    socklen_t len;
++    socklen_t len = sizeof(link->recv);
+     int ret;
+     ret = recvfrom(link->fd, data, size, 0, (struct sockaddr *)&link->recv, &len);
+     return ret;

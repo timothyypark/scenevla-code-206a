@@ -33,6 +33,7 @@ def run(original: Path, patched: Path, output: Path) -> dict[str, int]:
 static uint64_t nowNs = 0;
 static uint64_t nanos64_real(void) { return nowNs; }
 static double legacyRate = 1.0;
+static bool lockstepEnabled = false;
 static sitlClockState_t simClock = { .rate = 1.0 };
 static pthread_mutex_t simClockLock = PTHREAD_MUTEX_INITIALIZER;
 """
@@ -82,6 +83,17 @@ int main(void) {
     nowNs = 100000000; // no physics packets: bounded one-step prediction
     assert(micros64() >= 26999 && micros64() <= 27001);
     assert(millis64() >= 26 && millis64() <= 27);
+    lockstepEnabled = true;
+    setSimTime(100.010, 0.000125, false);
+    const uint64_t lockstepStart = micros64();
+    nowNs += 2000000000; // wall time alone cannot advance lockstep
+    assert(micros64() == lockstepStart);
+    for (int i = 1; i <= 1000; ++i) {
+        nowNs += 80000 + (i % 13) * 27000;
+        setSimTime(100.010 + i * 0.000125, 0.000125, false);
+        const int64_t error = (int64_t)micros64() - (int64_t)lockstepStart - i * 125;
+        assert(error >= -1 && error <= 1);
+    }
     printf("{\\"legacy_microseconds\\":%lu,\\"legacy_milliseconds\\":%lu,\\"fixed_microseconds\\":%lu,\\"fixed_milliseconds\\":%lu}\\n",beforeUs,beforeMs,afterUs,afterMs);
     return 0;
 }

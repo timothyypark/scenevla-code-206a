@@ -1,0 +1,333 @@
+{
+  "scope": "Actual patched upstream4.4.3 with frozen measured native motor plant and ideal-state diagnostic controller. No learned-policy or hardware-transfer claim.",
+  "experiments": [
+    {
+      "run": "logs/validation_20260920_090830/sitl_rate_telemetry_loaded_01",
+      "report_sha256": "dad488d934a3c232d53410cc8ed59f10ec272cd62280e06585985812e48111d7",
+      "completed": false,
+      "qualified": false,
+      "failure": "AssertionError(\"AssertionError('motor output expired: 0.050 s')\")",
+      "metrics": {
+        "position_rmse_m": [
+          0.000813938372741447,
+          0.019947683133182594,
+          0.0398614701197934
+        ],
+        "max_position_error_m": 0.21410411905291943,
+        "max_tilt_deg": 6.296153847659697,
+        "simulated_s": 37.34175,
+        "samples": 149368,
+        "wall_s": 62.47847176899813,
+        "simulation_to_wall_ratio": 0.5976738697781178,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.38147000304888934,
+          2.3161392592010084,
+          12.022684000839945
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.36643550265580416,
+          2.2384588832937915,
+          11.977177004155237
+        ],
+        "settled_position_rmse_m": 0.013543723278068971
+      },
+      "transport": {
+        "packets": 167622,
+        "timeouts": 29207,
+        "maximum_output_age_s": 0.05017907999717863,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "firmware_rate_telemetry_samples": 167622,
+      "firmware_and_harness_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "5507e4f57ba9eda7b73f31dcde94d9399bfb80da6c31d5d23abcfdbc0a0c2a09",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "5ced6c2ab5dcbef0cc4447e3b1253b489369acc4498a8f6b05b217a18b9fab8c"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_rate_telemetry_loaded_02",
+      "report_sha256": "41c4b5bd83a6801cb8a9d326ea87beab80598a4365b5dacf609e29f0ba9a0c36",
+      "completed": false,
+      "qualified": false,
+      "failure": "AssertionError(\"AssertionError('position escaped test envelope')\")",
+      "metrics": {
+        "position_rmse_m": [
+          0.1660246873322845,
+          0.057020272061732304,
+          0.5594946784738637
+        ],
+        "max_position_error_m": 10.003016334554308,
+        "max_tilt_deg": 34.073719655114864,
+        "simulated_s": 73.37125,
+        "samples": 293486,
+        "wall_s": 119.20351216500421,
+        "simulation_to_wall_ratio": 0.6155124850552881,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3772240015678108,
+          2.275759596377609,
+          15.70365000225138
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.3633359992818441,
+          2.1103678283543545,
+          15.660288001527078
+        ],
+        "settled_position_rmse_m": 0.3693792099699099
+      },
+      "transport": {
+        "packets": 310970,
+        "timeouts": 65164,
+        "maximum_output_age_s": 0.04111013100191485,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "firmware_rate_telemetry_samples": 310971,
+      "firmware_and_harness_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "5507e4f57ba9eda7b73f31dcde94d9399bfb80da6c31d5d23abcfdbc0a0c2a09",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "e1106a75dd3dbcb754444dbb516b553c2e4bb19878aa178c45c2495a8d7a97c3"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_lockstep_loaded_01",
+      "report_sha256": "32ff9ec0b57659c3780c534157a25a8aed02f08a3544ded94d807e01ce76401b",
+      "completed": false,
+      "qualified": false,
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "metrics": {},
+      "transport": {
+        "packets": 5887,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.0007268289991770871,
+        "maximum_exchange_gap_s": 0.0034714729990810156,
+        "maximum_roundtrip_s": 0.003153905003273394,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "firmware_rate_telemetry_samples": 2943,
+      "firmware_and_harness_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "a62e05c25bb7e4bdbad3319faa17bbd1a3ba686e87396fc36006bae9b690cc5b",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "871e56e24b452c4a6276d3b8a4d9adac02a6210d62e2c77a748a3083295cf684"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_lockstep_loaded_02",
+      "report_sha256": "93465875f662fd7320be787066134e5ab736fcd914045f4f2b4486ac504b063c",
+      "completed": true,
+      "qualified": true,
+      "failure": "",
+      "metrics": {
+        "position_rmse_m": [
+          0.1974000796393218,
+          0.1865104909639157,
+          0.044644693940848176
+        ],
+        "max_position_error_m": 1.0391209533541457,
+        "max_tilt_deg": 10.903115759846223,
+        "simulated_s": 30.0,
+        "samples": 240001,
+        "wall_s": 89.6330596570042,
+        "simulation_to_wall_ratio": 0.3346979352796835,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3854594979202375,
+          1.1031908425502497,
+          14.912041995557956
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.31491499976255,
+          0.9538478481408662,
+          14.87485200050287
+        ],
+        "settled_position_rmse_m": 0.014671847471027734
+      },
+      "transport": {
+        "packets": 325740,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.009466463998251129,
+        "maximum_exchange_gap_s": 0.014511806002701633,
+        "maximum_roundtrip_s": 0.012995799996133428,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "firmware_rate_telemetry_samples": 162869,
+      "firmware_and_harness_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "a62e05c25bb7e4bdbad3319faa17bbd1a3ba686e87396fc36006bae9b690cc5b",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "9e6dc38f90e118584b2fe733e9462c91fd65b6e482b93657bdd7f01c159db2eb"
+      }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_lockstep_loaded_03",
+      "report_sha256": "f2681278ad6f7f9b868f1088d8a6de844deecc6b903fceec00648389da3450ff",
+      "completed": true,
+      "qualified": true,
+      "failure": "",
+      "metrics": {
+        "position_rmse_m": [
+          0.14370925892355724,
+          0.09401052037123017,
+          0.031886878610731154
+        ],
+        "max_position_error_m": 1.0452657718318674,
+        "max_tilt_deg": 10.75714099525572,
+        "simulated_s": 120.0,
+        "samples": 960001,
+        "wall_s": 358.1715323480021,
+        "simulation_to_wall_ratio": 0.33503500184209817,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.38473550011985935,
+          1.0739643983833962,
+          19.245078998210374
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.3600089985411614,
+          1.037192101648544,
+          19.20206399518065
+        ],
+        "settled_position_rmse_m": 0.06773182467271673
+      },
+      "transport": {
+        "packets": 1043011,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.004779878996487241,
+        "maximum_exchange_gap_s": 0.01901471900055185,
+        "maximum_roundtrip_s": 0.00638742400042247,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "firmware_rate_telemetry_samples": 521506,
+      "firmware_and_harness_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/run_sitl_stability.py": "a62e05c25bb7e4bdbad3319faa17bbd1a3ba686e87396fc36006bae9b690cc5b",
+        "/tmp/aigp-overnight-betaflight-443/obj/main/betaflight_SITL.elf": "9e6dc38f90e118584b2fe733e9462c91fd65b6e482b93657bdd7f01c159db2eb"
+      }
+    }
+  ],
+  "fresh_patch_check": {
+    "base": "738127e7e11da587f63b9531ec732a37bdb436b0",
+    "build_passed": true,
+    "legacy_configuration_protocol_checks": 33,
+    "lockstep_fault_test": "LOCKSTEP_RC_LOSS_DISARM_SIM_S=5.011125\nLOCKSTEP_PHYSICS_PAUSE=AssertionError('physics exchange stalled: 0.071 s'); packets=81884; maximum_roundtrip_s=0.0035526239953469485\n.\n1 passed in 26.28s\n",
+    "clock_and_transport_checks": 6,
+    "patch_sha256": "60e74b5bb34b9b7dd62ff39cd9c309bbe83bb67b9180306ee66db08485365793"
+  },
+  "internal_rate_boundary": {
+    "scope": "Frozen hardware internal setpoint-to-filtered gyro response versus actual SITL internal telemetry; no fit or RC arrival inference.",
+    "run": "logs/validation_20260920_090830/sitl_lockstep_loaded_03",
+    "motor_response": "loaded_prior",
+    "lockstep": true,
+    "pid_sample_interval_s_min_median_p99_max": [
+      0.0002499999999940883,
+      0.0002500000000011937,
+      0.00025000000000829914,
+      0.00025000000002251
+    ],
+    "maximum_pid_interval_error_s": 2.2509988664709546e-14,
+    "conditional_2s": [
+      {
+        "windows": 19,
+        "rmse_rad_s": 0.05414360947314678,
+        "window_bootstrap_95percent_rmse": [
+          0.04885125593682861,
+          0.058298250262272436
+        ],
+        "p95_abs_error_rad_s": 0.08740014895718316,
+        "observed_std_rad_s": 0.2685628155837965,
+        "r_squared": 0.9593554194147998,
+        "setpoint_abs_p99_max_rad_s": [
+          0.4486677456016445,
+          0.8952833857674257
+        ],
+        "axis": "roll",
+        "normalized_rmse": 0.2016050113097395,
+        "interval_s": [
+          2.0,
+          40.00000000000001
+        ],
+        "target_window_std_range_rad_s": [
+          0.2168788482002433,
+          0.3257921733501476
+        ]
+      },
+      {
+        "windows": 19,
+        "rmse_rad_s": 0.020694666621135983,
+        "window_bootstrap_95percent_rmse": [
+          0.016624104474523105,
+          0.024237233928305117
+        ],
+        "p95_abs_error_rad_s": 0.04050250392552057,
+        "observed_std_rad_s": 0.27693208031686223,
+        "r_squared": 0.9944156795365225,
+        "setpoint_abs_p99_max_rad_s": [
+          0.44141054341396774,
+          0.8260496529618265
+        ],
+        "axis": "pitch",
+        "normalized_rmse": 0.07472831099039665,
+        "interval_s": [
+          42.00000000000001,
+          80.00000000000001
+        ],
+        "target_window_std_range_rad_s": [
+          0.22358689573401794,
+          0.3157546499104772
+        ]
+      },
+      {
+        "windows": 18,
+        "rmse_rad_s": 0.11068580506663778,
+        "window_bootstrap_95percent_rmse": [
+          0.09148292728912844,
+          0.12794861233266494
+        ],
+        "p95_abs_error_rad_s": 0.20468815526363343,
+        "observed_std_rad_s": 0.20980752985957293,
+        "r_squared": 0.7216817307325902,
+        "setpoint_abs_p99_max_rad_s": [
+          0.38976614239021995,
+          0.4233272318683712
+        ],
+        "axis": "yaw",
+        "normalized_rmse": 0.5275587827601865,
+        "interval_s": [
+          82.00000000000001,
+          120.00000000000001
+        ],
+        "target_window_std_range_rad_s": [
+          0.23215592483529088,
+          0.28948913739352233
+        ]
+      }
+    ],
+    "hashes": {
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/evaluate_firmware_rate.py": "31ce402a826db4d4fad8c91c80fe35f916eae6ec95bae80ee14c0f2878207a6e",
+      "docs/validation_20260920/closed_rate_candidate.json": "c2e7eba22cf108694dbc4bf923f4eb9a27452db15d9f8984f8cdd3a9017ad6fc",
+      "logs/validation_20260920_090830/sitl_lockstep_loaded_03/report.json": "f2681278ad6f7f9b868f1088d8a6de844deecc6b903fceec00648389da3450ff",
+      "logs/validation_20260920_090830/sitl_lockstep_loaded_03/firmware_rate_trace.npz": "f95acaa6011e582f08374e6970531c892d83d0cfda1c9a12aa6c32d7f3ac79b9",
+      "logs/validation_20260920_090830/sitl_lockstep_loaded_03/trace.npz": "4e17d79cadc07f680ece78711ee8b8b22a4b0e9f121cb777b12fc41bd2db47ea"
+    },
+    "limits": [
+      "Conditional windows begin at observed gyro; this is not a free-running trajectory prediction.",
+      "All complete two-second windows in each excited axis phase are retained; no error-based selection.",
+      "Hardware custom RPM and sensor filtering remain absent from upstream SITL.",
+      "Observed mismatch does not identify which plant or observation assumption is responsible."
+    ]
+  },
+  "endurance_status": "1800s lockstep run still in progress; no endurance pass claimed."
+}

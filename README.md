@@ -34,6 +34,12 @@ course, paired Kalibr projection, and replayed sensor ages. Its nominal and
 randomized paths pass actual GPU integration tests. Policy success and
 physical transfer require separate evaluation; the contract lists the remaining
 model and perception assumptions explicitly.
+Optional SITL packet lockstep resolves the 8 kHz gyro/4 kHz PID schedule and
+provides matching-sample acknowledgements plus internal rate telemetry. The
+[patch protocol](patches/betaflight/README.md) documents its local ports and
+watchdogs. `scripts/validation/evaluate_physical_policy.py` measures first
+episodes and exports the actual actor together with its learned normalization;
+training reward alone is not a course-completion result.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

@@ -381,3 +381,47 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   the wrapper's final `SystemExit`; disabling fast shutdown instead exposed a
   runtime cleanup crash. The current path reports both successful and failing
   real integration results correctly.
+
+### 11:29 UTC — lockstep qualification and unsuccessful policy baselines
+
+- Interim commit `e96beb6` is pushed to `origin/aigp`. The campaign continues.
+- The lockstep **120 s chirp qualifies**: zero timeouts, confirmed disarm,
+  unchanged inputs, maximum round-trip 6.387 ms and exchange gap 19.015 ms,
+  settled position RMS 0.0677 m. A frozen 1800 s run is in progress with the
+  same 50 ms limits. A separate observed-RPM-lag hypothesis is also running.
+- Firmware-internal telemetry has an exact 250 us PID interval (maximum
+  floating-point interval error 2.3e-14 s). Comparing the frozen physical fit
+  at that same internal boundary still gives normalized RMS errors of
+  **20.2% roll, 7.5% pitch, 52.8% yaw**. Timing correction therefore does not
+  resolve the yaw model discrepancy. No hardware parameter is refitted.
+- The complete patch applies and builds from a fresh pinned upstream checkout.
+  That build passes all 33 existing configuration/protocol checks. A real
+  lockstep fault test disarms after **5.011125 simulated seconds** of RC loss
+  while physics continues. A deliberate 71 ms physics pause triggers the
+  external watchdog. Compiled real clock functions and loopback transport
+  tests cover frozen time, matching sample IDs, absent replies, stale receive
+  timestamps, and paused physics. [Evidence](validation_20260920/sitl_lockstep_experiments.json).
+- The first 512-environment PPO screen completes 10 iterations / 655,360
+  transitions with unchanged source hashes. Deterministic first-episode
+  evaluation on 128 randomized starts scores **0 gates**, with 99 stalls and
+  29 flyaways; terminal altitude is 16.23–32.84 m. Its actor export, including
+  normalization, matches inference exactly. It is not a usable racing policy.
+- A fresh hover-mean initialization reduces the constant-policy evaluation
+  reward loss from -67.48 to -10.23, but still scores zero gates as expected
+  without steering. A second 10-iteration screen changes the initialization
+  mean, output weights and exploration jointly; it is not an isolated test
+  of any one of those factors. Its source remains unchanged, and a frozen
+  pre-correction package preserves its evaluation model.
+- Direct collective comparison exposes a missing training-surrogate stage:
+  the real profile applies thrust linearization and throttle boost after RC
+  smoothing. The source `thrust_linear=40` equation explains all seven actual
+  SITL steady-state outputs from RC1100–1400 within the firmware's one-PWM-unit
+  truncation. The historical blackbox records boost5/cutoff15Hz, but does not
+  encode thrust linearization; value40 comes from the current exported profile.
+  Both original training screens remain pre-correction evidence. The corrected
+  collective filter is now being checked against compiled firmware and PhysX.
+- The initial hover-checkpoint exporter called RSL's save before its logger
+  was initialized. The checkpoint was written, but evaluation setup did not
+  finish and Kit cleanup stalled. The owned process was stopped; reloading
+  that checkpoint completed evaluation. The exporter now writes its explicit
+  initialization checkpoint and reports exceptions before closing the env.

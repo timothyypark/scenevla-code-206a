@@ -49,7 +49,9 @@ from native_motor_plant import NativeMotorQuadrotor, build_native
 class MotorTransport:
     """Timestamp each received datagram; expire held outputs after a bounded age."""
 
-    def __init__(self, wait_s: float, ports: tuple[int, int]) -> None:
+    def __init__(
+        self, wait_s: float, ports: tuple[int, int], lockstep: bool = False
+    ) -> None:
         self.tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.rx.bind(("127.0.0.1", ports[1]))
@@ -67,15 +69,24 @@ class MotorTransport:
         self.wait_s = wait_s
         self.started = time.monotonic()
         self.last_exchange = self.started
+        self.lockstep = lockstep
+        self.maximum_exchange_gap_s = 0.0
+        self.maximum_roundtrip_s = 0.0
 
     def exchange(self, packet: bytes) -> np.ndarray:
         now = time.monotonic()
+        self.maximum_exchange_gap_s = max(
+            self.maximum_exchange_gap_s, now - self.last_exchange
+        )
         assert now - self.last_exchange <= 0.050, (
             f"physics exchange stalled: {now - self.last_exchange:.3f} s"
         )
         self.last_exchange = now
         self.tx.sendto(packet, self.destination)
-        readable, _, _ = select.select([self.rx], [], [], self.wait_s)
+        readable, _, _ = select.select(
+            [self.rx], [], [], 0.050 if self.lockstep else self.wait_s
+        )
+        matched = not self.lockstep
         if not readable:
             self.timeouts += 1
         while True:
@@ -86,6 +97,15 @@ class MotorTransport:
             except BlockingIOError:
                 break
             assert sender[0] == "127.0.0.1"
+            if self.lockstep:
+                assert len(data) == 24, "invalid lockstep acknowledgement"
+                received_time = struct.unpack_from("=d", data)[0]
+                requested_time = struct.unpack_from("=d", packet)[0]
+                assert abs(received_time - requested_time) < 1e-9, (
+                    "wrong lockstep sample"
+                )
+                data = data[8:]
+                matched = True
             self.latest = decode_motors(data)
             timestamps = [
                 value
@@ -98,6 +118,14 @@ class MotorTransport:
             assert packet_age >= -0.001, "wall clock moved behind packet timestamp"
             self.received_at = time.monotonic() - max(0, packet_age)
             self.packets += 1
+            if self.lockstep:
+                break
+        roundtrip = time.monotonic() - now
+        self.maximum_roundtrip_s = max(self.maximum_roundtrip_s, roundtrip)
+        assert matched, "lockstep acknowledgement timed out"
+        assert not self.lockstep or roundtrip <= 0.050, (
+            "lockstep roundtrip exceeded 50 ms"
+        )
         age = time.monotonic() - (self.received_at or self.started)
         self.maximum_age_s = max(self.maximum_age_s, age)
         assert age <= 0.050, f"motor output expired: {age:.3f} s"
@@ -155,6 +183,31 @@ class RecordedRCStream(threading.Thread):
         self.join(2)
 
 
+class RateTelemetry:
+    """Optional read-only firmware diagnostics, preallocated for fine-step runs."""
+
+    def __init__(self, port: int, maximum_samples: int) -> None:
+        self.socket = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
+        self.socket.bind(("127.0.0.1", port))
+        self.socket.setblocking(False)
+        self.samples = np.empty((maximum_samples, 14))
+        self.count = 0
+
+    def drain(self) -> None:
+        while True:
+            try:
+                packet, sender = self.socket.recvfrom(1024)
+            except BlockingIOError:
+                return
+            assert sender[0] == "127.0.0.1" and len(packet) == 112
+            assert self.count < len(self.samples), (
+                "firmware telemetry capacity exceeded"
+            )
+            self.samples[self.count] = np.frombuffer(packet, dtype="=f8")
+            self.count += 1
+
+
 def hardware_command(pwm: np.ndarray) -> np.ndarray:
     """Match BF 4.4.3 analog and DShot mixer endpoints from the airframe export.
 
@@ -179,6 +232,8 @@ class FlightLoop(threading.Thread):
         physics_dt: float,
         backend: str,
         native_library: Path,
+        telemetry_port: int,
+        lockstep: bool,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -190,6 +245,7 @@ class FlightLoop(threading.Thread):
         self.motor_wait_s = motor_wait_s
         self.ports = ports
         self.rate_excitation = rate_excitation
+        self.lockstep = lockstep
         self.plant = (
             NativeMotorQuadrotor(profile, physics_dt, native_library)
             if backend == "native"
@@ -202,6 +258,7 @@ class FlightLoop(threading.Thread):
         capacity = round(duration / self.plant.dt) + 2
         dimensions = {
             "t": (),
+            "fdm_time_s": (),
             "wall_t": (),
             "position": (3,),
             "velocity": (3,),
@@ -227,6 +284,11 @@ class FlightLoop(threading.Thread):
         self.gc_count = 0
         self.gc_started = 0.0
         self.done = threading.Event()
+        self.telemetry = (
+            RateTelemetry(telemetry_port, round((duration + 90) / physics_dt) + 100)
+            if telemetry_port
+            else None
+        )
 
     def record_gc(self, phase: str, info: dict[str, int]) -> None:
         if phase == "start":
@@ -288,7 +350,7 @@ class FlightLoop(threading.Thread):
         return values, requested_rate
 
     def run(self) -> None:
-        link = MotorTransport(self.motor_wait_s, self.ports)
+        link = MotorTransport(self.motor_wait_s, self.ports, self.lockstep)
         gc.callbacks.append(self.record_gc)
         tick = time.monotonic()
         count, flight_steps = 0, 0
@@ -341,6 +403,8 @@ class FlightLoop(threading.Thread):
                         s.position[0].numpy(),
                     )
                     pwm = link.exchange(packet)
+                    if self.telemetry is not None:
+                        self.telemetry.drain()
                     self.latest_pwm = pwm
                     if active and not self.done.is_set():
                         self.plant.step(self.motor_speed(pwm)[None])
@@ -353,6 +417,7 @@ class FlightLoop(threading.Thread):
                         )
                         sample = {
                             "t": elapsed,
+                            "fdm_time_s": (count + 1) * self.plant.dt,
                             "wall_t": started,
                             "position": position,
                             "velocity": s.velocity[0].numpy(),
@@ -393,10 +458,16 @@ class FlightLoop(threading.Thread):
             self.error = repr(exc)
         finally:
             gc.callbacks.remove(self.record_gc)
+            if self.telemetry is not None:
+                self.telemetry.drain()
+                self.telemetry.socket.close()
             self.transport_report = {
                 "packets": link.packets,
                 "timeouts": link.timeouts,
                 "maximum_output_age_s": link.maximum_age_s,
+                "maximum_exchange_gap_s": link.maximum_exchange_gap_s,
+                "maximum_roundtrip_s": link.maximum_roundtrip_s,
+                "lockstep": self.lockstep,
                 "physics_dt_s": self.plant.dt,
                 "firmware_clock": "fixed simulation increments",
                 "receive_wait_s": self.motor_wait_s,
@@ -411,6 +482,9 @@ def run(args: argparse.Namespace) -> None:
     assert 0 <= args.port_offset <= 55000
     assert 0 <= args.rate_excitation <= 1.0
     assert args.physics_dt in (0.000125, 0.00025, 0.0005, 0.001, 0.002)
+    assert not args.lockstep or args.physics_dt <= 0.000125, (
+        "lockstep must resolve the recorded 8 kHz gyro"
+    )
     os.environ["BF_SITL_PORT_OFFSET"] = str(args.port_offset)
     sys.path.insert(0, str(args.flightstack_sitl.resolve()))
     from bf_sitl import runtime
@@ -479,6 +553,8 @@ def run(args: argparse.Namespace) -> None:
         PYTHONPATH=str(args.flightstack_sitl.resolve()),
         BF_SITL_SRC=str(args.source.resolve()),
         BF_SITL_RUNDIR=str(rundir),
+        SITL_RATE_TELEMETRY="1" if args.rate_telemetry else "0",
+        SITL_LOCKSTEP="1" if args.lockstep else "0",
     )
     physics = rc = None
     outcome = {"completed": False, "failure": ""}
@@ -504,11 +580,16 @@ def run(args: argparse.Namespace) -> None:
                 args.duration,
                 args.voltage,
                 args.motor_wait_s,
-                (runtime.STATE_PORT, runtime.MOTOR_PORT),
+                (
+                    runtime.STATE_PORT,
+                    9005 + args.port_offset if args.lockstep else runtime.MOTOR_PORT,
+                ),
                 args.rate_excitation,
                 args.physics_dt,
                 args.plant_backend,
                 native_library,
+                9004 + args.port_offset if args.rate_telemetry else 0,
+                args.lockstep,
             )
             with Msp(runtime.MSP) as msp:
                 # A listening socket precedes application readiness. Do not
@@ -704,6 +785,17 @@ def run(args: argparse.Namespace) -> None:
         armed=status_samples[:status_count, 1],
         rc=status_samples[:status_count, 2:],
     )
+    if physics.telemetry is not None:
+        telemetry = physics.telemetry.samples[: physics.telemetry.count]
+        np.savez_compressed(
+            output / "firmware_rate_trace.npz",
+            simulation_time_s=telemetry[:, 0],
+            internal_setpoint_deg_s=telemetry[:, 1:4],
+            filtered_gyro_deg_s=telemetry[:, 4:7],
+            pid_sum=telemetry[:, 7:10],
+            motors_pwm_bf_order=telemetry[:, 10:14],
+        )
+        report["firmware_rate_telemetry_samples"] = len(telemetry)
     if rc and rc.sample_count > 1:
         rc_samples = rc.samples[: rc.sample_count]
         report["rc_timing"] = {
@@ -751,6 +843,8 @@ if __name__ == "__main__":
     parser.add_argument("--motor-wait-s", type=float, default=0.0)
     parser.add_argument("--port-offset", type=int, default=400)
     parser.add_argument("--rate-excitation", type=float, default=0.0)
+    parser.add_argument("--rate-telemetry", action="store_true")
+    parser.add_argument("--lockstep", action="store_true")
     parser.add_argument("--physics-dt", type=float, default=0.002)
     parser.add_argument(
         "--plant-backend", choices=["native", "torch"], default="native"
