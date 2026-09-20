@@ -46,7 +46,7 @@ from hardware.dynamics.native_motor_plant import (
 from hardware.dynamics.physical import rotor_speed_from_command
 from hardware.dynamics.physical_collective import collective_motor_fraction
 from maps.course import TRACK, PhysicalCourse
-from train.rewards import race_reward
+from train.rewards import REWARD_CONTRACT, TERM_NAMES, race_reward
 
 
 class PolicyFlight(threading.Thread):
@@ -161,6 +161,7 @@ class PolicyFlight(threading.Thread):
         self.controls = recording_array((round(args.duration / 0.02) + 2, 52))
         self.control_count = 0
         self.rewards = recording_array((len(self.controls),))
+        self.reward_terms = recording_array((len(self.controls), len(TERM_NAMES)))
         self.reward_count = 0
         self.terminal_observation = np.zeros(39, dtype=np.float32)
         self.terminal_state = np.zeros(13, dtype=np.float64)
@@ -208,6 +209,7 @@ class PolicyFlight(threading.Thread):
                     if running and self.flight_steps % 160 == 0:
                         state = self.root_state()
                         target = self.course.centers[self.course.index]
+                        target_rotation = self.course.rotations[self.course.index]
                         transition_start = previous.copy()
                         passed = False
                         tilt = np.arccos(np.clip(self.plant.buffer[14], -1, 1))
@@ -240,14 +242,19 @@ class PolicyFlight(threading.Thread):
                                 self.reason = "stalled"
                         observation_corners = self.course.corners(state[:3])
                         if self.control_count:
-                            self.rewards[self.reward_count] = race_reward(
+                            terms = race_reward(
                                 transition_start,
-                                state[:3],
+                                state,
                                 target,
+                                target_rotation,
                                 passed,
                                 self.reason,
                                 self.adapter.raw_action.numpy()[0],
                             )
+                            self.reward_terms[self.reward_count] = [
+                                terms[name] for name in TERM_NAMES
+                            ]
+                            self.rewards[self.reward_count] = sum(terms.values())
                             self.reward_count += 1
                         if self.reason:
                             self.terminal_state[:] = state
@@ -379,6 +386,7 @@ def run(args: argparse.Namespace) -> dict:
     inputs.add(package.parent / "hardware/dynamics/native_motor_plant.c")
     inputs.update(Path("hardware/dynamics").glob("physical*.py"))
     inputs.add(TRACK)
+    inputs.add(package.parent / "train/rewards.py")
     inputs.add(package.parent / flight.course.contract["gate_usd_path"])
     inputs.update(
         p
@@ -495,6 +503,8 @@ def run(args: argparse.Namespace) -> dict:
         - flight.initial_course_index,
         "full_start_completed": flight.course.complete and args.start == "handoff",
         "reward_count": flight.reward_count,
+        "reward_contract": REWARD_CONTRACT,
+        "reward_term_names": TERM_NAMES,
         "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
         "runtime": {
             "numpy": np.__version__,
@@ -557,6 +567,7 @@ def run(args: argparse.Namespace) -> dict:
         output / "trace.npz",
         state_samples=flight.samples[: flight.sample_count],
         rewards=flight.rewards[: flight.reward_count],
+        reward_terms=flight.reward_terms[: flight.reward_count],
         terminal_observation=flight.terminal_observation,
         terminal_state=flight.terminal_state,
         policy_samples=flight.controls[: flight.control_count],

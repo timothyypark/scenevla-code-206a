@@ -3,11 +3,12 @@
 import numpy as np
 import pytest
 import torch
+from scipy.spatial.transform import Rotation
 
 from drone_racer.randomization.gates import perturb_gate_poses
 from drone_racer.randomization.sensors import timing_traces, timing_window
 from maps.course import PhysicalCourse
-from train.rewards import race_reward
+from train.rewards import REWARD, race_reward
 
 
 @pytest.mark.parametrize("seed", [0, 31, 194])
@@ -37,11 +38,23 @@ def test_randomized_two_lap_course_has_one_physical_layout(seed: int) -> None:
         assert not course.advance(previous, previous)  # no crossing
         passed = course.advance(previous, current)
         assert passed and course.passed == gate + 1
-        reward = race_reward(previous, current, target, passed, "", np.zeros(4))
-        assert reward == pytest.approx(9.999)
-        assert race_reward(
-            previous, current, target, passed, "contact", np.zeros(4)
-        ) == pytest.approx(-20.001)
+        quaternion = Rotation.from_matrix(rotation).as_quat()[[3, 0, 1, 2]]
+        state = np.r_[current, quaternion, rotation[:, 0], np.zeros(3)]
+        terms = race_reward(previous, state, target, rotation, passed, "", np.zeros(4))
+        assert terms["gate"] == REWARD.gate_event
+        failed = race_reward(
+            previous, state, target, rotation, passed, "contact", np.zeros(4)
+        )
+        assert failed["gate"] == 0 and sum(failed.values()) <= REWARD.failure_event
+        # Turning to the next target cannot add a distance discontinuity.
+        assert terms["progress"] == pytest.approx(0, abs=1e-12)
+        hovering = state.copy()
+        hovering[:3] = target - rotation[:, 0]
+        hovering[7:] = 0
+        terms = race_reward(
+            hovering[:3], hovering, target, rotation, False, "", np.zeros(4)
+        )
+        assert sum(terms.values()) < 0
     assert course.complete
     assert not course.advance(previous, current)
     course.randomize(seed, 0.25, np.deg2rad(8), 0.04)

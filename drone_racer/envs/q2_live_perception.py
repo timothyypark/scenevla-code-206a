@@ -24,9 +24,7 @@ corners, and the only thing that changes is where the corners come from.
 
 from __future__ import annotations
 
-from drone_racer.randomization import scene as scene_randomization
 import math
-
 import os
 
 import isaaclab.sim as sim_utils
@@ -35,13 +33,18 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
-from .. import mdp
+from drone_racer.randomization.presets import attach_scene_randomization
 from hardware.cameras import AIGP_CAMERA
+
+from .. import mdp
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1
 
 # The deployed AI-GP gate keypoint model (ultralytics/640 backend).
-MODEL_PATH = os.environ.get("AIGP_YOLO_MODEL", "/home/richik.pal/Desktop/Richik/aigp-q2-grantdev/models/yolo26n-pose-gate.pt")  # override: a fine-tuned detector
+MODEL_PATH = os.environ.get(
+    "AIGP_YOLO_MODEL",
+    "/home/richik.pal/Desktop/Richik/aigp-q2-grantdev/models/yolo26n-pose-gate.pt",
+)  # override: a fine-tuned detector
 # The AI-GP-skinned gate USD the detector was trained to recognise.
 SKINNED_GATE = "aigp_gate.usda"
 # The official AI-GP competition gate (VADR-TS-004 sec. 3.5; benjfinc, isaac_drone_racer_private
@@ -92,15 +95,22 @@ def _apply_competition_plant(cfg) -> None:
     a.dr_airspeed_thrust_tw = None
 
 
-def _attach_live_perception(cfg, blend_warmup_steps: int = 0, ego_noise_m=0.0, ego_noise_tau_s=1.0,
-                            ego_model="kf", vio_vel_sigma_mps=0.0, gate_usd=SKINNED_GATE) -> None:
+def _attach_live_perception(
+    cfg,
+    blend_warmup_steps: int = 0,
+    ego_noise_m=0.0,
+    ego_noise_tau_s=1.0,
+    ego_model="kf",
+    vio_vel_sigma_mps=0.0,
+    gate_usd=SKINNED_GATE,
+) -> None:
     """Skin the gates, add the FPV camera, and swap the target-gate obs term.
 
     ``blend_warmup_steps`` > 0 anneals the detector in over training (clean map
     corners -> full detector); 0 runs the detector fully live (for evaluation).
     """
     # 1. AI-GP-skinned gate (the lean headless gate the detector does not fire on).
-    for _name, obj in cfg.scene.track.rigid_objects.items():
+    for obj in cfg.scene.track.rigid_objects.values():
         obj.spawn.usd_path = obj.spawn.usd_path.rsplit("/", 1)[0] + "/" + gate_usd
 
     # 2. The FPV camera the detector reads. Intrinsics == AIGP_CAMERA == the
@@ -108,11 +118,17 @@ def _attach_live_perception(cfg, blend_warmup_steps: int = 0, ego_noise_m=0.0, e
     cfg.scene.fpv = TiledCameraCfg(
         prim_path="{ENV_REGEX_NS}/Robot/body/fpv",
         offset=TiledCameraCfg.OffsetCfg(
-            pos=(0.1, 0.0, 0.03), rot=_fpv_mount_rot(AIGP_CAMERA.tilt_deg), convention="world"
+            pos=(0.1, 0.0, 0.03),
+            rot=_fpv_mount_rot(AIGP_CAMERA.tilt_deg),
+            convention="world",
         ),
         data_types=["rgb"],
-        spawn=sim_utils.PinholeCameraCfg(focal_length=12.0, horizontal_aperture=12.0 * AIGP_CAMERA.width / AIGP_CAMERA.fx),
-        width=640, height=360,
+        spawn=sim_utils.PinholeCameraCfg(
+            focal_length=12.0,
+            horizontal_aperture=12.0 * AIGP_CAMERA.width / AIGP_CAMERA.fx,
+        ),
+        width=640,
+        height=360,
     )
 
     # 3. Space the envs and kill debug overlays that pollute the render.
@@ -124,11 +140,16 @@ def _attach_live_perception(cfg, blend_warmup_steps: int = 0, ego_noise_m=0.0, e
 
     # 4. Target gate = live detector; look-ahead gate stays analytic (never
     #    detected at deploy). Same camera params the analytic term uses.
-    cam = {k: getattr(AIGP_CAMERA, k) for k in ("fx", "fy", "cx", "cy", "width", "height", "tilt_deg")}
+    cam = {
+        k: getattr(AIGP_CAMERA, k)
+        for k in ("fx", "fy", "cx", "cy", "width", "height", "tilt_deg")
+    }
     cfg.observations.policy.gate_uv = ObsTerm(
         func=mdp.gate_corners_live,
         params={
-            "command_name": "target", "coordinate_limit": 1.0, "angular_fallback_blend": 0.0,
+            "command_name": "target",
+            "coordinate_limit": 1.0,
+            "angular_fallback_blend": 0.0,
             "gate_attr": "target_gate_inner_corners_w",
             "camera_name": "fpv",
             "model_path": MODEL_PATH,
@@ -138,7 +159,13 @@ def _attach_live_perception(cfg, blend_warmup_steps: int = 0, ego_noise_m=0.0, e
             "keypoint_conf": 0.15,
             "hold_steps": 2,
             "associate": True,
-            "assoc_tol": 0.15, "assoc_mode": "deploy", "assoc_ratio": 0.35, "assoc_ratio_per_s": 0.0, "assoc_ratio_max": 1.0, "detector_rate_hz": 30.0, "hold_s": 0.1,
+            "assoc_tol": 0.15,
+            "assoc_mode": "deploy",
+            "assoc_ratio": 0.35,
+            "assoc_ratio_per_s": 0.0,
+            "assoc_ratio_max": 1.0,
+            "detector_rate_hz": 30.0,
+            "hold_s": 0.1,
             "detector_blend_warmup_steps": blend_warmup_steps,
             # Idea 3: the map fallback (and the association projections) placed
             # through a drifting ego estimate, as at deploy (OpenVINS+KF ~0.45 m RMSE).
@@ -192,7 +219,8 @@ class DroneRacerEnvCfg_Q2Live(q2.DroneRacerEnvCfg_Q2_PLAY):
         # Reward keeping the gate in frame (gate_in_camera in [0,1]); the
         # detector goes blind nose-down, so this is the team's sim-to-real fix.
         self.rewards.gate_in_view = RewTerm(
-            func=mdp.gate_in_camera, weight=0.2 * q2.PER_STEP,
+            func=mdp.gate_in_camera,
+            weight=0.2 * q2.PER_STEP,
             params={"command_name": "target"},
         )
         self.scene.num_envs = LIVE_NUM_ENVS
@@ -213,19 +241,20 @@ class DroneRacerEnvCfg_Q2Live_PLAY(q2.DroneRacerEnvCfg_Q2_PLAY):
 # False gates (Richik's experiment): extra detector-visible gates between the
 # real ones, denser on the sharp turns, faded out over training.
 # ---------------------------------------------------------------------------
-from .false_gates import attach_false_gates  # noqa: E402
+from .false_gates import attach_false_gates
 
 # Legs whose entry turn exceeds 40 deg or that descend steeply into the gate
 # (leg table from q2_17gate_official.yaml: 3->4 +60, 7->8 -44, 10->11 +62,
 # 11->12 -12 deg grade into the gate-12 loss, 14->15 -78, 16->17 +40).
 SHARP_LEGS = ((3, 4), (7, 8), (10, 11), (11, 12), (14, 15), (16, 17))
-GENTLE_LEGS = tuple(
-    (a, a + 1) for a in range(1, 17) if (a, a + 1) not in SHARP_LEGS
-)
+GENTLE_LEGS = tuple((a, a + 1) for a in range(1, 17) if (a, a + 1) not in SHARP_LEGS)
 
 
 def _attach_false_gates_matrix(
-    cfg, active_until_step: int = 40_000, fade_end_step: int = 100_000, mode: str = "collection"
+    cfg,
+    active_until_step: int = 40_000,
+    fade_end_step: int = 100_000,
+    mode: str = "collection",
 ) -> None:
     """One false gate mid-leg everywhere, two (1/3, 2/3) on the sharp legs.
 
@@ -236,15 +265,27 @@ def _attach_false_gates_matrix(
     colliders); the PLAY cfgs never attach them.
     """
     attach_false_gates(
-        cfg, legs=GENTLE_LEGS, per_leg=1, usd=SKINNED_GATE, mode=mode,
-        scene_name="false_gates_gentle", event_name="place_false_gates_gentle",
-        active_until_step=active_until_step, fade_end_step=fade_end_step,
+        cfg,
+        legs=GENTLE_LEGS,
+        per_leg=1,
+        usd=SKINNED_GATE,
+        mode=mode,
+        scene_name="false_gates_gentle",
+        event_name="place_false_gates_gentle",
+        active_until_step=active_until_step,
+        fade_end_step=fade_end_step,
         independent_per_gate=True,
     )
     attach_false_gates(
-        cfg, legs=SHARP_LEGS, per_leg=2, usd=SKINNED_GATE, mode=mode,
-        scene_name="false_gates_sharp", event_name="place_false_gates_sharp",
-        active_until_step=active_until_step, fade_end_step=fade_end_step,
+        cfg,
+        legs=SHARP_LEGS,
+        per_leg=2,
+        usd=SKINNED_GATE,
+        mode=mode,
+        scene_name="false_gates_sharp",
+        event_name="place_false_gates_sharp",
+        active_until_step=active_until_step,
+        fade_end_step=fade_end_step,
         independent_per_gate=True,
     )
 
@@ -289,7 +330,8 @@ def _attach_last_fix(cfg, max_age_s: float = 3.0) -> None:
     source until it learns to use the channel).
     """
     cfg.observations.policy.last_fix = ObsTerm(
-        func=mdp.last_fix_corners, params={"command_name": "target", "max_age_s": max_age_s}
+        func=mdp.last_fix_corners,
+        params={"command_name": "target", "max_age_s": max_age_s},
     )
 
 
@@ -371,35 +413,6 @@ class DroneRacerEnvCfg_Q2LiveFuture_PLAY(DroneRacerEnvCfg_Q2Live_PLAY):
         _attach_future_seen(self)
 
 
-VISUAL_DR_TEXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "assets", "textures", "visual_dr")
-
-
-def _attach_visual_dr(cfg) -> None:
-    """Glare, textured backgrounds, glossy gates and exposure swings on the rendered FPV frames.
-
-    A distant sun is added (off to low and blinding), the dome's brightness and tint vary, every environment's
-    course is ringed by textured walls and floor, gate materials change gloss and emission, and RTX exposure /
-    lens flares vary. Frames only: dynamics and observations are untouched. See mdp/visual_dr.py.
-    """
-    from isaaclab.assets import AssetBaseCfg
-    from isaaclab.managers import EventTermCfg as EventTerm
-
-    cfg.scene.sun = AssetBaseCfg(
-        prim_path="/World/Sun",
-        spawn=sim_utils.DistantLightCfg(intensity=2500.0, angle=0.8, color=(1.0, 0.97, 0.9)),
-    )
-    tex = {"texture_dir": VISUAL_DR_TEXTURES}
-    cfg.events.vis_backdrops_setup = EventTerm(func=scene_randomization.setup_visual_backdrops, mode="startup", params=tex)
-    cfg.events.vis_backdrops = EventTerm(func=scene_randomization.randomize_backdrops, mode="interval", interval_range_s=(3.0, 6.0),
-                                         is_global_time=True, params=tex)
-    cfg.events.vis_lighting = EventTerm(func=scene_randomization.randomize_lighting, mode="interval", interval_range_s=(2.0, 4.0),
-                                        is_global_time=True, params=tex)
-    cfg.events.vis_gate_gloss = EventTerm(func=scene_randomization.randomize_gate_gloss, mode="interval", interval_range_s=(3.0, 6.0),
-                                          is_global_time=True, params={})
-    cfg.events.vis_exposure = EventTerm(func=scene_randomization.randomize_camera_exposure, mode="interval", interval_range_s=(2.0, 5.0),
-                                        is_global_time=True, params={})
-
-
 @configclass
 class DroneRacerEnvCfg_Q2LiveCompOfficial_PLAY(q2.DroneRacerEnvCfg_Q2_PLAY):
     """Live perception on the COMPETITION plant with the OFFICIAL gate livery (the race as raced)."""
@@ -417,11 +430,19 @@ class DroneRacerEnvCfg_Q2LiveCompOfficial_PLAY(q2.DroneRacerEnvCfg_Q2_PLAY):
 def _attach_gpn_perception(cfg, gate_usd=SKINNED_GATE) -> None:
     """The live env (skin, FPV camera, spacing), but ``gate_uv`` from GatePoseNet-MG."""
     _attach_live_perception(cfg, gate_usd=gate_usd)
-    cam = {k: getattr(AIGP_CAMERA, k) for k in ("fx", "fy", "cx", "cy", "width", "height", "tilt_deg")}
+    cam = {
+        k: getattr(AIGP_CAMERA, k)
+        for k in ("fx", "fy", "cx", "cy", "width", "height", "tilt_deg")
+    }
     cfg.observations.policy.gate_uv = ObsTerm(
         func=mdp.gate_corners_gpn,
-        params={"command_name": "target", "gate_attr": "target_gate_inner_corners_w",
-                "camera_name": "fpv", "vio_vel_sigma_mps": 0.0, **cam},
+        params={
+            "command_name": "target",
+            "gate_attr": "target_gate_inner_corners_w",
+            "camera_name": "fpv",
+            "vio_vel_sigma_mps": 0.0,
+            **cam,
+        },
     )
     # the look-ahead gate stays map-projected; with the GPN channel publishing the KF
     # error (only when vio_vel_sigma_mps > 0) it drifts like the flown estimate
@@ -451,12 +472,14 @@ class DroneRacerEnvCfg_Q2LiveCompGPN(DroneRacerEnvCfg_Q2Live):
 
 
 @configclass
-class DroneRacerEnvCfg_Q2LiveCompOfficialVisDR_PLAY(DroneRacerEnvCfg_Q2LiveCompOfficial_PLAY):
+class DroneRacerEnvCfg_Q2LiveCompOfficialVisDR_PLAY(
+    DroneRacerEnvCfg_Q2LiveCompOfficial_PLAY
+):
     """H7's race setting (competition plant, official livery, live detector) under visual randomisation."""
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        _attach_visual_dr(self)
+        attach_scene_randomization(self)
 
 
 def _fpv_mount_rot(tilt_deg: float) -> tuple[float, float, float, float]:

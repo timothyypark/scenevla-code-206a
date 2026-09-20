@@ -20,6 +20,53 @@ def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def rescore_rohan(
+    previous: np.ndarray,
+    state: np.ndarray,
+    target: np.ndarray,
+    rotation: np.ndarray,
+    passed: bool,
+    reason: str,
+    raw: np.ndarray,
+    contract: dict,
+) -> float:
+    """Independent NumPy reconstruction from the saved objective and root state."""
+    assert contract["name"] == "rohan_costa_mesa_v1"
+    cfg = contract["coefficients"]
+    before, after = (previous - target) @ rotation, (state[:3] - target) @ rotation
+    missed = before[0] < 0 <= after[0] and not passed
+    failed = reason in {"contact", "floor", "tilt", "flyaway", "stalled"}
+    progress = np.linalg.norm(before) - np.linalg.norm(after)
+    if failed:
+        progress = min(0.0, progress)
+    distance = np.linalg.norm(target - state[:3])
+    w, x, y, z = state[3:7]
+    forward = np.array(
+        [1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y)]
+    )
+    cosine = np.dot(forward, target - state[:3]) / max(distance, 1e-9)
+    heading = np.exp(-np.arccos(np.clip(cosine, -1, 1)) / cfg["heading_decay_rad"])
+    pushing = (
+        -cfg["push_distance_m"] < after[0] < 0
+        and np.max(np.abs(after[1:])) < cfg["push_distance_m"]
+        and np.dot(state[7:10], rotation[:, 0]) > cfg["push_min_speed_m_s"]
+    )
+    return float(
+        cfg["progress_per_m"] * progress
+        + cfg["gate_event"] * (int(passed and not failed) - int(missed))
+        + cfg["failure_event"] * failed
+        + 0.02
+        * (
+            cfg["angular_rate_per_s"] * np.square(state[10:13]).sum()
+            + cfg["heading_per_s"] * heading * (distance > 1e-9) * (not failed)
+            + cfg["push_per_s"] * pushing * (not failed)
+            + cfg["alive_per_s"] * (not failed and reason != "complete")
+            + cfg["action_bounds_per_s"]
+            * np.square(np.maximum(np.abs(raw) - 1, 0)).sum()
+        )
+    )
+
+
 def audit_episode(directory: Path, expected_actor: str) -> dict:
     report_path = directory / "report.json"
     report = json.loads(report_path.read_text())
@@ -35,6 +82,8 @@ def audit_episode(directory: Path, expected_actor: str) -> dict:
         arrays["rewards"],
     )
     assert len(controls) == len(rewards) == report["reward_count"]
+    if "reward_contract" in report:
+        np.testing.assert_allclose(arrays["reward_terms"].sum(-1), rewards, atol=1e-10)
     assert len(samples) == len(controls) * 10
     np.testing.assert_allclose(
         controls[:, 0], np.arange(len(controls)) * 0.02, atol=1e-10
@@ -93,6 +142,17 @@ def audit_episode(directory: Path, expected_actor: str) -> dict:
                 raw = torch.tensor(controls[step - 1, 40:44], dtype=torch.float32)
                 bound_cost = 0.002 * float((raw.abs() - 1).clamp_min(0).square().sum())
                 expected_reward = 2 * progress + 10 * crossing - 0.001 - bound_cost
+                if "reward_contract" in report:
+                    expected_reward = rescore_rohan(
+                        positions[step - 1],
+                        state,
+                        target,
+                        rotation,
+                        crossing,
+                        "",
+                        controls[step - 1, 40:44],
+                        report["reward_contract"],
+                    )
                 reward_errors.append(abs(rewards[step - 1] - expected_reward))
                 if crossing:
                     passed += 1
@@ -144,6 +204,17 @@ def audit_episode(directory: Path, expected_actor: str) -> dict:
             - cost
             - bound_cost
         )
+        if "reward_contract" in report:
+            expected = rescore_rohan(
+                positions[-1],
+                state,
+                target,
+                rotation,
+                crossing,
+                reason,
+                controls[-1, 40:44],
+                report["reward_contract"],
+            )
         terminal_error = abs(float(rewards[-1]) - expected)
         assert terminal_error < 1e-7
         passed += int(crossing)

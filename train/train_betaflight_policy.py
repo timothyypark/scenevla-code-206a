@@ -20,6 +20,8 @@ import torch
 from torch import nn
 from torch.distributions import Normal
 
+from train.rewards import REWARD_CONTRACT
+
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -219,7 +221,7 @@ def main() -> None:
         "batch_size": 256,
         "kl_early_stop_threshold": 0.015,
         "reset_schedule": "Every fourth episode starts at the surveyed timing line; others cycle the explicitly listed physical first-lap gate indices. All use independent declared small pose/velocity jitter.",
-        "reward": "2 * target-distance reduction + 10 * ordered crossing - 0.001 per 20 ms - 20 failure or 5 stall - 0.002 * squared raw-action excess",
+        "reward": REWARD_CONTRACT,
         "domain": "Nominal or declared per-episode physical uncertainty, selected by --domain-randomization. Sensor timing role is explicit; validation and reserved recordings are never used for training.",
         "uncertainty_ranges": {
             "voltage": [22, 25],

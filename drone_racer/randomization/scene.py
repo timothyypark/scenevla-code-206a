@@ -3,7 +3,12 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""Visual domain randomisation for the live-perception tasks: glare, backgrounds, gate gloss, exposure.
+"""Richik Pal's visual domain randomisation (upstream e805389).
+
+Adaptations retain per-environment USD ownership and add seeded independent streams.
+See docs/rohan_richik_integration.md for source history.
+
+Visual domain randomisation for the live-perception tasks: glare, backgrounds, gate gloss, exposure.
 
 The live tasks render the FPV camera over a flat grey dome and the default ground plane, so the detector
 has only ever seen gates against a uniform light background. A real venue has glare from windows and
@@ -25,17 +30,30 @@ from __future__ import annotations
 import math
 import random
 from pathlib import Path
+from typing import Any
 
 
-def scene_state(env) -> dict:
+def scene_state(env: Any) -> dict:
     """USD handles belong to one environment lifetime, never to the module."""
     return env.__dict__.setdefault("visual_randomization", {})
 
 
-def current_stage():
+def scene_rng(env: Any, component: str, index: int = -1) -> random.Random:
+    """Independent streams keep one environment's resets out of another's draws."""
+    streams = scene_state(env).setdefault("rng", {})
+    key = (component, index)
+    if key not in streams:
+        streams[key] = random.Random(
+            f"richik_scene_v1:{env.cfg.seed}:{component}:{index}"
+        )
+    return streams[key]
+
+
+def current_stage() -> Any:
     import omni.usd
 
-    return omni.usd.get_context().get_stage()
+    context: Any = omni.usd.get_context()
+    return context.get_stage()
 
 
 def textures(texture_dir: str) -> list[str]:
@@ -82,6 +100,7 @@ def setup_visual_backdrops(
     tex = textures(texture_dir)
     made = {}
     for e in range(env.num_envs):
+        rng = scene_rng(env, "backdrops", e)
         made[e] = []
         root = f"/World/envs/env_{e}/VisDR"
         UsdGeom.Xform.Define(stage, root)
@@ -115,7 +134,7 @@ def setup_visual_backdrops(
             reader.CreateOutput("result", Sdf.ValueTypeNames.Float2)
             texs = UsdShade.Shader.Define(stage, f"{path}_Mat/Tex")
             texs.CreateIdAttr("UsdUVTexture")
-            texs.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(random.choice(tex))
+            texs.CreateInput("file", Sdf.ValueTypeNames.Asset).Set(rng.choice(tex))
             texs.CreateInput("wrapS", Sdf.ValueTypeNames.Token).Set("repeat")
             texs.CreateInput("wrapT", Sdf.ValueTypeNames.Token).Set("repeat")
             texs.CreateInput("st", Sdf.ValueTypeNames.Float2).ConnectToSource(
@@ -161,11 +180,12 @@ def randomize_backdrops(
         for pair in pairs
     ]
     for texs, surf in surfaces:
-        texs.GetInput("file").Set(random.choice(tex))
-        b = random.uniform(*brightness)
-        c = [max(0.0, b * (1.0 + random.uniform(-tint, tint))) for _ in range(3)]
+        rng = scene_rng(env, "backdrops", shader_environment(texs))
+        texs.GetInput("file").Set(rng.choice(tex))
+        b = rng.uniform(*brightness)
+        c = [max(0.0, b * (1.0 + rng.uniform(-tint, tint))) for _ in range(3)]
         texs.GetInput("scale").Set(Gf.Vec4f(c[0], c[1], c[2], 1.0))
-        surf.GetInput("roughness").Set(random.uniform(*roughness))
+        surf.GetInput("roughness").Set(rng.uniform(*roughness))
 
 
 def randomize_lighting(
@@ -187,30 +207,31 @@ def randomize_lighting(
     """
     from pxr import Gf, UsdGeom, UsdLux
 
+    rng = scene_rng(env, "lighting")
     stage = current_stage()
     dome = stage.GetPrimAtPath(dome_path)
     if dome.IsValid():
         d = UsdLux.DomeLight(dome)
-        d.GetIntensityAttr().Set(random.uniform(*dome_intensity))
-        base = random.uniform(0.55, 1.0)
+        d.GetIntensityAttr().Set(rng.uniform(*dome_intensity))
+        base = rng.uniform(0.55, 1.0)
         d.GetColorAttr().Set(
             Gf.Vec3f(
                 *[
-                    min(1.0, max(0.0, base + random.uniform(-dome_tint, dome_tint)))
+                    min(1.0, max(0.0, base + rng.uniform(-dome_tint, dome_tint)))
                     for _ in range(3)
                 ]
             )
         )
         if texture_dir:
-            use = random.random() < dome_texture_prob
+            use = rng.random() < dome_texture_prob
             (d.GetTextureFileAttr() or d.CreateTextureFileAttr()).Set(
-                random.choice(textures(texture_dir)) if use else ""
+                rng.choice(textures(texture_dir)) if use else ""
             )
     sun = stage.GetPrimAtPath(sun_path)
     if sun.IsValid():
-        UsdLux.DistantLight(sun).GetIntensityAttr().Set(random.uniform(*sun_intensity))
-        el = math.radians(random.uniform(*sun_elevation_deg))
-        az = random.uniform(-math.pi, math.pi)
+        UsdLux.DistantLight(sun).GetIntensityAttr().Set(rng.uniform(*sun_intensity))
+        el = math.radians(rng.uniform(*sun_elevation_deg))
+        az = rng.uniform(-math.pi, math.pi)
         toward_ground = Gf.Vec3d(
             -math.cos(el) * math.cos(az), -math.cos(el) * math.sin(az), -math.sin(el)
         )
@@ -265,20 +286,23 @@ def randomize_gate_gloss(
     for sh in surfaces:
         if shader_environment(sh) not in selected:
             continue
-        for name, rng in (("roughness", roughness), ("metallic", metallic)):
+        rng = scene_rng(env, "materials", shader_environment(sh))
+        for name, bounds in (("roughness", roughness), ("metallic", metallic)):
             inp = sh.GetInput(name) or sh.CreateInput(name, Sdf.ValueTypeNames.Float)
-            inp.Set(random.uniform(*rng))
+            inp.Set(rng.uniform(*bounds))
     for sh in emit_tex:
         if shader_environment(sh) not in selected:
             continue
-        s = random.uniform(*emissive_scale)
+        rng = scene_rng(env, "materials", shader_environment(sh))
+        s = rng.uniform(*emissive_scale)
         (
             sh.GetInput("scale") or sh.CreateInput("scale", Sdf.ValueTypeNames.Float4)
         ).Set(Gf.Vec4f(s, s, s, 1.0))
     for inp, base in emit_const:
         if shader_environment(inp.GetAttr()) not in selected:
             continue
-        s = random.uniform(*emissive_scale)
+        rng = scene_rng(env, "materials", shader_environment(inp.GetAttr()))
+        s = rng.uniform(*emissive_scale)
         inp.Set(Gf.Vec3f(base[0] * s, base[1] * s, base[2] * s))
 
 
@@ -290,8 +314,9 @@ def randomize_camera_exposure(
     flare_scale=(0.05, 0.35),
 ):
     """Interval, global: RTX exposure (film ISO) and lens flares, where this renderer build supports them."""
-    import carb
+    import carb.settings
 
+    rng = scene_rng(env, "exposure")
     s = carb.settings.get_settings()
     keys = scene_state(env).setdefault("rtx_keys", {})
     for k in (
@@ -304,14 +329,12 @@ def randomize_camera_exposure(
             if not keys[k]:
                 print(f"[visual_dr] renderer has no setting {k}; skipped", flush=True)
     if keys["/rtx/post/tonemap/filmIso"]:
-        s.set("/rtx/post/tonemap/filmIso", float(random.uniform(*film_iso)))
+        s.set("/rtx/post/tonemap/filmIso", float(rng.uniform(*film_iso)))
     if keys["/rtx/post/lensFlares/enabled"]:
-        on = random.random() < lens_flare_prob
+        on = rng.random() < lens_flare_prob
         s.set("/rtx/post/lensFlares/enabled", bool(on))
         if on and keys["/rtx/post/lensFlares/flareScale"]:
-            s.set(
-                "/rtx/post/lensFlares/flareScale", float(random.uniform(*flare_scale))
-            )
+            s.set("/rtx/post/lensFlares/flareScale", float(rng.uniform(*flare_scale)))
 
 
 __all__ = [

@@ -44,7 +44,7 @@ def root_lin_vel_b(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEnti
         Linear velocity ``[vx, vy, vz]`` in body frame. Shape: ``(num_envs, 3)``.
     """
     asset: RigidObject = env.scene[asset_cfg.name]
-    lin_vel = asset.data.root_lin_vel_b
+    lin_vel = asset.data.root_lin_vel_b.reshape(env.num_envs, 3)
     log(env, ["vx", "vy", "vz"], lin_vel)
     return lin_vel
 
@@ -60,7 +60,7 @@ def root_ang_vel_b(env: ManagerBasedRLEnv, asset_cfg: SceneEntityCfg = SceneEnti
         Angular velocity ``[wx, wy, wz]`` in body frame. Shape: ``(num_envs, 3)``.
     """
     asset: RigidObject = env.scene[asset_cfg.name]
-    ang_vel = asset.data.root_ang_vel_b
+    ang_vel = asset.data.root_ang_vel_b.reshape(env.num_envs, 3)
     log(env, ["wx", "wy", "wz"], ang_vel)
     return ang_vel
 

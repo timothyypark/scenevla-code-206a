@@ -24,12 +24,17 @@ first fine-tunes; a competition-plant variant for transfer work.
 from __future__ import annotations
 
 import math
+import os
 
+import isaaclab.sim as sim_utils
+from isaaclab.assets import AssetBaseCfg
 from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.utils import configclass
 
-from .. import mdp
+from drone_racer.randomization.presets import attach_scene_randomization
 from maps.track_generator import build_scene_cfg
+
+from .. import mdp
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1_106b
 from .q2_live_perception import (
@@ -38,13 +43,7 @@ from .q2_live_perception import (
     _apply_85c5605_plant,
     _apply_competition_plant,
     _attach_live_perception,
-    _attach_visual_dr,
 )
-
-import os
-
-import isaaclab.sim as sim_utils
-from isaaclab.assets import AssetBaseCfg
 
 # Course-scale curriculum (E49): the same course generated at a larger drawing scale has Q2-like
 # leg lengths; stages select the file through the environment before the module is imported.
@@ -54,6 +53,7 @@ TRACK, ROBOT_POS, TRACK_META = build_scene_cfg(TRACK_YAML)
 
 def _virtual_gate_indices(track_yaml: str) -> tuple[int, ...]:
     import yaml
+
     from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
@@ -68,6 +68,7 @@ VIRTUAL_GATES = _virtual_gate_indices(TRACK_YAML)
 def _gate_xy(track_yaml: str, gate_id: str) -> tuple[float, float]:
     """Env-local (x, y) of the first gate with this id in the track YAML."""
     import yaml
+
     from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
@@ -76,6 +77,8 @@ def _gate_xy(track_yaml: str, gate_id: str) -> tuple[float, float]:
         if gates[k].get("id") == gate_id:
             return (float(gates[k]["pos"][0]), float(gates[k]["pos"][1]))
     raise KeyError(f"no gate {gate_id} in {track_yaml}")
+
+
 # Pass window for the shadow gates: wider than a real opening (0.75 m half). They exist to shape
 # the reward through the two hard turns, and E55/queue 6 died at the G0 turnaround with the real
 # window -- the drone has to thread a 1.5 m square while climbing 1.4 m and turning 180 deg.
@@ -83,8 +86,14 @@ SHADOW_HALF = float(os.environ.get("Q3_SHADOW_HALF", "1.25"))
 # RSI rail from the minimum-time line (tools/build_physical_rail.py); must match TRACK_YAML.
 RAIL_JSON = os.environ.get(
     "Q3_RAIL_JSON",
-    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "aigp_physical_rail.json"),
+    os.path.join(
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+        "maps",
+        "aigp_physical_rail.json",
+    ),
 )
+
+
 def _start_yaw_deg(track_yaml: str, default: float) -> float:
     """Start heading from the track file (``robot_init_yaw_deg``), else the v7 drawing's value."""
     import yaml
@@ -95,8 +104,12 @@ def _start_yaw_deg(track_yaml: str, default: float) -> float:
         return float(yaml.safe_load(f).get("robot_init_yaw_deg", default))
 
 
-START_YAW_DEG = _start_yaw_deg(TRACK_YAML, -78.2)   # v7 drawing: the start box heading points at G9
-OPENING_CENTRE_Z = 1.35    # official gate: 1.5 m opening centred 1.35 m above the frame bottom
+START_YAW_DEG = _start_yaw_deg(
+    TRACK_YAML, -78.2
+)  # v7 drawing: the start box heading points at G9
+OPENING_CENTRE_Z = (
+    1.35  # official gate: 1.5 m opening centred 1.35 m above the frame bottom
+)
 
 
 def _add_pillars(cfg, track_yaml: str) -> int:
@@ -116,15 +129,25 @@ def _add_pillars(cfg, track_yaml: str) -> int:
         r = float(o.get("radius", 0.25))
         h = float(o.get("height", 3.0))
         x, y = float(o["pos"][0]), float(o["pos"][1])
-        setattr(cfg.scene, f"pillar_{i}", AssetBaseCfg(
-            prim_path=f"{{ENV_REGEX_NS}}/Pillar_{i}",
-            spawn=sim_utils.CylinderCfg(
-                radius=r, height=h, axis="Z",
-                collision_props=sim_utils.CollisionPropertiesCfg(collision_enabled=True),
-                visual_material=sim_utils.PreviewSurfaceCfg(diffuse_color=(0.95, 0.45, 0.1), roughness=0.7),
+        setattr(
+            cfg.scene,
+            f"pillar_{i}",
+            AssetBaseCfg(
+                prim_path=f"{{ENV_REGEX_NS}}/Pillar_{i}",
+                spawn=sim_utils.CylinderCfg(
+                    radius=r,
+                    height=h,
+                    axis="Z",
+                    collision_props=sim_utils.CollisionPropertiesCfg(
+                        collision_enabled=True
+                    ),
+                    visual_material=sim_utils.PreviewSurfaceCfg(
+                        diffuse_color=(0.95, 0.45, 0.1), roughness=0.7
+                    ),
+                ),
+                init_state=AssetBaseCfg.InitialStateCfg(pos=(x, y, 0.5 * h)),
             ),
-            init_state=AssetBaseCfg.InitialStateCfg(pos=(x, y, 0.5 * h)),
-        ))
+        )
     return len(obstacles)
 
 
@@ -139,31 +162,53 @@ def _apply_physical_track(cfg) -> None:
         print(f"[q3] spawned {n} pillars from {TRACK_YAML}", flush=True)
     cfg.scene.robot.init_state.pos = tuple(ROBOT_POS)
     half = 0.5 * math.radians(START_YAW_DEG)
-    cfg.scene.robot.init_state.rot = (math.cos(half), 0.0, 0.0, math.sin(half))  # level, heading at G9
+    cfg.scene.robot.init_state.rot = (
+        math.cos(half),
+        0.0,
+        0.0,
+        math.sin(half),
+    )  # level, heading at G9
     cfg.commands.target.gate_center_z_offset = OPENING_CENTRE_Z
     cfg.episode_length_s = float(TRACK_META.get("episode_length_s") or 45.0)
     # Shadow gates are reward targets, not frames: crossing one backwards does not end the episode.
     if VIRTUAL_GATES and getattr(cfg.terminations, "reverse_gate", None) is not None:
         cfg.terminations.reverse_gate.params["exempt_gates"] = VIRTUAL_GATES
-    cfg.commands.target.gate_inner_half_override = tuple((i, SHADOW_HALF) for i in VIRTUAL_GATES)
+    cfg.commands.target.gate_inner_half_override = tuple(
+        (i, SHADOW_HALF) for i in VIRTUAL_GATES
+    )
     # Soft speed cap, OFF by default: env.rewards.speed_cap.weight=-0.5 (params.cap_mps sets the cap).
-    cfg.rewards.speed_cap = RewTerm(func=mdp.speed_over_cap, weight=0.0, params={"cap_mps": 6.0})
+    cfg.rewards.speed_cap = RewTerm(
+        func=mdp.speed_over_cap, weight=0.0, params={"cap_mps": 6.0}
+    )
     # Heading toward the target, OFF by default: env.rewards.heading_target.weight=1.0 switches it on.
-    cfg.rewards.heading_target = RewTerm(func=mdp.heading_to_target, weight=0.0, params={"command_name": "target"})
+    cfg.rewards.heading_target = RewTerm(
+        func=mdp.heading_to_target, weight=0.0, params={"command_name": "target"}
+    )
     # 106B speed-gated alignment (pays heading toward the gate only while closing on it), OFF by default.
-    cfg.rewards.align_gate = RewTerm(func=mdp.alignment_speed_gated, weight=0.0,
-                                     params={"command_name": "target", "speed_gate": 2.0})
+    cfg.rewards.align_gate = RewTerm(
+        func=mdp.alignment_speed_gated,
+        weight=0.0,
+        params={"command_name": "target", "speed_gate": 2.0},
+    )
     # Local speed limit around the G0 double gate, OFF by default: env.rewards.speed_cap_g0.weight=-0.5.
     g0_xy = None
-    for _double_id in ("G0", "G9-upper", "G9", "G0-upper"):   # the stacked gate is named per course
+    for _double_id in (
+        "G0",
+        "G9-upper",
+        "G9",
+        "G0-upper",
+    ):  # the stacked gate is named per course
         try:
             g0_xy = _gate_xy(TRACK_YAML, _double_id)
             break
         except KeyError:
             continue
     if g0_xy is not None:
-        cfg.rewards.speed_cap_g0 = RewTerm(func=mdp.speed_over_cap_near, weight=0.0,
-                                           params={"centre_xy": g0_xy, "radius_m": 4.0, "cap_mps": 4.5})
+        cfg.rewards.speed_cap_g0 = RewTerm(
+            func=mdp.speed_over_cap_near,
+            weight=0.0,
+            params={"centre_xy": g0_xy, "radius_m": 4.0, "cap_mps": 4.5},
+        )
 
 
 def _apply_line_rail(cfg) -> None:
@@ -187,8 +232,13 @@ def _apply_line_rail(cfg) -> None:
     cfg.rewards.line_track = RewTerm(
         func=mdp.line_tracking,
         weight=0.0,
-        params={"command_name": "target", "rail_json": RAIL_JSON, "sigma_m": 1.0,
-                "speed_sigma_mps": 4.0, "speed_weight": 0.5},
+        params={
+            "command_name": "target",
+            "rail_json": RAIL_JSON,
+            "sigma_m": 1.0,
+            "speed_sigma_mps": 4.0,
+            "speed_weight": 0.5,
+        },
     )
 
 
@@ -279,7 +329,6 @@ class DroneRacerEnvCfg_Q3PhysCompRail(q2.DroneRacerEnvCfg_Q2_PLAY):
         _apply_line_rail(self)
 
 
-
 @configclass
 class DroneRacerEnvCfg_Q3PhysLiveCompRail(q2.DroneRacerEnvCfg_Q2_PLAY):
     """Live-perception fine-tune on the physical course: COMPETITION plant, pad + RSI rail + replay starts (as
@@ -292,9 +341,12 @@ class DroneRacerEnvCfg_Q3PhysLiveCompRail(q2.DroneRacerEnvCfg_Q2_PLAY):
         _apply_physical_track(self)
         _apply_line_rail(self)
         self.observations.policy.enable_corruption = True
-        _attach_live_perception(self, blend_warmup_steps=100_000, gate_usd=OFFICIAL_GATE)
+        _attach_live_perception(
+            self, blend_warmup_steps=100_000, gate_usd=OFFICIAL_GATE
+        )
         self.rewards.gate_in_view = RewTerm(
-            func=mdp.gate_in_camera, weight=0.2 * q2.PER_STEP,
+            func=mdp.gate_in_camera,
+            weight=0.2 * q2.PER_STEP,
             params={"command_name": "target"},
         )
         self.scene.num_envs = LIVE_NUM_ENVS
@@ -320,6 +372,7 @@ class DroneRacerEnvCfg_Q3PhysCompCam_PLAY(q2.DroneRacerEnvCfg_Q2_PLAY):
         self.observations.policy.gate_uv = keep_gate
         self.observations.policy.next_gate_uv = keep_next
 
+
 def _apply_robust_randomisation(cfg) -> None:
     """Randomise what a NEW drone and a real estimator will change, around the current plant.
 
@@ -333,7 +386,11 @@ def _apply_robust_randomisation(cfg) -> None:
     cfg.events.randomize_mass = ev.randomize_mass
     cfg.events.randomize_mass.params["mass_distribution_params"] = (0.75, 1.25)
     cfg.events.randomize_com = ev.randomize_com
-    cfg.events.randomize_com.params["com_range"] = {"x": (-0.03, 0.03), "y": (-0.03, 0.03), "z": (-0.03, 0.03)}
+    cfg.events.randomize_com.params["com_range"] = {
+        "x": (-0.03, 0.03),
+        "y": (-0.03, 0.03),
+        "z": (-0.03, 0.03),
+    }
     cfg.events.wind_push = ev.wind_push
     cfg.events.wind_push.params["force_range"] = (-0.4, 0.4)
     cfg.events.wind_push.params["torque_range"] = (-0.04, 0.04)
@@ -391,7 +448,7 @@ class DroneRacerEnvCfg_Q3PhysLiveVisDR_PLAY(DroneRacerEnvCfg_Q3PhysLive_PLAY):
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        _attach_visual_dr(self)
+        attach_scene_randomization(self)
 
 
 @configclass
@@ -400,7 +457,7 @@ class DroneRacerEnvCfg_Q3PhysLiveCompVisDR_PLAY(DroneRacerEnvCfg_Q3PhysLiveComp_
 
     def __post_init__(self) -> None:
         super().__post_init__()
-        _attach_visual_dr(self)
+        attach_scene_randomization(self)
 
 
 # --- Relative-gate-pose actor: the pilot's view of the course ---------------------------------------------------------

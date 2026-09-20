@@ -56,6 +56,21 @@ the required inputs. The trainer runs its requested updates unless an explicit
 
 ## Randomization and scoring
 
+Rohan Gulati's v3 reward is now active in the Betaflight trainer through the
+explicit `rohan_costa_mesa_v1` adaptation. Richik Pal's visual randomization
+has reusable `nominal`, `costa-mesa` and `richik-stress` presets, independent
+component switches and seeded manifests. Their original commits remain in
+the branch ancestry. See [sources, differences and commands](docs/rohan_richik_integration.md).
+
+```bash
+uv run --no-project --python "$PYTHON" python -m drone_racer.randomization \
+  --preset costa-mesa --seed 31 --manifest outputs/costa_mesa/scene.json
+```
+
+`Isaac-Archer-B2-CostaMesa-Eval-v1` checks the same reward on the complete
+24-target split-S route in Isaac. Learning rollouts continue through actual
+Betaflight. Existing checkpoints have not been retrained by this integration.
+
 - **Gate placement:** reset from the nominal survey, then sample translation,
   yaw and course scale. Repeated laps share a draw. Stacked openings share
   station displacement/yaw and retain their 2.7 m vertical separation and
