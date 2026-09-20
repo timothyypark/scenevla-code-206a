@@ -1,0 +1,81 @@
+{
+  "decoder_revision": "f832acf9cd9dbe5ad8220de1a5f4eb4021523d72",
+  "decode_flags": [
+    "--unit-flags",
+    "raw"
+  ],
+  "firmware_comparison_revision": "738127e7e11da587f63b9531ec732a37bdb436b0",
+  "recorded_firmware_revision": "8034950b5",
+  "interpretation": "Upstream Betaflight 4.4.3 logs rcModeActivationMask in flightModeFlags; BOXARM is bit 0 and BOXANGLE bit 1. This old decoder labels bit 0 ANGLE_MODE using the former runtime enum. Recorded custom source is unavailable, so upstream layout compatibility is an inference, not verified custom-source equivalence. These decoded labels do not establish angle-mode flight. Original numerical signal inputs were not modified.",
+  "sources": {
+    "/tmp/aigp-overnight-betaflight-443/src/main/blackbox/blackbox.c": "261a618b035618ee38811dc27b76f850f75a70e99046eb47742825aaae10cdef",
+    "/tmp/aigp-overnight-betaflight-443/src/main/fc/rc_modes.h": "58e94ce4d2f291599d44721b9853c8f8bb93792ecefe31c6c3880c3f9fa1eedb",
+    "/tmp/cakeflight-blackbox-tools/src/blackbox_fielddefs.c": "786497ebafa9e897699f621f536437c3339e81ff8ef4d8e0f17d14611f7dce77"
+  },
+  "flights": {
+    "clean_lap": {
+      "rows": 169606,
+      "powered_rows": 164081,
+      "all_raw_flags": {
+        "0": 116,
+        "1": 169490
+      },
+      "powered_raw_flags": {
+        "1": 163966,
+        "0": 115
+      },
+      "label_to_raw_all_rows_agree": true,
+      "raw_csv_sha256": "518dad1e0057af2d0a68286edd1eda8b2ed6526befef0f29df71c21b92ae3993",
+      "original_csv_sha256": "037b2d68da7be72e48e7a1faeaab8b8b9ec0fcc3a74d3a4ab2a558b01741fe26",
+      "source_sha256": "50b0668812fd372d077f126691aec92c5df2a0ca1b7c3a24e2a98d4bbbd97b85"
+    },
+    "flat_orbit": {
+      "rows": 177851,
+      "powered_rows": 172436,
+      "all_raw_flags": {
+        "0": 109,
+        "1": 177742
+      },
+      "powered_raw_flags": {
+        "1": 172328,
+        "0": 108
+      },
+      "label_to_raw_all_rows_agree": true,
+      "raw_csv_sha256": "351242cefca11317787b694b6c9ab9479440dd154ccbe939f607f2c319389d49",
+      "original_csv_sha256": "fe380cdfe553d6a651868e2182621097be7e8582de3ec7030bf307b1615c5fe7",
+      "source_sha256": "9d40aeeed0a89cf020698a94133ad789ecb892aaf21c791ba6221b250ce8cf87"
+    },
+    "slow_quick_orbit": {
+      "rows": 178539,
+      "powered_rows": 175044,
+      "all_raw_flags": {
+        "0": 153,
+        "1": 178386
+      },
+      "powered_raw_flags": {
+        "1": 174892,
+        "0": 152
+      },
+      "label_to_raw_all_rows_agree": true,
+      "raw_csv_sha256": "b1fb839f302531199836a5c58af0c4b9327971794613ebf438b152aa67f72fcf",
+      "original_csv_sha256": "9256ea7e153333f3bc8b4d4a4351c5d62e1662be81cd0d474afd2edae557c918",
+      "source_sha256": "3d91877672158702ceabe3cdb3c08e421988b9127febf202768de8a2cae18205"
+    },
+    "step_response": {
+      "rows": 107370,
+      "powered_rows": 101605,
+      "all_raw_flags": {
+        "0": 102,
+        "1": 107268
+      },
+      "powered_raw_flags": {
+        "1": 101504,
+        "0": 101
+      },
+      "label_to_raw_all_rows_agree": true,
+      "raw_csv_sha256": "ba58f835e05002da78c2d0638cfa339a2d02e551967fe1c000dc3cfd2d15e2da",
+      "original_csv_sha256": "174de6cf1ed1ff2e5625a393c79fcb9f8c359525aa948813f2197a1f52b7689a",
+      "source_sha256": "08cdf27b69c24bdacc8a47cca3dde426980cfacc959e7c5d7fac761b6f30db3a"
+    }
+  }
+}

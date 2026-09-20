@@ -1074,3 +1074,45 @@ Validation orbit exceeds the roll bound in 2.12% of samples; reserved step
 responses intentionally excite much larger rates. Current action bounds are
 therefore a restricted candidate envelope, not complete professional-pilot
 coverage or measured actuator limits. No held-out-derived retuning is hidden.
+
+## 15:27 UTC — real gate observations and fixed update-8 evaluation
+
+The complete real-frame audit runs unchanged GateNet on 120 sampled images
+from each of three complete MCAPs. It finds opening candidates in 46/85/92
+frames respectively (0917 flight / 0920 flight / 0918 sysID). This is not
+recall: frames are unlabelled and scenes differ. The 0917 CameraInfo is all
+zero with no distortion or image dimensions; its detections are retained but
+no metric pose is invented. The other two bags use their own recorded
+intrinsics/distortion, not the different current Kalibr values.
+
+Both positive-depth planar PnP hypotheses are preserved. The 0920 flight has
+39 candidate openings with both hypotheses below 3 px reprojection error;
+the sysID bag has 51. All three overlay panels were visually inspected,
+including missed, partial and distorted openings. The solver wiring passes
+three actual OpenCV projection/PnP integration cases with recorded distortion
+(3 tests, 1.53 s initially, then rerun using committed evidence). Scoped Ruff
+and ty pass. Full candidate reports, image hashes, calibration and overlays
+are tracked under `docs/validation_20260920/gate_observations/`; reproduction
+and explicit localization limits are in `docs/bag_localization_audit.md`.
+No gate identities, world pose or body-velocity labels have been inferred.
+
+At 15:11:54, before either arm reached update 8, the fixed comparison was
+declared and started waiting for both checkpoints. It freezes warm start,
+nominal update8 and randomized update8 for nine fresh paired scenarios each:
+four handoffs, upper/lower double-gate starts, one randomized physical plant,
+validation-stress timing and reserved timing. Seeds 20261050–58, 120 s limits,
+two isolated workers and a 16:45 launch deadline are recorded in
+`betaflight_evaluation_08_plan.json`. Failures are retained without retries.
+Both training arms continue toward 16 updates; update8 is not a selected best
+checkpoint. Training progress so far establishes optimizer updates, not
+reliable course completion.
+
+A raw blackbox flags audit also resolves a misleading old decoder label.
+All 633,366 rows across the four unique pilot logs have raw flightModeFlags
+0 or 1; every displayed ANGLE_MODE label corresponds to raw bit0. Upstream
+Betaflight 4.4.3 writes the RC activation mask into that field, where bit0 is
+ARM and bit1 is ANGLE. The pinned older decoder uses the former runtime enum.
+The recorded custom firmware source is unavailable, so layout compatibility
+is explicitly an inference; the labels do not establish angle-mode flight.
+Original numerical fit inputs remain unchanged. Raw re-decodes and per-file
+hashes/counts are preserved; `blackbox_mode_audit.json` records source evidence.

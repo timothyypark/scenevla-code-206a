@@ -1,0 +1,136 @@
+{
+  "flight_20260917_204052": {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/flight_20260917_204052/flight_20260917_204052_0.mcap",
+    "source_sha256_from_full_integrity_audit": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad",
+    "integrity_audit_sha256": "de116e6a2bcf1dc158d09c6fccf7cab2bca371d00dce4e6cb5797f7d54788a6b",
+    "model": "checkpoints/gatenet/gatenet_pilot.onnx",
+    "model_sha256": "848158ca9c1806aec8f8db7e9d0f519d35745d872a76e2ea955c58b05bcdc95d",
+    "camera_matrix_from_recorded_camera_info": [
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "distortion_from_recorded_camera_info": [],
+    "distortion_model": "",
+    "camera_info_supports_pnp": false,
+    "calibration_limit": "CameraInfo is missing/zero or unsupported. Detector output retained; no metric pose hypotheses computed.",
+    "scope": "Camera-relative square-opening pose hypotheses only. Detection availability is not recall; reprojection is not localization accuracy. No gate IDs, world positions, or velocity labels.",
+    "sampled_images": 120,
+    "frames_with_candidates": 46,
+    "candidate_openings": 48,
+    "positive_depth_pose_hypotheses": 0,
+    "median_inference_s": 0.11118987199733965,
+    "opencv": "5.0.0",
+    "backend": "OpenCV DNN CPU, original ONNX weights; RGB resized to 384 square, probability threshold 0.5, opening area >=40 pixels",
+    "best_reprojection_p50_p90_max_px": [],
+    "candidates_with_two_hypotheses_below_3px": 0
+  },
+  "flight_20260920_004257": {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/flight_20260920_004257/flight_20260920_004257_0.mcap",
+    "source_sha256_from_full_integrity_audit": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+    "integrity_audit_sha256": "0bab30b2f378c6a3df6ebb113a952595fff80f173e9b56450a6df5c8c437b04f",
+    "model": "checkpoints/gatenet/gatenet_pilot.onnx",
+    "model_sha256": "848158ca9c1806aec8f8db7e9d0f519d35745d872a76e2ea955c58b05bcdc95d",
+    "camera_matrix_from_recorded_camera_info": [
+      [
+        1251.5442555647744,
+        0.0,
+        978.9523410868713
+      ],
+      [
+        0.0,
+        1247.3859431869305,
+        521.8065564040744
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_from_recorded_camera_info": [
+      0.03284495315717034,
+      -0.09183292850948979,
+      8.69829387597006e-05,
+      0.0029830015730460116,
+      0.0
+    ],
+    "distortion_model": "plumb_bob",
+    "camera_info_supports_pnp": true,
+    "calibration_limit": "Recorded calibration is not an independent calibration-accuracy validation.",
+    "scope": "Camera-relative square-opening pose hypotheses only. Detection availability is not recall; reprojection is not localization accuracy. No gate IDs, world positions, or velocity labels.",
+    "sampled_images": 120,
+    "frames_with_candidates": 85,
+    "candidate_openings": 135,
+    "positive_depth_pose_hypotheses": 270,
+    "median_inference_s": 0.14424773550126702,
+    "opencv": "5.0.0",
+    "backend": "OpenCV DNN CPU, original ONNX weights; RGB resized to 384 square, probability threshold 0.5, opening area >=40 pixels",
+    "best_reprojection_p50_p90_max_px": [
+      2.2960617662851326,
+      28.09585750613057,
+      42.561591875355646
+    ],
+    "candidates_with_two_hypotheses_below_3px": 39
+  },
+  "sysid_20260918_172311": {
+    "source": "/home/ckwolfe/AIGP/ROSBAGS/sysid_20260918_172311/sysid_20260918_172311_0.mcap",
+    "source_sha256_from_full_integrity_audit": "8f6ac5c275e44a3c31857a9c27db7e2cf4c071270248757a4c8aaaada7a6df71",
+    "integrity_audit_sha256": "720d20c9cc1fe61a1f3ede0c99194358b61ca5c1d4fc7912cba7d2f74e421028",
+    "model": "checkpoints/gatenet/gatenet_pilot.onnx",
+    "model_sha256": "848158ca9c1806aec8f8db7e9d0f519d35745d872a76e2ea955c58b05bcdc95d",
+    "camera_matrix_from_recorded_camera_info": [
+      [
+        1224.230704,
+        0.0,
+        968.669191
+      ],
+      [
+        0.0,
+        1220.44469,
+        481.845315
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "distortion_from_recorded_camera_info": [
+      -0.017229,
+      -0.047898,
+      -0.003699,
+      -0.000131,
+      0.0
+    ],
+    "distortion_model": "plumb_bob",
+    "camera_info_supports_pnp": true,
+    "calibration_limit": "Recorded calibration is not an independent calibration-accuracy validation.",
+    "scope": "Camera-relative square-opening pose hypotheses only. Detection availability is not recall; reprojection is not localization accuracy. No gate IDs, world positions, or velocity labels.",
+    "sampled_images": 120,
+    "frames_with_candidates": 92,
+    "candidate_openings": 120,
+    "positive_depth_pose_hypotheses": 240,
+    "median_inference_s": 0.11129688849905506,
+    "opencv": "5.0.0",
+    "backend": "OpenCV DNN CPU, original ONNX weights; RGB resized to 384 square, probability threshold 0.5, opening area >=40 pixels",
+    "best_reprojection_p50_p90_max_px": [
+      1.350301674316588,
+      3.703525001076639,
+      26.506633038827687
+    ],
+    "candidates_with_two_hypotheses_below_3px": 51
+  }
+}

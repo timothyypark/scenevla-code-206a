@@ -95,9 +95,19 @@ robustness comparison cannot identify plant versus timing effects separately.
 Both arms use the same warm start, optimizer and reset/noise seed sequence.
 The randomized collector also logs the sampled physical parameters explicitly.
 
-The next qualification compares the final learned actor to its warm start on
-previously unused identical resets, then declared motor/voltage uncertainty
-and recorded sensor timing. Professional-pilot blackboxes supply dynamics
+The prospective comparison declared at 15:11 UTC freezes update **8** from
+both arms and compares them with the common warm start on nine fresh paired
+cases: four handoffs, upper/lower double-gate starts, one randomized-plant
+handoff and two held-out sensor-timing roles. Its
+[recorded plan](validation_20260920/betaflight_evaluation_08_plan.json) fixes
+seeds, 120 s limits and a 16:45 UTC launch deadline before either checkpoint
+exists. `scripts/validation/evaluate_betaflight_training.py` waits for both
+checkpoints, verifies hashes, copies actors, runs all 27 trials and retains
+failures without retries. This is a small diagnostic conditional on these
+training runs, not a broad success-rate estimate or best-checkpoint search.
+Training continues toward the separately declared 16 updates.
+
+Professional-pilot blackboxes supply dynamics
 evidence; MCAP supplies image and sensor-timing evidence. Their unsynchronized
 DVR video and missing translational ground truth do not supply complete
 39-D imitation labels. See the campaign log for actual training outcomes and

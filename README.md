@@ -17,6 +17,8 @@ the measured native motor/body plant. The 39-D observation contract and physical
 calibrations remain documented in [the physical contract](docs/physical_training_contract.md).
 Use [the Betaflight training workflow](docs/betaflight_policy_training.md).
 The [campaign log](docs/overnight_validation_20260920.md) records empirical outcomes.
+The [real-bag localization audit](docs/bag_localization_audit.md) records actual
+GateNet observations, missing calibration and unresolved planar pose ambiguity.
 
 The earlier handoff-map, surrogate-controller training comparison was stopped
 on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and
