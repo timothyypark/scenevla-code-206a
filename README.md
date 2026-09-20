@@ -85,6 +85,14 @@ retune the training surrogate or change its effective closed-loop rate fit.
 from the service threads. Reports record their actual Linux affinity. These
 controls do not reserve exclusive CPUs or alter the watchdog; long-run results
 must establish whether a chosen layout works under the measured machine load.
+`evaluate_torque_priors.py` checks angular momentum over recorded 0.3-second
+windows without fitting offsets, delays or parameters. Compiled native-plant
+trajectories independently check its signs and rotor-inertia term. The
+[recorded-flight audit](docs/validation_20260920/torque_prior_validation.svg)
+exposes substantial roll/pitch residuals in the untrimmed torque model; the
+physical training contract retains the source's trim and pitch-identification
+limitations. `plot_torque_priors.py` renders all four flights and all three
+declared prior variants, including the unfavorable results.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

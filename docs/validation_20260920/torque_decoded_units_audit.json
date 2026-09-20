@@ -1,0 +1,37 @@
+{
+  "scope": "101 evenly spaced decoded CSV rows per flight; gyro columns already rad/s and FLU; electrical RPM/100 converted with seven pole pairs; no motor reordering in NPZ. Evaluator separately uses canonical [3,1,0,2].",
+  "flights": {
+    "clean_lap": {
+      "csv_sha256": "037b2d68da7be72e48e7a1faeaab8b8b9ec0fcc3a74d3a4ab2a558b01741fe26",
+      "samples_checked": 101,
+      "maximum_abs_error": {
+        "gyro": 0.0,
+        "rotor": 1.1368683772161603e-13
+      }
+    },
+    "flat_orbit": {
+      "csv_sha256": "fe380cdfe553d6a651868e2182621097be7e8582de3ec7030bf307b1615c5fe7",
+      "samples_checked": 101,
+      "maximum_abs_error": {
+        "gyro": 0.0,
+        "rotor": 1.1368683772161603e-13
+      }
+    },
+    "slow_quick_orbit": {
+      "csv_sha256": "9256ea7e153333f3bc8b4d4a4351c5d62e1662be81cd0d474afd2edae557c918",
+      "samples_checked": 101,
+      "maximum_abs_error": {
+        "gyro": 0.0,
+        "rotor": 2.2737367544323206e-13
+      }
+    },
+    "step_response": {
+      "csv_sha256": "174de6cf1ed1ff2e5625a393c79fcb9f8c359525aa948813f2197a1f52b7689a",
+      "samples_checked": 101,
+      "maximum_abs_error": {
+        "gyro": 0.0,
+        "rotor": 2.2737367544323206e-13
+      }
+    }
+  }
+}

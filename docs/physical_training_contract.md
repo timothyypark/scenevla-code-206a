@@ -51,6 +51,26 @@ physical-prior sensitivity check; adding that damping underneath the already
 identified closed-loop training response would double-count part of its
 effective behavior. Its baseline and prior results must remain distinguishable.
 
+A [fixed-prior angular-momentum audit](validation_20260920/torque_prior_validation.json)
+uses recorded motor speeds directly, bypassing the static motor map and actuator
+lag. Across four flights, untrimmed 0.3-second rate-change RMSE is 1.36–4.48 rad/s
+in roll and 4.21–8.68 rad/s in pitch. The yaw-damping prior improves three
+flights but worsens the validation orbit (0.229 to 0.278 rad/s). Halving the
+integration interval changes predictions by at most 0.031 rad/s RMS; decoded
+units and motor ordering were checked against the official CSV and source E13.
+The [residual plots](validation_20260920/torque_prior_validation.svg) retain all
+powered windows, with no error-based selection or fitted trim subtraction.
+
+This rejects the untrimmed torque model as a complete description of these
+recordings. It does not individually invalidate the bench inertias or isolate a
+unique aerodynamic mechanism. Source E32 explicitly requires removal of unequal
+hover trim, uses per-maneuver bias, reports maneuver-dependent roll effectiveness,
+and leaves pitch effectiveness unmeasured. The native baseline does not reproduce
+those trim/aerodynamic effects. Gyro/RPM filtering and timing can also contribute
+to residuals. The source already discusses these flights, so this is not wholly
+unseen hardware validation. The effective closed-loop training fit remains a
+separate model; none of its parameters was changed to absorb these errors.
+
 The randomized task draws whole per-flight rate models jointly, rather than
 independently scrambling axis poles/gains/delays. It draws one of the two motor
 hypotheses, voltage uniformly in 22–25 V, thrust coefficient in 7.5–7.7e-6,

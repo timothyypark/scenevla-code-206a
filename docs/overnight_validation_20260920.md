@@ -778,3 +778,38 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   15ms before Python consumed them, with approximately0.11ms thread CPU time.
   This localizes those successful-but-slow samples to receipt/scheduling delay;
   it does not identify the cause of an earlier failed run without such stamps.
+
+### 13:46 UTC — untrimmed torque model fails recorded-flight consistency
+
+- The new conditional angular-momentum audit uses recorded rotor speeds, fixed
+  bench inertia and torque priors, and nonoverlapping 0.3-second windows. It fits
+  no offsets, delays, filters or parameters. The compiled native plant supplies
+  independent trajectories for two integration tests, which pass in 4.93s.
+  Halving the native integration step halves the momentum residual; dropping
+  rotor inertia increases it by more than 25 times.
+- The first recording attempt exposed a coarse/fine quality-cohort mismatch
+  (271 versus 270 windows) and stopped before reporting metrics. Attempt02
+  applies the same declared quality gates once at 0.5ms and uses every second
+  sample for the 1ms quadrature comparison. Both attempts remain in the log.
+- Across clean lap, flat orbit, validation orbit and step response, baseline
+  roll RMSE is 1.359/2.015/4.482/1.576 rad/s and pitch RMSE is
+  8.675/4.205/7.144/7.701 rad/s. Pitch bias is 3.49–7.26 rad/s per window.
+  Quadrature refinement changes predictions by only 0.015–0.031 rad/s RMS in
+  roll/pitch. The 0.38/s yaw prior improves three flights but worsens validation
+  yaw from 0.229 to 0.278 rad/s. All variants and windows are retained.
+- A direct 101-row-per-flight check against the official decoded CSV gives
+  zero gyro discrepancy and less than 2.3e-13 rad/s rotor-speed discrepancy.
+  The decoder already reports radians/second; electrical RPM uses seven pole
+  pairs. Source E13 verifies FLU gyro and the canonical motor reorder 3/1/0/2.
+  All four signal archives still match the original frozen analysis hashes.
+- Source E32 explicitly requires unequal-hover-trim removal and per-maneuver
+  bias, reports maneuver-dependent roll effectiveness, and leaves pitch
+  unmeasured. The result therefore rejects the *untrimmed complete model*,
+  without proving individual bench measurements wrong or identifying the
+  missing mechanism. No validation trim is fitted away, and the effective
+  closed-loop actor-training model remains unchanged. The six-panel plot was
+  rendered and visually inspected; compact results and the unit audit are
+  retained under `docs/validation_20260920/`.
+- The nominal continuation's checkpoint96 screen improves to 489 gates across
+  128 first episodes (3.8203 mean), still with zero complete courses. Long SITL
+  qualification and the declared training/held-out sequence remain active.
