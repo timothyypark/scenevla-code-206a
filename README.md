@@ -1,126 +1,65 @@
 # Isaac Drone Racer
 
-The `aigp` branch starts from the latest `richik-dev` snapshot fetched on
-2026-09-20. Read [the AIGP baseline](docs/aigp_baseline.md) for the Costa Mesa
-map selection, current hardware sys-ID evidence, and domain-randomization
-contract before starting a new training or transfer run.
+The `aigp` branch starts from `richik-dev` commit `e8053899a867`, whose remote
+tip was checked again on 2026-09-20. The [campaign log](docs/overnight_validation_20260920.md)
+records corrections, experiments, failures and interim commits.
 
-The [eight-hour empirical campaign](docs/overnight_validation_20260920.md)
-tracks recording integrity, held-out system identification, physical-course
-corrections, SITL stability and training evidence. Its primary-source map
-correction supersedes the initial split-S pilot recommendation.
-The handoff course is implemented in `drone_racer/envs/physical_handoff.py`:
-10 stations, either stacked opening, and a separate finish line after two laps.
-Its geometry is tested in Isaac; that diagnostic configuration still uses the
-Q2 control plant and is not a physical-airframe training calibration.
+For the physical Archer B2, start with the
+[physical training contract](docs/physical_training_contract.md). It defines
+one calibrated 39-D observation and 50 Hz RC-command interface, the measured
+motor/rate candidates, camera calibration, and bounded domain randomization.
+The corrected handoff course has 10 ordered stations, alternative stacked
+openings, two laps and a separate finish line.
 
-The campaign's [Betaflight SITL patch](patches/betaflight/README.md) fixes clock
-unit disagreement and packet-burst clock acceleration. Sustained validation
-uses frozen inputs, measured motor mapping, explicit tracking criteria, and a
-50 ms wall-clock motor-output watchdog. Recording audits also retain causal
-camera/IMU age traces for latency and dropout experiments.
-The recorded-flight controller profile is reconstructed separately from the
-current airframe export. Its [configuration evidence](calibrations/aigp_drone691460/recorded_controller/README.md)
-includes the firmware readback, units, virtual motor protocol, and limitations.
-The SITL validation harness also provides a compiled single-vehicle plant,
-checked against the independent Torch equations at three integration steps.
-It reuses allocation buffers so Python garbage collection does not consume
-the watchdog budget. [Native flight results](docs/validation_20260920/sitl_native_experiments.json)
-include failed attempts as well as qualified 120-second chirps; longer endurance
-and the hardware-to-SITL yaw response discrepancy remain under investigation.
-The [first 1800-second qualification](docs/validation_20260920/sitl_endurance09.json)
-passes with full 8 kHz recording and independently audited archives. It uses
-the historical frozen runtime with process-local NumPy huge-page advice
-disabled; [reproduction details](patches/validation/README.md) distinguish it
-from newer recording and scheduling experiments that require separate results.
-The [dependency archive](artifacts/validation_20260920/README.md) preserves the
-exact small Python snapshots and controller EEPROM; a freshly extracted copy
-passes an actual 30-second flight and complete recording audit.
-The separate [physical training candidate](docs/physical_training_contract.md)
-uses measured Archer B2 body properties, recorded RC filters, the corrected
-course, paired Kalibr projection, and replayed sensor ages. Its nominal and
-randomized paths pass actual GPU integration tests. Policy success and
-physical transfer require separate evaluation; the contract lists the remaining
-model and perception assumptions explicitly.
-Optional SITL packet lockstep resolves the 8 kHz gyro/4 kHz PID schedule and
-provides matching-sample acknowledgements plus internal rate telemetry. The
-[patch protocol](patches/betaflight/README.md) documents its local ports and
-watchdogs. `scripts/validation/evaluate_physical_policy.py` measures first
-episodes and exports the actual actor together with its learned normalization;
-training reward alone is not a course-completion result.
-The collective model includes the recorded throttle boost and the current
-profile's thrust linearization, checked against compiled firmware and actual
-SITL outputs. Evaluation retains first-episode masks and source hashes so later
-automatic resets or code changes cannot silently qualify a checkpoint.
-`scripts/validation/evaluate_sitl_policy.py` runs that exported actor through
-actual packet-lockstep Betaflight and the native measured motor plant. The
-matching CPU adapter is checked against Isaac observations, learned CPU/GPU
-inference, 300 PhysX contact queries and complete two-lap scoring. Matched-start
-Isaac trials and `compare_policy_transfer.py` retain disagreements between the
-two simulated plants. These are local simulation experiments with ideal
-estimation, not physical flight qualification.
-Controlled noise interventions now check whether rotation commands introduce
-spurious collective lift. The candidate preserves collective while limiting
-differential rotor forces; its remaining firmware mismatch is measured rather
-than fitted away. The [declared training comparison](docs/physical_training_comparison_20260920.md)
-uses frozen source trees and one shared checkpoint to compare the original
-allocator, collective-preserving nominal training, and domain randomization.
-`scripts/validation/run_physical_comparison.py` records commands, source and
-checkpoint hashes, completion status, and independent logs for those three arms.
-The timing harness records CPU time by stage and by trace field. Its optional
-`--prefault-recording` touches trace-buffer pages before starting the physics
-thread and reports the allocation size and startup cost; controlled endurance
-runs compare that intervention with process-local NumPy page advice. The policy
-adapter also matches Isaac's one-frame gate-corner transition after a passage.
-Linux trace buffers now use private anonymous mappings with buffer-local
-`MADV_NOHUGEPAGE`. This prevents NumPy from applying huge-page advice to those
-recordings without changing the process-wide NumPy or kernel policy. The actual
-UDP integration test verifies every sample across a 2 MiB boundary and checks
-the kernel mapping flags. Long-run qualification remains recorded separately.
-`screen_physical_comparison.py` accepts explicit `--arms`, `--steps`, and an
-ISO UTC `--deadline`; it records the declared screen schedule before waiting
-for checkpoints. All arms share the supplied frozen evaluation plant and seed.
-`evaluate_selected_physical_policies.py` freezes per-arm checkpoint selection
-before launching the held-out seeds, handoff starts, randomized plant, stressed
-timing and reserved timing. It retains failures and deadline omissions and
-limits concurrent Isaac evaluations to two after checking available GPU memory.
-Slow SITL exchanges now retain send/wait/receive timings, thread CPU time and
-kernel packet age even when the watchdog rejects the sample. The native plant's
-explicit `--yaw-drag-per-s` diagnostic supports a paired check of the source's
-0.38/s yaw-damping prior against the frozen zero-damping baseline; it does not
-retune the training surrogate or change its effective closed-loop rate fit.
-`--physics-cpu` and `--firmware-cpu` optionally pin those workers separately
-from the service threads. Reports record their actual Linux affinity. These
-controls do not reserve exclusive CPUs or alter the watchdog; long-run results
-must establish whether a chosen layout works under the measured machine load.
-`evaluate_torque_priors.py` checks angular momentum over recorded 0.3-second
-windows without fitting offsets, delays or parameters. Compiled native-plant
-trajectories independently check its signs and rotor-inertia term. The
-[recorded-flight audit](docs/validation_20260920/torque_prior_validation.svg)
-exposes substantial roll/pitch residuals in the untrimmed torque model; the
-physical training contract retains the source's trim and pitch-identification
-limitations. `plot_torque_priors.py` renders all four flights and all three
-declared prior variants, including the unfavorable results.
-`audit_voltage_support.py` reports how much recorded operation lies outside the
-frozen 22–25 V randomization range. `summarize_physical_comparison.py` verifies
-complete first-episode reports and source/export hashes, summarizes failure
-reasons, and computes conditional episode-bootstrap intervals. Its paired
-comparisons require matching initial states. `plot_physical_comparison.py`
-renders screening and held-out results separately. The selected-actor SITL
-runner uses the same immutable selection and preserves its four primary starts
-plus separately declared voltage and motor-lag sensitivity checks.
-`audit_sitl_trace.py` streams every saved flight and internal-rate sample,
-checks finiteness, ZIP CRC and clock spacing, and independently recomputes
-tracking metrics without loading an endurance recording into memory at once.
+| Physical task | Purpose |
+| --- | --- |
+| `Isaac-Archer-B2-Physical-Train-v1` | Nominal plant; jittered gate approaches and fixed handoff starts |
+| `Isaac-Archer-B2-Physical-DR-v1` | Declared plant uncertainty and training-only paired sensor ages |
+| `Isaac-Archer-B2-Physical-Eval-v1` | Nominal airborne handoff and course scoring |
+
+Use the reproduction commands in the contract with the Isaac Python 3.11
+interpreter through `uv`. The inherited Q2/competition calibration and 33-D
+policy interface are separate. The [initial branch baseline](docs/aigp_baseline.md)
+and [older simulator retraining](docs/measured_plant_retraining.md) retain their
+historical scope; the initial split-S recommendation is superseded by the
+physical handoff map.
+
+The [declared comparison](docs/physical_training_comparison_20260920.md) freezes
+training sources, checkpoints and evaluation order. `run_physical_comparison.py`
+runs the continuations; `screen_physical_comparison.py` records scheduled first
+episodes on one common plant. `evaluate_selected_physical_policies.py` freezes
+per-arm actor selection before held-out seeds, perturbed handoffs, plant
+randomization and sensor-age scenarios. All live under `scripts/validation/`.
+Repeated fixed handoff poses are reported explicitly in screen summaries.
+
+`evaluate_sitl_policy.py` sends the exported actor through actual packet-lockstep
+Betaflight and the native motor plant. `evaluate_selected_sitl_policies.py` uses
+the same frozen selection for fixed starts and declared voltage/lag checks.
+`compare_policy_transfer.py` verifies matching actor weights and initial
+observations, then measures early and accumulated trajectory divergence.
+`summarize_physical_comparison.py` and `plot_physical_comparison.py` retain
+failures, missing results and conditional uncertainty alongside successes.
+
+SITL requires the [firmware patch](patches/betaflight/README.md) and the
+[recorded controller profile](calibrations/aigp_drone691460/recorded_controller/README.md).
+Two historical configurations complete 1800 simulated seconds with full 8 kHz
+recording and the unchanged 50 ms watchdog:
+[no-huge-page run09](docs/validation_20260920/sitl_endurance09.json) and
+[prefaulted run11](docs/validation_20260920/sitl_endurance11.json).
+These results qualify their recorded configurations, not every later runtime.
+The [reproduction guide](patches/validation/README.md) and
+[dependency archive](artifacts/validation_20260920/README.md) preserve exact
+sources and EEPROM. `audit_sitl_trace.py` checks every archived numeric value,
+ZIP CRC, clock spacing and independently recomputed tracking metrics.
+`summarize_sitl_endurance.py` retains all long attempts in one report and plot,
+including failures and explicitly listed pending runs.
+
 `package_physical_actor.py --screen-report PATH --output DIRECTORY` verifies
-the actor and checkpoint hashes, replays recorded first-episode observations
-on CPU, and copies the normalized TorchScript actor with its 39-D input and
-50 Hz RC-output contract. Packaging records inference parity and leaves physical
-flight qualification false. Final packages use the frozen actor selection.
-
-The five-way retraining campaign for the manually identified AIGP rate
-dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
-in [docs/measured_plant_retraining.md](docs/measured_plant_retraining.md).
+actor/checkpoint hashes, replays recorded observations on CPU, and copies the
+normalized TorchScript actor with its input/output contract. Final packages use
+the frozen selection. Ideal-estimator simulation, SITL success and CPU inference
+parity do not establish zero-shot physical transfer; the contract lists remaining
+perception, dynamics and operating-envelope gaps.
 
 [![IsaacSim](https://img.shields.io/badge/IsaacSim-5.1.0-silver.svg)](https://docs.isaacsim.omniverse.nvidia.com/latest/index.html)
 [![Python](https://img.shields.io/badge/python-3.11-blue.svg)](https://docs.python.org/3/whatsnew/3.11.html)

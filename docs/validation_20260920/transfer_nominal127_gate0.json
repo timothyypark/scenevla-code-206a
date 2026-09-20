@@ -1,0 +1,135 @@
+{
+  "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
+  "isaac": "logs/validation_20260920_090830/isaac_nominal127_gate0_match_01",
+  "sitl": "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate0",
+  "initial_observation_max_abs_error": 3.5762786865234375e-07,
+  "common_time_s": [
+    0.0,
+    19.0
+  ],
+  "common_samples": 191,
+  "position_rmse_xyz_m": [
+    0.45962632279391497,
+    0.49660633171154045,
+    0.12678760857637406
+  ],
+  "position_max_norm_m": 1.4415975976725526,
+  "velocity_rmse_xyz_m_s": [
+    0.44533866338871997,
+    0.39470558338656697,
+    0.24475170662118567
+  ],
+  "action_rmse": [
+    0.2613407833949501,
+    0.3723535302718762,
+    0.1459195807426764,
+    0.12034461638511632
+  ],
+  "attitude_rmse_deg": 7.820504089131743,
+  "early_intervals": [
+    {
+      "end_time_s": 1,
+      "samples": 11,
+      "position_rmse_xyz_m": [
+        0.002449151172555787,
+        0.046513198505964075,
+        0.01666975896646911
+      ],
+      "attitude_rmse_deg": 1.8571546537892567,
+      "clipped_action_rmse": [
+        0.15819483102594792,
+        0.12118586881240456,
+        0.14338309912926117,
+        0.057069985781523204
+      ]
+    },
+    {
+      "end_time_s": 2,
+      "samples": 21,
+      "position_rmse_xyz_m": [
+        0.010554700673028918,
+        0.08550421294462741,
+        0.025109175431645706
+      ],
+      "attitude_rmse_deg": 2.0962542323621074,
+      "clipped_action_rmse": [
+        0.1532378496839457,
+        0.17505381519494317,
+        0.11668747544639854,
+        0.06893455696167686
+      ]
+    },
+    {
+      "end_time_s": 5,
+      "samples": 51,
+      "position_rmse_xyz_m": [
+        0.10386899646177274,
+        0.1163968335455426,
+        0.03054964083788983
+      ],
+      "attitude_rmse_deg": 2.67100463736171,
+      "clipped_action_rmse": [
+        0.12423980037016956,
+        0.14706665172201538,
+        0.0926401510286757,
+        0.05959303677267479
+      ]
+    },
+    {
+      "end_time_s": 10,
+      "samples": 101,
+      "position_rmse_xyz_m": [
+        0.34634850304277803,
+        0.36329040273132185,
+        0.04964101686554497
+      ],
+      "attitude_rmse_deg": 5.866657025698652,
+      "clipped_action_rmse": [
+        0.16867468416195638,
+        0.28595968980842934,
+        0.1077200075121568,
+        0.08593336720474044
+      ]
+    }
+  ],
+  "isaac_episode": {
+    "env_id": 0,
+    "duration_s": 37.76,
+    "gates": 20,
+    "completed": true,
+    "termination": [
+      "complete"
+    ],
+    "final_position_local_m": [
+      -9.949649810791016,
+      16.41063117980957,
+      2.4249866008758545
+    ],
+    "allocation_saturation_fraction": 0.06970339268445969,
+    "mean_requested_collective_mps2": 11.38667106628418,
+    "mean_allocation_collective_change_mps2": 4.973536582575377e-10,
+    "reward": 583.6967163085938
+  },
+  "sitl_episode": {
+    "gates": 10,
+    "course_completed": false,
+    "policy_termination": "contact",
+    "simulated_s": 19.1
+  },
+  "limits": [
+    "Matched starts isolate these two simulated models, not physical transfer.",
+    "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
+    "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
+    "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately.",
+    "Early intervals expose accumulated divergence. Feedback changes the commands as states diverge, so these are not open-loop plant-error estimates."
+  ],
+  "hashes": {
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/compare_policy_transfer.py": "3c0c53f84463b8931d042013f7431bf4c8328c4780dffa7730d0b4998de506ce",
+    "logs/validation_20260920_090830/isaac_nominal127_gate0_match_01/report.json": "ed0bc58f49008f86d413738eb4b5ea26c26c2f74658da951a9145dfab4a1cac7",
+    "logs/validation_20260920_090830/isaac_nominal127_gate0_match_01/trace.npz": "dd33bb61bddc61f52f4860bd91d63b60fcc55cefe7cb42a253c5bbe10cfbce6d",
+    "logs/validation_20260920_090830/isaac_nominal127_gate0_match_01/actor_normalized.pt": "e72dbfe1873e5d4fe7575c4aa9e52ce54fd52f447662442f0a66d5d520974fff",
+    "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate0/report.json": "f8f2250a2f23456240d8bf2a133cdc8ed093bc3ee1c9636cc68140876c99c8bd",
+    "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate0/trace.npz": "7bb4af726f14d3778d6bd79baf6bd183ed7da8ff29c18bdcef54f5b6bf52489c",
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536"
+  }
+}

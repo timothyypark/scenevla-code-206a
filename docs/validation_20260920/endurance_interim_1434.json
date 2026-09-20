@@ -1,0 +1,850 @@
+{
+  "summarized_utc": "2026-09-20T14:33:55.694521+00:00",
+  "source_sha256": "4ecbfae490644343339348f24858e663489c0fe9f99f3f1b84b61a0e2f2b3609",
+  "runs": [
+    {
+      "name": "hold_gil_sitl_comparison_01/endurance",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/hold_gil_sitl_comparison_01/endurance/report.json",
+      "report_sha256": "80307d5b0a0285ad28f1741904d1a5d6ecbe35745dcf7d9c87db03497f4d4310",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 299.95662500000003,
+      "wall_s": 602.4503393609994,
+      "metrics": {
+        "position_rmse_m": [
+          0.0009932441933720444,
+          0.0009035045360029671,
+          0.008640434772535122
+        ],
+        "max_position_error_m": 0.009055449579000525,
+        "max_tilt_deg": 0.17418692875638797,
+        "simulated_s": 299.95662500000003,
+        "samples": 2399654,
+        "wall_s": 602.4503393609994,
+        "simulation_to_wall_ratio": 0.497894358094569,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.20226700144121423,
+          1.1449293600162487,
+          20.630315004382282
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.19760099530685693,
+          1.1173557530855704,
+          53.93065400130581
+        ],
+        "settled_position_rmse_m": 0.005062885053901412
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.054 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        17,
+        23
+      ],
+      "transport": {
+        "prefault_recording": false,
+        "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 5848811776,
+        "numpy_madvise_hugepage": "1",
+        "packets": 2492250,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.017655558003752958,
+        "maximum_exchange_gap_s": 0.05396831899997778,
+        "maximum_roundtrip_s": 0.02007533999858424,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "pinned_sitl_comparison_01/endurance",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/pinned_sitl_comparison_01/endurance/report.json",
+      "report_sha256": "8973b6e6b2324353c21224131929d37cbb85301239985545598bf2256a95ff0a",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 725.247125,
+      "wall_s": 1856.3116653129982,
+      "metrics": {
+        "position_rmse_m": [
+          0.034912574079070814,
+          0.0008328709676470567,
+          0.008634320440965933
+        ],
+        "max_position_error_m": 0.9990065822802627,
+        "max_tilt_deg": 8.077075018062185,
+        "simulated_s": 725.247125,
+        "samples": 5801978,
+        "wall_s": 1856.3116653129982,
+        "simulation_to_wall_ratio": 0.3906925429344398,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.22335300309350714,
+          2.1208686803584005,
+          48.76574499940034
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.2188930011470802,
+          2.108031376992588,
+          50.101205000828486
+        ],
+        "settled_position_rmse_m": 0.005052657909621157
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.050 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        17,
+        23
+      ],
+      "transport": {
+        "prefault_recording": false,
+        "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 5848811776,
+        "numpy_madvise_hugepage": "1",
+        "packets": 5889819,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.044751210007234477,
+        "maximum_exchange_gap_s": 0.05007677300454816,
+        "maximum_roundtrip_s": 0.04971447899879422,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_endurance_loaded_01",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_endurance_loaded_01/report.json",
+      "report_sha256": "cbd3d72c72f8b4564289ea77ded85b16183885c9d04403ce593c1092c40246b1",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 346.358,
+      "wall_s": 350.661401080004,
+      "metrics": {
+        "position_rmse_m": [
+          0.0008930484766130241,
+          0.0008473034044096758,
+          0.010175310372220452
+        ],
+        "max_position_error_m": 0.09691539355229577,
+        "max_tilt_deg": 0.11052528594009572,
+        "simulated_s": 346.358,
+        "samples": 173180,
+        "wall_s": 350.661401080004,
+        "flight_tick_gap_ms_p50_p99_max": [
+          2.000098997086752,
+          2.532838019396877,
+          16.277356997306924
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.5969379999442026,
+          2.441286678076719,
+          16.233948001172394
+        ],
+        "settled_position_rmse_m": 0.00500516805097978
+      },
+      "failure": "AssertionError(\"AssertionError('motor output expired: 0.054 s')\")",
+      "worker_errors": {},
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "transport": {
+        "packets": 158673,
+        "timeouts": 23927,
+        "maximum_output_age_s": 0.0541220869999961,
+        "physics_dt_s": 0.002,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_05",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_05/report.json",
+      "report_sha256": "c46644a09c99ee89b0799c1c3f24c622b67613819ddd9b10da972c166700691c",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 332.83475,
+      "wall_s": 1044.3768276170013,
+      "metrics": {
+        "position_rmse_m": [
+          0.0008743368999173523,
+          0.016638679574828587,
+          0.025105193418155144
+        ],
+        "max_position_error_m": 0.296328586307216,
+        "max_tilt_deg": 6.650924645317316,
+        "simulated_s": 332.83475,
+        "samples": 2662679,
+        "wall_s": 1044.3768276170013,
+        "simulation_to_wall_ratio": 0.3186922011276745,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.4034469966427423,
+          1.1140796905965544,
+          28.309930006798822
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.39277200266951695,
+          1.0883668593305655,
+          28.300241006945726
+        ],
+        "settled_position_rmse_m": 0.01340444749340198
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.071 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        2,
+        4,
+        6,
+        18,
+        20,
+        21
+      ],
+      "transport": {
+        "packets": 2746879,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.005318470000929665,
+        "maximum_exchange_gap_s": 0.07100346100196475,
+        "maximum_roundtrip_s": 0.027819397000712343,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_06",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_06/report.json",
+      "report_sha256": "62a55783857103fca6955252295e8a24a66e778ef23f4ef3a72ec6cfc4a85d80",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 1036.463875,
+      "wall_s": 2706.3013715060006,
+      "metrics": {
+        "position_rmse_m": [
+          0.11216369915225652,
+          0.012050505250071395,
+          0.008098665651090154
+        ],
+        "max_position_error_m": 0.9990896323407696,
+        "max_tilt_deg": 10.54423307757279,
+        "simulated_s": 1036.463875,
+        "samples": 8291712,
+        "wall_s": 2706.3013715060006,
+        "simulation_to_wall_ratio": 0.38298169077275723,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.35987599403597414,
+          0.9098065005673579,
+          32.7663330026553
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.348881003446877,
+          0.8987627815804438,
+          221.30283300066367
+        ],
+        "settled_position_rmse_m": 0.062308773735354435
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.221 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        2,
+        4,
+        6,
+        18,
+        20,
+        21
+      ],
+      "transport": {
+        "packets": 8381088,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.007994876999873668,
+        "maximum_exchange_gap_s": 0.2213409670002875,
+        "maximum_roundtrip_s": 0.009777516999747604,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_07",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_07/report.json",
+      "report_sha256": "3d443d4e19316b9f776cfd4da62cecec55febe29b3d3474ac6788554b460cd4f",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 506.32525,
+      "wall_s": 1124.9601591820028,
+      "metrics": {
+        "position_rmse_m": [
+          0.0009586416271117201,
+          0.0008836638913557596,
+          0.008642074579260807
+        ],
+        "max_position_error_m": 0.009025015227832877,
+        "max_tilt_deg": 0.16739170418143556,
+        "simulated_s": 506.32525,
+        "samples": 4050603,
+        "wall_s": 1124.9601591820028,
+        "simulation_to_wall_ratio": 0.45008282814936884,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.23331599368248135,
+          0.9105198506585984,
+          16.650759003823623
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.22773999808123335,
+          0.8969225912005634,
+          144.19159699900774
+        ],
+        "settled_position_rmse_m": 0.005054417339660038
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.144 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "transport": {
+        "packets": 4141232,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.005016908005927689,
+        "maximum_exchange_gap_s": 0.1444486640029936,
+        "maximum_roundtrip_s": 0.009514273995591793,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_08",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_08/report.json",
+      "report_sha256": "3797470e59b523981d6f1fd5d3ee47717e1ab56c216d069e276d9a0a7a0b46cc",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 59.279875000000004,
+      "wall_s": 159.63529261299846,
+      "metrics": {
+        "position_rmse_m": [
+          0.000998269186372348,
+          0.0009190716364525327,
+          0.008524959943758403
+        ],
+        "max_position_error_m": 0.008984813201792088,
+        "max_tilt_deg": 0.17085695634006123,
+        "simulated_s": 59.279875000000004,
+        "samples": 474240,
+        "wall_s": 159.63529261299846,
+        "simulation_to_wall_ratio": 0.3713456719355372,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3074530031881295,
+          1.2819269369356323,
+          23.71843000582885
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.28514199948403984,
+          1.1181219817080994,
+          268.2646829998703
+        ],
+        "settled_position_rmse_m": 0.0050555316232843124
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.270 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "transport": {
+        "packets": 563355,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.004397354001412168,
+        "maximum_exchange_gap_s": 0.26972745599778136,
+        "maximum_roundtrip_s": 0.00926733100641286,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_09",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_09/report.json",
+      "report_sha256": "1ba3f8a2aa23fbe0fdc1ae58d6f67add008e44f2460cfb2908868e02e332e841",
+      "qualified": true,
+      "requested_s": 1800.0,
+      "simulated_s": 1800.0,
+      "wall_s": 4833.811884042996,
+      "metrics": {
+        "position_rmse_m": [
+          0.12435041426087569,
+          0.024158577574369136,
+          0.007936924597306456
+        ],
+        "max_position_error_m": 1.042836335815984,
+        "max_tilt_deg": 10.639846799389797,
+        "simulated_s": 1800.0,
+        "samples": 14400001,
+        "wall_s": 4833.811884042996,
+        "simulation_to_wall_ratio": 0.3723769238811341,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.30324199906317517,
+          1.182336096462675,
+          33.601209994230885
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.2975719980895519,
+          1.1701057592290431,
+          33.591963998333085
+        ],
+        "settled_position_rmse_m": 0.07067221215743144
+      },
+      "failure": "",
+      "worker_errors": {
+        "physics": "",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "transport": {
+        "packets": 14489907,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.012238603994774166,
+        "maximum_exchange_gap_s": 0.039494247001130134,
+        "maximum_roundtrip_s": 0.031132766001974232,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_10",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_10/report.json",
+      "report_sha256": "687ae19a1cb09c523669b7de91e249342dc162485b57cb770af997e0e777b37b",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 41.087875000000004,
+      "wall_s": 121.16646052699798,
+      "metrics": {
+        "position_rmse_m": [
+          0.000929127471031866,
+          0.0010749966134317075,
+          0.008453436314261646
+        ],
+        "max_position_error_m": 0.008997296489806118,
+        "max_tilt_deg": 0.17076556455866415,
+        "simulated_s": 41.087875000000004,
+        "samples": 328704,
+        "wall_s": 121.16646052699798,
+        "simulation_to_wall_ratio": 0.3391027089616513,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.33546899794600904,
+          1.2260449798486632,
+          14.423510001506656
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.30329800210893154,
+          1.0839534544356844,
+          524.2841849976685
+        ],
+        "settled_position_rmse_m": 0.005054515773546373
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.524 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "transport": {
+        "packets": 417484,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.003836288997263182,
+        "maximum_exchange_gap_s": 0.5242897019998054,
+        "maximum_roundtrip_s": 0.0046839379938319325,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_11",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_11/report.json",
+      "report_sha256": "e892293491d039965869ad2994a0b2461d578204f6de964266aa275fa0bd85b9",
+      "qualified": true,
+      "requested_s": 1800.0,
+      "simulated_s": 1800.0,
+      "wall_s": 5851.135626167001,
+      "metrics": {
+        "position_rmse_m": [
+          0.12430057663196305,
+          0.024237899083729465,
+          0.007927379645941318
+        ],
+        "max_position_error_m": 1.044758673218156,
+        "max_tilt_deg": 10.537711902649422,
+        "simulated_s": 1800.0,
+        "samples": 14400001,
+        "wall_s": 5851.135626167001,
+        "simulation_to_wall_ratio": 0.3076325887833086,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.38031900476198643,
+          1.4266530751774538,
+          62.91435799357714
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.37389299541246146,
+          1.4128710384829948,
+          62.90571799763711
+        ],
+        "settled_position_rmse_m": 0.07064219143482336
+      },
+      "failure": "",
+      "worker_errors": {
+        "physics": "",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        2,
+        4,
+        6,
+        18,
+        20,
+        21
+      ],
+      "transport": {
+        "prefault_recording": true,
+        "prefault_wall_s": 9.805952998001885,
+        "recording_bytes": 5848811776,
+        "numpy_madvise_hugepage": "default",
+        "packets": 14455129,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.030243940993386786,
+        "maximum_exchange_gap_s": 0.04958413300482789,
+        "maximum_roundtrip_s": 0.049004050000803545,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_12",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_12/report.json",
+      "report_sha256": "4d6edbc2b817b469e4dcd0d52fb2b2aa5544da83a2c69169b455aaca1e06354d",
+      "qualified": false,
+      "requested_s": 3600.0,
+      "simulated_s": 296.804125,
+      "wall_s": 1176.9731413420013,
+      "metrics": {
+        "position_rmse_m": [
+          0.0008759048115522403,
+          0.0007955393787436748,
+          0.008568410099752292
+        ],
+        "max_position_error_m": 0.008994401235123599,
+        "max_tilt_deg": 0.17874382764800384,
+        "simulated_s": 296.804125,
+        "samples": 2374434,
+        "wall_s": 1176.9731413420013,
+        "simulation_to_wall_ratio": 0.2521757842847457,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.4552370010060258,
+          1.8259921969729627,
+          24.43429899722105
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.44715999683830887,
+          1.759429596131665,
+          24.40642999863485
+        ],
+        "settled_position_rmse_m": 0.005008422768017367
+      },
+      "failure": "AssertionError(\"AssertionError('lockstep roundtrip exceeded 50 ms')\")",
+      "worker_errors": {
+        "physics": "AssertionError('lockstep roundtrip exceeded 50 ms')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "observed",
+      "cpu_affinity": [
+        14,
+        16,
+        24,
+        26
+      ],
+      "transport": {
+        "prefault_recording": false,
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 8302560576,
+        "numpy_madvise_hugepage": "0",
+        "packets": 2461018,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.005459280997456517,
+        "maximum_exchange_gap_s": 0.02775634699355578,
+        "maximum_roundtrip_s": 0.07523192799999379,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_13",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_13/report.json",
+      "report_sha256": "ca88a31ff48928c6a18ed5f3a46eeeafc7971c9da5c11996eb024108887102ad",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 476.238625,
+      "wall_s": 1411.914210871997,
+      "metrics": {
+        "position_rmse_m": [
+          0.0010025148771036065,
+          0.0008492339173417137,
+          0.008630428862916355
+        ],
+        "max_position_error_m": 0.00904128618565031,
+        "max_tilt_deg": 0.17252762178441147,
+        "simulated_s": 476.238625,
+        "samples": 3809910,
+        "wall_s": 1411.914210871997,
+        "simulation_to_wall_ratio": 0.33729997285449476,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3298189985798672,
+          1.3289620794239398,
+          24.907601000450086
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.3224520041840151,
+          1.3028817023587191,
+          60.77582700527273
+        ],
+        "settled_position_rmse_m": 0.005048912323717218
+      },
+      "failure": "AssertionError(\"AssertionError('physics exchange stalled: 0.061 s')\")",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.061 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "transport": {
+        "prefault_recording": false,
+        "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 5848811776,
+        "numpy_madvise_hugepage": "default",
+        "packets": 3899072,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.010678087004635017,
+        "maximum_exchange_gap_s": 0.06094755999947665,
+        "maximum_roundtrip_s": 0.011169758996402379,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_lockstep_endurance_14",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_14/report.json",
+      "report_sha256": "1fb407bc27c7b102d0ff97516e12e337ff6b7a4727fc85eee0787b3284f4703f",
+      "qualified": false,
+      "requested_s": 3600.0,
+      "simulated_s": 925.3172500000001,
+      "wall_s": 3623.6723735039996,
+      "metrics": {
+        "position_rmse_m": [
+          0.0008688339105551468,
+          0.0007984799547468846,
+          0.008580662581586884
+        ],
+        "max_position_error_m": 0.00902775342984656,
+        "max_tilt_deg": 0.17361532774776484,
+        "simulated_s": 925.3172500000001,
+        "samples": 7402539,
+        "wall_s": 3623.6723735039996,
+        "simulation_to_wall_ratio": 0.25535345214038807,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.45676100126001984,
+          2.0492061621189315,
+          52.7125789958518
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.4505010001594201,
+          2.0331581016944233,
+          52.699027000926435
+        ],
+        "settled_position_rmse_m": 0.005005171261609858
+      },
+      "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+      "worker_errors": {
+        "physics": "AssertionError('lockstep roundtrip exceeded 50 ms')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "observed",
+      "cpu_affinity": [
+        14,
+        16,
+        24,
+        26
+      ],
+      "transport": {
+        "prefault_recording": false,
+        "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 8302560576,
+        "numpy_madvise_hugepage": "1",
+        "packets": 7488001,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.037361460003012326,
+        "maximum_exchange_gap_s": 0.049920645004021935,
+        "maximum_roundtrip_s": 0.08889922600064892,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    },
+    {
+      "name": "sitl_native_endurance_loaded_04",
+      "report": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_native_endurance_loaded_04/report.json",
+      "report_sha256": "32a7293ac57197bc0eb7311ac70d6645741a9b210462b0100038b6bb31588dd8",
+      "qualified": false,
+      "requested_s": 1800.0,
+      "simulated_s": 140.69975,
+      "wall_s": 228.37763065600302,
+      "metrics": {
+        "position_rmse_m": [
+          0.000968919576293483,
+          0.0008760192033631669,
+          0.028414064423643453
+        ],
+        "max_position_error_m": 0.3014138858079226,
+        "max_tilt_deg": 0.24834862031157579,
+        "simulated_s": 140.69975,
+        "samples": 562800,
+        "wall_s": 228.37763065600302,
+        "simulation_to_wall_ratio": 0.6160837626515662,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.37495799915632233,
+          2.3061272967606783,
+          14.592509003705345
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.36656799784395844,
+          2.2734525509440577,
+          14.54474100319203
+        ],
+        "settled_position_rmse_m": 0.005075134904466437
+      },
+      "failure": "AssertionError(\"AssertionError('physics exchange stalled: 0.051 s')\")",
+      "worker_errors": {
+        "physics": "AssertionError('physics exchange stalled: 0.051 s')",
+        "rc": ""
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        0,
+        2,
+        4,
+        17,
+        19,
+        23,
+        26,
+        27
+      ],
+      "transport": {
+        "packets": 557242,
+        "timeouts": 54703,
+        "maximum_output_age_s": 0.044796397000027355,
+        "physics_dt_s": 0.00025,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      }
+    }
+  ],
+  "qualified": 2,
+  "finished_attempts": 14,
+  "pending": [
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_15"
+  ],
+  "excluded_audits_and_short_runs": [
+    "logs/validation_20260920_090830/endurance09_archive_smoke_01/report.json",
+    "logs/validation_20260920_090830/endurance09_archive_smoke_audit_01/report.json",
+    "logs/validation_20260920_090830/endurance09_trace_audit_01/report.json",
+    "logs/validation_20260920_090830/endurance11_trace_audit_01/report.json",
+    "logs/validation_20260920_090830/endurance_summary_01/report.json"
+  ],
+  "limits": [
+    "All discovered endurance reports requesting at least 1800 simulated seconds are retained, including timed-clock predecessors and failed configurations.",
+    "Different models, clocks, buffers, CPU layouts and sequential host loads are not repeated independent reliability trials of one system. Do not pool them into a reliability probability.",
+    "Qualification applies only to each report's frozen inputs and observed workload. Pending attempts are not passes.",
+    "This summary checks recorded acceptance metrics; full archive audits are separate. An ideal-state stability controller does not qualify a learned policy or physical flight."
+  ]
+}

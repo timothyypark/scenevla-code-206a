@@ -1,0 +1,103 @@
+{
+  "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
+  "isaac": "logs/validation_20260920_090830/isaac_nominal127_handoff_match_01",
+  "sitl": "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/handoff",
+  "initial_observation_max_abs_error": 2.384185791015625e-07,
+  "common_time_s": [
+    0.0,
+    4.1
+  ],
+  "common_samples": 42,
+  "position_rmse_xyz_m": [
+    0.15448749362335573,
+    0.20859487659120401,
+    0.0664758710636997
+  ],
+  "position_max_norm_m": 0.42024944126623137,
+  "velocity_rmse_xyz_m_s": [
+    0.16622680692791691,
+    0.25124893499550166,
+    0.18532811070616903
+  ],
+  "action_rmse": [
+    0.22192997818841856,
+    0.19283305757919578,
+    0.06424689724333506,
+    0.08912236053201358
+  ],
+  "attitude_rmse_deg": 4.5394121333209165,
+  "early_intervals": [
+    {
+      "end_time_s": 1,
+      "samples": 11,
+      "position_rmse_xyz_m": [
+        0.010356420624566494,
+        0.07389452790076308,
+        0.04067965752324937
+      ],
+      "attitude_rmse_deg": 1.8439672376981502,
+      "clipped_action_rmse": [
+        0.027326690102520434,
+        0.06429282366454897,
+        0.019402676827937285,
+        0.018455934715803514
+      ]
+    },
+    {
+      "end_time_s": 2,
+      "samples": 21,
+      "position_rmse_xyz_m": [
+        0.009073562619353161,
+        0.16561056576891459,
+        0.04572747985798751
+      ],
+      "attitude_rmse_deg": 1.9721401777835685,
+      "clipped_action_rmse": [
+        0.08865723170770787,
+        0.08246479585137989,
+        0.02414883993517453,
+        0.04584944304090857
+      ]
+    }
+  ],
+  "isaac_episode": {
+    "env_id": 0,
+    "duration_s": 37.74,
+    "gates": 20,
+    "completed": true,
+    "termination": [
+      "complete"
+    ],
+    "final_position_local_m": [
+      -10.180434226989746,
+      16.376516342163086,
+      2.1025032997131348
+    ],
+    "allocation_saturation_fraction": 0.06862745434045792,
+    "mean_requested_collective_mps2": 11.482385635375977,
+    "mean_allocation_collective_change_mps2": -8.086264990936343e-10,
+    "reward": 594.279541015625
+  },
+  "sitl_episode": {
+    "gates": 2,
+    "course_completed": false,
+    "policy_termination": "contact",
+    "simulated_s": 4.2
+  },
+  "limits": [
+    "Matched starts isolate these two simulated models, not physical transfer.",
+    "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
+    "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
+    "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately.",
+    "Early intervals expose accumulated divergence. Feedback changes the commands as states diverge, so these are not open-loop plant-error estimates."
+  ],
+  "hashes": {
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/compare_policy_transfer.py": "3c0c53f84463b8931d042013f7431bf4c8328c4780dffa7730d0b4998de506ce",
+    "logs/validation_20260920_090830/isaac_nominal127_handoff_match_01/report.json": "e3cea51bbe0bb5d4333f38bad55a91d5b91b8c35ad6690c540c1076ca656071f",
+    "logs/validation_20260920_090830/isaac_nominal127_handoff_match_01/trace.npz": "05a4c7be8c0920ecfb7dcd67d36f580ece45e79511744e265dd1e76eb26aad4c",
+    "logs/validation_20260920_090830/isaac_nominal127_handoff_match_01/actor_normalized.pt": "e72dbfe1873e5d4fe7575c4aa9e52ce54fd52f447662442f0a66d5d520974fff",
+    "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/handoff/report.json": "c9b9f3709b38ebaad61218c271bde10364c6975be8a3065ee812fca05b5beecd",
+    "logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/handoff/trace.npz": "30720f582215cf1544b665b6892514006054fdb289bb05e2342a01e700311c19",
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536"
+  }
+}

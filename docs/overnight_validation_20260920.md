@@ -911,7 +911,8 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - The fixed nominal127 actual-SITL diagnostic scores 10/1/0/2 gates from its
   four starts. Gate0, gate1 and handoff end in contact; gate2 instead fails on
   a 65.566ms roundtrip at 0.46625s and is retained as a transport failure.
-  Gate0 exceeds the fitted motor-command ceiling in 0.0602% of motor samples;
+  Gate0 exceeds the fitted motor-command ceiling on at least one motor in
+  0.0602% of physics steps;
   the other starts have no excursions. An identical-start Isaac gate0 trial
   is running to quantify divergence without changing checkpoint selection.
 - Actor packaging verifies source/checkpoint hashes, recorded observation
@@ -920,3 +921,36 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   documents included normalization, the 39-D input, clipped four-action RC
   conversion and 50Hz timing; physical qualification remains false. Preview
   packages do not replace the final frozen selection.
+
+### 14:36 UTC — matched actors complete Isaac courses but fail SITL
+
+- Both nominal127 matched-start Isaac trials complete 20 ordered gates and
+  the finish: gate0 at 37.76s and handoff at 37.74s. Their actual-SITL counterparts
+  contact a frame after 10 gates at 19.10s and two gates at 4.20s. Actor weights
+  are identical; initial observations differ by at most 3.58e-7/2.38e-7.
+- Gate0's common 19s interval has position RMS 0.460/0.497/0.127m, maximum
+  separation 1.442m and attitude RMS 7.82 degrees. Handoff's common 4.1s interval
+  has position RMS 0.154/0.209/0.066m, maximum separation 0.420m and attitude RMS
+  4.54 degrees. New early-interval summaries expose growth before contact;
+  feedback changes the commands, so these are not open-loop plant-error fits.
+  Both trajectory figures are inspected. The handoff comparison was initially
+  invoked before its report existed; it stopped without output, then completed
+  after the actual Isaac process finished.
+- The consolidated endurance report retains all 14 finished attempts requesting
+  at least 1800s: two qualified configurations and 12 failures. Current run15 is
+  explicitly pending. Timed-clock predecessors and all failed lockstep buffer/
+  scheduling interventions remain included. These different configurations and
+  changing host loads cannot be pooled into a reliability probability. The
+  summary independently checks recorded acceptance metrics for both passes;
+  full archive audits remain separately identified.
+- Resource inspection finds the original snapshot01 low-noise diagnostic still
+  consuming a CPU core and 1202MiB of GPU memory two hours after its recorded
+  missing-calibration exception. Its PID, command, working directory and absent
+  report are verified before SIGTERM; the process exits and its failed log is
+  preserved. The corrected snapshot02 experiment had already completed and is
+  unchanged. No unrelated job is interrupted.
+- The README now leads directly to the physical contract and corrected handoff
+  tasks, with short links to historical evidence and reproduction. A fresh
+  origin fetch leaves the richik-dev baseline unchanged. The two horizon arms,
+  scheduled screens, strict endurance15, and frozen-selection evaluation
+  runners continue. No policy is physically qualified by these results.

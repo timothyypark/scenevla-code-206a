@@ -57,6 +57,38 @@ def run(isaac: Path, sitl: Path, output: Path) -> dict:
         )
     position_error = state_a[:, :3] - state_b[:, :3]
     velocity_error = state_a[:, 7:10] - state_b[:, 7:10]
+    quaternions = [state[:, 3:7] for state in (state_a, state_b)]
+    qa, qb = [q / np.linalg.norm(q, axis=1, keepdims=True) for q in quaternions]
+    attitude_error_deg = np.degrees(
+        2 * np.arccos(np.clip(np.abs(np.sum(qa * qb, axis=1)), 0, 1))
+    )
+    early_intervals = []
+    for horizon in [1, 2, 5, 10]:
+        if time[-1] < horizon:
+            continue
+        keep = time <= horizon
+        early_intervals.append(
+            {
+                "end_time_s": horizon,
+                "samples": int(np.sum(keep)),
+                "position_rmse_xyz_m": np.sqrt(
+                    np.mean(position_error[keep] ** 2, axis=0)
+                ).tolist(),
+                "attitude_rmse_deg": float(
+                    np.sqrt(np.mean(attitude_error_deg[keep] ** 2))
+                ),
+                "clipped_action_rmse": np.sqrt(
+                    np.mean(
+                        (
+                            np.clip(actions_a[keep], -1, 1)
+                            - np.clip(actions_b[keep], -1, 1)
+                        )
+                        ** 2,
+                        axis=0,
+                    )
+                ).tolist(),
+            }
+        )
     report = {
         "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
         "isaac": str(isaac),
@@ -68,6 +100,8 @@ def run(isaac: Path, sitl: Path, output: Path) -> dict:
         "position_max_norm_m": float(np.linalg.norm(position_error, axis=1).max()),
         "velocity_rmse_xyz_m_s": np.sqrt(np.mean(velocity_error**2, axis=0)).tolist(),
         "action_rmse": np.sqrt(np.mean((actions_a - actions_b) ** 2, axis=0)).tolist(),
+        "attitude_rmse_deg": float(np.sqrt(np.mean(attitude_error_deg**2))),
+        "early_intervals": early_intervals,
         "isaac_episode": a_report["episodes"][0],
         "sitl_episode": {
             k: b_report[k]
@@ -78,6 +112,7 @@ def run(isaac: Path, sitl: Path, output: Path) -> dict:
             "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
             "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
             "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately.",
+            "Early intervals expose accumulated divergence. Feedback changes the commands as states diverge, so these are not open-loop plant-error estimates.",
         ],
         "hashes": {
             str(p): hashlib.sha256(p.read_bytes()).hexdigest()
