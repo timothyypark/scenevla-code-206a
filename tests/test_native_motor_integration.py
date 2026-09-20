@@ -74,3 +74,52 @@ def test_native_matches_motor_rigid_body_trajectory(
                 atol=2e-10,
                 rtol=2e-10,
             )
+
+
+@pytest.mark.parametrize("drag", [0.0, 0.38])
+@pytest.mark.parametrize("differential", [0.0, 0.01])
+def test_compiled_yaw_motion_matches_continuous_angular_momentum_solution(
+    tmp_path: Path, drag: float, differential: float
+) -> None:
+    """Actual rotor forces, inertia and damping against the independent ODE solution."""
+    profile = MotorPlantProfile()
+    dt, duration, initial_rate = 0.000125, 2.0, 2.0
+    plant = NativeMotorQuadrotor(profile, dt, build_native(tmp_path), drag)
+    hover = np.sqrt(
+        profile.mass_kg * profile.gravity_mps2 / (4 * profile.thrust_coefficient)
+    )
+    signs = np.asarray(profile.yaw_reaction_sign)
+    rotors = hover * (1 + differential * signs)
+    plant.rotor_speed[:] = torch.from_numpy(rotors)
+    plant.state.body_rate[0, 2] = initial_rate
+    drive = (
+        profile.torque_coefficient_m
+        * profile.thrust_coefficient
+        * np.dot(signs, rotors**2)
+        / profile.inertia_kg_m2[2]
+    )
+    if drag:
+        steady = drive / drag
+        expected_rate = steady + (initial_rate - steady) * np.exp(-drag * duration)
+        angle = (
+            steady * duration
+            + (initial_rate - steady) * (1 - np.exp(-drag * duration)) / drag
+        )
+    else:
+        expected_rate = initial_rate + drive * duration
+        angle = initial_rate * duration + 0.5 * drive * duration**2
+    command = rotors[None]
+    for _ in range(round(duration / dt)):
+        plant.step(command)
+    # Forward Euler body rate converges to the continuous ODE with O(dt) error.
+    assert abs(float(plant.state.body_rate[0, 2]) - expected_rate) < 3e-5
+    expected_rotation = np.array(
+        [
+            [np.cos(angle), -np.sin(angle), 0],
+            [np.sin(angle), np.cos(angle), 0],
+            [0, 0, 1],
+        ]
+    )
+    np.testing.assert_allclose(
+        plant.state.rotation_world_body[0].numpy(), expected_rotation, atol=5e-5
+    )

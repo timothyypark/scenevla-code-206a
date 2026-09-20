@@ -1,0 +1,255 @@
+{
+  "scope": "Paired declared 120s actual-firmware chirps, explicit sensitivity to E31 yaw damping0.38/s, all other physical priors and recorded controller fixed. No model is fitted to these runs.",
+  "experiments": [
+    {
+      "name": "baseline",
+      "yaw_drag_per_s": 0.0,
+      "qualified": true,
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.143604888263933,
+          0.09412607777014027,
+          0.02491737820791492
+        ],
+        "max_position_error_m": 1.0434926592710276,
+        "max_tilt_deg": 10.753670299512974,
+        "simulated_s": 120.0,
+        "samples": 960001,
+        "wall_s": 373.2905407110011,
+        "simulation_to_wall_ratio": 0.32146541878997986,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.310946001263801,
+          1.7502081108978018,
+          23.368633002974093
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.29898150387452915,
+          1.6978513186768396,
+          23.353076001512818
+        ],
+        "settled_position_rmse_m": 0.0675958596496376
+      },
+      "transport": {
+        "maximum_exchange_gap_s": 0.023495524997997563,
+        "maximum_roundtrip_s": 0.010080971995193977,
+        "timeouts": 0
+      },
+      "conditional_2s": [
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.05346261613462764,
+          "window_bootstrap_95percent_rmse": [
+            0.04829239363777357,
+            0.057725548481640354
+          ],
+          "p95_abs_error_rad_s": 0.08636670485133974,
+          "observed_std_rad_s": 0.27249613516825505,
+          "r_squared": 0.9615071808488792,
+          "setpoint_abs_p99_max_rad_s": [
+            0.44866457843731816,
+            0.9031845852475273
+          ],
+          "axis": "roll",
+          "normalized_rmse": 0.19619586935285044,
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.2219352171490741,
+            0.32887455575484226
+          ]
+        },
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.020054939785302324,
+          "window_bootstrap_95percent_rmse": [
+            0.015968990270407282,
+            0.02356921045273813
+          ],
+          "p95_abs_error_rad_s": 0.03954296349359782,
+          "observed_std_rad_s": 0.28023370066756753,
+          "r_squared": 0.9948784431152311,
+          "setpoint_abs_p99_max_rad_s": [
+            0.4397316304035035,
+            0.8382222965143062
+          ],
+          "axis": "pitch",
+          "normalized_rmse": 0.07156505351614677,
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.22972857828501542,
+            0.30894240299989834
+          ]
+        },
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.11040303422495372,
+          "window_bootstrap_95percent_rmse": [
+            0.09120709091874417,
+            0.12762285940928042
+          ],
+          "p95_abs_error_rad_s": 0.20371055149632378,
+          "observed_std_rad_s": 0.210450310431628,
+          "r_squared": 0.7247908447428795,
+          "setpoint_abs_p99_max_rad_s": [
+            0.3908885582632447,
+            0.4222834058791146
+          ],
+          "axis": "yaw",
+          "normalized_rmse": 0.5246038078942247,
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.22715395267141952,
+            0.29266430704569885
+          ]
+        }
+      ],
+      "maximum_pid_interval_error_s": 2.2509988664709546e-14,
+      "report_sha256": "755a8424adc039d2ff71312c938ca2fad4d2a9894ddec74fd555d72915968693",
+      "rate_report_sha256": "b21123e4a7f55a3e0273c761c756a5487ab50e3b32365c43bf32a115c75378b8",
+      "input_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/evaluate_firmware_rate.py": "31ce402a826db4d4fad8c91c80fe35f916eae6ec95bae80ee14c0f2878207a6e",
+        "docs/validation_20260920/closed_rate_candidate.json": "c2e7eba22cf108694dbc4bf923f4eb9a27452db15d9f8984f8cdd3a9017ad6fc",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/baseline/report.json": "755a8424adc039d2ff71312c938ca2fad4d2a9894ddec74fd555d72915968693",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/baseline/firmware_rate_trace.npz": "6170fc6585cfc90c4c94338566e691348dda440e62f9a2c48147df13b06d3b7a",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/baseline/trace.npz": "3ace82d9126581022cfea21c36cb63a41a74616521cd1da14d31ac5d66fa2f4f"
+      }
+    },
+    {
+      "name": "source_prior",
+      "yaw_drag_per_s": 0.38,
+      "qualified": true,
+      "changed_inputs": [],
+      "metrics": {
+        "position_rmse_m": [
+          0.14609216950609596,
+          0.09403626969397955,
+          0.025040657187581285
+        ],
+        "max_position_error_m": 1.0436761643504995,
+        "max_tilt_deg": 10.766333134553182,
+        "simulated_s": 120.0,
+        "samples": 960001,
+        "wall_s": 384.4372921000031,
+        "simulation_to_wall_ratio": 0.3121445355743079,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.33093749880208634,
+          1.8096720313769765,
+          39.30672799469903
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.3106599979219027,
+          1.7651274392846967,
+          39.293943998927716
+        ],
+        "settled_position_rmse_m": 0.06874976142757293
+      },
+      "transport": {
+        "maximum_exchange_gap_s": 0.04046970399940619,
+        "maximum_roundtrip_s": 0.025646497997513507,
+        "timeouts": 0
+      },
+      "conditional_2s": [
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.053662654847542776,
+          "window_bootstrap_95percent_rmse": [
+            0.04842489130668406,
+            0.05799471254465115
+          ],
+          "p95_abs_error_rad_s": 0.08675324306044378,
+          "observed_std_rad_s": 0.2717916865437412,
+          "r_squared": 0.9610172949281628,
+          "setpoint_abs_p99_max_rad_s": [
+            0.4482037853226022,
+            0.8988564158439306
+          ],
+          "axis": "roll",
+          "normalized_rmse": 0.19744038358916655,
+          "interval_s": [
+            2.0,
+            40.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.22150585438679532,
+            0.32167683130113117
+          ]
+        },
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.019860511071338544,
+          "window_bootstrap_95percent_rmse": [
+            0.015847986946180292,
+            0.023366143940302793
+          ],
+          "p95_abs_error_rad_s": 0.03910838127702428,
+          "observed_std_rad_s": 0.2790565492787828,
+          "r_squared": 0.9949348023015026,
+          "setpoint_abs_p99_max_rad_s": [
+            0.4397419092066258,
+            0.8382222965143062
+          ],
+          "axis": "pitch",
+          "normalized_rmse": 0.07117020232160011,
+          "interval_s": [
+            42.0,
+            80.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.22881380100249504,
+            0.31031643924994445
+          ]
+        },
+        {
+          "windows": 18,
+          "rmse_rad_s": 0.11086848100545528,
+          "window_bootstrap_95percent_rmse": [
+            0.09194664476634651,
+            0.12773986310071558
+          ],
+          "p95_abs_error_rad_s": 0.20436719951508536,
+          "observed_std_rad_s": 0.2087713803236143,
+          "r_squared": 0.7179836616690256,
+          "setpoint_abs_p99_max_rad_s": [
+            0.3904794893961155,
+            0.4187531195381056
+          ],
+          "axis": "yaw",
+          "normalized_rmse": 0.5310521050998428,
+          "interval_s": [
+            82.0,
+            120.0
+          ],
+          "target_window_std_range_rad_s": [
+            0.2308698946726034,
+            0.2906086097813888
+          ]
+        }
+      ],
+      "maximum_pid_interval_error_s": 3.672084337991155e-14,
+      "report_sha256": "6c3c72554872f0e3a270c33cdb492141ab41ef373df2ebb63e96a4f606fe20e2",
+      "rate_report_sha256": "3d85a3fcbe06ad1280ae469254c36ee315a7e7f556a05bdd50d917356be1dda5",
+      "input_hashes": {
+        "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/evaluate_firmware_rate.py": "31ce402a826db4d4fad8c91c80fe35f916eae6ec95bae80ee14c0f2878207a6e",
+        "docs/validation_20260920/closed_rate_candidate.json": "c2e7eba22cf108694dbc4bf923f4eb9a27452db15d9f8984f8cdd3a9017ad6fc",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/source_prior/report.json": "6c3c72554872f0e3a270c33cdb492141ab41ef373df2ebb63e96a4f606fe20e2",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/source_prior/firmware_rate_trace.npz": "884368276f8b91595f67bcf22f730159184385cdf274ad03a962c4d5cdf9faed",
+        "logs/validation_20260920_090830/yaw_drag_comparison_01/source_prior/trace.npz": "aba546297897a62a63566121e22ae4982e8760bc112dfa9dff25377e099768bc"
+      }
+    }
+  ],
+  "interpretation": "Both full chirps qualify, but the prior does not reduce the hardware closed-loop yaw discrepancy: RMS0.110403 versus0.110868rad/s, normalized0.524604 versus0.531052. The small difference is not a statistically established change; it does not justify declaring the omitted damping the main cause.",
+  "limits": [
+    "Hardware custom gyro/RPM filtering and motor-lag hypotheses remain unresolved.",
+    "Sequential runs share source and controls, not identical uncontrolled host scheduling.",
+    "The optional physical prior is not added beneath the effective closed-loop training model."
+  ]
+}

@@ -72,6 +72,19 @@ the kernel mapping flags. Long-run qualification remains recorded separately.
 `screen_physical_comparison.py` accepts explicit `--arms`, `--steps`, and an
 ISO UTC `--deadline`; it records the declared screen schedule before waiting
 for checkpoints. All arms share the supplied frozen evaluation plant and seed.
+`evaluate_selected_physical_policies.py` freezes per-arm checkpoint selection
+before launching the held-out seeds, handoff starts, randomized plant, stressed
+timing and reserved timing. It retains failures and deadline omissions and
+limits concurrent Isaac evaluations to two after checking available GPU memory.
+Slow SITL exchanges now retain send/wait/receive timings, thread CPU time and
+kernel packet age even when the watchdog rejects the sample. The native plant's
+explicit `--yaw-drag-per-s` diagnostic supports a paired check of the source's
+0.38/s yaw-damping prior against the frozen zero-damping baseline; it does not
+retune the training surrogate or change its effective closed-loop rate fit.
+`--physics-cpu` and `--firmware-cpu` optionally pin those workers separately
+from the service threads. Reports record their actual Linux affinity. These
+controls do not reserve exclusive CPUs or alter the watchdog; long-run results
+must establish whether a chosen layout works under the measured machine load.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

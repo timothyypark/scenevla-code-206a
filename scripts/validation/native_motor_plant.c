@@ -4,7 +4,8 @@
  * State: position[3], velocity[3], row-major R[9], body_rate[3], time,
  * rotor_speed[4], specific_force_body[3], wind_world[3].
  * Parameters: mass,I[3],roll_arm,pitch_arm,kf,ctau,tau_up,tau_down,Jr,
- * horizontal_drag,vertical_drag,roll_scale,pitch_scale,gravity,yaw_signs[4].
+ * horizontal_drag,vertical_drag,roll_scale,pitch_scale,gravity,yaw_signs[4],
+ * yaw_drag_per_s.
  */
 #include <math.h>
 
@@ -25,6 +26,7 @@ void motor_step(double *s, const double *target, const double *p, double dt)
         rotor_torque
     };
     for (int i = 0; i < 4; i++) torque[2] += force[i] * p[16+i] * p[7];
+    torque[2] -= p[20] * p[3] * s[17];
     double momentum[3] = {s[15]*p[1], s[16]*p[2], s[17]*p[3]-rotor_momentum};
     double cross[3] = {
         s[16]*momentum[2]-s[17]*momentum[1],

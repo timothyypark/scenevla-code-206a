@@ -99,3 +99,22 @@ been selected; they are not used to choose the horizon or modify the actor.
 Runs record source/configuration/checkpoint hashes and preserve the common
 prefix. The campaign ends at 17:08:30 UTC; if a planned experiment cannot finish,
 report its actual completed scope instead of substituting a projected result.
+
+### Held-out execution schedule, declared13:11 UTC
+
+The final runner freezes the best eligible scheduled checkpoint **within each
+arm**, using the selection rule above, before launching any held-out evaluation.
+It waits for both comparisons and their scheduled screens, up to15:30UTC. If
+that deadline is reached, missing screens are listed explicitly and selection
+uses only completed successful scheduled screens; late results cannot replace
+an actor after held-out evaluation starts.
+
+Each selected actor receives128 first episodes in each of six scenarios:
+approach/reset-distribution seeds20260922 and20260923; handoff starts with
+seed20260922; randomized plant with clean timing and seed20260922; stressed
+timing with the nominal plant and seed20260922; reserved timing with the nominal
+plant and seed20260922. Scenarios run in that order across all selected arms.
+The randomized-plant case isolates plant variation from timing variation.
+Two concurrent evaluators are allowed after GPU-capacity checks, with staggered
+startup. No new evaluation launches after16:45UTC; every omission is recorded.
+Held-out results never change the selected checkpoint or training configuration.

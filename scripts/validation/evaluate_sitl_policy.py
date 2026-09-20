@@ -277,6 +277,7 @@ class PolicyFlight(threading.Thread):
         finally:
             self.transport = {
                 "slow_exchange_gaps": link.slow_gaps,
+                "slow_roundtrips": link.slow_roundtrips,
                 "packets": link.packets,
                 "timeouts": link.timeouts,
                 "maximum_output_age_s": link.maximum_age_s,

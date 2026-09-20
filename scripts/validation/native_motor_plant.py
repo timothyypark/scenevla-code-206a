@@ -41,8 +41,15 @@ def build_native(output: Path) -> Path:
 class NativeMotorQuadrotor:
     """Same state/parameter conventions; step mutates state without cloning it."""
 
-    def __init__(self, profile: MotorPlantProfile, dt: float, library: Path) -> None:
+    def __init__(
+        self,
+        profile: MotorPlantProfile,
+        dt: float,
+        library: Path,
+        yaw_drag_per_s: float = 0.0,
+    ) -> None:
         assert 0 < dt <= 0.005
+        assert np.isfinite(yaw_drag_per_s) and yaw_drag_per_s >= 0
         self.profile, self.dt = profile, dt
         self.buffer = np.zeros(29, dtype=np.float64)
         self.buffer[6:15] = np.eye(3).ravel()
@@ -73,6 +80,7 @@ class NativeMotorQuadrotor:
                 *profile.roll_pitch_torque_scale,
                 profile.gravity_mps2,
                 *profile.yaw_reaction_sign,
+                yaw_drag_per_s,
             ],
             dtype=np.float64,
         )

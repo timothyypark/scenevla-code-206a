@@ -1,0 +1,316 @@
+{
+  "report_path": "logs/validation_20260920_090830/pinned_sitl_comparison_01/smoke/report.json",
+  "report_sha256": "9542ac1336223b0b42fff1b07079e85f689b2b04cea177bf032982c6600ff18e",
+  "completed": true,
+  "qualified": true,
+  "failure": "",
+  "metrics": {
+    "position_rmse_m": [
+      0.20537165800457463,
+      0.18680609652283178,
+      0.00923654511373324
+    ],
+    "max_position_error_m": 1.0422611049640609,
+    "max_tilt_deg": 10.620009851712634,
+    "simulated_s": 30.0,
+    "samples": 240001,
+    "wall_s": 84.03268556699913,
+    "simulation_to_wall_ratio": 0.3570039419492436,
+    "flight_tick_gap_ms_p50_p99_max": [
+      0.25197950162691996,
+      2.1691781047411514,
+      23.861553992901463
+    ],
+    "step_wall_ms_p50_p99_max": [
+      0.23047900322126225,
+      2.1082854982523713,
+      23.85261699964758
+    ],
+    "settled_position_rmse_m": 0.0050263704049568
+  },
+  "transport": {
+    "slow_exchange_gaps": [
+      {
+        "since_start_s": 32.37716383999941,
+        "wall_gap_s": 0.016638654000416864,
+        "thread_cpu_s": 0.0004869419999984359,
+        "process_cpu_s": 0.0006023529999978905,
+        "thread_minor_faults": 4021.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135912.0,
+        "thread_involuntary_switches": 23678.0
+      },
+      {
+        "since_start_s": 32.39314978899347,
+        "wall_gap_s": 0.015985948994057253,
+        "thread_cpu_s": 0.0004797060000001352,
+        "process_cpu_s": 0.0005935560000018825,
+        "thread_minor_faults": 4021.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135913.0,
+        "thread_involuntary_switches": 23678.0
+      },
+      {
+        "since_start_s": 32.42874517299788,
+        "wall_gap_s": 0.0107786139997188,
+        "thread_cpu_s": 0.0003473479999982487,
+        "process_cpu_s": 0.00048711099999820817,
+        "thread_minor_faults": 4021.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135921.0,
+        "thread_involuntary_switches": 23678.0
+      },
+      {
+        "since_start_s": 57.747234063994256,
+        "wall_gap_s": 0.02207643599831499,
+        "thread_cpu_s": 0.0006804479999971136,
+        "process_cpu_s": 0.0007446129999948425,
+        "thread_minor_faults": 9782.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 219224.0,
+        "thread_involuntary_switches": 37713.0
+      },
+      {
+        "since_start_s": 92.90659453499393,
+        "wall_gap_s": 0.011668322993500624,
+        "thread_cpu_s": 0.0007328139999884797,
+        "process_cpu_s": 0.0008490870000059658,
+        "thread_minor_faults": 18399.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 344356.0,
+        "thread_involuntary_switches": 55573.0
+      }
+    ],
+    "slow_roundtrips": [
+      {
+        "since_start_s": 32.360525185998995,
+        "requested_simulation_time_s": 14.684750000000001,
+        "roundtrip_s": 0.01625430899730418,
+        "send_s": 1.4826997357886285e-05,
+        "select_wait_s": 0.0161632980016293,
+        "receive_processing_s": 7.618399831699207e-05,
+        "packet_age_at_receive_s": 0.014620009,
+        "thread_cpu_s": 0.00011221499999791718,
+        "process_cpu_s": 0.00022831699999770194,
+        "thread_minor_faults": 4025.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135912.0,
+        "thread_involuntary_switches": 23681.0
+      },
+      {
+        "since_start_s": 32.37716383999941,
+        "requested_simulation_time_s": 14.684875,
+        "roundtrip_s": 0.015608998997777235,
+        "send_s": 1.9601997337304056e-05,
+        "select_wait_s": 0.015519043001404498,
+        "receive_processing_s": 7.035399903543293e-05,
+        "packet_age_at_receive_s": 0.015108128,
+        "thread_cpu_s": 0.0001117260000000897,
+        "process_cpu_s": 0.0002262780000030773,
+        "thread_minor_faults": 4025.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135913.0,
+        "thread_involuntary_switches": 23681.0
+      },
+      {
+        "since_start_s": 32.41796655899816,
+        "requested_simulation_time_s": 14.685875000000001,
+        "roundtrip_s": 0.010478527001396287,
+        "send_s": 7.023998477961868e-06,
+        "select_wait_s": 0.010436775999551173,
+        "receive_processing_s": 3.4727003367152065e-05,
+        "packet_age_at_receive_s": 0.006143038,
+        "thread_cpu_s": 5.194399999908228e-05,
+        "process_cpu_s": 0.00018955699999878561,
+        "thread_minor_faults": 4025.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 135921.0,
+        "thread_involuntary_switches": 23681.0
+      },
+      {
+        "since_start_s": 57.72515762799594,
+        "requested_simulation_time_s": 23.254,
+        "roundtrip_s": 0.02158595099899685,
+        "send_s": 0.016606736004177947,
+        "select_wait_s": 1.072199665941298e-05,
+        "receive_processing_s": 0.0049684929981594905,
+        "packet_age_at_receive_s": 0.013894387,
+        "thread_cpu_s": 0.00019665100000310076,
+        "process_cpu_s": 0.0002443819999982111,
+        "thread_minor_faults": 9786.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 219224.0,
+        "thread_involuntary_switches": 37716.0
+      }
+    ],
+    "physics_thread_affinity": [
+      0
+    ],
+    "stage_maximum_s": {
+      "control_and_state": 0.005385679003666155,
+      "fdm_encoding": 0.00781830699997954,
+      "motor_exchange": 0.023479007999412715,
+      "telemetry_recording": 0.005371592000301462,
+      "envelope_checks": 0.0022639790040557273,
+      "plant_step": 0.004192666994640604,
+      "record_preparation": 0.00457206999999471,
+      "record_t": 0.0034472920015105046,
+      "record_fdm_time_s": 0.0029305349962669425,
+      "record_wall_t": 0.0016535559989279136,
+      "record_position": 0.0019833149999612942,
+      "record_velocity": 0.002169555998989381,
+      "record_rate": 0.001999722000618931,
+      "record_requested_rate": 0.0019787650016951375,
+      "record_target": 0.0026077490038005635,
+      "record_tilt_rad": 0.0024362589974771254,
+      "record_pwm": 0.001896499001304619,
+      "record_rc": 0.0020020689989905804,
+      "record_rotor_speed": 0.003292159002739936,
+      "flight_recording": 0.0023284109993255697
+    },
+    "slow_stages": [
+      {
+        "stage": "motor_exchange",
+        "simulation_time_s": 14.684625,
+        "wall_s": 0.016274424000584986,
+        "thread_cpu_s": 0.00012271599999991167,
+        "minor_faults": 4025,
+        "major_faults": 0,
+        "sample_count": 29280
+      },
+      {
+        "stage": "motor_exchange",
+        "simulation_time_s": 14.684750000000001,
+        "wall_s": 0.015627905006112996,
+        "thread_cpu_s": 0.00012168099999954052,
+        "minor_faults": 4025,
+        "major_faults": 0,
+        "sample_count": 29281
+      },
+      {
+        "stage": "motor_exchange",
+        "simulation_time_s": 14.68575,
+        "wall_s": 0.01049023599625798,
+        "thread_cpu_s": 5.898399999892945e-05,
+        "minor_faults": 4025,
+        "major_faults": 0,
+        "sample_count": 29289
+      },
+      {
+        "stage": "motor_exchange",
+        "simulation_time_s": 23.253875,
+        "wall_s": 0.023479007999412715,
+        "thread_cpu_s": 0.00022164800000012974,
+        "minor_faults": 9786,
+        "major_faults": 0,
+        "sample_count": 97834
+      }
+    ],
+    "recording_arrays": {
+      "t": {
+        "address": 136909147271168,
+        "bytes": 1920016,
+        "row_bytes": 8
+      },
+      "fdm_time_s": {
+        "address": 136909145350144,
+        "bytes": 1920016,
+        "row_bytes": 8
+      },
+      "wall_t": {
+        "address": 136909143429120,
+        "bytes": 1920016,
+        "row_bytes": 8
+      },
+      "position": {
+        "address": 136909137666048,
+        "bytes": 5760048,
+        "row_bytes": 24
+      },
+      "velocity": {
+        "address": 136909131902976,
+        "bytes": 5760048,
+        "row_bytes": 24
+      },
+      "rate": {
+        "address": 136909126139904,
+        "bytes": 5760048,
+        "row_bytes": 24
+      },
+      "requested_rate": {
+        "address": 136909120376832,
+        "bytes": 5760048,
+        "row_bytes": 24
+      },
+      "target": {
+        "address": 136909114613760,
+        "bytes": 5760048,
+        "row_bytes": 24
+      },
+      "tilt_rad": {
+        "address": 136909112692736,
+        "bytes": 1920016,
+        "row_bytes": 8
+      },
+      "pwm": {
+        "address": 136909105008640,
+        "bytes": 7680064,
+        "row_bytes": 32
+      },
+      "rc": {
+        "address": 136909089644544,
+        "bytes": 15360128,
+        "row_bytes": 64
+      },
+      "rotor_speed": {
+        "address": 136909081960448,
+        "bytes": 7680064,
+        "row_bytes": 32
+      }
+    },
+    "prefault_recording": false,
+    "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+    "prefault_wall_s": 0.0,
+    "recording_bytes": 184811776,
+    "numpy_madvise_hugepage": "1",
+    "packets": 329026,
+    "timeouts": 0,
+    "maximum_output_age_s": 0.015123224999115337,
+    "maximum_exchange_gap_s": 0.02207643599831499,
+    "maximum_roundtrip_s": 0.02158595099899685,
+    "lockstep": true,
+    "physics_dt_s": 0.000125,
+    "firmware_clock": "fixed simulation increments",
+    "receive_wait_s": 0.0
+  },
+  "changed_inputs": [],
+  "response": "loaded_prior",
+  "yaw_drag_per_s": 0,
+  "cpu_affinity": [
+    17,
+    23
+  ],
+  "firmware_thread_affinities_at_startup": {
+    "3512259": [
+      1
+    ],
+    "3512260": [
+      1
+    ],
+    "3512261": [
+      1
+    ],
+    "3512262": [
+      1
+    ]
+  },
+  "acceptance": {
+    "requested_duration_s": 30.0,
+    "maximum_position_error_m": 1.5,
+    "maximum_tilt_deg": 30.0,
+    "settled_position_rmse_m": 0.5,
+    "settling_exclusion_s": 5.0,
+    "maximum_motor_output_age_s": 0.05,
+    "continuous_armed_status": true
+  }
+}

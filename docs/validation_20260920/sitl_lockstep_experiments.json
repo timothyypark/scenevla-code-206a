@@ -538,6 +538,204 @@
         "physics": "",
         "rc": ""
       }
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_lockstep_endurance_12",
+      "report_sha256": "4d6edbc2b817b469e4dcd0d52fb2b2aa5544da83a2c69169b455aaca1e06354d",
+      "completed": false,
+      "qualified": false,
+      "failure": "AssertionError(\"AssertionError('lockstep roundtrip exceeded 50 ms')\")",
+      "metrics": {
+        "position_rmse_m": [
+          0.0008759048115522403,
+          0.0007955393787436748,
+          0.008568410099752292
+        ],
+        "max_position_error_m": 0.008994401235123599,
+        "max_tilt_deg": 0.17874382764800384,
+        "simulated_s": 296.804125,
+        "samples": 2374434,
+        "wall_s": 1176.9731413420013,
+        "simulation_to_wall_ratio": 0.2521757842847457,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.4552370010060258,
+          1.8259921969729627,
+          24.43429899722105
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.44715999683830887,
+          1.759429596131665,
+          24.40642999863485
+        ],
+        "settled_position_rmse_m": 0.005008422768017367
+      },
+      "changed_inputs": [],
+      "response": "observed",
+      "cpu_affinity": [
+        14,
+        16,
+        24,
+        26
+      ],
+      "acceptance": {
+        "requested_duration_s": 3600.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "transport": {
+        "stage_maximum_s": {
+          "control_and_state": 0.020248872999218293,
+          "fdm_encoding": 0.008359304003533907,
+          "motor_exchange": 0.008523067001078743,
+          "telemetry_recording": 0.0039004019999993034,
+          "envelope_checks": 0.003431309000006877,
+          "plant_step": 0.012369804993795697,
+          "record_preparation": 0.0050788109947461635,
+          "record_t": 0.0037589819985441864,
+          "record_fdm_time_s": 0.0009305900020990521,
+          "record_wall_t": 0.0006717200012644753,
+          "record_position": 0.0006323180059553124,
+          "record_velocity": 0.0013600539969047531,
+          "record_rate": 0.002935017997515388,
+          "record_requested_rate": 0.0005123849987285212,
+          "record_target": 0.0004017850005766377,
+          "record_tilt_rad": 0.0008794890018180013,
+          "record_pwm": 0.0036002030028612353,
+          "record_rc": 0.003011145003256388,
+          "record_rotor_speed": 0.0015989189996616915,
+          "flight_recording": 0.001495331001933664
+        },
+        "prefault_recording": false,
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 8302560576,
+        "numpy_madvise_hugepage": "0",
+        "packets": 2461018,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.005459280997456517,
+        "maximum_exchange_gap_s": 0.02775634699355578,
+        "maximum_roundtrip_s": 0.07523192799999379,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "limits": [
+        "Failed roundtrip was recorded before assertion, but the old stage timer excludes the throwing exchange; source14 adds explicit slow-roundtrip timing and kernel packet age.",
+        "No recording stage exceeded 3.8 ms; this failure is not attributed to the earlier huge-page write stalls."
+      ]
+    },
+    {
+      "run": "logs/validation_20260920_090830/sitl_lockstep_endurance_13",
+      "report_sha256": "ca88a31ff48928c6a18ed5f3a46eeeafc7971c9da5c11996eb024108887102ad",
+      "completed": false,
+      "qualified": false,
+      "failure": "AssertionError(\"AssertionError('physics exchange stalled: 0.061 s')\")",
+      "metrics": {
+        "position_rmse_m": [
+          0.0010025148771036065,
+          0.0008492339173417137,
+          0.008630428862916355
+        ],
+        "max_position_error_m": 0.00904128618565031,
+        "max_tilt_deg": 0.17252762178441147,
+        "simulated_s": 476.238625,
+        "samples": 3809910,
+        "wall_s": 1411.914210871997,
+        "simulation_to_wall_ratio": 0.33729997285449476,
+        "flight_tick_gap_ms_p50_p99_max": [
+          0.3298189985798672,
+          1.3289620794239398,
+          24.907601000450086
+        ],
+        "step_wall_ms_p50_p99_max": [
+          0.3224520041840151,
+          1.3028817023587191,
+          60.77582700527273
+        ],
+        "settled_position_rmse_m": 0.005048912323717218
+      },
+      "changed_inputs": [],
+      "response": "loaded_prior",
+      "cpu_affinity": [
+        8,
+        10,
+        12,
+        22
+      ],
+      "acceptance": {
+        "requested_duration_s": 1800.0,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.05,
+        "continuous_armed_status": true
+      },
+      "transport": {
+        "stage_maximum_s": {
+          "control_and_state": 0.01923827900463948,
+          "fdm_encoding": 0.01325837100011995,
+          "motor_exchange": 0.011178555003425572,
+          "telemetry_recording": 0.006343483000819106,
+          "envelope_checks": 0.00603133699769387,
+          "plant_step": 0.06032872200012207,
+          "record_preparation": 0.005026767001254484,
+          "record_t": 0.003862901001411956,
+          "record_fdm_time_s": 0.0026000910002039745,
+          "record_wall_t": 0.0029460910009220243,
+          "record_position": 0.0016520620047231205,
+          "record_velocity": 0.0038011479991837405,
+          "record_rate": 0.0033283240045420825,
+          "record_requested_rate": 0.004950688002281822,
+          "record_target": 0.0010223970020888373,
+          "record_tilt_rad": 0.002331342999241315,
+          "record_pwm": 0.002137295996362809,
+          "record_rc": 0.004304757996578701,
+          "record_rotor_speed": 0.016316237997671124,
+          "flight_recording": 0.0011278269957983866
+        },
+        "prefault_recording": false,
+        "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
+        "prefault_wall_s": 0.0,
+        "recording_bytes": 5848811776,
+        "numpy_madvise_hugepage": "default",
+        "packets": 3899072,
+        "timeouts": 0,
+        "maximum_output_age_s": 0.010678087004635017,
+        "maximum_exchange_gap_s": 0.06094755999947665,
+        "maximum_roundtrip_s": 0.011169758996402379,
+        "lockstep": true,
+        "physics_dt_s": 0.000125,
+        "firmware_clock": "fixed simulation increments",
+        "receive_wait_s": 0.0
+      },
+      "last_slow_gap": {
+        "since_start_s": 1433.531284054996,
+        "wall_gap_s": 0.06094755999947665,
+        "thread_cpu_s": 0.0006957969999348279,
+        "process_cpu_s": 0.0007588369999211864,
+        "thread_minor_faults": 321953.0,
+        "thread_major_faults": 0.0,
+        "thread_voluntary_switches": 3584765.0,
+        "thread_involuntary_switches": 2768900.0
+      },
+      "last_slow_stage": {
+        "stage": "plant_step",
+        "simulation_time_s": 487.383875,
+        "wall_s": 0.06032872200012207,
+        "thread_cpu_s": 0.00010043900010714424,
+        "minor_faults": 321957,
+        "major_faults": 0,
+        "sample_count": 3809909
+      },
+      "limits": [
+        "Buffer-local no-huge-page advice does not provide a real-time scheduling guarantee.",
+        "The failing native step took60.329ms wall and0.100ms threadCPU; the full exchange gap took60.948ms wall and0.696ms threadCPU. No attribution to page compaction is made."
+      ]
     }
   ],
   "fresh_patch_check": {

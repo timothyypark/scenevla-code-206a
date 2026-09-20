@@ -662,7 +662,7 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   It uses process-local NumPy huge-page advice0. Endurance09(page advice0) and
   endurance11(pre-touched buffers with default advice) continue independently.
 
-### 13:15 UTC — three-gate matched transfer and interim buffer commit
+### 13:09 UTC — three-gate matched transfer and interim buffer commit
 
 - Original-clipping continuation checkpoint32 passes3/1/1/1 gates from the
   fixed gate0/gate1/gate2/handoff starts in actual Betaflight. Terminations are
@@ -688,3 +688,93 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   preserve final-validation time. Frozen training/evaluation source is unchanged.
 - Endurance09/11/12/13 are still running. The actual long-run evidence remains
   pending; the buffer change is not labeled endurance-qualified at commit time.
+
+### 13:16 UTC — retained roundtrip failure and independent yaw-prior check
+
+- Interim4222852 is pushed. Endurance12 subsequently fails at296.804125simseconds
+  on a75.232ms roundtrip, with unchanged inputs and settled position RMS0.0050m.
+  Its largest preceding exchange gap is27.76ms; no recorded trace-field write
+  exceeds3.8ms. The failed exchange throws before its old stage timer completes,
+  so this failure cannot be attributed to the earlier long recording writes.
+- New source14 records slow roundtrips before raising: send/select/receive
+  durations, thread/process CPU time, cumulative scheduling counters and the
+  kernel-stamped packet age. Eight actual UDP/firmware tests pass in32.41s.
+  An actual20ms delayed reply produces20.149ms select wait and0.147ms thread CPU;
+  RC loss disarms at5.002625simseconds and the72ms physics pause is rejected.
+  Endurance14 repeats the3600s observed-motor request with these diagnostics and
+  buffer-local no-huge-page mappings, retaining full8kHz states and50ms limits.
+- DR continuation checkpoint32's four fixed SITL starts score2/0/1/2 gates,
+  all ending in contact at6.74/6.20/5.68/6.58s. All transport/disarm and input
+  integrity checks pass, with no motor-fit excursions. This differs from the
+  favorable common Isaac screen and remains part of the transfer evidence.
+- The final held-out runner is waiting with its schedule written before actor
+  selection. It covers all five comparison arms and the six declared scenarios;
+  no held-out or reserved policy evaluation has started yet.
+- The native physical baseline omits the source E31 yaw-damping prior0.38/s.
+  An explicit optional native damping term now permits a paired120s chirp
+  comparison at0 versus0.38/s, without changing other priors, controller gains
+  or the frozen training source. Ten compiled-plant integration checks pass
+  in9.44s: six original Torch-reference trajectories and four independent
+  continuous angular-momentum solutions, including driven yaw and free decay.
+  Both actual firmware experiments are declared before their results; neither
+  is a fitted replacement for the hardware closed-loop response.
+
+### 13:25 UTC — reward audit passes; scheduling failure retained
+
+- The actual Isaac reward audit passes in18.40s. Its fixture positions the body
+  before each of20 individual gate crossings, then uses actual500Hz PhysX motion
+  and the ordinary manager step. Each passage pays exactly10 on the following
+  policy frame, for200 total; progress remains bounded by twice displacement.
+  The alternative upper opening, separate timing line, termination and reset are
+  exercised. This validates event bookkeeping, not a policy completing two laps.
+  No reward or training-source correction is indicated by this audit.
+- Matched DR32 gate1 fails in both engines: zero gates, contact6.32s in Isaac
+  and6.20s in SITL. Initial observation error is7.15e-7; position RMS differences
+  are0.038/0.028/0.065m across6.1s. The plot was inspected and the unsuccessful
+  actor behavior is retained alongside the cross-model differences.
+- Endurance13 fails at476.238625simseconds on a60.948ms exchange gap. The slow
+  stage is the native plant call:60.329ms wall versus0.100ms thread CPU. The
+  entire gap consumes0.696ms thread CPU and0.759ms process CPU. This differs
+  from the prior CPU-heavy recording writes; buffer-local page advice alone
+  has not qualified endurance. Its maximum preceding roundtrip is11.17ms and
+  settled tracking RMS0.00505m; neither rescues the failed qualification.
+- A separate source16 experiment declares explicit CPU affinity: physics on0,
+  firmware on1(they are SMT siblings of one P-core), service threads on17/23
+  (E-cores). It waits for the owned yaw experiment to release that core, then
+  requires a30s smoke qualification before starting1800s. All recorded samples,
+  dynamics and50ms watchdogs remain. The kernel reports actual thread affinity;
+  no scheduler privilege, exclusive-core guarantee or changes to other jobs are
+  assumed. Existing endurance09/11/14 retain their original launch conditions.
+
+### 13:31 UTC — yaw-damping counterexample and pending GIL comparison
+
+- Both declared120s firmware chirps qualify with unchanged inputs. Baseline
+  zero damping gives settled tracking RMS0.06760m; the E31 prior0.38/s gives
+  0.06875m. The prior does not explain the yaw response mismatch: conditional
+  yaw RMS is0.110403 versus0.110868rad/s, normalized0.52460 versus0.53105.
+  Roll/pitch remain near0.197/0.071 normalized RMS. The small difference is not
+  treated as statistically established. The frozen baseline and physical prior
+  stay separately labeled; training continues on its hardware response fit.
+- Earlier observed-motor-lag telemetry improves normalized yaw error to0.283
+  while worsening roll/pitch to0.339/0.140, versus approximately0.20/0.07 for
+  the loaded prior. Thus no single successful axis establishes the physical
+  motor-lag interpretation or solves all cross-model discrepancies.
+- The fixed-affinity source16 smoke run has started. A one-change source17
+  hypothesis replaces `ctypes.CDLL` with `ctypes.PyDLL` for the short, nonblocking
+  native math call. The [Python ctypes documentation](https://docs.python.org/3/library/ctypes.html#ctypes.PyDLL)
+  distinguishes their interpreter-lock behavior. This tests whether avoiding
+  release/reacquisition around that call helps the measured wait; it is not
+  evidence that the earlier stall was caused by the GIL.
+  The actual source17 binary/interface passes all ten reference/analytic
+  trajectories in9.52s. Its separately recorded smoke/endurance sequence waits
+  for source16, uses the same CPU layout and50ms limits, and starts by15:30UTC
+  or records an omission. No production adoption or endurance claim is made.
+
+- Source16's30s smoke qualification passes: settled RMS0.00503m, maximum
+  position error1.042m, tilt10.62degrees, no ACK timeouts, maximum roundtrip
+  21.59ms and exchange gap22.08ms. Kernel affinity confirms physics0, all four
+  firmware/supervisor threads1, services17/23. Its1800s continuation is active.
+  Several16ms slow replies were already in the kernel receive queue for about
+  15ms before Python consumed them, with approximately0.11ms thread CPU time.
+  This localizes those successful-but-slow samples to receipt/scheduling delay;
+  it does not identify the cause of an earlier failed run without such stamps.

@@ -7,6 +7,7 @@
 import socket
 import struct
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -83,5 +84,42 @@ def test_lockstep_missing_acknowledgement_fails() -> None:
                 link.exchange(struct.pack("=d", 1.0))
             assert link.timeouts == 1
             assert link.maximum_roundtrip_s >= 0.050
+            event = link.slow_roundtrips[-1]
+            assert event["packet_age_at_receive_s"] is None
+            assert event["select_wait_s"] is not None
+            assert event["select_wait_s"] >= 0.050
         finally:
+            link.close()
+
+
+def test_delayed_real_ack_records_wait_and_kernel_packet_age() -> None:
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sender:
+        sender.bind(("127.0.0.1", 0))
+        sender.settimeout(1)
+        link = MotorTransport(0, (sender.getsockname()[1], 0), lockstep=True)
+
+        def reply() -> None:
+            packet, _ = sender.recvfrom(1024)
+            time.sleep(0.020)
+            sender.sendto(
+                packet[:8] + struct.pack("=4f", 0.2, 0.3, 0.4, 0.5),
+                link.rx.getsockname(),
+            )
+
+        peer = threading.Thread(target=reply)
+        try:
+            peer.start()
+            motors = link.exchange(struct.pack("=d", 12.5))
+            np.testing.assert_allclose(motors, [0.4, 0.2, 0.5, 0.3])
+            event = link.slow_roundtrips[-1]
+            assert event["select_wait_s"] is not None
+            assert event["thread_cpu_s"] is not None
+            assert event["roundtrip_s"] is not None
+            assert event["select_wait_s"] >= 0.018
+            assert event["thread_cpu_s"] < 0.010
+            assert event["packet_age_at_receive_s"] is not None
+            assert 0 <= event["packet_age_at_receive_s"] < event["roundtrip_s"]
+            print(f"DELAYED_REAL_ACK={event}")
+        finally:
+            peer.join(2)
             link.close()

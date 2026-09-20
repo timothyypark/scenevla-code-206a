@@ -1,0 +1,230 @@
+[
+  {
+    "start_name": "gate0",
+    "report_sha256": "f7a86a18f8f45214e723e2cc284c29648ece2bc2a6c1a0decc20fc1c21e1c329",
+    "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+    "runtime": {
+      "numpy": "2.5.3",
+      "torch": "2.6.0+cu124",
+      "numpy_madvise_hugepage": "1",
+      "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+    },
+    "failure": "",
+    "worker_errors": {
+      "physics": "",
+      "rc": ""
+    },
+    "transport_completed": true,
+    "policy_termination": "contact",
+    "gates": 2,
+    "course_completed": false,
+    "simulated_s": 6.74,
+    "wall_s": 46.66477011200186,
+    "seed": 20260921,
+    "start": "approach",
+    "gate": 0,
+    "jitter": false,
+    "height_offset_m": 0,
+    "action_noise_std": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "response": "loaded_prior",
+    "voltage": 22,
+    "timing_role": "clean",
+    "timing_source": "clean",
+    "hover_rc": 1195,
+    "maximum_inference_s": 0.0034672100009629503,
+    "command_envelope": {
+      "trained_min": 0.09555,
+      "trained_max": 0.52876,
+      "observed_min": [
+        0.21554838721790617,
+        0.1657580697248059,
+        0.23282258549044207,
+        0.15661290504278674
+      ],
+      "observed_max": [
+        0.3852419463857527,
+        0.4055645076497908,
+        0.4482419226438768,
+        0.4472258066938769
+      ],
+      "outside_fraction": 0.0
+    },
+    "changed_inputs": []
+  },
+  {
+    "start_name": "gate1",
+    "report_sha256": "cc63a9230ba20c992ca1d4f9fd3486732ad2b1ba72108fc8da9db242d21fc0e2",
+    "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+    "runtime": {
+      "numpy": "2.5.3",
+      "torch": "2.6.0+cu124",
+      "numpy_madvise_hugepage": "1",
+      "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+    },
+    "failure": "",
+    "worker_errors": {
+      "physics": "",
+      "rc": ""
+    },
+    "transport_completed": true,
+    "policy_termination": "contact",
+    "gates": 0,
+    "course_completed": false,
+    "simulated_s": 6.2,
+    "wall_s": 48.46663898200495,
+    "seed": 20260921,
+    "start": "approach",
+    "gate": 1,
+    "jitter": false,
+    "height_offset_m": 0,
+    "action_noise_std": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "response": "loaded_prior",
+    "voltage": 22,
+    "timing_role": "clean",
+    "timing_source": "clean",
+    "hover_rc": 1195,
+    "maximum_inference_s": 0.011100069001258817,
+    "command_envelope": {
+      "trained_min": 0.09555,
+      "trained_max": 0.52876,
+      "observed_min": [
+        0.27550000048452805,
+        0.2978548239315709,
+        0.28159678703354246,
+        0.2612741954864994
+      ],
+      "observed_max": [
+        0.3771128976537335,
+        0.3832096842027479,
+        0.38219353796974304,
+        0.3811774220197431
+      ],
+      "outside_fraction": 0.0
+    },
+    "changed_inputs": []
+  },
+  {
+    "start_name": "gate2",
+    "report_sha256": "710566ad5d91d6a724deb56f1e7cda38ae8c7a2f2f8ca4c1717c43ea7a2c4bbc",
+    "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+    "runtime": {
+      "numpy": "2.5.3",
+      "torch": "2.6.0+cu124",
+      "numpy_madvise_hugepage": "1",
+      "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+    },
+    "failure": "",
+    "worker_errors": {
+      "physics": "",
+      "rc": ""
+    },
+    "transport_completed": true,
+    "policy_termination": "contact",
+    "gates": 1,
+    "course_completed": false,
+    "simulated_s": 5.68,
+    "wall_s": 48.55497324599855,
+    "seed": 20260921,
+    "start": "approach",
+    "gate": 2,
+    "jitter": false,
+    "height_offset_m": 0,
+    "action_noise_std": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "response": "loaded_prior",
+    "voltage": 22,
+    "timing_role": "clean",
+    "timing_source": "clean",
+    "hover_rc": 1195,
+    "maximum_inference_s": 0.007588824999402277,
+    "command_envelope": {
+      "trained_min": 0.09555,
+      "trained_max": 0.52876,
+      "observed_min": [
+        0.23282258549044207,
+        0.18912903940485368,
+        0.16067741426729384,
+        0.12104839254771507
+      ],
+      "observed_max": [
+        0.38829032451875745,
+        0.3750806354707287,
+        0.4553548251428911,
+        0.41877419669781957
+      ],
+      "outside_fraction": 0.0
+    },
+    "changed_inputs": []
+  },
+  {
+    "start_name": "handoff",
+    "report_sha256": "f81d111b7c5372a198d3baeb04172be871497fc606862b9ca172a115c680c11b",
+    "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+    "runtime": {
+      "numpy": "2.5.3",
+      "torch": "2.6.0+cu124",
+      "numpy_madvise_hugepage": "1",
+      "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+    },
+    "failure": "",
+    "worker_errors": {
+      "physics": "",
+      "rc": ""
+    },
+    "transport_completed": true,
+    "policy_termination": "contact",
+    "gates": 2,
+    "course_completed": false,
+    "simulated_s": 6.58,
+    "wall_s": 54.565337986001396,
+    "seed": 20260921,
+    "start": "handoff",
+    "gate": 0,
+    "jitter": false,
+    "height_offset_m": 0,
+    "action_noise_std": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "response": "loaded_prior",
+    "voltage": 22,
+    "timing_role": "clean",
+    "timing_source": "clean",
+    "hover_rc": 1195,
+    "maximum_inference_s": 0.007046342994726729,
+    "command_envelope": {
+      "trained_min": 0.09555,
+      "trained_max": 0.52876,
+      "observed_min": [
+        0.22774193003293003,
+        0.17896774363133214,
+        0.22469355189992532,
+        0.22875806112443245
+      ],
+      "observed_max": [
+        0.3832096842027479,
+        0.4004838673337813,
+        0.3943871110677719,
+        0.4512903310598865
+      ],
+      "outside_fraction": 0.0
+    },
+    "changed_inputs": []
+  }
+]

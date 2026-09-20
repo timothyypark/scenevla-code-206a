@@ -89,6 +89,7 @@ class MotorTransport:
         self.last_thread_cpu = time.thread_time()
         self.last_process_cpu = time.process_time()
         self.slow_gaps: list[dict[str, float]] = []
+        self.slow_roundtrips: list[dict[str, float | None]] = []
         self.initial_usage = resource.getrusage(resource.RUSAGE_THREAD)
         self.lockstep = lockstep
         self.maximum_exchange_gap_s = 0.0
@@ -128,9 +129,12 @@ class MotorTransport:
         )
         self.last_exchange = now
         self.tx.sendto(packet, self.destination)
+        sent = time.monotonic()
         readable, _, _ = select.select(
             [self.rx], [], [], 0.050 if self.lockstep else self.wait_s
         )
+        awakened = time.monotonic()
+        packet_age = None
         matched = not self.lockstep
         if not readable:
             self.timeouts += 1
@@ -167,6 +171,27 @@ class MotorTransport:
                 break
         roundtrip = time.monotonic() - now
         self.maximum_roundtrip_s = max(self.maximum_roundtrip_s, roundtrip)
+        if roundtrip > 0.010 and len(self.slow_roundtrips) < 200:
+            usage = resource.getrusage(resource.RUSAGE_THREAD)
+            self.slow_roundtrips.append(
+                {
+                    "since_start_s": now - self.started,
+                    "requested_simulation_time_s": struct.unpack_from("=d", packet)[0]
+                    if self.lockstep
+                    else None,
+                    "roundtrip_s": roundtrip,
+                    "send_s": sent - now,
+                    "select_wait_s": awakened - sent,
+                    "receive_processing_s": now + roundtrip - awakened,
+                    "packet_age_at_receive_s": packet_age,
+                    "thread_cpu_s": time.thread_time() - thread_cpu,
+                    "process_cpu_s": time.process_time() - process_cpu,
+                    "thread_minor_faults": float(usage.ru_minflt),
+                    "thread_major_faults": float(usage.ru_majflt),
+                    "thread_voluntary_switches": float(usage.ru_nvcsw),
+                    "thread_involuntary_switches": float(usage.ru_nivcsw),
+                }
+            )
         assert matched, "lockstep acknowledgement timed out"
         assert not self.lockstep or roundtrip <= 0.050, (
             "lockstep roundtrip exceeded 50 ms"
@@ -280,6 +305,8 @@ class FlightLoop(threading.Thread):
         telemetry_port: int,
         lockstep: bool,
         prefault_recording: bool,
+        yaw_drag_per_s: float,
+        physics_cpu: int,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -292,8 +319,10 @@ class FlightLoop(threading.Thread):
         self.ports = ports
         self.rate_excitation = rate_excitation
         self.lockstep = lockstep
+        self.physics_cpu = physics_cpu
+        self.physics_affinity: list[int] = []
         self.plant = (
-            NativeMotorQuadrotor(profile, physics_dt, native_library)
+            NativeMotorQuadrotor(profile, physics_dt, native_library, yaw_drag_per_s)
             if backend == "native"
             else BatchedMotorQuadrotor(profile, dt=physics_dt)
         )
@@ -439,6 +468,9 @@ class FlightLoop(threading.Thread):
         active = False
         requested = np.zeros(3)
         try:
+            if self.physics_cpu >= 0:
+                os.sched_setaffinity(0, {self.physics_cpu})
+            self.physics_affinity = sorted(os.sched_getaffinity(0))
             with torch.no_grad():
                 while not self.halt.is_set():
                     started = time.monotonic()
@@ -555,6 +587,8 @@ class FlightLoop(threading.Thread):
                 self.telemetry.socket.close()
             self.transport_report = {
                 "slow_exchange_gaps": link.slow_gaps,
+                "slow_roundtrips": link.slow_roundtrips,
+                "physics_thread_affinity": self.physics_affinity,
                 "stage_maximum_s": self.stage_maximum_s,
                 "slow_stages": self.slow_stages,
                 "recording_arrays": {
@@ -592,6 +626,8 @@ def run(args: argparse.Namespace) -> None:
     assert 0 <= args.port_offset <= 55000
     assert 0 <= args.rate_excitation <= 1.0
     assert args.physics_dt in (0.000125, 0.00025, 0.0005, 0.001, 0.002)
+    assert args.plant_backend == "native" or args.yaw_drag_per_s == 0
+    assert args.physics_cpu >= -1 and args.firmware_cpu >= -1
     assert not args.lockstep or args.physics_dt <= 0.000125, (
         "lockstep must resolve the recorded 8 kHz gyro"
     )
@@ -671,9 +707,13 @@ def run(args: argparse.Namespace) -> None:
     maximum_wall_s = args.duration * max(3, 0.006 / args.physics_dt) + 30
     status_samples = recording_array((round(maximum_wall_s * 11) + 100, 20))
     status_count = 0
+    firmware_command = [sys.executable, "-m", "bf_sitl", "run"]
+    if args.firmware_cpu >= 0:
+        firmware_command = ["taskset", "-c", str(args.firmware_cpu), *firmware_command]
+    firmware_affinities: dict[str, list[int]] = {}
     with (output / "firmware.log").open("w") as log:
         process = subprocess.Popen(
-            [sys.executable, "-m", "bf_sitl", "run"],
+            firmware_command,
             env=environment,
             stdout=log,
             stderr=subprocess.STDOUT,
@@ -681,6 +721,17 @@ def run(args: argparse.Namespace) -> None:
         )
         try:
             assert runtime.wait_ready(timeout=10), "SITL failed to start"
+            children = Path(f"/proc/{process.pid}/task/{process.pid}/children")
+            firmware_pids = [process.pid, *map(int, children.read_text().split())]
+            firmware_affinities = {
+                task.name: sorted(os.sched_getaffinity(int(task.name)))
+                for pid in firmware_pids
+                for task in Path(f"/proc/{pid}/task").iterdir()
+            }
+            if args.firmware_cpu >= 0:
+                assert all(
+                    cpus == [args.firmware_cpu] for cpus in firmware_affinities.values()
+                )
             channels = list(RC_IDLE)
             physics = FlightLoop(
                 model,
@@ -701,6 +752,8 @@ def run(args: argparse.Namespace) -> None:
                 9004 + args.port_offset if args.rate_telemetry else 0,
                 args.lockstep,
                 args.prefault_recording,
+                args.yaw_drag_per_s,
+                args.physics_cpu,
             )
             with Msp(runtime.MSP) as msp:
                 # A listening socket precedes application readiness. Do not
@@ -892,9 +945,11 @@ def run(args: argparse.Namespace) -> None:
             "torch": torch.__version__,
         },
         "response": args.response,
+        "yaw_drag_per_s": args.yaw_drag_per_s,
         "rate_excitation_rad_s": args.rate_excitation,
         "voltage": args.voltage,
         "cpu_affinity": sorted(os.sched_getaffinity(0)),
+        "firmware_thread_affinities_at_startup": firmware_affinities,
         "port_offset": args.port_offset,
         "hashes": hashes,
         "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
@@ -963,6 +1018,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--voltage", type=float, default=22)
+    parser.add_argument("--yaw-drag-per-s", type=float, default=0)
+    parser.add_argument("--physics-cpu", type=int, default=-1)
+    parser.add_argument("--firmware-cpu", type=int, default=-1)
     parser.add_argument("--motor-wait-s", type=float, default=0.0)
     parser.add_argument("--port-offset", type=int, default=400)
     parser.add_argument("--rate-excitation", type=float, default=0.0)

@@ -43,6 +43,14 @@ source prior's 0.5 effectiveness factor; pitch 1.0 and reaction arm 0.015 m
 are retained priors. PhysX integrates gravity and gyroscopic forces with the
 measured mass/inertia and without hidden linear or angular damping.
 
+The frozen native SITL baseline likewise omits explicit yaw damping. Source
+evidence E31 reports a0.38/s yaw-damping coefficient jointly with reaction arm
+0.015m and rotor inertia2.4e-5kgm². A separately declared native diagnostic
+compares zero and0.38/s while keeping those other parameters fixed. This is a
+physical-prior sensitivity check; adding that damping underneath the already
+identified closed-loop training response would double-count part of its
+effective behavior. Its baseline and prior results must remain distinguishable.
+
 The randomized task draws whole per-flight rate models jointly, rather than
 independently scrambling axis poles/gains/delays. It draws one of the two motor
 hypotheses, voltage uniformly in 22–25 V, thrust coefficient in 7.5–7.7e-6,
