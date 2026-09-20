@@ -16,8 +16,7 @@ from cakeflight_numeric_sim.motor_dynamics import (
     MotorPlantProfile,
 )
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from native_motor_plant import NativeMotorQuadrotor, build_native
+from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
 
 
 @pytest.mark.parametrize("dt", [0.000125, 0.00025, 0.002])

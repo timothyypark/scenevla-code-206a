@@ -35,7 +35,7 @@ import torch
 from drone_racer.perception.gpn import GatePoseNetRunner, camera_optical_ego, canonical_tltrbrbl
 from drone_racer.utils.gate_keypoint_projector import body_camera_rotation
 
-from .observations_live import _advance_kf_ego_error, _snap_kf_ego_error
+from drone_racer.vio.observations import _advance_kf_ego_error, _snap_kf_ego_error
 
 _ISAAC = [1, 0, 3, 2]
 

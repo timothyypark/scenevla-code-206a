@@ -22,7 +22,7 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
-from ..tracks import build_scene_cfg
+from ..tracks.track_generator import build_scene_cfg
 from . import qualifier1_106b as q1
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 

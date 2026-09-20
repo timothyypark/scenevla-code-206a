@@ -140,16 +140,16 @@ Complete 11-gate A2RL track with all features enabled. This is the **only config
 cd isaac_drone_racer
 
 # Train on default track
-python drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
+python drone_racer/training/skrl/train.py --task Isaac-Drone-Racer-v0 --headless --num_envs 4096
 
 # Train on 5-gate origin-centered track
-python drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-A2RL-v2 --headless --num_envs 4096
+python drone_racer/training/skrl/train.py --task Isaac-Drone-Racer-A2RL-v2 --headless --num_envs 4096
 
 # Train on full track
-python drone_racer/rl/skrl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
+python drone_racer/training/skrl/train.py --task Isaac-Drone-Racer-A2RL-full-v5 --headless --num_envs 4096
 
 # Train with custom settings
-python drone_racer/rl/skrl/train.py \
+python drone_racer/training/skrl/train.py \
     --task Isaac-Drone-Racer-A2RL-v2 \
     --headless \
     --num_envs 2048 \
@@ -163,13 +163,13 @@ python drone_racer/rl/skrl/train.py \
 cd isaac_drone_racer
 
 # Play with default track (uses latest checkpoint automatically)
-python drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
+python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --num_envs 1
 
 # Play with full track (camera enabled)
-python drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
+python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 
 # Play with specific checkpoint
-python drone_racer/rl/skrl/play.py \
+python drone_racer/training/skrl/play.py \
     --task Isaac-Drone-Racer-A2RL-Play-v2 \
     --checkpoint logs/skrl/drone_racer/2025-xx-xx_xx-xx-xx_ppo_torch/checkpoints/agent_50000.pt \
     --num_envs 1
@@ -178,13 +178,13 @@ python drone_racer/rl/skrl/play.py \
 python drone_racer/ros/scripts/play_policy_telemetry.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1
 
 # Record video during play
-python drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --video --video_length 500
+python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --video --video_length 500
 ```
 
 ### Real-time Playback
 
 ```bash
-python drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --real-time
+python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-Play-v0 --real-time
 ```
 
 ---

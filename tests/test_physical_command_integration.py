@@ -18,7 +18,7 @@ from drone_racer.dynamics.physical import (
     PhysicalCommandContract,
     PhysicalCommands,
 )
-from scripts.validation.check_sitl_clock import function
+from drone_racer.interfaces.check_sitl_clock import function
 
 SOURCE = Path(os.environ.get("AIGP_SITL_PATCHED", "/tmp/aigp-overnight-betaflight-443"))
 pytestmark = pytest.mark.skipif(

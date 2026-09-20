@@ -29,6 +29,7 @@ environment that trained the successful 106B/Q1 PPO policy
   early-stop, 40 s timeout.
 """
 
+from drone_racer.randomization import events as randomization
 import math
 
 from isaaclab.envs import ManagerBasedRLEnvCfg
@@ -47,7 +48,7 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg
 
 from .. import mdp
-from ..tracks import build_scene_cfg
+from ..tracks.track_generator import build_scene_cfg
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 _TRACK, _ROBOT_POS, _META = build_scene_cfg("qualifier1_6gate.yaml")
@@ -166,7 +167,7 @@ class EventCfg:
     # all-up, ~5x-low inertia) and the drone learns to hover. Runs first so
     # mass-scale DR takes the corrected mass as its baseline.
     set_body_physics = EventTerm(
-        func=mdp.set_drone_body_physics,
+        func=randomization.set_drone_body_physics,
         mode="startup",
         params={"spec_name": "seven_in"},
     )
@@ -176,14 +177,14 @@ class EventCfg:
     # no-op re-assert of the baseline); the procedural curriculum widens
     # scale_range over stages ("freeze then randomize"). Nulled in play/no-DR.
     randomize_body = EventTerm(
-        func=mdp.randomize_drone_body_physics,
+        func=randomization.randomize_drone_body_physics,
         mode="reset",
         params={"scale_range": (1.45, 1.45)},
     )
 
     # --- Layer A: CTBR plant DR (resampled per episode) ---------------------
     randomize_dynamics = EventTerm(
-        func=mdp.randomize_ctbr_dynamics,
+        func=randomization.randomize_ctbr_dynamics,
         mode="reset",
         params={"action_name": "control_action"},
     )

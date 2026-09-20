@@ -7,8 +7,7 @@ import numpy as np
 from scipy.integrate import solve_ivp
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from check_reconstruction_gyro import fit
+from drone_racer.vio.check_reconstruction_gyro import fit
 
 
 def test_recovers_camera_mount_time_offset_and_bias() -> None:

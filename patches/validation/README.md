@@ -36,7 +36,7 @@ NUMPY_MADVISE_HUGEPAGE=0 \
 PYTHONPATH=/absolute/campaign/dependencies/numeric:/absolute/campaign/dependencies_recorded_02/sitl \
 taskset -c 8,10,12,22 \
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/run_sitl_stability.py \
+  drone_racer/interfaces/run_sitl_stability.py \
   --flightstack-sitl /absolute/campaign/dependencies_recorded_02/sitl \
   --source /absolute/campaign/runtime_snapshot_08/firmware \
   --eeprom /absolute/campaign/sitl_recorded_profile_validation_02/eeprom/eeprom.bin \
@@ -49,7 +49,7 @@ uv run --no-project --python /path/to/analysis/python python \
 The port offset must be unused; the harness rejects an occupied listener.
 CPU affinity is not exclusive core ownership. A repeat still needs to pass
 the unchanged 50ms watchdog and tracking criteria. After successful shutdown,
-run the current `scripts/validation/audit_sitl_trace.py --run RUN --output NEW`
+run the current `drone_racer/interfaces/audit_sitl_trace.py --run RUN --output NEW`
 through `uv` to read every stored flight/internal-rate value, verify ZIP CRC,
 check clock spacing, and independently recompute the tracking metrics.
 

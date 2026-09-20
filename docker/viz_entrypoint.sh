@@ -90,12 +90,12 @@ shift || true
 case "$mode" in
   mjpeg)
     echo "[viz] track viewer, MJPEG at http://<host>:${MJPEG_PORT}/"
-    exec "$PY" scripts/view_track.py \
+    exec "$PY" drone_racer/viz/view_track.py \
         --mjpeg "$MJPEG_PORT" $VIEW_MODE_ARGS "$@"
     ;;
   webrtc)
     echo "[viz] track viewer, WebRTC client at http://<host>:8211/streaming/webrtc-client"
-    exec "$PY" scripts/view_track.py \
+    exec "$PY" drone_racer/viz/view_track.py \
         --livestream 2 $VIEW_MODE_ARGS "$@"
     ;;
   shell)

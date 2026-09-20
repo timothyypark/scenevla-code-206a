@@ -20,7 +20,7 @@ same relations documented in :mod:`assets.seven_in_physics`):
 
 The *controller* (``mdp.RateControlAction``) assumes the drone's mass/inertia;
 the *physics body* spawned from USD must be forced to match (the 7" USD ships
-the un-rescaled 0.5 kg 5" body — see :func:`mdp.set_drone_body_physics`). This
+the un-rescaled 0.5 kg 5" body — see :func:`randomization.set_drone_body_physics`). This
 module gives both sides a common definition and enables per-env physics
 randomization across a continuous size range ("warp override" DR).
 
@@ -29,6 +29,7 @@ Reference: ``assets/drones/five_in/urdf/5_in_drone.urdf``.
 
 from __future__ import annotations
 
+from drone_racer.randomization import events as randomization
 import math
 from dataclasses import dataclass
 

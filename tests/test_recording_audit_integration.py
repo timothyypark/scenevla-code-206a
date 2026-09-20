@@ -11,8 +11,8 @@ import numpy as np
 from mcap.writer import CompressionType
 from mcap_ros2.writer import Writer
 
-from scripts.validation.audit_recordings import audit
-from scripts.validation.audit_sensor_timing import latest_age
+from drone_racer.data.audit_recordings import audit
+from drone_racer.data.audit_sensor_timing import latest_age
 
 SCHEMA = """std_msgs/Header header
 float64[] rpm

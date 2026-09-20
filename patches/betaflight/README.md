@@ -44,7 +44,7 @@ and checks the bounded clock during a physics pause:
 
 ```bash
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/check_sitl_clock.py \
+  drone_racer/interfaces/check_sitl_clock.py \
   --original /path/to/unpatched-or-tcp-only-betaflight \
   --patched /tmp/aigp-bf-443 --output logs/fresh-clock-check
 ```

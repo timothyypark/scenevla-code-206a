@@ -29,7 +29,7 @@ from isaaclab.markers.config import FRAME_MARKER_CFG
 from isaaclab.sensors import TiledCamera
 from isaaclab.utils import configclass
 
-from ..utils.gate_crossing import opening_crossing
+from drone_racer.tracks.crossing import opening_crossing
 from .events import reset_after_prev_gate
 
 if TYPE_CHECKING:
@@ -428,7 +428,7 @@ class GateTargetingCommand(CommandTerm):
     def _course_scale(self) -> torch.Tensor:
         """Per-environment course stretch from gate DR. Shape ``(num_envs, 1)``.
 
-        :func:`~drone_racer.mdp.events.randomize_gate_poses` may scale the
+        :func:`~drone_racer.randomization.events.randomize_gate_poses` may scale the
         whole track about the launch pad, differently in each environment and
         afresh at every reset. The RSI rail is expressed in nominal map
         coordinates and has to be stretched by the same factor or it describes

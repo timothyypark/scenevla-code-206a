@@ -47,7 +47,7 @@ NOISE_ARGS="--drift_model vio --vel_noise_mps 0.05 --vio_vel_tau_s 1.5 --pos_noi
 run () {  # tag task drones extra...
   local tag=$1 task=$2 n=$3; shift 3
   echo "== $tag: $task, $n drones, seed $SEED -> $OUT/$tag.log"
-  $PY -u scripts/eval_pilot.py --task "$task" --num_envs "$n" --seed "$SEED" --headless $PATH_ARGS "$@" \
+  $PY -u drone_racer/training/eval_pilot.py --task "$task" --num_envs "$n" --seed "$SEED" --headless $PATH_ARGS "$@" \
       --json_out "$OUT/$tag.json" --failure_map "$OUT/$tag.map.json" 2>&1 | tee "$OUT/$tag.log" | grep -a "^\[pilot\]" || true
   grep -a "\[pilot\] completion" "$OUT/$tag.log" | tail -1
 }

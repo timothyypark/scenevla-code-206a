@@ -24,6 +24,7 @@ corners, and the only thing that changes is where the corners come from.
 
 from __future__ import annotations
 
+from drone_racer.randomization import scene as scene_randomization
 import math
 
 import os
@@ -389,14 +390,14 @@ def _attach_visual_dr(cfg) -> None:
         spawn=sim_utils.DistantLightCfg(intensity=2500.0, angle=0.8, color=(1.0, 0.97, 0.9)),
     )
     tex = {"texture_dir": VISUAL_DR_TEXTURES}
-    cfg.events.vis_backdrops_setup = EventTerm(func=mdp.setup_visual_backdrops, mode="startup", params=tex)
-    cfg.events.vis_backdrops = EventTerm(func=mdp.randomize_backdrops, mode="interval", interval_range_s=(3.0, 6.0),
+    cfg.events.vis_backdrops_setup = EventTerm(func=scene_randomization.setup_visual_backdrops, mode="startup", params=tex)
+    cfg.events.vis_backdrops = EventTerm(func=scene_randomization.randomize_backdrops, mode="interval", interval_range_s=(3.0, 6.0),
                                          is_global_time=True, params=tex)
-    cfg.events.vis_lighting = EventTerm(func=mdp.randomize_lighting, mode="interval", interval_range_s=(2.0, 4.0),
+    cfg.events.vis_lighting = EventTerm(func=scene_randomization.randomize_lighting, mode="interval", interval_range_s=(2.0, 4.0),
                                         is_global_time=True, params=tex)
-    cfg.events.vis_gate_gloss = EventTerm(func=mdp.randomize_gate_gloss, mode="interval", interval_range_s=(3.0, 6.0),
+    cfg.events.vis_gate_gloss = EventTerm(func=scene_randomization.randomize_gate_gloss, mode="interval", interval_range_s=(3.0, 6.0),
                                           is_global_time=True, params={})
-    cfg.events.vis_exposure = EventTerm(func=mdp.randomize_camera_exposure, mode="interval", interval_range_s=(2.0, 5.0),
+    cfg.events.vis_exposure = EventTerm(func=scene_randomization.randomize_camera_exposure, mode="interval", interval_range_s=(2.0, 5.0),
                                         is_global_time=True, params={})
 
 

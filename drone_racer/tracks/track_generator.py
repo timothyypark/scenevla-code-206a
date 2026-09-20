@@ -16,14 +16,14 @@ can be defined inline (Python dicts) or loaded from standalone YAML files via
 This builds the SCENE -- how many gates there are, which asset they use, where
 they start. Where the gates go at run time is a separate question: courses
 sampled from the eleven-lap leg statistics live in
-:mod:`drone_racer.utils.procedural_track` and are written into the collection
+:mod:`drone_racer.tracks.procedural` and are written into the collection
 built here at every reset.
 """
 
 from __future__ import annotations
 
-import os
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import isaaclab.sim as sim_utils
@@ -34,7 +34,7 @@ from isaaclab.assets import RigidObjectCfg, RigidObjectCollectionCfg
 
 # Gate USD paths (``assets/gate/*.usd``) are resolved relative to the
 # ``drone_racer`` package directory unless absolute.
-PACKAGE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PACKAGE_DIR = Path(__file__).resolve().parents[1]
 DEFAULT_GATE_USD_PATH = "assets/gate/gate.usd"
 
 
@@ -81,7 +81,7 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
             ``episode_length_s``: float | None
             ``gate_size``: float | None
     """
-    with open(yaml_path) as f:
+    with Path(yaml_path).open() as f:
         raw = yaml.safe_load(f)
 
     origin_offset = raw.get("origin_offset", [0.0, 0.0])
@@ -89,12 +89,18 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
     gate_usd = raw.get("gate_usd_path", DEFAULT_GATE_USD_PATH)
 
     track_config: dict[str, dict] = {}
+    seen = set()
     for gate_id, gate_def in raw["gates"].items():
         pos = list(gate_def["pos"])
         pos[0] -= origin_offset[0]
         pos[1] -= origin_offset[1]
         yaw = gate_yaw_transform(gate_def["yaw"], yaw_offset)
         track_config[str(gate_id)] = {"pos": tuple(pos), "yaw": yaw}
+        physical_pose = (*pos, yaw)
+        if physical_pose in seen or not gate_def.get("visible", True):
+            track_config[str(gate_id)]["visible"] = False
+        if not gate_def.get("virtual", False):
+            seen.add(physical_pose)
         if gate_def.get("virtual"):
             # Carry the flag through: generate_track spawns virtual entries invisible and without
             # colliders. Dropping it here made every virtual waypoint a solid, visible gate.
@@ -117,7 +123,7 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
         "track_config": track_config,
         "robot_init_pos": robot_init_pos,
         "gate_usd_path": gate_usd,
-        "name": raw.get("name", os.path.basename(yaml_path)),
+        "name": raw.get("name", Path(yaml_path).name),
         "episode_length_s": raw.get("episode_length_s"),
         "gate_size": raw.get("gate_size"),
         "gate_geometry": gate_geometry,
@@ -151,8 +157,7 @@ def generate_track(
         A :class:`RigidObjectCollectionCfg` with one kinematic gate per entry
         in *track_config*.
     """
-    if not os.path.isabs(gate_usd_path):
-        gate_usd_path = os.path.join(PACKAGE_DIR, gate_usd_path)
+    gate_usd_path = str(PACKAGE_DIR / gate_usd_path)
     return RigidObjectCollectionCfg(
         rigid_objects={
             f"gate_{gate_id}": RigidObjectCfg(
@@ -213,7 +218,7 @@ def generate_track_from_yaml(
     return track_cfg, meta
 
 
-TRACKS_DIR = os.path.dirname(__file__)
+TRACKS_DIR = Path(__file__).parent
 
 
 def build_scene_cfg(track_yaml: str) -> tuple:
@@ -223,5 +228,5 @@ def build_scene_cfg(track_yaml: str) -> tuple:
     the pieces every scene config needs, with per-track overrides
     (``episode_length_s``, ``gate_size``, gate geometry) in the metadata.
     """
-    track_cfg, meta = generate_track_from_yaml(os.path.join(TRACKS_DIR, track_yaml))
+    track_cfg, meta = generate_track_from_yaml(str(TRACKS_DIR / track_yaml))
     return track_cfg, tuple(meta["robot_init_pos"]), meta

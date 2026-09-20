@@ -36,13 +36,13 @@ frozen `bf_sitl` dependency:
 
 ```bash
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/build_recorded_profile.py \
+  drone_racer/interfaces/build_recorded_profile.py \
   --baseline /path/to/original/airframe.bf.txt \
   --dump /path/to/baseline-sitl-dump.txt \
   --recording /path/to/clean_lap.bbl --output logs/recorded-profile
 
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/audit_sitl_configuration.py \
+  drone_racer/interfaces/audit_sitl_configuration.py \
   --flightstack-sitl /path/to/frozen/sitl \
   --source /path/to/patched/betaflight \
   --eeprom /path/to/recorded-profile/eeprom.bin \

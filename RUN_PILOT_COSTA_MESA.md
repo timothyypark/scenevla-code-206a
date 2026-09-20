@@ -107,7 +107,7 @@ export OMNI_KIT_ACCEPT_EULA=YES    # only after you have read and accepted the O
 
 | What | Where |
 |---|---|
-| Pilot | `scripts/eval_pilot.py` |
+| Pilot | `drone_racer/training/eval_pilot.py` |
 | One-command runs | `scripts/run_pilot_costa_mesa.sh` |
 | Offline path, view account, RSI rails, shadow gates | `scripts/replay_view.py` |
 | Path plot | `scripts/plot_pilot_path.py` |

@@ -158,7 +158,7 @@ and reset ranges are declared design choices and need outcome-based evaluation.
 ```bash
 OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="$PWD" \
 uv run --no-project --python /path/to/isaac/python python -u \
-  drone_racer/rl/rsl_rl/train.py \
+  drone_racer/training/rsl_rl/train.py \
   --task Isaac-Archer-B2-Physical-Train-v1 --headless \
   --num_envs 512 --max_iterations 10 --seed 20260920 --logger tensorboard
 
@@ -194,7 +194,7 @@ physics tick. The Isaac pytest wrapper preserves the test result through Kit's
 fast shutdown; a failed test cannot be reported solely from a zero process exit.
 
 Training and full-course success are tracked separately from these checks.
-`scripts/validation/evaluate_physical_policy.py` records one complete first
+`drone_racer/validation/evaluate_physical_policy.py` records one complete first
 episode per environment, retains active masks in diagnostic traces, checks
 input hashes before/after evaluation, and exports the actor with normalization.
 Its export is compared against the runner's inference throughout evaluation.

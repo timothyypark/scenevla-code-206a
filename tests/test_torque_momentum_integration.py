@@ -11,9 +11,8 @@ import numpy as np
 import pytest
 from cakeflight_numeric_sim.motor_dynamics import MotorPlantProfile
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from evaluate_torque_priors import JR, momentum_prediction, observed_windows
-from native_motor_plant import NativeMotorQuadrotor, build_native
+from drone_racer.dynamics.evaluate_torque_priors import JR, momentum_prediction, observed_windows
+from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
 
 
 @pytest.mark.parametrize("drag", [0.0, 0.38])

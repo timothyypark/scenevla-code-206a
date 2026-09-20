@@ -14,7 +14,7 @@ the deployment stack carries -- a pinhole tilted 20 deg UP from body +x
 (:data:`drone_racer.assets.cameras.AIGP_CAMERA`, vertical half-FOV 29.4 deg).
 On a descending leg the policy pitches nose-down to accelerate, the boresight
 drops, the next gate leaves the top of the frame and the detector has nothing
-to fire on. :func:`~drone_racer.mdp.observations_live.gate_corners_live` then
+to fire on. :func:`~drone_racer.vio.observations.gate_corners_live` then
 holds the last detection for ``hold_steps`` and falls back to the analytic map
 projection, so exactly on the legs that need the tightest control the
 target-gate channel is a stale-or-synthetic signal, and the policy dies at the

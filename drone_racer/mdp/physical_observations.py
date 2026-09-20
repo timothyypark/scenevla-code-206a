@@ -11,14 +11,10 @@ Velocity uses camera age as an explicit camera-driven VIO timing hypothesis.
 
 from __future__ import annotations
 
-import hashlib
-import json
 from collections.abc import Sequence
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
-import numpy as np
 import torch
 from isaaclab.managers import ManagerTermBase, ObservationTermCfg
 
@@ -28,12 +24,10 @@ from drone_racer.dynamics.physical_observations import (
 )
 from drone_racer.mdp.commands import GateTargetingCommand
 from drone_racer.mdp.physical_actions import PhysicalRateAction
+from drone_racer.randomization.sensors import timing_traces
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
-
-TIMING_ROOT = Path(__file__).parents[2] / "calibrations/aigp_drone691460/sensor_timing"
-
 
 class PhysicalObservations(ManagerTermBase):
     action: PhysicalRateAction
@@ -57,18 +51,10 @@ class PhysicalObservations(ManagerTermBase):
         self.start = torch.zeros_like(self.trace_index)
         self.maximum_steps = round(env.cfg.episode_length_s / env.step_dt) + 2
         assert abs(env.step_dt - 0.02) < 1e-9
-        manifest = json.loads((TIMING_ROOT / "SOURCE.json").read_text())
-        selected = []
-        for name, source in manifest["files"].items():
-            if source["role"] != self.mode:
-                continue
-            path = TIMING_ROOT / name
-            assert hashlib.sha256(path.read_bytes()).hexdigest() == source["sha256"]
-            with np.load(path) as data:
-                selected.append(torch.tensor(data["age_s"], device=env.device))
-        if self.mode == "clean":
-            selected = [torch.zeros(self.maximum_steps, 2, device=env.device)]
-        assert selected and all(len(trace) >= self.maximum_steps for trace in selected)
+        selected = [
+            torch.tensor(trace, device=env.device)
+            for _, trace in timing_traces(self.mode, self.maximum_steps)
+        ]
         self.lengths = torch.tensor(
             [len(trace) for trace in selected], device=env.device
         )

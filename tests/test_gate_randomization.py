@@ -6,7 +6,7 @@
 """What gate randomization actually does to a track.
 
 The event term (``mdp.events.randomize_gate_poses``) needs an Isaac runtime;
-its arithmetic lives in :mod:`drone_racer.utils.gate_perturbation` and is
+its arithmetic lives in :mod:`drone_racer.randomization.gates` and is
 exercised here. What is worth asserting is not "it ran" -- the training smoke
 test covers that -- but that the two error models behave differently from each
 other, since that difference is the whole reason both exist: jitter is
@@ -20,7 +20,7 @@ import math
 import pytest
 import torch
 
-from drone_racer.utils.gate_perturbation import perturb_gate_poses
+from drone_racer.randomization.gates import perturb_gate_poses
 
 NUM_ENVS = 4096
 NUM_GATES = 8

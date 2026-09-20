@@ -34,7 +34,7 @@ import pytest
 import torch
 import yaml
 
-from drone_racer.utils.procedural_track import Q2_LEG_STATS, sample_tracks
+from drone_racer.tracks.procedural import Q2_LEG_STATS, sample_tracks
 
 NUM_TRACKS = 20000
 STATS = Q2_LEG_STATS

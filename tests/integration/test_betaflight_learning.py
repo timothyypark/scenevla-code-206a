@@ -11,8 +11,7 @@ import pytest
 import torch
 from torch import nn
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from train_betaflight_policy import rollout_data, update_policy
+from drone_racer.training.train_betaflight_policy import rollout_data, update_policy
 
 
 def test_actual_rollout_changes_policy_and_export_replays(tmp_path: Path) -> None:

@@ -42,6 +42,7 @@ stands under the elevated gates are not modeled.  The spawn reproduces the
 live start pad's ~17.8 deg nose-down pose.
 """
 
+from drone_racer.randomization import events as randomization
 import math
 from dataclasses import asdict
 from pathlib import Path
@@ -61,7 +62,7 @@ from isaaclab.utils.noise import GaussianNoiseCfg as Gnoise
 
 from .. import mdp
 from ..assets.cameras import AIGP_CAMERA
-from ..tracks import build_scene_cfg
+from ..tracks.track_generator import build_scene_cfg
 from . import qualifier1_106b as q1
 
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
@@ -500,7 +501,7 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
         post_init_q2(self, is_play=False)
         # Fly the REAL course, jittered. Until 2026-07-28 this line sampled a
         # fresh procedural course every reset
-        # (:func:`mdp.sample_procedural_track`, kept and still registered),
+        # (:func:`randomization.sample_procedural_track`, kept and still registered),
         # because the map was a reconstruction that disagreed with its own
         # demonstration rail by ~1 m and training a policy to memorise it would
         # have been training it to be wrong. The official track config is
@@ -517,7 +518,7 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
         # Scale DR is gone with the reconstruction that motivated it — the
         # course is 255 m of measured metres, not 255 m ±2%.
         self.events.randomize_gates = EventTerm(
-            func=mdp.randomize_gate_poses,
+            func=randomization.randomize_gate_poses,
             mode="reset",
             params={
                 "pos_range": {"x": (-0.4, 0.4), "y": (-0.4, 0.4), "z": (-0.25, 0.25)},
@@ -553,7 +554,7 @@ class DroneRacerEnvCfg_Q2(ManagerBasedRLEnvCfg):
         # fight it for the envs that are not coming from the replay buffer.
         self.events.reset_base = None
         self.events.gate_overrides = EventTerm(
-            func=mdp.apply_gate_overrides,
+            func=randomization.apply_gate_overrides,
             mode="reset",
             params={"overrides_path": GATE_OVERRIDES_JSON},
         )

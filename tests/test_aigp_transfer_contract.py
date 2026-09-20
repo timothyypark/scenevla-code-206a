@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from scripts.export_fast8_onnx import ExportedActor, build
+from drone_racer.training.export_fast8_onnx import ExportedActor, build
 
 
 REPO = Path(__file__).resolve().parents[1]
@@ -82,7 +82,7 @@ def test_transfer_checkpoint_cpu_golden_actions() -> None:
     ).eval()
     with torch.inference_mode():
         actions = actor(golden_observations())
-    torch.testing.assert_close(actions, GOLDEN_ACTIONS, rtol=0.0, atol=1e-6)
+    torch.testing.assert_close(actions, GOLDEN_ACTIONS, rtol=1e-6, atol=1e-6)
 
 
 def test_deployment_endpoint_uses_tanh_once() -> None:

@@ -11,7 +11,5 @@
 Track YAMLs are loaded by :func:`drone_racer.tracks.track_generator.generate_track_from_yaml`;
 env configs resolve them relative to this directory. Procedurally sampled
 courses reuse the same scene and replace its gate poses at reset --
-see :mod:`drone_racer.utils.procedural_track`.
+see :mod:`drone_racer.tracks.procedural`.
 """
-
-from .track_generator import build_scene_cfg, generate_track_from_yaml  # noqa: F401

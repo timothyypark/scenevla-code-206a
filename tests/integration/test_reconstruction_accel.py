@@ -6,8 +6,7 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from check_reconstruction_accel import compare, windows
+from drone_racer.vio.check_reconstruction_accel import compare, windows
 
 
 def test_metric_scale_and_bias_recovery_with_lever_arm() -> None:

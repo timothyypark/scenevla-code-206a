@@ -6,7 +6,7 @@
 """Shared-memory pose bus between a headless Isaac run and a viser viewer.
 
 The point of the split is that RTX rendering costs more than the physics it
-illustrates. ``scripts/view_track.py`` renders server-side and manages ~7 fps
+illustrates. ``drone_racer/viz/view_track.py`` renders server-side and manages ~7 fps
 on an A6000 for ONE environment; a training run at 4096 environments with
 ``env_spacing=0`` would have to draw seventeen thousand overlapping gates to
 show you anything. So the sim renders nothing at all and publishes numbers,

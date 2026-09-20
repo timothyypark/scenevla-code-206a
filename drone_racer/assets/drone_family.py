@@ -12,7 +12,7 @@ One base geometry USD (``drones/seven_in/7_in_drone.usd``, which is the five-inc
 mesh/collider bundle) is spawned at three linear scales — 1.00 / 1.45 / 1.86 —
 to render the 5"/7"/9" airframes. The *physics* mass/inertia is size-correct
 regardless of any spawn-scale mass quirk because
-:func:`mdp.set_drone_body_physics` (or the per-env :func:`mdp.randomize_drone_body_physics`
+:func:`randomization.set_drone_body_physics` (or the per-env :func:`randomization.randomize_drone_body_physics`
 "warp override") writes the :class:`DroneSpec` mass/inertia at startup/reset.
 Pick a size for a training stage via the scene ``robot`` cfg + the matching
 ``set_body_physics`` spec name; randomize across the family with the warp DR.
@@ -20,6 +20,7 @@ Pick a size for a training stage via the scene ``robot`` cfg + the matching
 
 from __future__ import annotations
 
+from drone_racer.randomization import events as randomization
 import math
 import os
 

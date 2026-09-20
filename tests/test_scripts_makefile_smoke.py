@@ -42,7 +42,7 @@ def test_parse_phony_matches_repo_makefile():
     names = parse_phony_targets(makefile)
     assert "smoke-makefile" in names
     assert "train" in names
-    assert "_check-flightstack" in names
-    assert "ros2-import" in names
-    assert "docker-lab-up" in names
-    assert "docker-gpu-check" in names
+    assert "play" in names
+    assert "ros" in names
+    assert "test-isaac" in names
+    assert "pilot" in names

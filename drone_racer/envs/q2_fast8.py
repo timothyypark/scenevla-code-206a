@@ -42,6 +42,7 @@ by construction. It cannot be gamed and needs no tuning against the crash cost.
 the pad-start gate count earns it.
 """
 
+from drone_racer.randomization import events as randomization
 import math
 from pathlib import Path
 
@@ -85,7 +86,7 @@ def _apply_fast8(cfg, *, is_play: bool) -> None:
     act.dr_action_latency_jitter = (0, 4)
 
     cfg.events.randomize_dynamics = EventTerm(
-        func=mdp.randomize_ctbr_dynamics,
+        func=randomization.randomize_ctbr_dynamics,
         mode="reset",
         params={"action_name": "control_action"},
     )
@@ -99,7 +100,7 @@ def _apply_fast8(cfg, *, is_play: bool) -> None:
     # "roughly 8:1" and is not this USD; 1.45 is the seven-inch baseline that
     # the identified plant describes, and the campaign widens outward from it.
     cfg.events.randomize_body = EventTerm(
-        func=mdp.randomize_drone_body_physics,
+        func=randomization.randomize_drone_body_physics,
         mode="reset",
         params={"scale_range": (1.35, 1.55)},
     )

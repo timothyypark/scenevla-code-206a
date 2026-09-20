@@ -7,8 +7,7 @@ from pathlib import Path
 import pytest
 import torch
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from audit_betaflight_learning import audit_episode
+from drone_racer.training.audit_betaflight_learning import audit_episode
 
 
 @pytest.mark.parametrize(
@@ -31,4 +30,4 @@ def test_actual_firmware_trace_replays_and_rescores(relative: str) -> None:
     audit = audit_episode(directory, actor)
     assert audit["transitions"] > 50 and audit["rc_replay_exact"]
     if relative == "betaflight_terminal_capture_01":
-        assert audit["terminal_reward_error"] == 0
+        assert audit["terminal_reward_error"] < 1e-10

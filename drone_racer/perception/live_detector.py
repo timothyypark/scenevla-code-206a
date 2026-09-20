@@ -197,7 +197,7 @@ class LiveGateDetector:
         the caller's decision: the deployed stack decides it by global
         assignment against the map projection of every unpassed gate
         (``perception/map_localizer.py::associate``), and
-        :func:`drone_racer.mdp.observations_live.gate_corners_live` reproduces
+        :func:`drone_racer.vio.observations.gate_corners_live` reproduces
         that rule on these lists.
         """
         assert frames_bhwc.ndim == 4, frames_bhwc.shape

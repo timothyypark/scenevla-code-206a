@@ -14,8 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from run_sitl_stability import MotorTransport
+from drone_racer.interfaces.run_sitl_stability import MotorTransport
 
 
 def test_kernel_receive_age_survives_queued_packet() -> None:

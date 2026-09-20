@@ -13,8 +13,8 @@ import pytest
 import torch
 from scipy.spatial.transform import Rotation
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from physical_policy_adapter import PhysicalCourse, PhysicalPolicyAdapter
+from drone_racer.tracks.course import PhysicalCourse
+from drone_racer.interfaces.physical_policy_adapter import PhysicalPolicyAdapter
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("AIGP_ISAAC_TESTS") != "1", reason="requires launched Isaac runtime"

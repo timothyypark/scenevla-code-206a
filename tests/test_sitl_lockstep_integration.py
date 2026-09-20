@@ -17,8 +17,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from run_sitl_stability import MotorTransport, RecordedRCStream, encode_fdm
+from drone_racer.interfaces.run_sitl_stability import MotorTransport, RecordedRCStream, encode_fdm
 
 ROOT = Path(__file__).parents[1]
 CAMPAIGN = ROOT / "logs/validation_20260920_090830"

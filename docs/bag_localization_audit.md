@@ -49,7 +49,7 @@ Pillow, `mcap` and `mcap_ros2`:
 
 ```bash
 PYTHONPATH="$PWD" uv run --no-project --python "$ANALYSIS_PYTHON" \
-  python scripts/validation/audit_mcap_gate_observations.py \
+  python drone_racer/vio/audit_mcap_gate_observations.py \
   --audit-json logs/validation_20260920_090830/bag_audit/flight_20260917_204052.json \
     logs/validation_20260920_090830/bag_audit/flight_20260920_004257.json \
     logs/validation_20260920_090830/bag_audit/sysid_20260918_172311.json \
@@ -63,7 +63,7 @@ The current repository survey represents 12 stations per lap: 11 physical
 openings plus the painted timing line. Virtual timing planes are excluded
 from visual matching; duplicated second-lap gates are deduplicated.
 
-`scripts/validation/localize_gate_map.py` now performs offline global camera
+`drone_racer/vio/localize_gate_map.py` now performs offline global camera
 relocalization from the saved real observations. It enumerates gate identity,
 viewing side and square symmetry, jointly fits the two largest openings, and
 retains distinct pose alternatives. Third and later detections are withheld
@@ -102,7 +102,7 @@ sampled image timestamps/hashes, database and all reconstructed components:
 
 ```bash
 PYTHONPATH="$PWD" uv run --no-project --with pycolmap==4.2.0 \
-  --python "$ANALYSIS_PYTHON" python scripts/validation/reconstruct_mcap_camera.py \
+  --python "$ANALYSIS_PYTHON" python drone_racer/vio/reconstruct_mcap_camera.py \
   --observations docs/validation_20260920/gate_observations/flight_20260920_004257.json \
   --output /absolute/path/to/new-reconstruction
 ```
@@ -120,7 +120,7 @@ geometry and recorded camera distortion; it does not validate real-bag accuracy.
 
 ```bash
 PYTHONPATH="$PWD" uv run --no-project --python "$ANALYSIS_PYTHON" \
-  python scripts/validation/align_reconstruction_gate_map.py \
+  python drone_racer/vio/align_reconstruction_gate_map.py \
   --reconstruction /absolute/path/to/reconstruction/report.json \
   --images /absolute/path/to/reconstruction/images.json \
   --observations docs/validation_20260920/gate_observations/flight_20260920_004257.json \
@@ -173,14 +173,14 @@ empirical checks. Scoped Ruff and ty pass. Reproduce the checks with:
 
 ```bash
 uv run --no-project --python "$ANALYSIS_PYTHON" \
-  python scripts/validation/check_reconstruction_gyro.py \
+  python drone_racer/vio/check_reconstruction_gyro.py \
   --reconstruction /absolute/path/to/reconstruction/report.json \
   --images /absolute/path/to/reconstruction/images.json \
   --audit /absolute/path/to/bag-audit.json \
   --calibration /absolute/path/to/historical-camchain.yaml \
   --output /absolute/path/to/new-gyro-check
 uv run --no-project --python "$ANALYSIS_PYTHON" \
-  python scripts/validation/check_reconstruction_accel.py \
+  python drone_racer/vio/check_reconstruction_accel.py \
   --alignment /absolute/path/to/map-alignment/report.json \
   --gyro-check /absolute/path/to/gyro-check/report.json \
   --audit /absolute/path/to/bag-audit.json \

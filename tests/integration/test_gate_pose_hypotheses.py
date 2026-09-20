@@ -8,8 +8,7 @@ import cv2
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[2] / "scripts/validation"))
-from audit_mcap_gate_observations import pose_hypotheses
+from drone_racer.vio.audit_mcap_gate_observations import pose_hypotheses
 
 
 @pytest.mark.parametrize(

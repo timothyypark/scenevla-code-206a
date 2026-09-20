@@ -26,10 +26,11 @@ the course is where chaining is.
 Usage::
 
     scripts/train_gate_drill.sh                       # drill, then the course
-    python drone_racer/rl/rsl_rl/train.py \\
+    python drone_racer/training/rsl_rl/train.py \\
         --task Isaac-Drone-Racer-Q2-Gate-Drill-v1 --headless --num_envs 4096
 """
 
+from drone_racer.randomization import events as randomization
 import math
 
 from isaaclab.assets import ArticulationCfg, AssetBaseCfg, RigidObjectCollectionCfg
@@ -40,7 +41,7 @@ from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
 from .. import mdp
-from ..tracks import build_scene_cfg
+from ..tracks.track_generator import build_scene_cfg
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1
 from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
@@ -80,7 +81,7 @@ class DroneRacerEnvCfg_Q2Drill(q2.DroneRacerEnvCfg_Q2):
     * **8-second episodes, not 60.** Two gates take about two seconds to fly.
       The rest of a 60 s episode is a drone doing something else, at full
       simulator cost, with the living penalty as its only remaining signal.
-    * **No gate jitter event.** :func:`mdp.sample_gate_drill` already places
+    * **No gate jitter event.** :func:`randomization.sample_gate_drill` already places
       both gates at random; jittering a random placement adds nothing.
 
     What does NOT differ: reward, terminations, observations, critic, plant,
@@ -96,7 +97,7 @@ class DroneRacerEnvCfg_Q2Drill(q2.DroneRacerEnvCfg_Q2):
         # Replace the course-level randomization with the drill's own.
         self.events.randomize_gates = None
         self.events.gate_overrides = None
-        self.events.sample_gate_drill = EventTerm(func=mdp.sample_gate_drill, mode="reset")
+        self.events.sample_gate_drill = EventTerm(func=randomization.sample_gate_drill, mode="reset")
 
         target = self.commands.target
         target.replay_buffer_frac = 0.0
@@ -106,7 +107,7 @@ class DroneRacerEnvCfg_Q2Drill(q2.DroneRacerEnvCfg_Q2):
         target.gate_lineup_distance = 2.5
 
         # Spawn level and facing +x. The drill's gates are placed relative to
-        # this heading (mdp.sample_gate_drill takes the pad heading to be world
+        # this heading (randomization.sample_gate_drill takes the pad heading to be world
         # +x), and the lineup spawn overrides the pose anyway; what this fixes
         # is the play/eval variant, which does start on the pad.
         self.scene.robot.init_state.rot = (1.0, 0.0, 0.0, 0.0)

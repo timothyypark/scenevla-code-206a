@@ -13,8 +13,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from evaluate_motor_response import accelerometer_pt2
+from drone_racer.dynamics.evaluate_motor_response import accelerometer_pt2
 
 SOURCE = Path(os.environ.get("AIGP_SITL_PATCHED", "/tmp/aigp-overnight-betaflight-443"))
 

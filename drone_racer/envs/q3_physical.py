@@ -48,7 +48,7 @@ from isaaclab.assets import AssetBaseCfg
 
 # Course-scale curriculum (E49): the same course generated at a larger drawing scale has Q2-like
 # leg lengths; stages select the file through the environment before the module is imported.
-TRACK_YAML = os.environ.get("Q3_TRACK_YAML", "aigp_physical_2lap.yaml")
+TRACK_YAML = os.environ.get("Q3_TRACK_YAML", "aigp_costa_mesa_2lap_splits.yaml")
 TRACK, ROBOT_POS, TRACK_META = build_scene_cfg(TRACK_YAML)
 
 
@@ -131,6 +131,9 @@ def _add_pillars(cfg, track_yaml: str) -> int:
 def _apply_physical_track(cfg) -> None:
     """Swap the Q2 course for the physical qualifier course."""
     cfg.scene.track = TRACK
+    if getattr(cfg.events, "randomize_gates", None) is not None:
+        cfg.events.randomize_gates.params["fixed_indices"] = tuple(VIRTUAL_GATES)
+        cfg.events.randomize_gates.params["scale_origin"] = (*ROBOT_POS[:2], 0.0)
     if os.environ.get("AIGP_SPAWN_PILLARS", "0") == "1":
         n = _add_pillars(cfg, TRACK_YAML)
         print(f"[q3] spawned {n} pillars from {TRACK_YAML}", flush=True)

@@ -1,0 +1,53 @@
+{
+  "schema": "aigp.randomization-evidence/1",
+  "training_recordings": {
+    "flight_20260917_204052": {
+      "source": "../ROSBAGS/flight_20260917_204052/flight_20260917_204052_0.mcap",
+      "sha256": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad",
+      "bytes_scanned": 7948227557,
+      "messages": 129575,
+      "calibration_matches_fresh_bag_audit": true,
+      "camera_age_ms": {
+        "min": 18.405213634060768,
+        "p50": 27.4740691340437,
+        "p95": 46.00799163411971,
+        "p99": 66.27789833409247,
+        "max": 655.4936586341069
+      },
+      "imu_age_ms": {
+        "min": 0.08240300006434609,
+        "p50": 3.5003445000287847,
+        "p95": 4.016986250052312,
+        "p99": 6.787056450119171,
+        "max": 68.87993600011555
+      },
+      "joint_age_correlation": 0.8027187915924893
+    },
+    "flight_20260920_004257": {
+      "source": "../ROSBAGS/flight_20260920_004257/flight_20260920_004257_0.mcap",
+      "sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+      "bytes_scanned": 18672648855,
+      "messages": 226604,
+      "calibration_matches_fresh_bag_audit": true,
+      "camera_age_ms": {
+        "min": 20.308861634084618,
+        "p50": 29.585439134130464,
+        "p95": 38.682749884280206,
+        "p99": 49.03414968427136,
+        "max": 88.17365863401571
+      },
+      "imu_age_ms": {
+        "min": 0.2612330001738883,
+        "p50": 3.2366660002765,
+        "p95": 3.708818750240539,
+        "p99": 3.766098050230937,
+        "max": 11.800544000180935
+      },
+      "joint_age_correlation": -0.0125496659551969
+    }
+  },
+  "geometry": "Costa Mesa surveyed split-S course; bag-derived localization error is not ground truth and does not set gate jitter bounds.",
+  "timing": "Replay contiguous camera/IMU age pairs at 50 Hz. Recorder age excludes detector and estimator execution. Reserved/stress bags never select training parameters.",
+  "gate_jitter": "Explicit training bounds, disabled by default; shared across laps and stacked stations. Timing lines fixed. Stacked frame separation and aperture dimensions fixed.",
+  "scene": "Appearance bounds are training assumptions. No physical lighting or exposure distribution is inferred from timestamps."
+}

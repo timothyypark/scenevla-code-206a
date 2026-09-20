@@ -8,7 +8,7 @@
 
 """GatePoseNet-MG (the team's temporal multi-gate perception net) in the Isaac loop.
 
-The package is vendored under ``perception/gpn_pkg`` exactly as shared
+The model is shared under ``perception/models``
 (``gateposenet_mg_synth_isaac_baseline_0907``: RGB, 1.93 M params, trained on
 synthetic + Isaac frames for the AI-GP camera -- 640x360, fx=fy=320, cx=320,
 cy=180, i.e. our ``AIGP_CAMERA``, so our rendered FPV frames are its native
@@ -27,38 +27,50 @@ MOTION alone, which is the quantity the VIO estimates well.
 from __future__ import annotations
 
 import os
-import sys
+from pathlib import Path
 
 import torch
 import torch.nn.functional as F
 
-# GPN_PKG_DIR selects another vendored package, e.g. perception/gpn_far_pkg (far-gate v2: a second ConvGRU
-# state at 1/8 resolution, cross-attention to both, masks at 1/2). Same outputs, so the probe is unchanged.
-PKG_DIR = os.environ.get("GPN_PKG_DIR", os.path.join(os.path.dirname(__file__), "gpn_pkg"))
-OPTICAL_FROM_GL = torch.tensor([1.0, -1.0, -1.0])  # our camera frame is +X right, +Y up, -Z fwd
+PKG_DIR = Path(os.environ.get("GPN_PKG_DIR", Path(__file__).parent))
+OPTICAL_FROM_GL = torch.tensor(
+    [1.0, -1.0, -1.0]
+)  # our camera frame is +X right, +Y up, -Z fwd
 
 
 class GatePoseNetRunner:
     """One GPU copy of GatePoseNet-MG with a per-environment recurrent state."""
 
-    def __init__(self, num_envs: int, device, pkg_dir: str = PKG_DIR, fp16: bool = False):
-        if pkg_dir not in sys.path:
-            sys.path.insert(0, pkg_dir)
+    def __init__(
+        self, num_envs: int, device, pkg_dir: Path = PKG_DIR, fp16: bool = False
+    ):
         import yaml
-        from gateposenet.model import GatePoseNetMG  # noqa: E402  (vendored)
 
-        cfg = yaml.safe_load(open(os.path.join(pkg_dir, "config.yaml")))["model"]
-        weights = os.path.join(pkg_dir, "model.pt")
-        if not os.path.exists(weights):
-            raise FileNotFoundError(f"GatePoseNet weights missing: {weights}")
+        from drone_racer.perception.models.gatepose import GatePoseNetMG
+
+        directory = Path(pkg_dir)
+        cfg = yaml.safe_load((directory / "gatepose.yaml").read_text())["model"]
+        weights = directory / "model.pt"
+        assert weights.is_file(), f"GatePoseNet weights missing: {weights}"
         ck = torch.load(weights, map_location="cpu", weights_only=False)
-        extra = {k: cfg[k] for k in ("temporal_highres", "multiscale_memory", "mask_stride") if k in cfg}
+        extra = {
+            k: cfg[k]
+            for k in ("temporal_highres", "multiscale_memory", "mask_stride")
+            if k in cfg
+        }
         net = GatePoseNetMG(
-            in_channels=cfg["in_channels"], channels=tuple(cfg["base_channels"]),
-            width_factor=cfg["width_factor"], n_queries=cfg["n_queries"], d_model=cfg["d_model"],
-            n_dec_layers=cfg["n_dec_layers"], n_heads=cfg["n_heads"], **extra,
+            in_channels=cfg["in_channels"],
+            channels=tuple(cfg["base_channels"]),
+            width_factor=cfg["width_factor"],
+            n_queries=cfg["n_queries"],
+            d_model=cfg["d_model"],
+            n_dec_layers=cfg["n_dec_layers"],
+            n_heads=cfg["n_heads"],
+            **extra,
         )
-        state = ck.get("model", ck.get("state_dict", ck)) if isinstance(ck, dict) else ck
+        state = (
+            ck.get("model", ck.get("state_dict", ck)) if isinstance(ck, dict) else ck
+        )
         net.load_state_dict(state, strict=True)
         self.device = torch.device(device)
         self.net = net.to(self.device).eval()
@@ -68,18 +80,26 @@ class GatePoseNetRunner:
         dtype = torch.half if fp16 else torch.float
         h0 = self.net.init_hidden(num_envs, (192, 320), device=self.device)
         # one (128, 12, 20) state, or a tuple with the far-gate (64, 24, 40) state as well
-        self.h = tuple(t.to(dtype) for t in h0) if isinstance(h0, tuple) else h0.to(dtype)
+        self.h = (
+            tuple(t.to(dtype) for t in h0) if isinstance(h0, tuple) else h0.to(dtype)
+        )
         self.out = None  # last outputs for every env (held between ticks)
 
     @torch.no_grad()
-    def step(self, frames_bhwc: torch.Tensor, ego: torch.Tensor, idx: torch.Tensor, reset: torch.Tensor) -> dict:
+    def step(
+        self,
+        frames_bhwc: torch.Tensor,
+        ego: torch.Tensor,
+        idx: torch.Tensor,
+        reset: torch.Tensor,
+    ) -> dict:
         """Advance the envs ``idx`` by one camera frame; returns the full held output dict.
 
         ``frames_bhwc`` uint8 (B, H, W, 3|4) for ALL envs; ``ego`` (B, 7) camera-optical
         [v, w, dt]; ``reset`` (B,) bool -- zero the state of envs that just reset.
         """
         if reset.any():
-            for t in (self.h if isinstance(self.h, tuple) else (self.h,)):
+            for t in self.h if isinstance(self.h, tuple) else (self.h,):
                 t[reset] = 0.0
         if idx.numel() > 0:
             x = frames_bhwc[idx, ..., :3].permute(0, 3, 1, 2).float().div_(255.0)
@@ -87,7 +107,11 @@ class GatePoseNetRunner:
             e = ego[idx].float()
             if self.fp16:
                 x, e = x.half(), e.half()
-            h_in = tuple(t[idx] for t in self.h) if isinstance(self.h, tuple) else self.h[idx]
+            h_in = (
+                tuple(t[idx] for t in self.h)
+                if isinstance(self.h, tuple)
+                else self.h[idx]
+            )
             out, h = self.net.step(x, e, h_in)
             if isinstance(self.h, tuple):
                 for t, new in zip(self.h, h):
@@ -96,15 +120,22 @@ class GatePoseNetRunner:
                 self.h[idx] = h
             if self.out is None:
                 n = frames_bhwc.shape[0]
-                self.out = {k: torch.zeros((n,) + tuple(v.shape[1:]), device=self.device, dtype=torch.float)
-                            for k, v in out.items() if k != "mask_logit"}
+                self.out = {
+                    k: torch.zeros(
+                        (n,) + tuple(v.shape[1:]), device=self.device, dtype=torch.float
+                    )
+                    for k, v in out.items()
+                    if k != "mask_logit"
+                }
             for k, v in out.items():
                 if k in self.out:
                     self.out[k][idx] = v.float()
         return self.out
 
 
-def camera_optical_ego(env, r_bc: torch.Tensor, dt: float, vel_b: torch.Tensor | None = None) -> torch.Tensor:
+def camera_optical_ego(
+    env, r_bc: torch.Tensor, dt: float, vel_b: torch.Tensor | None = None
+) -> torch.Tensor:
     """(B, 7) camera-optical [v, w, dt] from the robot's body-frame velocities.
 
     ``r_bc`` is our body->camera rotation (``p_cam = p_body @ r_bc``, camera frame

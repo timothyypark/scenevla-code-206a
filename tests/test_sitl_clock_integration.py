@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.validation.check_sitl_clock import run
+from drone_racer.interfaces.check_sitl_clock import run
 
 ORIGINAL = Path(
     os.environ.get("AIGP_SITL_ORIGINAL", "/tmp/cakeflight-betaflight-4.4.3")

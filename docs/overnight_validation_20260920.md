@@ -88,10 +88,10 @@ Reproduction uses a separate Python 3.12 environment with
 
 ```bash
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/audit_recordings.py /home/ckwolfe/AIGP/ROSBAGS \
+  drone_racer/data/audit_recordings.py /home/ckwolfe/AIGP/ROSBAGS \
   --output logs/validation_20260920_090830/bag_audit
 uv run --no-project --python /path/to/analysis/python python \
-  scripts/validation/fit_motor_response.py \
+  drone_racer/dynamics/fit_motor_response.py \
   logs/validation_20260920_090830/blackbox_signals \
   --output logs/validation_20260920_090830/motor_response_candidate.json
 ```
@@ -152,7 +152,7 @@ the flightstack's `bf_sitl` package, and an EEPROM image that passed its full
 
 ```bash
 uv run --no-project --python /path/to/numeric/python python \
-  scripts/validation/run_sitl_stability.py \
+  drone_racer/interfaces/run_sitl_stability.py \
   --flightstack-sitl /home/ckwolfe/AIGP/AIGP_main_flightstack/sitl \
   --source /tmp/cakeflight-betaflight-4.4.3 \
   --eeprom logs/validation_20260920_090830/sitl_baseline/eeprom/eeprom.bin \

@@ -14,7 +14,7 @@ This file summarizes **this repository’s** `interface_node` entrypoint; keep i
 ### Layout of this package
 
 - **`drone_racer/ros/scripts/`** — Mixed helpers:
-  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `drone_racer/rl/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
+  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `drone_racer/training/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
   - **`verify_telemetry.py`** — **ROS 2 only** (no Isaac, no skrl): subscribes to bridge topics to confirm messages arrive. Use after sourcing ROS; no Isaac venv required beyond what `rclpy` needs.
 - **`drone_racer/ros/launch/`** — `*.launch.py` plus helpers (`play_flightstack.py`, `play_ros.py`) that also drive Isaac for **main_flightstack**-style integration; prefer **`scripts/`** for new skrl+ROS **policy play** variants so `launch/` stays oriented toward launch files and flightstack glue.
 
@@ -72,7 +72,7 @@ To see what the RL policy outputs that interface successfully with Isaac Sim (fo
 1. **Run the RL policy with logging** (from repo root, with Isaac Lab env active):
 
    ```bash
-   python drone_racer/rl/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1 --use_pretrained_checkpoint --log 1
+   python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1 --use_pretrained_checkpoint --log 1
    ```
 
    Add `--headless` if you have no display; add `--real-time` for real-time stepping. After one episode, a CSV is written under `logs/skrl/drone_racer/.../log_<timestamp>.csv` with columns: **px, py, pz**, **qw, qx, qy, qz**, **vx, vy, vz**, **wx, wy, wz**, **a1, a2, a3, a4** (motor actions in [-1,1]), **w1..w4**, **time**.

@@ -12,13 +12,13 @@ Reads package metadata from ``extension.toml`` so that version, author, and
 description stay in a single source of truth.
 """
 
-import os
+from pathlib import Path
 
 import toml
 from setuptools import find_packages, setup
 
-EXTENSION_PATH = os.path.dirname(os.path.realpath(__file__))
-EXTENSION_TOML_DATA = toml.load(os.path.join(EXTENSION_PATH, "extension.toml"))
+EXTENSION_PATH = Path(__file__).resolve().parent
+EXTENSION_TOML_DATA = toml.load(EXTENSION_PATH / "extension.toml")
 pkg = EXTENSION_TOML_DATA["package"]
 
 setup(

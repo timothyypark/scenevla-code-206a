@@ -14,8 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).parents[1] / "scripts/validation"))
-from run_sitl_stability import RateTelemetry
+from drone_racer.interfaces.run_sitl_stability import RateTelemetry
 
 
 def test_real_telemetry_records_every_packet_without_huge_pages() -> None:
