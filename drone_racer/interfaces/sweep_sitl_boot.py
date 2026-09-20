@@ -77,9 +77,9 @@ def run(args: argparse.Namespace) -> dict:
         Path(__file__).resolve().parents[2]
         / "drone_racer/interfaces/run_sitl_stability.py",
         Path(__file__).resolve().parents[2]
-        / "drone_racer/dynamics/native_motor_plant.py",
+        / "hardware/dynamics/native_motor_plant.py",
         Path(__file__).resolve().parents[2]
-        / "drone_racer/dynamics/fit_motor_response.py",
+        / "hardware/dynamics/fit_motor_response.py",
         args.source / "obj/main/betaflight_SITL.elf",
         args.eeprom,
         *args.flightstack_sitl.rglob("*.py"),

@@ -5,7 +5,7 @@
 # log-std, critic 4x512 LayerNorm ReLU, clip 0.15, entropy 0.006, gamma 0.99,
 # GAE lambda 0.95, grad-norm clip 5.0, value normalization (ValueNorm ->
 # RunningStandardScaler here). The custom model classes require launching via
-# drone_racer/training/skrl/train.py, which uses Runner106B.
+# train/skrl/train.py, which uses Runner106B.
 #
 # Deviations from the 106B trainer, forced by skrl PPO:
 #   * one shared optimizer/lr for actor+critic (106B: 3e-4 actor / 2e-4 critic)

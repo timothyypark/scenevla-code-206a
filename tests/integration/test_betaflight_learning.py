@@ -3,7 +3,6 @@
 import copy
 import json
 import os
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -11,7 +10,7 @@ import pytest
 import torch
 from torch import nn
 
-from drone_racer.training.train_betaflight_policy import rollout_data, update_policy
+from train.train_betaflight_policy import rollout_data, update_policy
 
 
 def test_actual_rollout_changes_policy_and_export_replays(tmp_path: Path) -> None:

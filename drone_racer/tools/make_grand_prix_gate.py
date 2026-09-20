@@ -3,7 +3,7 @@
 
 The official AI Grand Prix simulator does not ship a gate mesh we can rip; it
 only broadcasts each gate's pose + dimensions over MAVLink (decoded by
-drone_racer/tools/export_track_config.py). The shipped ``assets/gate/gate_a2rl.usd`` is a
+drone_racer/tools/export_track_config.py). The shipped ``maps/assets/gate/gate_a2rl.usd`` is a
 2.5 m gate with a 1.25 m half-height, but the real grand-prix gate is a 2.72 m
 outer frame with a flyable 1.5 m inner opening (spec VADR-TS-002 3.7). This
 script rebuilds that exact geometry as a single canonical gate so the qualifier
@@ -24,7 +24,7 @@ contact sensor registers gate crashes, and a displayColor primvar you can
 randomise downstream for sim-to-real robustness.
 
 Usage:
-    python drone_racer/tools/make_grand_prix_gate.py --out assets/gate/grand_prix_gate.usda
+    python drone_racer/tools/make_grand_prix_gate.py --out maps/assets/gate/grand_prix_gate.usda
 """
 
 from __future__ import annotations
@@ -98,7 +98,7 @@ def main() -> int:
     here = os.path.dirname(os.path.abspath(__file__))
     parser.add_argument(
         "--out",
-        default=os.path.join(here, os.pardir, "assets", "gate", "grand_prix_gate.usda"),
+        default=os.path.join(here, os.pardir, os.pardir, "maps", "assets", "gate", "grand_prix_gate.usda"),
         help="Output .usda asset path.",
     )
     parser.add_argument("--outer-width", type=float, default=2.72)

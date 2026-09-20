@@ -11,7 +11,7 @@ import numpy as np
 import torch
 import yaml
 
-from drone_racer.dynamics.physical_observations import (
+from hardware.dynamics.physical_observations import (
     CALIBRATION,
     PhysicalCamera,
     PhysicalStateHistory,
@@ -58,7 +58,7 @@ def test_paired_calibration_matches_opencv_and_actor_layout() -> None:
 def test_actual_joint_ages_use_past_state_and_reset_history() -> None:
     trace_path = (
         Path(__file__).parents[1]
-        / "calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz"
+        / "hardware/calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz"
     )
     with np.load(trace_path) as trace:
         recorded = trace["age_s"]

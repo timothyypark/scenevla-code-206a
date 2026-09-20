@@ -4,15 +4,14 @@
 
 """Recorded-speed momentum evaluator against an actual compiled rotor trajectory."""
 
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 from cakeflight_numeric_sim.motor_dynamics import MotorPlantProfile
 
-from drone_racer.dynamics.evaluate_torque_priors import JR, momentum_prediction, observed_windows
-from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
+from hardware.dynamics.evaluate_torque_priors import JR, momentum_prediction, observed_windows
+from hardware.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
 
 
 @pytest.mark.parametrize("drag", [0.0, 0.38])

@@ -1,7 +1,6 @@
 """Survey geometry through camera projection, planar PnP and global map matching."""
 
 import json
-import sys
 from pathlib import Path
 
 import cv2
@@ -11,7 +10,7 @@ from scipy.spatial.transform import Rotation
 from drone_racer.vio.align_reconstruction_gate_map import align
 from drone_racer.vio.audit_mcap_gate_observations import pose_hypotheses
 from drone_racer.vio.localize_gate_map import map_geometry, solve_frame
-from drone_racer.tracks.course import TRACK
+from maps.course import TRACK
 
 from drone_racer.perception.gatenet_live import canon
 

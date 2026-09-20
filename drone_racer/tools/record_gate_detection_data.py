@@ -101,7 +101,7 @@ import isaaclab_tasks  # noqa: F401
 import drone_racer  # noqa: F401
 from isaaclab.envs import DirectMARLEnv, multi_agent_to_single_agent
 from isaaclab_tasks.utils import parse_env_cfg
-from drone_racer.assets.cameras import A2RL_CAMERA
+from hardware.cameras import A2RL_CAMERA
 from drone_racer.utils.gate_keypoint_projector import GateKeypointProjector
 
 

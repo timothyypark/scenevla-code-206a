@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 import torch
 
-from drone_racer.training.export_fast8_onnx import ExportedActor, build
+from train.export_fast8_onnx import ExportedActor, build
 
 
 REPO = Path(__file__).resolve().parents[1]

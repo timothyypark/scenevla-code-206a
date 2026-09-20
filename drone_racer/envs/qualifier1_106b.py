@@ -30,7 +30,6 @@ environment that trained the successful 106B/Q1 PPO policy
 """
 
 from drone_racer.randomization import events as randomization
-import math
 
 from isaaclab.envs import ManagerBasedRLEnvCfg
 from isaaclab.managers import EventTermCfg as EventTerm
@@ -48,8 +47,8 @@ from isaaclab.scene import InteractiveSceneCfg
 from isaaclab.sensors import ContactSensorCfg
 
 from .. import mdp
-from ..tracks.track_generator import build_scene_cfg
-from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+from maps.track_generator import build_scene_cfg
+from hardware.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 _TRACK, _ROBOT_POS, _META = build_scene_cfg("qualifier1_6gate.yaml")
 

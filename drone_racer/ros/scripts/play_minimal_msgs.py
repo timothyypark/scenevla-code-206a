@@ -53,7 +53,6 @@ import rclpy
 from rclpy.node import Node
 from rclpy.executors import SingleThreadedExecutor
 
-from std_msgs.msg import Header
 from geometry_msgs.msg import PoseStamped, TwistStamped
 from autonomy_msgs.msg import DroneState  # ← your custom message
 from mavros_msgs.msg import OverrideRCIn     # ← using OverrideRCIn

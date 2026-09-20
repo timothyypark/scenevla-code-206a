@@ -1,7 +1,5 @@
 """Known body drag through camera motion, lever arm and asynchronous IMU stamps."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 from scipy.spatial.transform import Rotation

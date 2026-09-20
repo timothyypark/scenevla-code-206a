@@ -8,7 +8,7 @@
 
 """Policy-conditioned training data for GatePoseNet-MG, recorded while a policy races.
 
-Hooked into ``scripts/eval_pad_start.py --dump_gpn_dataset DIR``. At every 30 Hz
+Hooked into the removed ``scripts/eval_pad_start.py --dump_gpn_dataset DIR`` (``git show 45b1779:scripts/eval_pad_start.py``). At every 30 Hz
 camera tick of every still-flying environment it stores the net's native input
 and full labels for the target gate and the next seven along the course:
 
@@ -39,7 +39,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from drone_racer.assets.cameras import AIGP_CAMERA
+from hardware.cameras import AIGP_CAMERA
 from drone_racer.utils.gate_keypoint_projector import body_camera_rotation
 
 from .gpn import canonical_tltrbrbl

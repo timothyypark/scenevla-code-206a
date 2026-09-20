@@ -1,6 +1,6 @@
-# Drone USD/meshes: tracked under drone_racer/assets/drones/ (do not gitignore *.usd)
-drone_racer/assets/floors/hangar_concrete_floor_4k.blend
+# Drone USD/meshes: tracked under hardware/drones/ (do not gitignore *.usd)
 external/
+checkpoints/
 
 # Docker bind-mountpoints a container run can recreate as root-owned dirs
 /sim/
@@ -48,9 +48,6 @@ docker/.container.cfg
 # IDE
 **/.idea/
 **/.vscode/
-# Don't ignore the top-level .vscode directory as it is
-# used to configure VS Code settings
-!.vscode
 
 # Outputs
 **/output/*
@@ -79,6 +76,17 @@ _build
 
 # Pre-Trained Checkpoints
 /.pretrained_checkpoints/
+# Local model artifacts (keep documentation, never ignore calibration NPZ data).
+/checkpoints/**
+!/checkpoints/**/
+!/checkpoints/**/README.md
+!/checkpoints/.gitignore
+/latest_policy*/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
 
 # Teleop Recorded Dataset
 datasets
@@ -86,8 +94,8 @@ datasets
 # Vendored toolchain (IsaacLab checkout + venv; rebuilt by setup.sh)
 /vendor/
 
-# Generated multi-size drone USDs (regenerate: drone_racer/assets/generate_drone_family_usd.py)
-/drone_racer/assets/drones/family/
+# Generated multi-size drone USDs (regenerate: hardware/generate_drone_family_usd.py)
+/hardware/drones/family/
 drone_racer/perception/gpn_pkg/model.pt
 drone_racer/perception/gpn_far_pkg/model.pt
 

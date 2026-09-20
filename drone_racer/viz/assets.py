@@ -25,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
-ASSET_ROOT = Path(__file__).resolve().parent.parent / "assets"
+ASSET_ROOT = Path(__file__).resolve().parents[2] / "hardware"
 
 # Unit cube corners for USD's `size = 2` convention (half-extent 1 before scale).
 _CUBE_VERTS = np.array(
@@ -51,7 +51,7 @@ def _floats(text: str) -> list[float]:
     return [float(t) for t in re.findall(r"-?\d+\.?\d*(?:[eE][-+]?\d+)?", text)]
 
 
-def load_gate(usda_path: Path | str = ASSET_ROOT / "gate" / "aigp_gate.usda") -> list[Mesh]:
+def load_gate(usda_path: Path | str = ASSET_ROOT.parent / "maps" / "assets" / "gate" / "aigp_gate.usda") -> list[Mesh]:
     """Read a race gate's geometry out of its USDA source.
 
     Handles the two prim types these gate assets use: ``Cube`` (USD's

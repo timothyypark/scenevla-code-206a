@@ -23,7 +23,7 @@ Use the [ongoing validation log](overnight_validation_20260920.md) for the
 corrected course and its validation status. The historical description below
 is retained to make existing checkpoints reproducible.
 
-Use [the Costa Mesa pilot](../RUN_PILOT_COSTA_MESA.md) and its existing launcher:
+Use [the Costa Mesa pilot](pilot_costa_mesa.md) and its existing launcher:
 
 ```bash
 scripts/run_pilot_costa_mesa.sh exact
@@ -32,7 +32,7 @@ scripts/run_pilot_costa_mesa.sh visdr
 ```
 
 The launcher explicitly selects
-[`aigp_costa_mesa_2lap_splits.yaml`](../drone_racer/tracks/aigp_costa_mesa_2lap_splits.yaml).
+[`aigp_costa_mesa_2lap_splits.yaml`](../maps/aigp_costa_mesa_2lap_splits.yaml).
 This is the latest upstream pilot's race route: two laps, 11 physical passes
 and one virtual timing line per lap; the upper stacked opening is crossed
 southbound and the lower opening northbound. Opening centres are 1.35 m above
@@ -40,9 +40,9 @@ the gate base, or 4.05 m for the upper opening. The aperture is 1.5 m square.
 G6's eastbound direction remains an on-site confirmation item in the pilot notes.
 
 The single-lap
-[`aigp_costa_mesa.yaml`](../drone_racer/tracks/aigp_costa_mesa.yaml) is the survey
+[`aigp_costa_mesa.yaml`](../maps/aigp_costa_mesa.yaml) is the survey
 source, with provenance in
-[`aigp_costa_mesa_SOURCE.json`](../drone_racer/tracks/aigp_costa_mesa_SOURCE.json).
+[`aigp_costa_mesa_SOURCE.json`](../maps/aigp_costa_mesa_SOURCE.json).
 It matches the current flightstack track, but retains the older same-direction
 double-gate route. Do not substitute it for the split-S race route solely because
 the positions match. No flightstack files were changed by this branch setup.
@@ -56,10 +56,15 @@ indices cannot be used with the plain 24-pass race route.
 
 ## Current hardware system identification
 
+**Updated authority:** use [Alex’s measured Archer B2 profile](../hardware/README.md).
+The unloaded experiment below remains provenance, not the nominal simulator plant.
+Loaded motor lag is 6/11 ms; physical geometry and inertia, yaw reaction, drag and
+delivered roll/pitch authority come from `hardware/archer_b2.yaml`.
+
 The byte-for-byte
-[`sysid_20260920_030910.json`](../calibrations/aigp_drone691460/sysid_20260920_030910.json)
+[`sysid_20260920_030910.json`](../hardware/calibrations/aigp_drone691460/sysid_20260920_030910.json)
 snapshot comes from the physical drone's flightstack. Its revision and hash
-are recorded in [`SOURCE.json`](../calibrations/aigp_drone691460/SOURCE.json).
+are recorded in [`SOURCE.json`](../hardware/calibrations/aigp_drone691460/SOURCE.json).
 
 | Quantity | Evidence and scope |
 | --- | --- |

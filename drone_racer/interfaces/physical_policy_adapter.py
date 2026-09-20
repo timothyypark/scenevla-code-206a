@@ -14,8 +14,8 @@ import numpy as np
 import torch
 from scipy.spatial.transform import Rotation
 
-from drone_racer.dynamics.physical import PhysicalCommandContract, PhysicalCommands
-from drone_racer.dynamics.physical_observations import (
+from hardware.dynamics.physical import PhysicalCommandContract, PhysicalCommands
+from hardware.dynamics.physical_observations import (
     PhysicalCamera,
     PhysicalStateHistory,
     physical_actor_observation,

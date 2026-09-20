@@ -14,7 +14,7 @@ from isaaclab.utils import configclass
 from . import q2_16gate as q2
 
 
-TRACKS = Path(__file__).resolve().parents[1] / "tracks"
+TRACKS = Path(__file__).resolve().parents[2] / "maps"
 FULL_TRACK_RAIL = str(TRACKS / "q2_aigp_tape_rail.json")
 COMPETITION_RESET_RAIL = str(TRACKS / "q2_competition_reset_rail.json")
 with (TRACKS / "q2_competition_calibration.json").open() as stream:

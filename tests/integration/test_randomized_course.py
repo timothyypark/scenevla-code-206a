@@ -6,8 +6,8 @@ import torch
 
 from drone_racer.randomization.gates import perturb_gate_poses
 from drone_racer.randomization.sensors import timing_traces, timing_window
-from drone_racer.tracks.course import PhysicalCourse
-from drone_racer.training.rewards import race_reward
+from maps.course import PhysicalCourse
+from train.rewards import race_reward
 
 
 @pytest.mark.parametrize("seed", [0, 31, 194])

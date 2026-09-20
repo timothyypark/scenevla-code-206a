@@ -24,7 +24,7 @@ def test_measured_body_in_actual_physx() -> None:
     from isaaclab.utils import configclass
     from omni.physx import get_physx_scene_query_interface
 
-    from drone_racer.assets.archer_b2 import (
+    from hardware.archer_b2 import (
         ARCHER_B2,
         ARCHER_B2_ENVELOPE,
         ARCHER_B2_INERTIA,

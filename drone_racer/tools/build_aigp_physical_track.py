@@ -20,7 +20,7 @@ plus 8 cone obstacles and the start box.  This tool applies:
                opening centre 1.35 m up -- the official 2700/1500 mm gate asset
 
     python drone_racer/tools/build_aigp_physical_track.py \
-        drone_racer/tracks/aigp_physical.digitized.yaml -o drone_racer/tracks/aigp_physical_2lap.yaml --m-per-cell 4.5
+        maps/aigp_physical.digitized.yaml -o maps/aigp_physical_2lap.yaml --m-per-cell 4.5
 """
 from __future__ import annotations
 import argparse, math
@@ -44,7 +44,7 @@ def main() -> int:
     ap.add_argument("source"); ap.add_argument("-o", "--out", required=True)
     ap.add_argument("--m-per-cell", type=float, default=4.5, help="drawing grid cell size in metres")
     ap.add_argument("--laps", type=int, default=2)
-    ap.add_argument("--gate-usd", default="assets/gate/aigp_physical_qualifier_gate_ben.usda")
+    ap.add_argument("--gate-usd", default="maps/assets/gate/aigp_physical_qualifier_gate_ben.usda")
     ap.add_argument("--opening-centre-z", type=float, default=1.35, help="opening centre above the frame bottom (official gate)")
     a = ap.parse_args()
     src = yaml.safe_load(open(a.source))

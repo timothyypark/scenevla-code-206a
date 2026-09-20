@@ -46,7 +46,7 @@ def set_drone_body_physics(
     Wire as ``EventTerm(mode="startup")`` for a fixed plant; per-env physics
     randomization is layered on top by :func:`randomize_drone_body_physics`.
     """
-    from drone_racer.assets.drone_physics import DRONE_SPECS
+    from hardware.drone_physics import DRONE_SPECS
 
     spec = DRONE_SPECS[spec_name]
     asset: Articulation = env.scene[asset_cfg_name]
@@ -119,7 +119,7 @@ def randomize_drone_body_physics(
     s = torch.empty(n).uniform_(lo, hi) if hi > lo else torch.full((n,), lo)
 
     # Homogeneous scaling from the five-inch base (matches DroneSpec.from_scale).
-    from drone_racer.assets.drone_physics import _F5_IXX, _F5_IYY, _F5_IZZ, _F5_MASS
+    from hardware.drone_physics import _F5_IXX, _F5_IYY, _F5_IZZ, _F5_MASS
 
     target_mass = _F5_MASS * s**3
     ixx = _F5_IXX * s**5
@@ -225,7 +225,7 @@ def sample_procedural_track(
     :func:`randomize_gate_poses` perturbs one reconstruction by its own error
     bars. This replaces it: at every reset each environment gets a course
     freshly sampled from the measured per-leg distribution (see
-    :mod:`drone_racer.tracks.procedural`), so the policy never sees the
+    :mod:`maps.procedural`), so the policy never sees the
     same track twice and the real course is a draw from the training
     distribution rather than the thing being memorised. The map disagreeing
     with its own demonstration rail by ~1 m then stops being a question worth
@@ -246,7 +246,7 @@ def sample_procedural_track(
         env_ids: Indices of environments to reset.
         asset_cfg_name: Scene key for the gate collection.
     """
-    from drone_racer.tracks.procedural import Q2_LEG_STATS, sample_tracks
+    from maps.procedural import Q2_LEG_STATS, sample_tracks
 
     track = env.scene[asset_cfg_name]
     assert track.num_objects == Q2_LEG_STATS.num_gates, (

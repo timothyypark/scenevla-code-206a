@@ -7,13 +7,12 @@
 import os
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from drone_racer.dynamics.evaluate_motor_response import accelerometer_pt2
+from hardware.dynamics.evaluate_motor_response import accelerometer_pt2
 
 SOURCE = Path(os.environ.get("AIGP_SITL_PATCHED", "/tmp/aigp-overnight-betaflight-443"))
 

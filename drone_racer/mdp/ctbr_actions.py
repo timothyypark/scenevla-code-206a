@@ -49,7 +49,7 @@ from isaaclab.assets import Articulation
 from isaaclab.managers import ActionTerm, ActionTermCfg
 from isaaclab.utils import configclass
 
-from drone_racer.assets.seven_in_physics import (
+from hardware.seven_in_physics import (
     SEVEN_IN_ARM_LENGTH,
     SEVEN_IN_DRAG_COEF,
     SEVEN_IN_SIM_MASS,
@@ -58,7 +58,7 @@ from drone_racer.assets.seven_in_physics import (
     SEVEN_IN_URDF_IYY,
     SEVEN_IN_URDF_IZZ,
 )
-from drone_racer.dynamics import (
+from hardware.dynamics import (
     airspeed_thrust_blend,
     quadratic_drag_w,
     rate_loop_torque,

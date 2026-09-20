@@ -33,7 +33,7 @@ import os
 import numpy as np
 import torch
 
-from drone_racer.assets.cameras import AIGP_CAMERA
+from hardware.cameras import AIGP_CAMERA
 from drone_racer.perception.gpn import canonical_tltrbrbl
 from drone_racer.perception.gpn_dataset import GpnDatasetDumper
 from drone_racer.perception.live_detector import LiveDetectorConfig, LiveGateDetector

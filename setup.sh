@@ -5,7 +5,6 @@
 # (Re)create a self-contained venv with pinned Isaac Sim 5.1.0 (pip pkg),
 # IsaacLab v2.3.1 (source, editable), PyTorch 2.7.0+cu128, skrl 1.4.3.
 # Safe to re-run — the old venv is removed first.
-# The previous Isaac Sim 4.5 script is preserved as setup_isaac45.sh.
 #
 # Usage:
 #   ./setup.sh

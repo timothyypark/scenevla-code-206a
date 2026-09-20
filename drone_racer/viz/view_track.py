@@ -29,15 +29,15 @@ import os
 
 from isaaclab.app import AppLauncher
 
-_HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+_HERE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 parser = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
 parser.add_argument("--task", default="Isaac-Drone-Racer-Q2-16gate-Play-v8")
-parser.add_argument("--rail", default="drone_racer/tracks/q2_msam_rail.json")
-parser.add_argument("--gate-usd", default="assets/gate/aigp_gate.usda",
+parser.add_argument("--rail", default="maps/q2_msam_rail.json")
+parser.add_argument("--gate-usd", default="maps/assets/gate/aigp_gate.usda",
                     help="skinned AI-GP gate by default; pass "
-                         "assets/gate/grand_prix_gate.usda for the lean one")
+                         "maps/assets/gate/grand_prix_gate.usda for the lean one")
 parser.add_argument("--mode", default="tour", choices=("tour", "orbit", "still"))
 parser.add_argument("--mjpeg", type=int, default=0,
                     help="serve rendered frames on this port (0 = off)")
@@ -84,7 +84,7 @@ env_cfg = parse_env_cfg(args_cli.task, device=args_cli.device, num_envs=1)
 
 gate_usd = args_cli.gate_usd
 if not os.path.isabs(gate_usd):
-    gate_usd = os.path.join(_HERE, "drone_racer", gate_usd)
+    gate_usd = os.path.join(_HERE, gate_usd)
 n_gates = 0
 for _name, obj in env_cfg.scene.track.rigid_objects.items():
     obj.spawn.usd_path = gate_usd

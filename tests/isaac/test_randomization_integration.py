@@ -28,7 +28,7 @@ def test_gate_and_scene_randomization_respect_environment_boundaries(
         scene_state,
         setup_visual_backdrops,
     )
-    from drone_racer.tracks.track_generator import build_scene_cfg
+    from maps.track_generator import build_scene_cfg
 
     cfg = PhysicalTrainingEnvCfg()
     cfg.scene.num_envs = 2

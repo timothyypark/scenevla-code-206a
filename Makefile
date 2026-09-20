@@ -22,13 +22,13 @@ setup:
 	./setup.sh
 
 train:
-	$(RUN) -m drone_racer.training.train_betaflight_policy $(ARGS)
+	$(RUN) -m train.train_betaflight_policy $(ARGS)
 
 play:
 	$(RUN) -m drone_racer.interfaces.evaluate_sitl_policy $(ARGS)
 
 sim:
-	$(RUN) -m drone_racer.training.rsl_rl.play $(ARGS)
+	$(RUN) -m train.rsl_rl.play $(ARGS)
 
 pilot:
 	PY=$(PYTHON) scripts/run_pilot_costa_mesa.sh $(ARGS)

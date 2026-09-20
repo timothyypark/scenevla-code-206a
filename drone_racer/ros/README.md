@@ -14,7 +14,7 @@ This file summarizes **this repository’s** `interface_node` entrypoint; keep i
 ### Layout of this package
 
 - **`drone_racer/ros/scripts/`** — Mixed helpers:
-  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `drone_racer/training/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
+  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `train/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
   - **`verify_telemetry.py`** — **ROS 2 only** (no Isaac, no skrl): subscribes to bridge topics to confirm messages arrive. Use after sourcing ROS; no Isaac venv required beyond what `rclpy` needs.
 - **`drone_racer/ros/launch/`** — `*.launch.py` plus helpers (`play_flightstack.py`, `play_ros.py`) that also drive Isaac for **main_flightstack**-style integration; prefer **`scripts/`** for new skrl+ROS **policy play** variants so `launch/` stays oriented toward launch files and flightstack glue.
 
@@ -41,7 +41,7 @@ source /opt/ros/humble/setup.bash
 source /path/to/ros_ws/install/setup.bash   # if you built idr_autonomy_msgs / isaac_ros_bridge
 
 PYTHONPATH=$PWD:$PYTHONPATH python3 drone_racer/ros/interface_node.py \
-  --task Isaac-Drone-Racer-A2RL-full-Play-v5 \
+  --task <task id registered in drone_racer/envs/__init__.py> \
   --num_envs 1 \
   --headless
 ```
@@ -49,21 +49,10 @@ PYTHONPATH=$PWD:$PYTHONPATH python3 drone_racer/ros/interface_node.py \
 Or, if the bridge is installed in your workspace:
 
 ```bash
-ros2 run isaac_ros_bridge isaac_ros_bridge_node --ros-args -p task:=Isaac-Drone-Racer-A2RL-full-Play-v5
+ros2 run isaac_ros_bridge isaac_ros_bridge_node --ros-args -p task:=<task id registered in drone_racer/envs/__init__.py>
 ```
 
 (Note: `ros2 run` requires the Isaac Lab Python env and `PYTHONPATH` to include this repository root so `tasks` and `utils` import correctly.)
-
-## Verify telemetry
-
-With the bridge running in another terminal:
-
-```bash
-source /opt/ros/humble/setup.bash
-python3 /path/to/isaac_drone_racer_private/ros_bridge/scripts/verify_telemetry.py
-```
-
-You should see `OK` for `/drone/state/pose`, `/drone/state/twist`, `/drone/state/raw`, and `/drone/state/rc_active`. Optional topics show `OK` if the bridge publishes them.
 
 ## Capture RL policy outputs for controller tuning
 
@@ -72,7 +61,7 @@ To see what the RL policy outputs that interface successfully with Isaac Sim (fo
 1. **Run the RL policy with logging** (from repo root, with Isaac Lab env active):
 
    ```bash
-   python drone_racer/training/skrl/play.py --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1 --use_pretrained_checkpoint --log 1
+   python train/skrl/play.py --task <task id registered in drone_racer/envs/__init__.py> --num_envs 1 --checkpoint <path.pt> --log 1
    ```
 
    Add `--headless` if you have no display; add `--real-time` for real-time stepping. After one episode, a CSV is written under `logs/skrl/drone_racer/.../log_<timestamp>.csv` with columns: **px, py, pz**, **qw, qx, qy, qz**, **vx, vy, vz**, **wx, wy, wz**, **a1, a2, a3, a4** (motor actions in [-1,1]), **w1..w4**, **time**.
@@ -122,7 +111,7 @@ When no RC command is received (or after `--rc_timeout` seconds), the drone is c
    source /opt/ros/humble/setup.bash
    source /path/to/main_flightstack/install/setup.bash
    PYTHONPATH=$PWD:$PYTHONPATH python3 drone_racer/ros/interface_node.py \
-     --task Isaac-Drone-Racer-A2RL-full-Play-v5 --num_envs 1 --real-time --go_delay_sec 2
+     --task <task id registered in drone_racer/envs/__init__.py> --num_envs 1 --real-time --go_delay_sec 2
    ```
 2. Terminal 2 — start main_flightstack adapter + stack:
    ```bash

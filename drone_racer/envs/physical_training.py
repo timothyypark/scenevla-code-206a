@@ -26,7 +26,7 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 
 from drone_racer import mdp
-from drone_racer.assets.archer_b2 import ARCHER_B2
+from hardware.archer_b2 import ARCHER_B2
 from drone_racer.envs.physical_handoff import CONTRACT, INITIAL_POSITION, TRACK
 from drone_racer.mdp.physical_actions import PhysicalRateActionCfg
 from drone_racer.mdp.physical_observations import PhysicalObservations
@@ -206,7 +206,7 @@ class PhysicalTrainingEnvCfg(ManagerBasedRLEnvCfg):
     def __post_init__(self) -> None:
         self.decimation = 10
         self.sim.dt = 0.002
-        self.sim.gravity = (0.0, 0.0, -9.80665)
+        self.sim.gravity = (0.0, 0.0, -9.81)
         self.sim.render_interval = self.decimation
         self.episode_length_s = 90.0
 

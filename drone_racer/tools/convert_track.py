@@ -30,7 +30,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p.add_argument("source", help="Deployment-schema track YAML from export_track_config.py.")
     p.add_argument("-o", "--out", help="Output repo-schema YAML (default: stdout).")
     p.add_argument("--name", help="Track display name (default: derived from the source filename).")
-    p.add_argument("--gate-usd", default="assets/gate/grand_prix_gate.usda", help="Gate USD asset path.")
+    p.add_argument("--gate-usd", default="maps/assets/gate/grand_prix_gate.usda", help="Gate USD asset path.")
     p.add_argument("--gate-yaw-offset", type=float, default=1.5707963,
                    help="Yaw offset the loader re-adds (repo convention +pi/2).")
     p.add_argument("--gate-half-height", type=float, default=None,

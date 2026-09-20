@@ -91,7 +91,7 @@ def main() -> None:
             str(args.python),
             "python",
             "-u",
-            "drone_racer/training/rsl_rl/train.py",
+            "train/rsl_rl/train.py",
             "--task",
             "Isaac-Archer-B2-Physical-Train-v1",
             "--headless",

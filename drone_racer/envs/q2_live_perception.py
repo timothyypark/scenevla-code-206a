@@ -28,7 +28,6 @@ from drone_racer.randomization import scene as scene_randomization
 import math
 
 import os
-from dataclasses import asdict
 
 import isaaclab.sim as sim_utils
 from isaaclab.managers import ObservationTermCfg as ObsTerm
@@ -37,7 +36,7 @@ from isaaclab.sensors import TiledCameraCfg
 from isaaclab.utils import configclass
 
 from .. import mdp
-from ..assets.cameras import AIGP_CAMERA
+from hardware.cameras import AIGP_CAMERA
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1
 
@@ -372,7 +371,7 @@ class DroneRacerEnvCfg_Q2LiveFuture_PLAY(DroneRacerEnvCfg_Q2Live_PLAY):
         _attach_future_seen(self)
 
 
-VISUAL_DR_TEXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "textures", "visual_dr")
+VISUAL_DR_TEXTURES = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "assets", "textures", "visual_dr")
 
 
 def _attach_visual_dr(cfg) -> None:

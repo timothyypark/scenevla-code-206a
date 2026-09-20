@@ -80,7 +80,7 @@ models remain recorded; held-out data must not silently become training data.
   one station, identifies element 7 as the timing line, and excludes venue
   circles from race obstacles. The inherited split-S route contradicts it.
   Immutable handoff files and hashes are saved under
-  `calibrations/physical_course_handoff/`; the baseline map recommendation is
+  `maps/source/physical_course_handoff/`; the baseline map recommendation is
   superseded pending the corrected implementation and tests.
 
 Reproduction uses a separate Python 3.12 environment with
@@ -91,7 +91,7 @@ uv run --no-project --python /path/to/analysis/python python \
   drone_racer/data/audit_recordings.py /home/ckwolfe/AIGP/ROSBAGS \
   --output logs/validation_20260920_090830/bag_audit
 uv run --no-project --python /path/to/analysis/python python \
-  drone_racer/dynamics/fit_motor_response.py \
+  hardware/dynamics/fit_motor_response.py \
   logs/validation_20260920_090830/blackbox_signals \
   --output logs/validation_20260920_090830/motor_response_candidate.json
 ```
@@ -262,7 +262,7 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - Comparing all four blackbox headers against the baseline EEPROM exposed
   omitted controller/filter settings. A separate historical profile now has
   127 settings read back equal after reboot and passes all 33 firmware checks.
-  [Profile, derivation, and limitations](../calibrations/aigp_drone691460/recorded_controller/README.md).
+  [Profile, derivation, and limitations](../hardware/calibrations/aigp_drone691460/recorded_controller/README.md).
   The first attempt incorrectly interpreted accelerometer header units and
   encountered PWM's PID-period restriction; that failed result is retained.
 - Short 30 s recorded-profile hover/step runs passed at 2 ms and 0.25 ms

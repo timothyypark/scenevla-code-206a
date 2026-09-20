@@ -8,7 +8,6 @@ import mmap
 import re
 import socket
 import struct
-import sys
 import time
 from pathlib import Path
 

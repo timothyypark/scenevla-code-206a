@@ -22,14 +22,14 @@ from isaaclab.assets import Articulation
 from isaaclab.managers import ActionTerm, ActionTermCfg
 from isaaclab.utils import configclass
 
-from drone_racer.assets.seven_in_physics import (
+from hardware.seven_in_physics import (
     SEVEN_IN_ARM_LENGTH,
     SEVEN_IN_DRAG_COEF,
     SEVEN_IN_INIT_ROTORS,
     SEVEN_IN_THRUST_COEF,
 )
-from drone_racer.dynamics.allocation import Allocation
-from drone_racer.dynamics.motor import Motor
+from hardware.dynamics.allocation import Allocation
+from hardware.dynamics.motor import Motor
 from drone_racer.utils.logger import log
 
 if TYPE_CHECKING:

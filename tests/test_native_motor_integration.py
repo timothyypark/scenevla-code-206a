@@ -4,7 +4,6 @@
 
 """Actual compiled plant trajectories compared with the independent Torch reference."""
 
-import sys
 from dataclasses import replace
 from pathlib import Path
 
@@ -13,10 +12,13 @@ import pytest
 import torch
 from cakeflight_numeric_sim.motor_dynamics import (
     BatchedMotorQuadrotor,
-    MotorPlantProfile,
 )
 
-from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
+from hardware.dynamics.native_motor_plant import (
+    NativeMotorQuadrotor,
+    archer_motor_profile,
+    build_native,
+)
 
 
 @pytest.mark.parametrize("dt", [0.000125, 0.00025, 0.002])
@@ -25,7 +27,7 @@ def test_native_matches_motor_rigid_body_trajectory(
     tmp_path: Path, dt: float, observed: bool
 ) -> None:
     torch.set_num_threads(1)
-    profile = MotorPlantProfile()
+    profile = archer_motor_profile()
     if observed:
         profile = replace(
             profile,
@@ -81,7 +83,7 @@ def test_compiled_yaw_motion_matches_continuous_angular_momentum_solution(
     tmp_path: Path, drag: float, differential: float
 ) -> None:
     """Actual rotor forces, inertia and damping against the independent ODE solution."""
-    profile = MotorPlantProfile()
+    profile = archer_motor_profile()
     dt, duration, initial_rate = 0.000125, 2.0, 2.0
     plant = NativeMotorQuadrotor(profile, dt, build_native(tmp_path), drag)
     hover = np.sqrt(

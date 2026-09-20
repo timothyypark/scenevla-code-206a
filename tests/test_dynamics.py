@@ -3,14 +3,14 @@
 #
 # SPDX-License-Identifier: LicenseRef-Proprietary
 
-"""Unit tests for the pure-torch quadrotor plant (drone_racer.dynamics)."""
+"""Unit tests for the pure-torch quadrotor plant (hardware.dynamics)."""
 
 import math
 
 import pytest
 import torch
 
-from drone_racer.dynamics import (
+from hardware.dynamics import (
     airspeed_thrust_blend,
     quadratic_drag_w,
     rate_loop_torque,

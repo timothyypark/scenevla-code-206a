@@ -23,18 +23,20 @@ from isaaclab.assets import RigidObject
 from isaaclab.managers import ActionTerm, ActionTermCfg
 from isaaclab.utils import configclass
 
-from drone_racer.assets.archer_b2 import ARCHER_B2_INERTIA, ARCHER_B2_MASS
-from drone_racer.dynamics.physical import (
+from hardware.archer_b2 import ARCHER_B2_INERTIA, ARCHER_B2_MASS
+from hardware.archer_b2_profile import ARCHER_B2_HARDWARE as HW
+from hardware.archer_b2_profile import BETAFLIGHT_TO_CANONICAL
+from hardware.dynamics.physical import (
     FirmwarePT3,
     PhysicalCommandContract,
     PhysicalCommands,
     rotor_speed_from_command,
 )
-from drone_racer.dynamics.physical_collective import (
+from hardware.dynamics.physical_collective import (
     FirmwareCollective,
     collective_motor_fraction,
 )
-from drone_racer.dynamics.physical_observations import PhysicalStateHistory
+from hardware.dynamics.physical_observations import PhysicalStateHistory
 
 if TYPE_CHECKING:
     from isaaclab.envs import ManagerBasedRLEnv
@@ -66,7 +68,7 @@ class PhysicalRateAction(ActionTerm):
         motor = json.loads(Path(cfg.motor_model_path).read_text())
         rates = json.loads(Path(cfg.rate_model_path).read_text())
         self.coefficients = torch.tensor(motor["coefficients_a_b"], device=dev)[
-            [3, 1, 0, 2]
+            list(BETAFLIGHT_TO_CANONICAL)
         ]
         models = [rates["pooled_axes"], *rates["paired_episode_models"].values()]
         self.rate_models = torch.tensor(
@@ -77,18 +79,18 @@ class PhysicalRateAction(ActionTerm):
             device=dev,
         )
         self.motor_models = torch.tensor(
-            [[0.006, 0.011], [motor["tau_up_s"], motor["tau_down_s"]]], device=dev
+            [[HW.motor_tau_up_s, HW.motor_tau_down_s]], device=dev
         )
         self.inertia = torch.tensor(ARCHER_B2_INERTIA, device=dev)
         self.mass = ARCHER_B2_MASS
-        self.weight = self.mass * 9.80665
+        self.weight = self.mass * HW.gravity_m_s2
         self._raw_actions = torch.zeros(n, 4, device=dev)
         self._processed_actions = torch.zeros(n, 4, device=dev)
         self.commanded_rc = torch.full((n, 4), 1500, dtype=torch.int64, device=dev)
         self.raw_setpoint = torch.zeros(n, 4, device=dev)
         self.voltage = torch.full((n, 1), 22.0, device=dev)
-        self.kf = torch.full((n, 1), 7.611e-6, device=dev)
-        self.drag = torch.full((n, 1), 0.315, device=dev)
+        self.kf = torch.full((n, 1), HW.thrust_coefficient, device=dev)
+        self.drag = torch.full((n, 1), HW.horizontal_linear_drag_per_s, device=dev)
         self.motor_tau = self.motor_models[0].expand(n, 2).clone()
         self.rate_tau = self.rate_models[0, :, 0].expand(n, 3).clone()
         self.rate_gain = self.rate_models[0, :, 2].expand(n, 3).clone()
@@ -105,15 +107,7 @@ class PhysicalRateAction(ActionTerm):
         self.force = torch.zeros(n, 1, 3, device=dev)
         self.torque = torch.zeros_like(self.force)
         # Canonical FL,FR,RR,RL; bench rectangle, source torque prior.
-        self.allocation = torch.tensor(
-            [
-                [1, 1, 1, 1],
-                [0.07065, -0.07065, -0.07065, 0.07065],
-                [-0.1095, -0.1095, 0.1095, 0.1095],
-                [0.015, -0.015, 0.015, -0.015],
-            ],
-            device=dev,
-        )
+        self.allocation = torch.tensor(HW.allocation, device=dev)
         self.allocation_inverse = torch.linalg.inv(self.allocation)
         self.wrench_saturation = torch.zeros(n, dtype=torch.bool, device=dev)
         self.reset(self.rows)
@@ -173,6 +167,7 @@ class PhysicalRateAction(ActionTerm):
                 torch.full_like(self.voltage, 0.52876), self.voltage, self.coefficients
             ).square()
         )
+        cap.clamp_(max=HW.max_total_thrust_n / 4)
         # Independent clipping of negative rotor forces creates collective lift
         # from a zero-sum torque request. Preserve collective and scale the
         # differential instead. This conservative steady-force projection does
@@ -210,7 +205,7 @@ class PhysicalRateAction(ActionTerm):
             chosen = torch.randint(
                 1, len(self.rate_models), (count,), device=self.device
             )
-            motors = torch.randint(0, 2, (count,), device=self.device)
+            motors = torch.zeros(count, dtype=torch.long, device=self.device)
             self.voltage[ids] = torch.empty(count, 1, device=self.device).uniform_(
                 22, 25
             )
@@ -218,7 +213,7 @@ class PhysicalRateAction(ActionTerm):
                 7.5e-6, 7.7e-6
             )
             self.drag[ids] = torch.empty(count, 1, device=self.device).uniform_(
-                0.30, 0.33
+                0.27, 0.33
             )
             self.transport_delay[ids] = torch.randint(
                 0, 11, (count,), device=self.device

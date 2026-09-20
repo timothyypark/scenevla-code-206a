@@ -11,12 +11,12 @@
 Importing this package registers all ``Isaac-Drone-Racer-*`` Gymnasium
 environments (see :mod:`drone_racer.envs`). Subpackages:
 
-* :mod:`drone_racer.assets` — drone/gate/floor assets and camera configs.
+* :mod:`hardware` — drone/gate/floor assets and camera configs.
 * :mod:`drone_racer.mdp` — actions, observations, rewards, events, terminations.
 * :mod:`drone_racer.envs` — env configclasses, agent YAMLs, gym registrations.
-* :mod:`drone_racer.tracks` — track YAMLs and the procedural track generator.
-* :mod:`drone_racer.dynamics` — motor/allocation/attitude/rate models.
-* :mod:`drone_racer.training` — skrl train/play/eval entry points and 106B models.
+* :mod:`maps` — track YAMLs and the procedural track generator.
+* :mod:`hardware.dynamics` — motor/allocation/attitude/rate models.
+* :mod:`train` — skrl train/play/eval entry points and 106B models.
 * :mod:`drone_racer.ros` — ROS 2 bridge node, launch helpers, play scripts.
 * :mod:`drone_racer.utils` — logging, plotting, W&B/HF, eval layout helpers.
 * :mod:`drone_racer.tools` — track conversion and dataset-generation CLIs.

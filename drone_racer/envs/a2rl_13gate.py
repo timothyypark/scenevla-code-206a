@@ -21,9 +21,9 @@ from isaaclab.sensors import ContactSensorCfg
 from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
-from ..tracks.track_generator import build_scene_cfg
+from maps.track_generator import build_scene_cfg
 from . import qualifier1_106b as q1
-from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+from hardware.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 _TRACK, _ROBOT_POS, _META = build_scene_cfg("a2rl_v6_13gate.yaml")
 

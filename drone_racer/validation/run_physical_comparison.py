@@ -19,8 +19,9 @@ def hashes(root: Path) -> dict[str, str]:
         p
         for folder in (
             "drone_racer",
-            "calibrations",
-            "tracks",
+            "hardware",
+            "maps",
+            "train",
             "docs/validation_20260920",
         )
         for p in (root / folder).rglob("*")
@@ -55,7 +56,7 @@ def main() -> None:
             str(args.python),
             "python",
             "-u",
-            "drone_racer/training/rsl_rl/train.py",
+            "train/rsl_rl/train.py",
             "--task",
             task,
             "--headless",

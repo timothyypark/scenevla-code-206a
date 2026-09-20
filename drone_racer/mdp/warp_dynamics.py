@@ -177,7 +177,7 @@ def apply_warp_wind(
     ``env_ids`` is accepted for manager compatibility; forces are always
     refreshed for all envs since the field is global and evaluation is O(all).
     """
-    from drone_racer.assets.drone_physics import DRONE_SPECS
+    from hardware.drone_physics import DRONE_SPECS
 
     asset = env.scene[asset_cfg_name]
     if not hasattr(env, "warp_wind"):

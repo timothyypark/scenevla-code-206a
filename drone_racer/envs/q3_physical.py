@@ -29,7 +29,7 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.utils import configclass
 
 from .. import mdp
-from ..tracks.track_generator import build_scene_cfg
+from maps.track_generator import build_scene_cfg
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1_106b
 from .q2_live_perception import (
@@ -54,7 +54,7 @@ TRACK, ROBOT_POS, TRACK_META = build_scene_cfg(TRACK_YAML)
 
 def _virtual_gate_indices(track_yaml: str) -> tuple[int, ...]:
     import yaml
-    from ..tracks.track_generator import TRACKS_DIR
+    from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
         gates = yaml.safe_load(f)["gates"]
@@ -68,7 +68,7 @@ VIRTUAL_GATES = _virtual_gate_indices(TRACK_YAML)
 def _gate_xy(track_yaml: str, gate_id: str) -> tuple[float, float]:
     """Env-local (x, y) of the first gate with this id in the track YAML."""
     import yaml
-    from ..tracks.track_generator import TRACKS_DIR
+    from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
         gates = yaml.safe_load(f)["gates"]
@@ -83,13 +83,13 @@ SHADOW_HALF = float(os.environ.get("Q3_SHADOW_HALF", "1.25"))
 # RSI rail from the minimum-time line (tools/build_physical_rail.py); must match TRACK_YAML.
 RAIL_JSON = os.environ.get(
     "Q3_RAIL_JSON",
-    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tracks", "aigp_physical_rail.json"),
+    os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "maps", "aigp_physical_rail.json"),
 )
 def _start_yaw_deg(track_yaml: str, default: float) -> float:
     """Start heading from the track file (``robot_init_yaw_deg``), else the v7 drawing's value."""
     import yaml
 
-    from ..tracks.track_generator import TRACKS_DIR
+    from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
         return float(yaml.safe_load(f).get("robot_init_yaw_deg", default))
@@ -108,7 +108,7 @@ def _add_pillars(cfg, track_yaml: str) -> int:
     """
     import yaml
 
-    from ..tracks.track_generator import TRACKS_DIR
+    from maps.track_generator import TRACKS_DIR
 
     with open(os.path.join(TRACKS_DIR, track_yaml)) as f:
         obstacles = yaml.safe_load(f).get("obstacles") or []

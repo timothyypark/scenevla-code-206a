@@ -1,6 +1,5 @@
 # ROS 2 workspace sources (vcstool format).
-# Import:  make vcs   (or  make ros2-import  — clones into ROS2_WS/src, default ../ros2_ws)
-# Then:    make ros2-symlink-bridge   rosdep …   make ros2-build
+# Import with vcstool:  vcs import ../ros2_ws/src < ros2.repos
 #
 # Pinned to release branch v1.2.0 — https://github.com/airobotics-ucberkeley/main_flightstack/tree/v1.2.0
 # To move tip: set version to `main` or another tag (git ls-remote --tags …/main_flightstack.git).

@@ -1,7 +1,6 @@
 """Recorded camera calibration through real OpenCV projection and planar PnP."""
 
 import json
-import sys
 from pathlib import Path
 
 import cv2

@@ -46,8 +46,14 @@ from cakeflight_numeric_sim.motor_dynamics import (
     MotorPlantProfile,
 )
 
-from drone_racer.dynamics.fit_motor_response import speed
-from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
+from hardware.archer_b2_profile import ARCHER_B2_HARDWARE as HW
+from hardware.archer_b2_profile import BETAFLIGHT_TO_CANONICAL
+from hardware.dynamics.fit_motor_response import speed
+from hardware.dynamics.native_motor_plant import (
+    NativeMotorQuadrotor,
+    archer_motor_profile,
+    build_native,
+)
 
 
 def recording_array(shape: tuple[int, ...]) -> np.ndarray:
@@ -330,7 +336,9 @@ class FlightLoop(threading.Thread):
         self.control_decimation = round(0.020 / physics_dt)
         self.sim_time = 0.0
         self.rates = rates_from_export(export)
-        self.coefficients = np.asarray(model["coefficients_a_b"])[[3, 1, 0, 2]]
+        self.coefficients = np.asarray(model["coefficients_a_b"])[
+            list(BETAFLIGHT_TO_CANONICAL)
+        ]
         capacity = round(duration / self.plant.dt) + 2
         dimensions = {
             "t": (),
@@ -414,7 +422,9 @@ class FlightLoop(threading.Thread):
             self.gc_count += 1
 
     def motor_speed(self, pwm: np.ndarray) -> np.ndarray:
-        return speed(hardware_command(pwm), np.array(self.voltage), self.coefficients)
+        return speed(
+            hardware_command(pwm), np.array(self.voltage), self.coefficients
+        ).clip(HW.min_rotor_speed_rad_s, HW.max_rotor_speed_rad_s)
 
     def controls(self, target: np.ndarray) -> tuple[list[int], np.ndarray]:
         s, p = self.plant.state, self.plant.profile
@@ -447,7 +457,11 @@ class FlightLoop(threading.Thread):
         sticks[2] *= -1  # BF yaw RC convention, source fc/rc.c
         collective = max(0.0, float(desired_acc @ rotation[:, 2]))
         throttle = round(
-            np.interp(collective, self.throttle_table[:, 1], self.throttle_table[:, 0])
+            float(
+                np.interp(
+                    collective, self.throttle_table[:, 1], self.throttle_table[:, 0]
+                )
+            )
         )
         values = [
             round(1500 + 500 * sticks[0]),
@@ -650,7 +664,7 @@ def run(args: argparse.Namespace) -> None:
     rundir.mkdir()
     shutil.copyfile(args.eeprom, rundir / "eeprom.bin")
     model = json.loads(args.model.read_text())
-    profile = MotorPlantProfile()
+    profile = archer_motor_profile()
     if args.response == "observed":
         profile = replace(
             profile,
@@ -671,15 +685,15 @@ def run(args: argparse.Namespace) -> None:
         Path(__file__).resolve(),
         (
             Path(__file__).resolve().parents[2]
-            / "drone_racer/dynamics/fit_motor_response.py"
+            / "hardware/dynamics/fit_motor_response.py"
         ).resolve(),
         (
             Path(__file__).resolve().parents[2]
-            / "drone_racer/dynamics/native_motor_plant.py"
+            / "hardware/dynamics/native_motor_plant.py"
         ).resolve(),
         (
             Path(__file__).resolve().parents[2]
-            / "drone_racer/dynamics/native_motor_plant.c"
+            / "hardware/dynamics/native_motor_plant.c"
         ).resolve(),
         (args.source / "obj/main/betaflight_SITL.elf").resolve(),
     }

@@ -20,7 +20,7 @@ the live run, not a preview — which is the honest way to ask whether a policy
 has learned the course or memorized our reconstruction of it.
 
     vendor/env_viser/bin/python -m drone_racer.viz.app \\
-        --bus /dev/shm/aigp_q2.bus --track drone_racer/tracks/q2_17gate_msam.yaml
+        --bus /dev/shm/aigp_q2.bus --track maps/q2_17gate_msam.yaml
 """
 from __future__ import annotations
 
@@ -191,7 +191,7 @@ class Viewer:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bus", default="/dev/shm/aigp_q2.bus")
-    parser.add_argument("--track", default=str(REPO_ROOT / "drone_racer/tracks/q2_17gate_msam.yaml"))
+    parser.add_argument("--track", default=str(REPO_ROOT / "maps/q2_17gate_msam.yaml"))
     parser.add_argument("--overrides", default=str(REPO_ROOT / "outputs/gate_overrides.json"))
     parser.add_argument("--port", type=int, default=7007)
     parser.add_argument("--max-drones", type=int, default=64,

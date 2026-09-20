@@ -1,6 +1,7 @@
 # Technical references
 
 - [Betaflight policy training](betaflight_policy_training.md): active Costa Mesa workflow.
+- [Costa Mesa pilot](pilot_costa_mesa.md): learning-free pilot runs behind `make pilot`.
 - [Bag localization audit](bag_localization_audit.md): offline reconstruction and withheld real-data checks.
 - [Physical training contract](physical_training_contract.md): plant, camera and observation conventions; its handoff-course experiment is historical.
 - [Validation log](overnight_validation_20260920.md): recorded evidence and unresolved assumptions.

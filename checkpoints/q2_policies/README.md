@@ -18,25 +18,20 @@ and three body rates. Actor 4x512 ReLU; the critic observes privileged state and
 - When the target is not detected, and always for the NEXT gate, corners are projected from the course map through
   the drone's pose estimate. In the results above that pose is exact (`vio_vel_sigma_mps=0.0`).
 - Gravity, body rates and velocity are simulator values. Training adds Gaussian noise (0.05 / 0.3 / 0.8); the
-  evaluations above ran with it off (`eval_pad_start.py` default; pass `--noise` to keep it).
+  evaluations above ran with it off (the evaluation default; `--noise` kept it).
 - The detector weights are not in this branch: `MODEL_PATH` in `drone_racer/envs/q2_live_perception.py` points at
   `aigp-q2-grantdev/models/yolo26n-pose-gate.pt`.
 
 ## Reproduce the numbers
 
-```bash
-python scripts/eval_pad_start.py --task Isaac-Drone-Racer-Q2-LivePerception-Play-v1 \
-  --checkpoint checkpoints/q2_policies/model_3645_4x512.pt --enable_cameras --num_envs 128 --seed 1 --headless \
-  env.observations.policy.gate_uv.params.vio_vel_sigma_mps=0.0
-python scripts/eval_pad_start.py --task Isaac-Drone-Racer-Q2-LiveCompOfficial-Play-v1 \
-  --checkpoint checkpoints/q2_policies/h7_official.pt --enable_cameras --num_envs 128 --seed 1 --headless \
-  env.observations.policy.gate_uv.params.vio_vel_sigma_mps=0.0
-```
+The `scripts/eval_pad_start.py` and `scripts/scale_action_std.py` drivers were removed with the
+other campaign scripts; retrieve them with `git show 45b1779:scripts/<name>`. The evaluations used
+128 pad starts, seed 1, headless, with `env.observations.policy.gate_uv.params.vio_vel_sigma_mps=0.0`.
 
 ## How H7 was trained (all PPO, warm-started with `--weights-only`)
 
 Fine-tuning recipe throughout: learning rate 3e-4 with KL-adaptive schedule (desired KL 0.008), clip 0.15, entropy 0,
-action std scaled to about 0.03 (`scripts/scale_action_std.py`), 2048 envs headless or 48 envs with cameras.
+action std scaled to about 0.03, 2048 envs headless or 48 envs with cameras.
 
 1. `model_3645_4x512` -> std x0.25.
 2. H2 / H3: competition-plant blend curriculum on `Isaac-Drone-Racer-Q2-Plant-Morph-Play-v1`, airspeed-thrust w_max

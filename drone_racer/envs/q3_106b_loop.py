@@ -25,7 +25,7 @@ from isaaclab.managers import RewardTermCfg as RewTerm
 from isaaclab.utils import configclass
 
 from .. import mdp
-from ..tracks.track_generator import build_scene_cfg
+from maps.track_generator import build_scene_cfg
 from . import q2_16gate as q2
 from .q2_live_perception import _apply_85c5605_plant, _apply_competition_plant
 

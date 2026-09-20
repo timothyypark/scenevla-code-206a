@@ -116,18 +116,7 @@ initial condition, not as evidence of improvement.
 
 ## Commands
 
-Print every train/evaluation command without launching Isaac:
-
-```bash
-vendor/env_isaaclab5/bin/python scripts/campaign_measured_plant.py --dry-run
-```
-
-Run the initial 80-iteration, 2048-environment screen:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 OMNI_KIT_ACCEPT_EULA=YES \
-  vendor/env_isaaclab5/bin/python -u scripts/campaign_measured_plant.py
-```
-
-Results are written to `outputs/measured_plant_campaign/`, and simulator logs
-to `logs/runlogs/measured_plant_<variation>.log`.
+The `scripts/campaign_measured_plant.py` driver was removed with the other campaign
+scripts; retrieve it with `git show 45b1779:scripts/campaign_measured_plant.py`. It wrote
+results to `outputs/measured_plant_campaign/` and simulator logs to
+`logs/runlogs/measured_plant_<variation>.log`.

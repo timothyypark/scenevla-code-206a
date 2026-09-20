@@ -20,7 +20,7 @@ import math
 import pytest
 import torch
 
-from drone_racer.assets.cameras import AIGP_CAMERA
+from hardware.cameras import AIGP_CAMERA
 from drone_racer.utils.gate_keypoint_projector import body_camera_rotation, pinhole_project_norm
 
 CAM = AIGP_CAMERA  # fx=fy=320, cx=320, cy=180, 640x360, tilt 20 deg up

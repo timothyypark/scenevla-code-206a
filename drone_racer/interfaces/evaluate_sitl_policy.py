@@ -25,13 +25,8 @@ from pathlib import Path
 import numpy as np
 import torch
 from cakeflight_numeric_sim.conventions import rotation_to_wxyz
-from cakeflight_numeric_sim.motor_dynamics import MotorPlantProfile
 from scipy.spatial.transform import Rotation
 
-from drone_racer.dynamics.fit_motor_response import speed
-from drone_racer.dynamics.native_motor_plant import NativeMotorQuadrotor, build_native
-from drone_racer.dynamics.physical import rotor_speed_from_command
-from drone_racer.dynamics.physical_collective import collective_motor_fraction
 from drone_racer.interfaces.physical_policy_adapter import PhysicalPolicyAdapter
 from drone_racer.interfaces.run_sitl_stability import (
     MotorTransport,
@@ -40,8 +35,18 @@ from drone_racer.interfaces.run_sitl_stability import (
     hardware_command,
     recording_array,
 )
-from drone_racer.tracks.course import TRACK, PhysicalCourse
-from drone_racer.training.rewards import race_reward
+from hardware.archer_b2_profile import ARCHER_B2_HARDWARE as HW
+from hardware.archer_b2_profile import BETAFLIGHT_TO_CANONICAL
+from hardware.dynamics.fit_motor_response import speed
+from hardware.dynamics.native_motor_plant import (
+    NativeMotorQuadrotor,
+    archer_motor_profile,
+    build_native,
+)
+from hardware.dynamics.physical import rotor_speed_from_command
+from hardware.dynamics.physical_collective import collective_motor_fraction
+from maps.course import TRACK, PhysicalCourse
+from train.rewards import race_reward
 
 
 class PolicyFlight(threading.Thread):
@@ -74,7 +79,7 @@ class PolicyFlight(threading.Thread):
             args.duration,
         )
         model = json.loads(args.model.read_text())
-        profile = MotorPlantProfile()
+        profile = archer_motor_profile()
         if args.domain_randomization:
             assert args.response == "loaded_prior"
             domain = np.random.default_rng(np.random.SeedSequence([args.seed, 2662]))
@@ -87,7 +92,10 @@ class PolicyFlight(threading.Thread):
                 motor_tau_up_s=float(domain.uniform(0.005, 0.008)),
                 motor_tau_down_s=float(domain.uniform(0.010, 0.016)),
                 horizontal_linear_drag_per_s=float(domain.uniform(0.30, 0.33)),
-                roll_pitch_torque_scale=(float(domain.uniform(0.4, 0.6)), 1.0),
+                roll_pitch_torque_scale=tuple(
+                    scale * float(domain.uniform(0.8, 1.2))
+                    for scale in profile.roll_pitch_torque_scale
+                ),
             )
         if args.response == "observed":
             profile = replace(
@@ -96,7 +104,9 @@ class PolicyFlight(threading.Thread):
                 motor_tau_down_s=model["tau_down_s"],
             )
         self.plant = NativeMotorQuadrotor(profile, 0.000125, native)
-        self.coefficients = np.asarray(model["coefficients_a_b"])[[3, 1, 0, 2]]
+        self.coefficients = np.asarray(model["coefficients_a_b"])[
+            list(BETAFLIGHT_TO_CANONICAL)
+        ]
         rng = np.random.default_rng(args.seed)
         if args.start == "handoff":
             position = np.asarray(self.course.contract["robot_init_pos"], dtype=float)
@@ -303,7 +313,9 @@ class PolicyFlight(threading.Thread):
                             ((command < 0.09555) | (command > 0.52876)).any()
                         )
                         self.plant.step(
-                            speed(command, np.array(self.voltage), self.coefficients)[
+                            speed(
+                                command, np.array(self.voltage), self.coefficients
+                            ).clip(HW.min_rotor_speed_rad_s, HW.max_rotor_speed_rad_s)[
                                 None
                             ]
                         )
@@ -356,17 +368,22 @@ def run(args: argparse.Namespace) -> dict:
         native,
     }
     package = Path(__file__).resolve().parents[1]
-    for category in ("interfaces", "dynamics", "tracks", "randomization"):
+    for category in ("interfaces", "randomization"):
         inputs.update((package / category).glob("*.py"))
     import cakeflight_numeric_sim
 
     inputs.update(Path(cakeflight_numeric_sim.__file__).parent.rglob("*.py"))
-    inputs.add(package / "dynamics/native_motor_plant.c")
-    inputs.update(Path("drone_racer/dynamics").glob("physical*.py"))
+    inputs.update((package.parent / "hardware").rglob("*.py"))
+    inputs.add(package.parent / "hardware/archer_b2.yaml")
+    inputs.update((package.parent / "maps").glob("*.py"))
+    inputs.add(package.parent / "hardware/dynamics/native_motor_plant.c")
+    inputs.update(Path("hardware/dynamics").glob("physical*.py"))
     inputs.add(TRACK)
-    inputs.add(Path("drone_racer") / flight.course.contract["gate_usd_path"])
+    inputs.add(package.parent / flight.course.contract["gate_usd_path"])
     inputs.update(
-        p for p in Path("calibrations/aigp_drone691460").rglob("*") if p.is_file()
+        p
+        for p in Path("hardware/calibrations/aigp_drone691460").rglob("*")
+        if p.is_file()
     )
     inputs.update(args.flightstack_sitl.rglob("*.py"))
     hashes = {

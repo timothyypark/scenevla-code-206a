@@ -18,7 +18,7 @@ import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.managers import ManagerTermBase, ObservationTermCfg
 
-from drone_racer.dynamics.physical_observations import (
+from hardware.dynamics.physical_observations import (
     PhysicalCamera,
     physical_actor_observation,
 )

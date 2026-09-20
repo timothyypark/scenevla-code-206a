@@ -26,7 +26,7 @@ the course is where chaining is.
 Usage::
 
     scripts/train_gate_drill.sh                       # drill, then the course
-    python drone_racer/training/rsl_rl/train.py \\
+    python train/rsl_rl/train.py \\
         --task Isaac-Drone-Racer-Q2-Gate-Drill-v1 --headless --num_envs 4096
 """
 
@@ -41,10 +41,10 @@ from isaaclab.utils import configclass
 import isaaclab.sim as sim_utils
 
 from .. import mdp
-from ..tracks.track_generator import build_scene_cfg
+from maps.track_generator import build_scene_cfg
 from . import q2_16gate as q2
 from . import qualifier1_106b as q1
-from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+from hardware.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 DRILL_TRACK, DRILL_ROBOT_POS, _ = build_scene_cfg("q2_gate_drill.yaml")
 

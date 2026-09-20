@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-TIMING_ROOT = Path(__file__).parents[2] / "calibrations/aigp_drone691460/sensor_timing"
+TIMING_ROOT = Path(__file__).parents[2] / "hardware/calibrations/aigp_drone691460/sensor_timing"
 
 
 def timing_traces(

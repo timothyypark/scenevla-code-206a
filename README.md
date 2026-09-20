@@ -11,20 +11,22 @@ observation and dynamics diagnostics.
 
 | Subpackage | Responsibility |
 | --- | --- |
-| `drone_racer/training/` | Betaflight PPO, rollout audits, actor export, skrl/rsl-rl trainers and the diagnostic pilot. |
+| `train/` | Betaflight PPO, rollout audits, actor export, skrl/rsl-rl trainers and the diagnostic pilot. |
 | `drone_racer/interfaces/` | Betaflight transport, lockstep execution, firmware configuration and the CPU policy adapter. |
 | `drone_racer/ros/` | ROS 2 observation bridge and ROS launch helpers. |
 | `drone_racer/randomization/` | Gate and plant reset events, scene materials/lighting, shared recorded sensor timing. |
-| `drone_racer/tracks/` | Survey YAMLs, ordered course geometry, swept crossings, scene construction and procedural courses. |
+| `maps/` | Survey YAMLs, ordered course geometry, swept crossings, scene construction and procedural courses. |
 | `drone_racer/vio/` | Live gate-fix observations, offline camera reconstruction, map alignment and gyro/acceleration checks. |
 | `drone_racer/perception/` | GateNet/GatePoseNet inference, dataset adapters and one shared model implementation. |
 | `drone_racer/data/` | ROS-bag auditing, timing extraction and demonstration recording. |
-| `drone_racer/dynamics/` | Motor/body models, native plant, command contracts and system-identification tools. |
+| `hardware/dynamics/` | Motor/body models, native plant, command contracts and system-identification tools. |
 | `drone_racer/envs/`, `mdp/` | Isaac configurations, actions, observations, rewards, terminations and target commands. |
-| `drone_racer/assets/`, `viz/`, `tools/` | Simulator assets, visualization and course-building tools. |
+| `hardware/` | Alex’s measured Archer B2 profile, drone USDs, physical dimensions, frame conventions and calibrations. |
+| `maps/assets/` | Gate USDs, floor materials and scene textures. |
+| `drone_racer/viz/`, `drone_racer/tools/` | Visualization and course-building tools. |
 | `drone_racer/validation/` | Reusable comparison and reporting utilities. |
 
-`calibrations/` retains measured inputs and provenance. `docs/validation_20260920/`
+`hardware/calibrations/` retains measured inputs and provenance. `docs/validation_20260920/`
 retains supporting evidence with its original paths and hashes. Generated runs belong in gitignored `outputs/` and
 `logs/`; ROS bags stay outside the package in `../ROSBAGS`.
 
@@ -34,6 +36,23 @@ The previous tree is recoverable from remote history at `45b1779`:
 `git show 45b1779:path/to/file`. Imports and commands use the new locations;
 there are no compatibility wrappers. Existing local training and visual-drag
 changes were retained in their new subpackages.
+
+## Trusted hardware and local checkpoints
+
+The [Archer B2 hardware profile](hardware/README.md) is credited to **Alex** and
+sourced from his systematically measured `ROSBAGS/_supporting/archer_b2_hw.yaml`.
+Physical training and the Betaflight numeric plant use its rectangular frame,
+physical inertia, 6/11 ms motor lag, and roll/pitch authority factors 0.54/0.41.
+Planner-adjusted single-arm inertia is retained separately as source metadata.
+
+Checkpoint weights, including exported NPZ actors under `checkpoints/`, are
+Git-ignored and kept locally. Calibration arrays and USD assets remain versioned.
+Hugging Face storage and credentials are deferred.
+
+Run `uv run --no-project --python "$PYTHON" python -m train --help` for the
+standalone training command list; `python -m train betaflight --help` describes
+the required inputs. The trainer runs its requested updates unless an explicit
+`--stop-utc` deadline is supplied. No campaign-specific deadline is implicit.
 
 ## Randomization and scoring
 
@@ -57,7 +76,7 @@ changes were retained in their new subpackages.
   stress-validation and reserved recordings remain separate. Episodes longer
   than their source trace are rejected rather than silently freezing timing.
 
-The [randomization evidence](calibrations/aigp_drone691460/randomization_evidence.json)
+The [randomization evidence](hardware/calibrations/aigp_drone691460/randomization_evidence.json)
 records fresh audits of 26.6 GB from `ROSBAGS/flight_20260917_204052` and
 `ROSBAGS/flight_20260920_004257`. They reproduce the installed calibration arrays
 exactly: camera median age 27.5/29.6 ms and p99 66.3/49.0 ms; IMU median age
@@ -76,7 +95,7 @@ flightstack SITL package must also be installed or available on `PYTHONPATH`.
 ```bash
 export PYTHON=/path/to/isaac/python
 export PYTHONPATH="$PWD:$PWD/../cakeflight-numeric-sim/src:$PWD/../AIGP_main_flightstack_ck_dev/sitl"
-uv run --no-project --python "$PYTHON" python -m drone_racer.training.train_betaflight_policy --help
+uv run --no-project --python "$PYTHON" python -m train.train_betaflight_policy --help
 uv run --no-project --python "$PYTHON" python -m drone_racer.interfaces.evaluate_sitl_policy --help
 ```
 
@@ -87,7 +106,8 @@ requests that training envelope. Plant DR is selected independently with
 `--domain-randomization`; measured sensor timing uses `--timing-role train`.
 The rollout report records the actual gate layout for independent replay.
 See [Betaflight training](docs/betaflight_policy_training.md) for required actor,
-firmware, EEPROM and plant inputs. `make help` lists the short launch commands.
+firmware, EEPROM and plant inputs. `make help` lists the short launch commands; the learning-free pilot behind `make pilot`
+is described in [the pilot runbook](docs/pilot_costa_mesa.md).
 
 Regenerate bag-derived timing without selecting held-out data:
 

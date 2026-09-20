@@ -10,7 +10,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy.spatial.transform import Rotation
 
-from drone_racer.tracks.course import TRACK
+from maps.course import TRACK
 from drone_racer.vio.localize_gate_map import map_geometry
 
 matplotlib.use("Agg")

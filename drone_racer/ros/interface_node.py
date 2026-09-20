@@ -1009,7 +1009,7 @@ class IsaacRosBridge(Node):
         intrinsic_matrix: np.ndarray | None,
     ):
         """Project keypoints to 2D and publish pixel coords + annotated image."""
-        from drone_racer.assets.cameras import A2RL_CAMERA
+        from hardware.cameras import A2RL_CAMERA
         from drone_racer.utils.gate_keypoint_projector import GateKeypointProjector
 
         if self._kp_projector is None:

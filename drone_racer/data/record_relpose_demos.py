@@ -13,7 +13,7 @@ range; a relative-pose policy would not, but cannot be warm-started from it
 (different input) and stalls from scratch. So we distil: run the flying policy
 on the augmented env (image corners AND relative pose), and record the relative
 pose the policy did NOT use alongside the action it took. Supervised training on
-these pairs (drone_racer/training/bc_relpose.py) yields a flying policy in the relative-pose
+these pairs (train/bc_relpose.py) yields a flying policy in the relative-pose
 representation, without RL's from-scratch trap.
 
 The augmented policy obs is [gravity(3) gyro(3) vel(3) gate_uv(12) next_gate_uv(12)

@@ -28,7 +28,6 @@ depends only on ego motion.
 
 from __future__ import annotations
 
-import math
 
 import torch
 

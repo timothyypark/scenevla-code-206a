@@ -6,10 +6,8 @@
 
 import socket
 import struct
-import sys
 import threading
 import time
-from pathlib import Path
 
 import numpy as np
 import pytest

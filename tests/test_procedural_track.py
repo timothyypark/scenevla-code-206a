@@ -34,13 +34,13 @@ import pytest
 import torch
 import yaml
 
-from drone_racer.tracks.procedural import Q2_LEG_STATS, sample_tracks
+from maps.procedural import Q2_LEG_STATS, sample_tracks
 
 NUM_TRACKS = 20000
 STATS = Q2_LEG_STATS
 TRACK_YAML = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
-    "drone_racer", "tracks", "q2_17gate_msam.yaml",
+    "maps", "q2_17gate_msam.yaml",
 )
 
 

@@ -7,7 +7,7 @@ planes. Timing planes have no gate mesh or collision. Survey positions,
 directions and opening dimensions are fixed. The earlier alternative-opening
 handoff course is historical diagnostic evidence.
 
-`drone_racer/training/train_betaflight_policy.py` trains a learning policy above
+`train/train_betaflight_policy.py` trains a learning policy above
 the actual, patched Betaflight 4.4.3 controller. Every accepted training
 transition follows this path:
 
@@ -57,7 +57,7 @@ and recorded EEPROM come from the existing
 
 ```bash
 PYTHONPATH="$PWD:$NUMERIC_SOURCE" uv run --no-project --python "$ANALYSIS_PYTHON" \
-  python drone_racer/training/train_betaflight_policy.py \
+  python train/train_betaflight_policy.py \
   --actor /absolute/path/to/actor_normalized.pt \
   --model docs/validation_20260920/motor_response_candidate.json \
   --source /absolute/path/to/patched-betaflight \
@@ -108,7 +108,7 @@ cases: four handoffs, upper/lower double-gate starts, one randomized-plant
 handoff and two held-out sensor-timing roles. Its
 [recorded plan](validation_20260920/betaflight_evaluation_08_plan.json) fixes
 seeds, 120 s limits and a 16:45 UTC launch deadline before either checkpoint
-exists. `drone_racer/training/evaluate_betaflight_training.py` waits for both
+exists. `train/evaluate_betaflight_training.py` waits for both
 checkpoints, verifies hashes, copies actors, runs all 27 trials and retains
 failures without retries. This is a small diagnostic conditional on these
 training runs, not a broad success-rate estimate or best-checkpoint search.

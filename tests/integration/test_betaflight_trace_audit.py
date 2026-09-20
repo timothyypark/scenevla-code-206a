@@ -1,13 +1,12 @@
 """Replay real firmware rollout traces through observation/action and reward checks."""
 
 import json
-import sys
 from pathlib import Path
 
 import pytest
 import torch
 
-from drone_racer.training.audit_betaflight_learning import audit_episode
+from train.audit_betaflight_learning import audit_episode
 
 
 @pytest.mark.parametrize(

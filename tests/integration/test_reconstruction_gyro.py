@@ -1,7 +1,5 @@
 """Camera/gyro frame and timestamp recovery against independent ODE integration."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 from scipy.integrate import solve_ivp

@@ -15,7 +15,7 @@ import numpy as np
 from scipy.optimize import least_squares, linear_sum_assignment
 from scipy.spatial.transform import Rotation
 
-from drone_racer.tracks.course import TRACK, PhysicalCourse
+from maps.course import TRACK, PhysicalCourse
 
 
 def map_geometry(track: Path) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:

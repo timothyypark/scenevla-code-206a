@@ -1,5 +1,2 @@
-# Weights are runtime artifacts — never committed (npz warm-start sources are tracked)
-*.pt
-*.pth
-*.ckpt
-*.onnx
+# Checkpoints, including NPZ exports, are ignored by the repository .gitignore.
+# Calibration NPZ files outside this directory remain versioned.

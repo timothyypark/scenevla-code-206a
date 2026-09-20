@@ -1,0 +1,34 @@
+# The gate drill: two AI Grand Prix gates, placed afresh every reset.
+#
+# Nothing here is a track. The positions below are a placeholder that exists
+# only so the scene has a gate collection of the right size, asset and opening
+# geometry to write into; drone_racer.mdp.events.sample_gate_drill overwrites
+# both poses before the first physics step of every episode, at a fresh range,
+# bearing, height and yaw. The gate geometry IS real and matches the official
+# Q2 config (2.7 m frame, 1.5 m opening).
+#
+# Two gates, not one, because the policy observes the target gate's image
+# corners AND the next gate's: with a single gate the look-ahead half of the
+# observation would be a duplicate of the target, which is a state the race
+# never produces. See DroneRacerEnvCfg_Q2Drill.
+name: "AI Grand Prix Q2 gate drill (2 gates, resampled every reset)"
+
+origin_offset: [0.0, 0.0]
+gate_yaw_offset: 1.5707963
+gate_usd_path: maps/assets/gate/grand_prix_gate.usda
+
+robot_init_pos: [0.0, 0.0, 0.841]
+
+gate_size: 1.5
+gate_inner_half_width:  0.75
+gate_inner_half_height: 0.75
+gate_outer_half_width:  1.35
+gate_outer_half_height: 1.35
+
+gates:
+  "1":
+    pos: [8.0, 0.0, 0.5]
+    yaw: -1.5707963
+  "2":
+    pos: [20.0, 0.0, 1.5]
+    yaw: -1.5707963

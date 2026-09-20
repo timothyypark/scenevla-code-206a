@@ -61,11 +61,11 @@ from isaaclab.utils import configclass
 from isaaclab.utils.noise import GaussianNoiseCfg as Gnoise
 
 from .. import mdp
-from ..assets.cameras import AIGP_CAMERA
-from ..tracks.track_generator import build_scene_cfg
+from hardware.cameras import AIGP_CAMERA
+from maps.track_generator import build_scene_cfg
 from . import qualifier1_106b as q1
 
-from drone_racer.assets.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
+from hardware.seven_in_drone import SEVEN_IN_DRONE  # isort:skip
 
 TRACK, ROBOT_POS, TRACK_META = build_scene_cfg("q2_17gate_official.yaml")
 

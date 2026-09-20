@@ -5,7 +5,6 @@
 """CPU SITL adapter against actual Isaac observations and PhysX gate geometry."""
 
 import os
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -13,7 +12,7 @@ import pytest
 import torch
 from scipy.spatial.transform import Rotation
 
-from drone_racer.tracks.course import PhysicalCourse
+from maps.course import PhysicalCourse
 from drone_racer.interfaces.physical_policy_adapter import PhysicalPolicyAdapter
 
 pytestmark = pytest.mark.skipif(
@@ -36,7 +35,7 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
         )
     )
     assert actor.exists()
-    from drone_racer.tracks.track_generator import build_scene_cfg
+    from maps.track_generator import build_scene_cfg
 
     cfg = PhysicalTrainingEnvCfg()
     course = PhysicalCourse()

@@ -19,7 +19,7 @@ stays unit-testable on CPU.
 
 Typical usage::
 
-    from drone_racer.assets.cameras import A2RL_CAMERA as cam
+    from hardware.cameras import A2RL_CAMERA as cam
     proj = GateKeypointProjector(cam.fx, cam.fy, cam.cx, cam.cy, cam.width, cam.height)
     result = proj.project(cmd_term, camera_pos_w, camera_quat_w, env_id=0)
     # result.pixels_2d  — (8, 2) ndarray of (u, v)

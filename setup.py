@@ -23,7 +23,18 @@ pkg = EXTENSION_TOML_DATA["package"]
 
 setup(
     name="isaac_drone_racer",
-    packages=find_packages(include=["drone_racer", "drone_racer.*"]),
+    packages=find_packages(
+        include=[
+            "drone_racer",
+            "drone_racer.*",
+            "maps",
+            "maps.*",
+            "hardware",
+            "hardware.*",
+            "train",
+            "train.*",
+        ]
+    ),
     author=pkg["author"],
     maintainer=pkg["maintainer"],
     url=pkg["repository"],
@@ -32,6 +43,17 @@ setup(
     keywords=pkg["keywords"],
     license="Proprietary",
     include_package_data=True,
+    package_data={
+        "drone_racer": ["envs/agents/*.yaml"],
+        "maps": ["**/*.yaml", "**/*.json", "assets/**/*"],
+        "hardware": [
+            "*.yaml",
+            "drone_params/*.yaml",
+            "drones/**/*",
+            "calibrations/**/*",
+            "dynamics/*.c",
+        ],
+    },
     python_requires=">=3.11",
     classifiers=[
         "Natural Language :: English",

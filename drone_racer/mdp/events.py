@@ -14,7 +14,6 @@ positions after episode terminations or resampling events.
 
 from __future__ import annotations
 
-import random
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils

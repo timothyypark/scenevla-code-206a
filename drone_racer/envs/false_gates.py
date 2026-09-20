@@ -11,7 +11,7 @@
 WHY. The live-perception task (:mod:`drone_racer.envs.q2_live_perception`)
 feeds the policy corners from the REAL YOLO gate detector run on the FPV camera
 the deployment stack carries -- a pinhole tilted 20 deg UP from body +x
-(:data:`drone_racer.assets.cameras.AIGP_CAMERA`, vertical half-FOV 29.4 deg).
+(:data:`hardware.cameras.AIGP_CAMERA`, vertical half-FOV 29.4 deg).
 On a descending leg the policy pitches nose-down to accelerate, the boresight
 drops, the next gate leaves the top of the frame and the detector has nothing
 to fire on. :func:`~drone_racer.vio.observations.gate_corners_live` then
@@ -241,7 +241,7 @@ def track_gate_poses(track_cfg: Any) -> dict[str, tuple[tuple[float, float, floa
     """Nominal ``{yaml_id: (pos, yaw, collection_index)}`` from a track collection cfg.
 
     Reads ``track_cfg.rigid_objects[<name>].init_state`` -- the same numbers
-    :func:`~drone_racer.tracks.track_generator.generate_track` wrote from the
+    :func:`~maps.track_generator.generate_track` wrote from the
     YAML -- so it follows whatever track the scene actually carries. The
     collection index is the key's position in ``rigid_objects``, which is the
     order ``RigidObjectCollection.object_names`` is built in.

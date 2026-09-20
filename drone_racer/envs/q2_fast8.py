@@ -58,7 +58,7 @@ from . import q2_16gate as q2
 THRUST_TO_WEIGHT = 8.0
 T2W_DR = (0.8, 1.2)  # effective T/W 6.4 - 9.6
 AIGP_TAPE_RAIL = str(
-    Path(__file__).resolve().parents[1] / "tracks/q2_aigp_tape_rail.json"
+    Path(__file__).resolve().parents[2] / "maps/q2_aigp_tape_rail.json"
 )
 
 

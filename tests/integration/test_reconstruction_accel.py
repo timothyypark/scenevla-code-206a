@@ -1,7 +1,5 @@
 """Specific-force integration with known metric motion and a rotating lever arm."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 from scipy.spatial.transform import Rotation

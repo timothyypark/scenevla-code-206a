@@ -14,13 +14,13 @@ from pathlib import Path
 import yaml
 from isaaclab.utils import configclass
 
-from ..tracks.track_generator import build_scene_cfg
+from maps.track_generator import build_scene_cfg
 from .q2_16gate import DroneRacerEnvCfg_Q2_PLAY
 
 TRACK_NAME = "aigp_handoff.yaml"
 TRACK, INITIAL_POSITION, METADATA = build_scene_cfg(TRACK_NAME)
 CONTRACT = yaml.safe_load(
-    (Path(__file__).parents[1] / "tracks" / TRACK_NAME).read_text()
+    (Path(__file__).parents[2] / "maps" / TRACK_NAME).read_text()
 )
 
 

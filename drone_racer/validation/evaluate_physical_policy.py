@@ -37,10 +37,10 @@ args.output.mkdir(parents=True, exist_ok=False)
 input_paths = {Path(__file__).resolve()}
 input_paths.update(Path("drone_racer").rglob("*.py"))
 input_paths.update(
-    p for p in Path("calibrations/aigp_drone691460").rglob("*") if p.is_file()
+    p for p in Path("hardware/calibrations/aigp_drone691460").rglob("*") if p.is_file()
 )
 input_paths.update(Path("docs/validation_20260920").glob("*_candidate.json"))
-input_paths.add(Path("drone_racer/tracks/aigp_handoff.yaml"))
+input_paths.add(Path("maps/aigp_handoff.yaml"))
 if args.checkpoint:
     input_paths.add(args.checkpoint.resolve())
 if args.sitl_start_report:

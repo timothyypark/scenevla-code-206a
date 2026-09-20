@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 import torch
 
-from drone_racer.dynamics.physical import (
+from hardware.dynamics.physical import (
     FirmwarePT3,
     PhysicalCommandContract,
     PhysicalCommands,
@@ -118,7 +118,7 @@ int main(void) {
 def test_collective_boost_and_linearization_match_compiled_firmware(
     tmp_path: Path,
 ) -> None:
-    from drone_racer.dynamics.physical_collective import FirmwareCollective
+    from hardware.dynamics.physical_collective import FirmwareCollective
 
     source = (SOURCE / "src/main/common/filter.c").read_text()
     header = (SOURCE / "src/main/common/filter.h").read_text()

@@ -1,0 +1,63 @@
+# Trusted hardware calibration and systematic testing: Alex.
+# archer_b2_hw.yaml - Neros Archer B2 hardware, from Betaflight blackbox logs (hwid/, 2026-09-16).
+# Gauge: measured takeoff mass. Motor spacing taped 2026-09-17, center-to-center: 282.6 mm wide (roll arm 0.1413 m)
+# x 219.1 mm long (pitch arm 0.1095 m), from outer-edge measurements minus one 38 mm motor. quad.py uses ONE arm for both axes, so arm_length is the geometric mean and the roll/pitch
+# inertias are rescaled by (arm_length / true_arm) so that l/I, the quantity the dynamics uses, is exact per axis.
+# Every value is tagged: [hw-measured] from the logs, [hw-extrapolated], [sim] carried over, [assumed].
+# See hwid/results/COMPARISON.md and docs/EVIDENCE_LOG.md.
+mass: 1.625                    # kg [hw-measured, with battery; fleet spread 1.625-1.71]
+arm_length: 0.1244          # m [hw-measured: sqrt(0.1413 * 0.1095)]
+inertia: [[0.00730, 0, 0],      # Ixx [hw-measured bifilar 0.00829 x (0.1244/0.1413) so l/Ixx is exact]
+          [0, 0.01097, 0],      # Iyy [hw-measured bifilar 0.00966 x (0.1244/0.1095)]
+          [0, 0, 0.01793]]     # Izz [hw-measured: bifilar pendulum, +/-3.5 %, at 1.624 kg; equals Ixx+Iyy]
+TWR_max: 3.6                 # [hw-measured: f_z 34.4 m/s^2 at full command, 19.2 V sagging pack (throttle bag); a fresh pack reaches ~4.6-5.6 momentarily (E15)]
+thrust_min: 0.183            # N/rotor at dshot idle (155 rad/s) [hw-measured]
+omega_max_xy: 7.68           # rad/s [hw-measured Betaflight rates profile; set lower for the planner if the AI interface caps rates]
+omega_max_z: 6.63            # rad/s [hw-measured rates profile]
+torque_coeff: 0.0150        # m [hw-measured: yaw-step bag, impulse form with bench Izz and rotor-inertia term, R^2 0.996; other bags 0.0121-0.0150]
+drag_coeff: 0.30             # 1/s [hw-measured LINEAR nose-first drag, forward-pass bags to 15 m/s (pre-strike 0.33); sideways orbits give 0.33: isotropic]
+rampup_dist: 0
+TWR_ramp_start: 3.6
+omega_ramp_start: 7.68
+# Not representable in the planner model [hw-measured]: motor lag tau_up ~6 ms / tau_down ~11 ms,
+# rotor inertia J_r ~2.4e-05 kg m^2, k_f = 7.611e-06 N/(rad/s)^2 per rotor.
+# CAUTION: hard roll steps (blackbox flips AND hover-thrust bag steps) show only 54 % (roll) / 41 % (pitch) of the angular
+# acceleration that l*T/I predicts with these I and static thrust (hwid/results/COMPARISON.md); an equivalent
+# conservative choice is arm_length 0.059 (same inertias) until a hover step test says otherwise.
+
+# Explicit physical and frame metadata transcribed from Alex's source comments
+# and EVIDENCE_LOG E13/E20/E21/E22. All source planner values above are unchanged.
+provenance:
+  author: Alex
+  status: trusted_measured_hardware
+  source: ROSBAGS/_supporting/archer_b2_hw.yaml
+  source_sha256: aa6be175a72259336a1c6caa44a331140b7a92c48933a39add704b7e23b42e90
+  frame_source: ROSBAGS/_supporting/EVIDENCE_LOG.md E13
+physical:
+  roll_arm_m: 0.1413
+  pitch_arm_m: 0.1095
+  inertia_kg_m2: [0.00829, 0.00966, 0.01793]
+  thrust_coefficient: 7.611e-06
+  motor_tau_up_s: 0.006
+  motor_tau_down_s: 0.011
+  rotor_inertia_kg_m2: 2.4e-05
+  hard_step_torque_scale: [0.54, 0.41]
+  collision_envelope_m: [0.422, 0.486, 0.20]
+  collision_envelope_note: Rectangular motor spacing plus 203 mm props; height is a clearance assumption.
+  vertical_drag_note: Not identified by this source; no vertical drag is added.
+conventions:
+  world: ENU
+  body: FLU
+  body_axes: [forward, left, up]
+  quaternion: wxyz
+  positive_rotation: [right_wing_down, nose_down, nose_left]
+  canonical_motor_order: [FL, FR, RR, RL]
+  betaflight_motor_order: [RR, FR, RL, FL]
+  betaflight_to_canonical: [3, 1, 0, 2]
+  canonical_to_betaflight: [2, 1, 3, 0]
+  rotor_spin_viewed_from_above: [CW, CCW, CW, CCW]
+  yaw_reaction_sign: [1.0, -1.0, 1.0, -1.0]
+  msp_channel_order: [roll, pitch, throttle, yaw]
+  msp_rate_sign: [1.0, 1.0, -1.0]
+  sitl_body: FRD
+  flu_to_frd: [1.0, -1.0, -1.0]

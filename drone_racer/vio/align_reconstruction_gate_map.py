@@ -14,7 +14,7 @@ import numpy as np
 from scipy.optimize import least_squares
 from scipy.spatial.transform import Rotation
 
-from drone_racer.tracks.course import TRACK
+from maps.course import TRACK
 from drone_racer.vio.localize_gate_map import map_geometry, match
 
 

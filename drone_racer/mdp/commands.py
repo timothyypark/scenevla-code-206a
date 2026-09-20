@@ -29,7 +29,7 @@ from isaaclab.markers.config import FRAME_MARKER_CFG
 from isaaclab.sensors import TiledCamera
 from isaaclab.utils import configclass
 
-from drone_racer.tracks.crossing import opening_crossing
+from maps.crossing import opening_crossing
 from .events import reset_after_prev_gate
 
 if TYPE_CHECKING:

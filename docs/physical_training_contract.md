@@ -158,7 +158,7 @@ and reset ranges are declared design choices and need outcome-based evaluation.
 ```bash
 OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="$PWD" \
 uv run --no-project --python /path/to/isaac/python python -u \
-  drone_racer/training/rsl_rl/train.py \
+  train/rsl_rl/train.py \
   --task Isaac-Archer-B2-Physical-Train-v1 --headless \
   --num_envs 512 --max_iterations 10 --seed 20260920 --logger tensorboard
 
