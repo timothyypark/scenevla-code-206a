@@ -104,7 +104,7 @@ transfer. Full paired training and validation remain required before promotion.
   error <=3.05e-9; terminal error 2.99e-9; observations/actions/RC replay exactly.
   This verifies collector wiring, not a full race or a newly trained actor.
 - Six flightstack tmuxp integration checks passed: five profile expansions
-  and a real disposable tmux server retained completed panes and exit codes.
+  and a real disposable tmux server retained completed panes and their output.
 - The persistent Isaac 6 preview rendered the corrected course and seeded
   appearance at approximately 22 frames/s; its HTTP endpoint returned 200 and
   the saved frame was inspected. The elevated orbit clears the backdrop walls.
