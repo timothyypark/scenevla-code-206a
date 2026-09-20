@@ -19,6 +19,8 @@ Use [the Betaflight training workflow](docs/betaflight_policy_training.md).
 The [campaign log](docs/overnight_validation_20260920.md) records empirical outcomes.
 The [real-bag localization audit](docs/bag_localization_audit.md) records actual
 GateNet observations, missing calibration and unresolved planar pose ambiguity.
+`localize_gate_map.py` fits real detected openings to the surveyed course and
+retains alternative locations, with additional openings withheld for checking.
 
 The earlier handoff-map, surrogate-controller training comparison was stopped
 on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and

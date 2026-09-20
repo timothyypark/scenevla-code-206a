@@ -1075,7 +1075,7 @@ responses intentionally excite much larger rates. Current action bounds are
 therefore a restricted candidate envelope, not complete professional-pilot
 coverage or measured actuator limits. No held-out-derived retuning is hidden.
 
-## 15:27 UTC — real gate observations and fixed update-8 evaluation
+## 15:20 UTC — real gate observations and fixed update-8 evaluation
 
 The complete real-frame audit runs unchanged GateNet on 120 sampled images
 from each of three complete MCAPs. It finds opening candidates in 46/85/92
@@ -1116,3 +1116,54 @@ The recorded custom firmware source is unavailable, so layout compatibility
 is explicitly an inference; the labels do not establish angle-mode flight.
 Original numerical fit inputs remain unchanged. Raw re-decodes and per-file
 hashes/counts are preserved; `blackbox_mode_audit.json` records source evidence.
+
+## 15:39 UTC — offline survey localization and independent learning audit
+
+The user confirms all bags were flown on the real Costa Mesa map and requests
+offline pose estimation for tuning. `localize_gate_map.py` now enumerates gate
+IDs, viewing sides and square symmetries, jointly fitting two openings and
+withholding additional openings. The known-pose integration check recovers
+the surveyed camera and predicts a withheld third gate (1 test, 2.03 s).
+Actual images yield 38/27 multi-opening frames in flight004257/sysID172311;
+14/20 fit both openings below 10 px. Mirror and different-gate hypotheses
+remain competitive. Held-out openings reject many two-gate fits, so these
+remain explicit location hypotheses. Full results are tracked in
+`docs/validation_20260920/offline_gate_map/`.
+
+The first own OpenVINS serial replay uses a frozen existing flightstack
+baseline, actual decoded camera/IMU data and the remounted calibration prior.
+It fails its 30 m/s trajectory-jump check 20.38 s after initialization; its
+full state archive shows substantial vertical drift. It is excluded as a
+trusted motion prior. The exact state writer confirms that saved timestamps
+are IMU-clock values (camera stamp + current offset) and that extrinsics are
+saved online. COLMAP 4.2.0 CPU reconstruction is now running with fixed
+recorded intrinsics, 2 Hz frames plus all 120 gate-audit frames, RootSIFT and
+sequential matching. Metric map alignment and withheld checks remain pending.
+
+The independent Betaflight trace audit passes all 52 then-published accepted
+episodes: 10,877 nominal and 6,790 randomized transitions. Reconstructed
+observations, sampled actions and integer RC agree exactly; nonterminal
+reward errors are at most 1.07e−14. The initial collectors omitted terminal
+root state. The current collector records it, and an actual 3 s firmware
+timeout trace independently reproduces its terminal observation and reward
+exactly. Three actual-trace integration tests pass (1.86 s); scoped Ruff/ty
+pass. Omitted historical terminal states are not reconstructed by assumption.
+
+The fixed update8 comparison finishes all 27 planned trials with no full-course
+completion. Transport succeeds in 7/9 warm-start, 5/9 nominal and 6/9 randomized
+trials; all nine failures remain in the report. One paired nominal handoff
+improves from 2 to 8 targets, but these small, incomplete paired results do
+not establish reliable improvement. Both training arms continue toward16.
+
+Endurance15 fails at 1468.07975 simulated seconds: 112.961 ms wall gap with
+0.929 ms physics-thread CPU, consistent with scheduling delay under shared
+load. Every one of its 493,782,541 archived numeric values passes the full
+finite/CRC/clock/metric audit. This integrity result does not qualify the run.
+Two old Isaac child processes remained alive after the 14:39 interrupt; their
+exact command lines were verified and SIGTERM now removed both PIDs. Their
+later output is still superseded. Run16 never launched firmware because of a
+model-path typo; its startup evidence is retained. Run17 repeats the same
+frozen runtime after verified cleanup and fails at 24.59525 s with a 90.070 ms
+gap. The unchanged 50 ms contract remains unmet under this host load. The
+all-attempt summary now has 2 qualified historical configurations among 16
+completed flight attempts, with no pooling into a reliability probability.

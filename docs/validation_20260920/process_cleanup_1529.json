@@ -1,0 +1,8 @@
+{
+  "recorded_utc": "2026-09-20T15:29:52.738760+00:00",
+  "previous_stop_request_utc": "2026-09-20T14:39:51+00:00",
+  "correction": "Two Isaac child processes remained running after the original interrupt. Verified their exact command lines and campaign output directories, then sent SIGTERM to 3719906 and 3719910. Both PIDs are now absent. Their historical data remains superseded; no result after the original stop is adopted.",
+  "endurance15": "Failed the unchanged 50 ms watchdog; 112.961 ms exchange gap with only 0.929 ms physics-thread CPU. Full trace audit pending.",
+  "endurance16": "Never launched firmware: model path typo raised FileNotFoundError. Startup files/log retained.",
+  "endurance17": "Same frozen runtime as 15, new attempt after verified orphan cleanup. No change to watchdog or declared physics. Shared-host workload remains uncontrolled."
+}

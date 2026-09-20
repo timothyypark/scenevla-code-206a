@@ -1,0 +1,20 @@
+{
+  "declared_utc": "2026-09-20T15:30:35.249587+00:00",
+  "bag": "flight_20260920_004257",
+  "source_original_sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+  "derived_source": "/home/ckwolfe/AIGP/ROSBAGS/_derived/flight_20260920_004257_mono540",
+  "conversion": "Completed external JPEG grayscale+pyrDown decoding with original headers/record times preserved, followed by own rosbags ROS1 serialization of image/IMU topics. Exact decoder source copied.",
+  "estimator_image": "sha256:2795bd6539ad6f5caf3fa6f743defa5b46c3acf03880dc9b2fb115572b00cbcc",
+  "configuration_source": "AutotuneOpenVins/runs/aigp/A_flightstack_x10/config, frozen before this replay; only OpenCV threads reduced from 4 to 2. Existing flightstack baseline with x10 static noise inflation, camera intrinsics fixed and extrinsics/time offset estimated online.",
+  "camera_prior": "20260920 remounted 22.35 degree Kalibr chain, with its own matched intrinsics. Mount applicability to this bag remains an explicit hypothesis to check, not inferred from recorded CameraInfo.",
+  "scope": "Offline serial VIO motion prior for Costa Mesa map localization. No independent position truth, no assumed loop closure, no adoption as training labels. Separate from policy-training timing partitions.",
+  "cpus": [
+    7,
+    15
+  ],
+  "files": {
+    "config/kalibr_imu_chain.yaml": "059f12878f3260e8b6db084dec57576840c1904a9b593478c0d7ae60caf935e6",
+    "config/kalibr_imucam_chain.yaml": "d2ea16ea181472b2ba0de7f91a15f9a98ec4742de1b9abbaae0593f75b7e76c5",
+    "config/estimator_config.yaml": "3de972b5e7b3edc987a96d59437fbea773af1bd4a382deab9674ede056667e6d"
+  }
+}

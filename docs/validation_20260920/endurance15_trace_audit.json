@@ -1,0 +1,152 @@
+{
+  "audited_utc": "2026-09-20T15:29:41.044924+00:00",
+  "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_lockstep_endurance_15",
+  "report_sha256": "7f837f8ab5d7e6bb166be671e9e2ceaf911c4586ad76e58f68c4646a412c3267",
+  "source_sha256": "c8974b76521669cdcba2c2eb7d0231fe0487096dd772a8972a4c92713c970bfb",
+  "flight_arrays": {
+    "t": {
+      "rows": 11744639,
+      "values_per_row": 1,
+      "min": 0.0,
+      "max": 1468.07975,
+      "data_sha256": "c899fb5bbe5d157065c8608ffcd066aa98a7f4cd5a40396da1fae62dc3f2b02b",
+      "first": 0.0,
+      "last": 1468.07975,
+      "maximum_interval_error_s": 2.0190782639567528e-13
+    },
+    "fdm_time_s": {
+      "rows": 11744639,
+      "values_per_row": 1,
+      "min": 9.066375,
+      "max": 1477.146125,
+      "data_sha256": "19c189fe8c8aa2aef8d6704b247252ae9996836f7f6ee61090dace0b8926b9be",
+      "first": 9.066375,
+      "last": 1477.146125,
+      "maximum_interval_error_s": 2.0190782639567528e-13
+    },
+    "wall_t": {
+      "rows": 11744639,
+      "values_per_row": 1,
+      "min": 55508.012168475,
+      "max": 59564.830172989,
+      "data_sha256": "a96bc1b48ee485ea12df66e25f8250ef60fe77f48edf406a66ae0ab2278687ae",
+      "first": 55508.012168475,
+      "last": 59564.830172989
+    },
+    "position": {
+      "rows": 11744639,
+      "values_per_row": 3,
+      "min": -0.0032571285122598792,
+      "max": 2.009971673102355,
+      "data_sha256": "294c460be46e751f388bfc05e25777f501467705baa049c39feb799db0689de4"
+    },
+    "velocity": {
+      "rows": 11744639,
+      "values_per_row": 3,
+      "min": -0.3553015566579886,
+      "max": 0.9998929322091631,
+      "data_sha256": "114f882a268d5ee21d12d4ad49caac95ed1eed27499797662314a196d4652233"
+    },
+    "rate": {
+      "rows": 11744639,
+      "values_per_row": 3,
+      "min": -0.7582693486363667,
+      "max": 0.8507873767497983,
+      "data_sha256": "dee9c17935f5e19804896a6fbaf95c873694eab0881c32674ab6ba867fe66e86"
+    },
+    "requested_rate": {
+      "rows": 11744639,
+      "values_per_row": 3,
+      "min": -0.7976564011863709,
+      "max": 0.8942348470518053,
+      "data_sha256": "510aaa18cee919210225fbdbf5185790fe61355914233bb4d3c8798460d51a11"
+    },
+    "target": {
+      "rows": 11744639,
+      "values_per_row": 3,
+      "min": 0.0,
+      "max": 2.0,
+      "data_sha256": "d0ca0b4c1bb25d4ea9111d811c71145fd0a2a62e35b83900c4ac1702a84506df"
+    },
+    "tilt_rad": {
+      "rows": 11744639,
+      "values_per_row": 1,
+      "min": 0.0,
+      "max": 0.18406625113734595,
+      "data_sha256": "f8f4b8f45ebc01ab5e2f38695974c7b1c5f5bff49f1347c074bc4223a45bed69"
+    },
+    "pwm": {
+      "rows": 11744639,
+      "values_per_row": 4,
+      "min": 0.3019999861717224,
+      "max": 0.37400001287460327,
+      "data_sha256": "2fe7fb3feaef65a1f10d2bfe25ae07f0dbfa26e43def474b8eb6d5a80633d645"
+    },
+    "rc": {
+      "rows": 11744639,
+      "values_per_row": 8,
+      "min": 1000.0,
+      "max": 1800.0,
+      "data_sha256": "c33d30ba90f52ae205a154b8699e503d3326a3005937405eecfa4cf0d25ba201"
+    },
+    "rotor_speed": {
+      "rows": 11744639,
+      "values_per_row": 4,
+      "min": 667.3626696679623,
+      "max": 784.3235833875439,
+      "data_sha256": "42330d0392c9252d778608c3d65304273f95cbbb2361d1a3bc71fd08396094c1"
+    }
+  },
+  "firmware_arrays": {
+    "simulation_time_s": {
+      "rows": 5908584,
+      "values_per_row": 1,
+      "min": 0.0002499969999996132,
+      "max": 1477.145999997,
+      "data_sha256": "9336884556e98d823658a3cb1e4969cf858b69ced9b9cf24826cc7d6a4564256",
+      "first": 0.0002499969999996132,
+      "last": 1477.145999997,
+      "maximum_interval_error_s": 1.764419773481185e-13
+    },
+    "internal_setpoint_deg_s": {
+      "rows": 5908584,
+      "values_per_row": 3,
+      "min": -45.0443115234375,
+      "max": 50.887062072753906,
+      "data_sha256": "1aa38149dece29a43b8f7eaba5ec9d993f2f161ca7b2dd0fde047a4edbba7876"
+    },
+    "filtered_gyro_deg_s": {
+      "rows": 5908584,
+      "values_per_row": 3,
+      "min": -43.457008361816406,
+      "max": 48.7670783996582,
+      "data_sha256": "b5a50cc5d7ac628c4d13524c686f52c8f94ce2c3321a72dc0656b04360786eb1"
+    },
+    "pid_sum": {
+      "rows": 5908584,
+      "values_per_row": 3,
+      "min": -32.8046875,
+      "max": 30.649356842041016,
+      "data_sha256": "30d92bb76dc38380016cbdaca9d16f95f8c50691acae9af92380db0d5f5851b8"
+    },
+    "motors_pwm_bf_order": {
+      "rows": 5908584,
+      "values_per_row": 4,
+      "min": 0.0,
+      "max": 0.636,
+      "data_sha256": "92c30b2d76caf0fbd41e5a1da55a92c47f181fe59182254583fc323abb9cd7db"
+    }
+  },
+  "recomputed_metrics": {
+    "position_rmse_m": [
+      0.13765508504617333,
+      0.026763238025617184,
+      0.007756897587875668
+    ],
+    "settled_position_rmse_m": 0.07830861156102618,
+    "max_position_error_m": 1.0423606888584271,
+    "max_tilt_deg": 10.546219340965012
+  },
+  "scope": "Every float in all archived flight and optional internal-rate arrays checked for finiteness; ZIP CRC verified by reading complete members; clock spacing and tracking metrics independently recomputed in bounded memory.",
+  "qualified_flight_report": false
+}

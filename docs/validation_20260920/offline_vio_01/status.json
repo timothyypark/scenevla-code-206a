@@ -1,0 +1,14 @@
+{
+  "ok": false,
+  "reason": "diverged: speed > 30 m/s",
+  "backend": "openvins_serial",
+  "rate": 1.0,
+  "play_rc": null,
+  "estimator_rc": -6,
+  "note": "ignored class_loader abort during process teardown",
+  "n_poses": 467,
+  "diverged": true,
+  "first_stamp": 1789865034.47568,
+  "last_stamp": 1789865054.86022,
+  "wall_time_s": 81.4
+}

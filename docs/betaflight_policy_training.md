@@ -74,6 +74,13 @@ observation/reward/state trace and firmware log, actor exports after updates,
 optimizer/critic state, progress and final status. Frozen source snapshots and
 the existing dependency/firmware hashes make the overnight run reproducible.
 
+`audit_betaflight_learning.py --runs RUN... --output NEW_REPORT.json` replays
+accepted published episodes from recorded state history, reproduces exploration
+noise and integer RC, and independently rescores gate crossings and rewards.
+The initial frozen collectors omitted terminal root state, so their last reward
+cannot be exactly rescored. The current collector saves it; a real three-second
+firmware timeout trace verifies the terminal observation and reward too.
+
 Before training, the first stochastic Costa Mesa rollout passed eight targets
 before contact at 14.54 s. All 727 action intervals produced reward records,
 with successful transport and disarm. A PyTest integration test then consumed

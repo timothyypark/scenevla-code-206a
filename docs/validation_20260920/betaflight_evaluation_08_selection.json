@@ -1,0 +1,17 @@
+{
+  "warm_start": {
+    "path": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_evaluation_08/warm_start.pt",
+    "sha256": "54b151bf98cf56e66359cbc262f9ed0205b6c511b34b0e7214d031477a560195",
+    "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_01/actor_000.pt"
+  },
+  "nominal": {
+    "path": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_evaluation_08/nominal.pt",
+    "sha256": "a9f7e9e316b212af337dc326cc61515d920908a5e1d8c09bb611dc89820abe85",
+    "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_01/actor_008.pt"
+  },
+  "randomized": {
+    "path": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_evaluation_08/randomized.pt",
+    "sha256": "e3113b3514741342b3c287e2d0418ec57712a0deebb1f40effaeb0a2b2b614fc",
+    "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_dr_01/actor_008.pt"
+  }
+}

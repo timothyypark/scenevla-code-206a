@@ -1,0 +1,15 @@
+{
+  "rollout": "betaflight_terminal_capture_01",
+  "actor_sha256": "54b151bf98cf56e66359cbc262f9ed0205b6c511b34b0e7214d031477a560195",
+  "report_sha256": "6a23ec1eeb326fc0b96bed6c72023e2b613bd5b5d0c55405d49f5400702dc1f2",
+  "trace_sha256": "60b2dc92518c45aae5bfe2d3e295d68396aaab84588a135d28a1a1f98278bd2f",
+  "transitions": 150,
+  "rewards_independently_rescored": 149,
+  "terminal_reward": 0.33713975371002797,
+  "terminal_reward_error": 0.0,
+  "maximum_reward_error": 3.552713678800501e-15,
+  "maximum_observation_replay_error": 0.0,
+  "maximum_sampled_action_replay_error": 0.0,
+  "rc_replay_exact": true,
+  "ordered_crossings_before_terminal": 2
+}

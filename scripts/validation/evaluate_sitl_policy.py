@@ -141,6 +141,7 @@ class PolicyFlight(threading.Thread):
         self.rewards = recording_array((len(self.controls),))
         self.reward_count = 0
         self.terminal_observation = np.zeros(39, dtype=np.float32)
+        self.terminal_state = np.zeros(13, dtype=np.float64)
         self.transport = {}
         self.maximum_inference_s = 0.0
         self.latest_command = np.zeros(4)
@@ -242,6 +243,7 @@ class PolicyFlight(threading.Thread):
                             )
                             self.reward_count += 1
                         if self.reason:
+                            self.terminal_state[:] = state
                             self.terminal_observation[:] = self.adapter.observe(
                                 state, observation_corners, self.control_count
                             )[0].numpy()
@@ -541,6 +543,7 @@ def run(args: argparse.Namespace) -> dict:
         state_samples=flight.samples[: flight.sample_count],
         rewards=flight.rewards[: flight.reward_count],
         terminal_observation=flight.terminal_observation,
+        terminal_state=flight.terminal_state,
         policy_samples=flight.controls[: flight.control_count],
         status=np.asarray(status),
     )

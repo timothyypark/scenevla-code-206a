@@ -57,7 +57,47 @@ PYTHONPATH="$PWD" uv run --no-project --python "$ANALYSIS_PYTHON" \
   --output /absolute/path/to/new-gate-audit --frames 120
 ```
 
-The next localization experiment needs continuous calibrated image/IMU
+The user confirms that all bags were flown on the real Costa Mesa course.
+This supplies a common surveyed-map constraint for offline reconstruction.
+The current repository survey represents 12 stations per lap: 11 physical
+openings plus the painted timing line. Virtual timing planes are excluded
+from visual matching; duplicated second-lap gates are deduplicated.
+
+`scripts/validation/localize_gate_map.py` now performs offline global camera
+relocalization from the saved real observations. It enumerates gate identity,
+viewing side and square symmetry, jointly fits the two largest openings, and
+retains distinct pose alternatives. Third and later detections are withheld
+from fitting and ranking. A real OpenCV integration test projects three
+surveyed gates with recorded distortion, recovers the camera to below 1 mm
+in that noiseless case and predicts the withheld third opening below 0.001 px.
+
+The [real map-fit reports](validation_20260920/offline_gate_map/flight_20260920_004257.json)
+contain 38 multi-opening flight frames and 27 sysID frames. Both fitted gates
+are below 10 px in 14 and 20 frames respectively. These fits remain ambiguous:
+flight sample27 has mirror locations approximately `(−5.60, −10.11, 2.20)`
+and `(5.61, 10.11, 2.20)` metres, both at 1.83 px mean residual. Additional
+withheld openings reject many apparently good two-gate fits. No best-fit
+single frame is promoted to a trusted world position.
+
+The first own serial OpenVINS replay on flight004257 uses a frozen copy of
+the existing flightstack x10-noise baseline and the self-consistent remounted
+Kalibr chain, with two CPU threads. The shared raw-image conversion was
+completed before reuse; original inputs and other running experiments were
+not modified. The replay fails its 30 m/s trajectory-jump check 20.38 s after
+initialization. Its full state archive also shows substantial vertical drift.
+[Configuration provenance and failed status](validation_20260920/offline_vio_01/manifest.json)
+are retained. Mount applicability, initialization and timing remain hypotheses
+to examine; the failure does not by itself identify a wrong camera mount.
+
+An offline [COLMAP reconstruction](https://colmap.github.io/tutorial) is also
+running on 2 Hz camera samples plus every original gate-audit frame. It uses
+fixed recorded intrinsics, lossless half-resolution images, RootSIFT and
+sequential geometric matching. Joint scene/camera optimization can supply a
+second motion estimate without depending on VIO initialization. Its scale and
+survey alignment will still require gate constraints, and image registration
+coverage and withheld residuals must be reported before using its trajectory.
+
+The remaining localization work needs continuous calibrated image/IMU
 segments, temporal gate tracks, multiple pose hypotheses and surveyed-map
 association. Association must not use true simulated pose as if it were
 available in the bags. A useful evaluation must separately measure corner
