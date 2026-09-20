@@ -101,7 +101,9 @@ def run(
                 # actual simulation stamps; never replay a stale frame.
                 if now >= next_observe_wall or stamp >= next_observe_stamp:
                     observe(stamp)
-                    next_observe_wall, next_observe_stamp = now + 0.1, stamp + 0.1
+                    # Schedule from completion: a >100 ms GUI frame must not
+                    # trigger another render on every physics step thereafter.
+                    next_observe_wall, next_observe_stamp = time.monotonic() + 0.1, stamp + 0.1
                 # Sensors have an advancing boot clock while an explicit starting
                 # fixture supports the vehicle. Physics starts only after arming.
                 motors = firmware.exchange(state, plant.specific_force)
