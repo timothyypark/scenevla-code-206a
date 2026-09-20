@@ -112,6 +112,11 @@ plus separately declared voltage and motor-lag sensitivity checks.
 `audit_sitl_trace.py` streams every saved flight and internal-rate sample,
 checks finiteness, ZIP CRC and clock spacing, and independently recomputes
 tracking metrics without loading an endurance recording into memory at once.
+`package_physical_actor.py --screen-report PATH --output DIRECTORY` verifies
+the actor and checkpoint hashes, replays recorded first-episode observations
+on CPU, and copies the normalized TorchScript actor with its 39-D input and
+50 Hz RC-output contract. Packaging records inference parity and leaves physical
+flight qualification false. Final packages use the frozen actor selection.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

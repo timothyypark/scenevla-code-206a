@@ -1,0 +1,2145 @@
+{
+  "summarized_utc": "2026-09-20T14:23:08.524353+00:00",
+  "source_sha256": "80b5f078a6ed3411b47a4cc88a53f89eed8e3d63928ca2e88d8620cee2f77eaf",
+  "selection": {},
+  "selection_sha256": null,
+  "screens": [
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/clip_control_0/report.json",
+      "report_sha256": "4eaef9222a26343ee7d9da2df42a4b0e731b835dba3910b4c262279182cdd240",
+      "trace_sha256": "6cd9d46326eaaf0d380ce2d37fffb899c7932b6d704c2b9b4ac1c8b799265c7b",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 0.53125,
+      "mean_gates_episode_bootstrap_95": [
+        0.390625,
+        0.6875
+      ],
+      "gate_count_histogram": {
+        "0": 94,
+        "2": 34
+      },
+      "mean_reward": 2.565561294555664,
+      "mean_duration_s": 8.46921875,
+      "termination_counts_nonexclusive": {
+        "stalled": 62,
+        "contact": 50,
+        "floor": 16
+      },
+      "mean_allocation_saturation_fraction": 0.013488992103134478,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.5454545454545454,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 0.0,
+          "zero_gates": 8,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 0.0,
+          "zero_gates": 11,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 0.0,
+          "zero_gates": 7,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "clip_control",
+      "step": 0
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_0/report.json",
+      "report_sha256": "3d94c42be24087a19d5b06f2e3cdefb491f9e77c7b968b985ef8b52e4eacb728",
+      "trace_sha256": "c30afcbb934af2fa23a1fa3c8d02e28d03aa76f1935b93d43226f7f479b41c7e",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 0.453125,
+      "mean_gates_episode_bootstrap_95": [
+        0.3359375,
+        0.578125
+      ],
+      "gate_count_histogram": {
+        "0": 87,
+        "1": 24,
+        "2": 17
+      },
+      "mean_reward": 2.985360622406006,
+      "mean_duration_s": 9.631093750000002,
+      "termination_counts_nonexclusive": {
+        "stalled": 70,
+        "contact": 30,
+        "floor": 28
+      },
+      "mean_allocation_saturation_fraction": 0.014780754765524762,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.1136363636363635,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 0.0,
+          "zero_gates": 8,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 0.4,
+          "zero_gates": 8,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 0.36363636363636365,
+          "zero_gates": 7,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 0.0,
+          "zero_gates": 7,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 0.1,
+          "zero_gates": 9,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_nominal",
+      "step": 0
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_dr_0/report.json",
+      "report_sha256": "b05bb8659c97adc87a04587d3068d0dec4a7cdfeccd28014e713e7c415f4213d",
+      "trace_sha256": "4a2c2c7cf7db00a1ad04d79873d71f0190fcc4eb812e2710ba18c6b3a0e35116",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 0.578125,
+      "mean_gates_episode_bootstrap_95": [
+        0.421875,
+        0.734375
+      ],
+      "gate_count_histogram": {
+        "0": 90,
+        "1": 2,
+        "2": 36
+      },
+      "mean_reward": 3.68849515914917,
+      "mean_duration_s": 8.904687500000001,
+      "termination_counts_nonexclusive": {
+        "stalled": 61,
+        "contact": 57,
+        "floor": 10
+      },
+      "mean_allocation_saturation_fraction": 0.0120547140159033,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.5909090909090908,
+          "zero_gates": 8,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 0.0,
+          "zero_gates": 9,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 0.0,
+          "zero_gates": 8,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 0.0,
+          "zero_gates": 10,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 0.0,
+          "zero_gates": 11,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 0.0,
+          "zero_gates": 7,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 0.4,
+          "zero_gates": 8,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_dr",
+      "step": 0
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/clip_control_32/report.json",
+      "report_sha256": "371fc04c374026e4aec69388430b0e2d380aa30952cf98bb60ab383f982b0eed",
+      "trace_sha256": "f691154331ea7ac9a1ddf311a503cc37a39f465ad4aa2c793ea9e4d67d0b80f0",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 1.5390625,
+      "mean_gates_episode_bootstrap_95": [
+        1.3828125,
+        1.7109375
+      ],
+      "gate_count_histogram": {
+        "1": 89,
+        "2": 19,
+        "3": 10,
+        "4": 10
+      },
+      "mean_reward": 22.802139282226562,
+      "mean_duration_s": 6.00953125,
+      "termination_counts_nonexclusive": {
+        "floor": 76,
+        "contact": 52
+      },
+      "mean_allocation_saturation_fraction": 0.025765001122636022,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.4545454545454546,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 4.0,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "clip_control",
+      "step": 32
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_32/report.json",
+      "report_sha256": "fe16af335d874ed6b92ac492292446878f5bb8a162c893906ab3ac28c1a50dff",
+      "trace_sha256": "fabc6507cc889f8a80882efda5b95b823b2da77acb39aa5a4d0e8eafc3ab0879",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 1.4140625,
+      "mean_gates_episode_bootstrap_95": [
+        1.234375,
+        1.6015625
+      ],
+      "gate_count_histogram": {
+        "0": 34,
+        "1": 29,
+        "2": 43,
+        "3": 22
+      },
+      "mean_reward": 26.983797073364258,
+      "mean_duration_s": 6.6634375,
+      "termination_counts_nonexclusive": {
+        "contact": 103,
+        "stalled": 25
+      },
+      "mean_allocation_saturation_fraction": 0.03874988954339642,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 0.45454545454545453,
+          "zero_gates": 34,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.1111111111111112,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 2.25,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_nominal",
+      "step": 32
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_dr_32/report.json",
+      "report_sha256": "18c63866c756ebfeb130e1583bf55ae4a40944a3b174a6d60d61fa08f1f938d5",
+      "trace_sha256": "6a4f25122f5464c83fd31108157e9ce5a30a7088dbcab5b118e1daf673b39289",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 1.875,
+      "mean_gates_episode_bootstrap_95": [
+        1.7265625,
+        2.0234375
+      ],
+      "gate_count_histogram": {
+        "0": 5,
+        "1": 43,
+        "2": 43,
+        "3": 37
+      },
+      "mean_reward": 34.01228332519531,
+      "mean_duration_s": 9.086875,
+      "termination_counts_nonexclusive": {
+        "contact": 75,
+        "stalled": 34,
+        "floor": 19
+      },
+      "mean_allocation_saturation_fraction": 0.025225942215911346,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 2.8181818181818183,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 0.7777777777777778,
+          "zero_gates": 3,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 1.1,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 0.9,
+          "zero_gates": 1,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 0.8571428571428571,
+          "zero_gates": 1,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 1.8,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_dr",
+      "step": 32
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/clip_control_64/report.json",
+      "report_sha256": "1544d6fdcabc8c46d2ee7bb069daf5e6de7b77cf6db23efd90e58c3e30b27cb3",
+      "trace_sha256": "579f976d4929a9b3585d55947c670d3c58f0f645ae3e2931cfa4d402132fca9b",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 1.4375,
+      "mean_gates_episode_bootstrap_95": [
+        1.3125,
+        1.5703125
+      ],
+      "gate_count_histogram": {
+        "0": 2,
+        "1": 83,
+        "2": 30,
+        "3": 11,
+        "4": 2
+      },
+      "mean_reward": 23.659149169921875,
+      "mean_duration_s": 4.2859375,
+      "termination_counts_nonexclusive": {
+        "floor": 51,
+        "contact": 77
+      },
+      "mean_allocation_saturation_fraction": 0.05159479848225601,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.4545454545454546,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 0.7777777777777778,
+          "zero_gates": 2,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 1.5,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 2.5,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "clip_control",
+      "step": 64
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_64/report.json",
+      "report_sha256": "ab23eabe0720d7d02092be1c6aee43187fa49c63eeff5030280f0ba7e31620fe",
+      "trace_sha256": "376ce74207150282e0ba2ea4d69df0ea0dbf486e180650738a7b0942ac9207b8",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 2.4375,
+      "mean_gates_episode_bootstrap_95": [
+        2.2265625,
+        2.6484375
+      ],
+      "gate_count_histogram": {
+        "1": 41,
+        "2": 22,
+        "3": 39,
+        "4": 20,
+        "5": 6
+      },
+      "mean_reward": 55.422027587890625,
+      "mean_duration_s": 8.516875,
+      "termination_counts_nonexclusive": {
+        "contact": 109,
+        "floor": 9,
+        "stalled": 10
+      },
+      "mean_allocation_saturation_fraction": 0.049272767231741454,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 3.4545454545454546,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.7777777777777777,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 1.2,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 4.2,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_nominal",
+      "step": 64
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_dr_64/report.json",
+      "report_sha256": "cebf79ad4077548dd7d2091f43f6ea8c47a7538f021dc72b022aaab86d2bef7c",
+      "trace_sha256": "cdd3f3a1d756c9abc83e154ed7fd868c95e4bd276b3a2180649ea584a230c93b",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 1.5625,
+      "mean_gates_episode_bootstrap_95": [
+        1.4765625,
+        1.6484375
+      ],
+      "gate_count_histogram": {
+        "1": 56,
+        "2": 72
+      },
+      "mean_reward": 29.911026000976562,
+      "mean_duration_s": 5.51828125,
+      "termination_counts_nonexclusive": {
+        "contact": 105,
+        "stalled": 20,
+        "floor": 3
+      },
+      "mean_allocation_saturation_fraction": 0.04981384758866625,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.9772727272727273,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 1.8888888888888888,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 1.125,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_dr",
+      "step": 64
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/clip_control_96/report.json",
+      "report_sha256": "3ef33a38feef7c432ee485ce325281ef1a7c7e41950db7a6e0cf003ee9e28cc4",
+      "trace_sha256": "933c8ac9fd7bd775c625ee1d9a6243d699fd44d453d30aad3a0c453690b0e606",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 2.15625,
+      "mean_gates_episode_bootstrap_95": [
+        1.9140625,
+        2.4140625
+      ],
+      "gate_count_histogram": {
+        "0": 1,
+        "1": 63,
+        "2": 22,
+        "3": 15,
+        "4": 12,
+        "5": 14,
+        "6": 1
+      },
+      "mean_reward": 42.50996398925781,
+      "mean_duration_s": 5.99875,
+      "termination_counts_nonexclusive": {
+        "contact": 95,
+        "floor": 33
+      },
+      "mean_allocation_saturation_fraction": 0.07791961819748394,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.7954545454545454,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 3.4444444444444446,
+          "zero_gates": 1,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 2.7,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 2.75,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 5.1,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "clip_control",
+      "step": 96
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_96/report.json",
+      "report_sha256": "d53a9d1fdaf1a41d821b2a255c58ab73842c24ae33adfe74a6991d7e3e5eb667",
+      "trace_sha256": "6326d693043148ed24cc328100ab9ddb1945336d9d31bb6d2c96a57cdfbe63bb",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 3.8203125,
+      "mean_gates_episode_bootstrap_95": [
+        3.5859375,
+        4.046875
+      ],
+      "gate_count_histogram": {
+        "1": 7,
+        "2": 18,
+        "3": 29,
+        "4": 15,
+        "5": 55,
+        "6": 4
+      },
+      "mean_reward": 93.19566345214844,
+      "mean_duration_s": 10.12203125,
+      "termination_counts_nonexclusive": {
+        "contact": 47,
+        "floor": 77,
+        "stalled": 4
+      },
+      "mean_allocation_saturation_fraction": 0.06382030916574877,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 5.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 3.888888888888889,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.3333333333333335,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 5.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.6,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 3.6363636363636362,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 3.6,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_nominal",
+      "step": 96
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_dr_96/report.json",
+      "report_sha256": "bd1d5b64cffa613baf25bd0484609dcef17ae4657fcd582f1ccf20ec2a9ab33a",
+      "trace_sha256": "c5c067464bcd42e132eeb1798245ec1a108044aeaeb8e64a28892c93c4d176c8",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 2.1953125,
+      "mean_gates_episode_bootstrap_95": [
+        1.9375,
+        2.453125
+      ],
+      "gate_count_histogram": {
+        "0": 12,
+        "1": 39,
+        "2": 33,
+        "3": 9,
+        "4": 26,
+        "5": 9
+      },
+      "mean_reward": 45.00311279296875,
+      "mean_duration_s": 6.28171875,
+      "termination_counts_nonexclusive": {
+        "contact": 111,
+        "stalled": 7,
+        "floor": 10
+      },
+      "mean_allocation_saturation_fraction": 0.04818517300645908,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 3.7954545454545454,
+          "zero_gates": 1,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.8888888888888888,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 2.2,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 1.7777777777777777,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 1.875,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 1.2,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 0.7272727272727273,
+          "zero_gates": 3,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 0.14285714285714285,
+          "zero_gates": 6,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 1.3,
+          "zero_gates": 2,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_dr",
+      "step": 96
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/clip_control_127/report.json",
+      "report_sha256": "a79047f5d0b88553606237f8309e8a27a8407bd7381f67b44f55692b52836997",
+      "trace_sha256": "c9f24ecd901904a69ec4271c45613301d16a3bd4e94e10b356664772e9c95134",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 2.359375,
+      "mean_gates_episode_bootstrap_95": [
+        2.0859375,
+        2.6484375
+      ],
+      "gate_count_histogram": {
+        "1": 61,
+        "2": 16,
+        "3": 23,
+        "4": 8,
+        "5": 12,
+        "6": 8
+      },
+      "mean_reward": 47.698944091796875,
+      "mean_duration_s": 6.10390625,
+      "termination_counts_nonexclusive": {
+        "floor": 60,
+        "contact": 68
+      },
+      "mean_allocation_saturation_fraction": 0.05975651687185746,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 1.8181818181818181,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 4.111111111111111,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 2.3333333333333335,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.1,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 3.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 1.9,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 1.7142857142857142,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 5.7,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "clip_control",
+      "step": 127
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/report.json",
+      "report_sha256": "c6c8ec1f079c2a018bf99c8d9fca58c9d4c23f9491c58df25a1b28cc6a70c7a5",
+      "trace_sha256": "32c9c00905181656b23d0c4c234d97484d364420b794f643a1cf3346c5e4c7da",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 13,
+      "completion_fraction_wilson_95": [
+        0.06031864872684085,
+        0.1660248633036112
+      ],
+      "mean_gates": 12.0234375,
+      "mean_gates_episode_bootstrap_95": [
+        10.8125,
+        13.2421875
+      ],
+      "gate_count_histogram": {
+        "0": 2,
+        "1": 14,
+        "2": 7,
+        "4": 2,
+        "5": 1,
+        "6": 7,
+        "8": 20,
+        "9": 3,
+        "10": 2,
+        "11": 6,
+        "12": 1,
+        "13": 2,
+        "14": 3,
+        "15": 3,
+        "16": 3,
+        "17": 2,
+        "18": 11,
+        "19": 2,
+        "20": 37
+      },
+      "mean_reward": 338.5101318359375,
+      "mean_duration_s": 24.58296875,
+      "termination_counts_nonexclusive": {
+        "contact": 96,
+        "stalled": 19,
+        "complete": 13
+      },
+      "mean_allocation_saturation_fraction": 0.07892800468835048,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 14.090909090909092,
+          "zero_gates": 0,
+          "completed": 12
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 14.8,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 17.666666666666668,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 13.1,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 9.5,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 5.1,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 9.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 12.857142857142858,
+          "zero_gates": 2,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 15.6,
+          "zero_gates": 0,
+          "completed": 1
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_nominal",
+      "step": 127
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_comparison_02/screens/preserve_dr_127/report.json",
+      "report_sha256": "648f4a22a4934822369ac8c0fd65d922073f212e6025dc21a9a5c5824e96427b",
+      "trace_sha256": "f4dffc029138280eefd144835a62ae8dc29291fcef74a8dced41f303f9347477",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 0,
+      "completion_fraction_wilson_95": [
+        0.0,
+        0.029136956273508416
+      ],
+      "mean_gates": 4.2109375,
+      "mean_gates_episode_bootstrap_95": [
+        3.78125,
+        4.6484375
+      ],
+      "gate_count_histogram": {
+        "1": 18,
+        "2": 33,
+        "3": 16,
+        "4": 2,
+        "5": 10,
+        "6": 2,
+        "7": 39,
+        "8": 8
+      },
+      "mean_reward": 99.10594177246094,
+      "mean_duration_s": 12.209374999999998,
+      "termination_counts_nonexclusive": {
+        "floor": 73,
+        "contact": 80,
+        "stalled": 1
+      },
+      "mean_allocation_saturation_fraction": 0.08422201397479512,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 6.545454545454546,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 5.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 3.2222222222222223,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 1.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 1.5454545454545454,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 2.142857142857143,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 7.6,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "preserve_dr",
+      "step": 127
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_horizon_01/screens/horizon_control_0/report.json",
+      "report_sha256": "14098d8362d9c064226c20c62124eba08a220c818fb0a23fb733d98e16828aa9",
+      "trace_sha256": "6b43151afaba0e6c3f821b1ac25a33b90eb09a1b481388b4b542750b9bcc2bde",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 2,
+      "completion_fraction_wilson_95": [
+        0.004295449710144081,
+        0.0551809766798172
+      ],
+      "mean_gates": 9.65625,
+      "mean_gates_episode_bootstrap_95": [
+        8.6640625,
+        10.6796875
+      ],
+      "gate_count_histogram": {
+        "0": 1,
+        "1": 10,
+        "2": 6,
+        "3": 4,
+        "4": 4,
+        "5": 2,
+        "6": 10,
+        "7": 7,
+        "8": 10,
+        "9": 29,
+        "10": 8,
+        "11": 2,
+        "12": 2,
+        "13": 1,
+        "14": 2,
+        "15": 4,
+        "16": 2,
+        "18": 1,
+        "19": 11,
+        "20": 12
+      },
+      "mean_reward": 262.501708984375,
+      "mean_duration_s": 20.37828125,
+      "termination_counts_nonexclusive": {
+        "contact": 61,
+        "floor": 60,
+        "stalled": 6,
+        "complete": 2
+      },
+      "mean_allocation_saturation_fraction": 0.07226615853141993,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 12.022727272727273,
+          "zero_gates": 0,
+          "completed": 1
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 2.888888888888889,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 8.4,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 12.222222222222221,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 12.6,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 5.875,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 6.3,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 8.454545454545455,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 5.714285714285714,
+          "zero_gates": 1,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 11.8,
+          "zero_gates": 0,
+          "completed": 1
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "horizon_control",
+      "step": 0
+    },
+    {
+      "report": "logs/validation_20260920_090830/training_horizon_01/screens/horizon_long_0/report.json",
+      "report_sha256": "40f9c88295d9cdf1f3d391b6f90a0e2260de8c20117425e2d2f89445542c8f19",
+      "trace_sha256": "c198dcfff9c9e5ed9037a89279e7f66bce30fab9093c62f2bf00a7d2f6aa71bd",
+      "seed": 20260921,
+      "start": "approaches",
+      "timing_role": "clean",
+      "randomized_plant": false,
+      "episodes": 128,
+      "completed": 27,
+      "completion_fraction_wilson_95": [
+        0.14921308750498036,
+        0.2895067153406417
+      ],
+      "mean_gates": 12.96875,
+      "mean_gates_episode_bootstrap_95": [
+        11.6794921875,
+        14.25
+      ],
+      "gate_count_histogram": {
+        "0": 6,
+        "1": 6,
+        "2": 7,
+        "3": 3,
+        "4": 1,
+        "5": 4,
+        "6": 5,
+        "7": 8,
+        "8": 8,
+        "9": 1,
+        "10": 1,
+        "11": 5,
+        "12": 1,
+        "13": 4,
+        "14": 3,
+        "16": 1,
+        "18": 9,
+        "19": 1,
+        "20": 54
+      },
+      "mean_reward": 369.0773010253906,
+      "mean_duration_s": 27.60875,
+      "termination_counts_nonexclusive": {
+        "contact": 74,
+        "complete": 27,
+        "stalled": 25,
+        "floor": 3
+      },
+      "mean_allocation_saturation_fraction": 0.06686868460383266,
+      "by_initial_gate": {
+        "0": {
+          "episodes": 44,
+          "mean_gates": 17.40909090909091,
+          "zero_gates": 0,
+          "completed": 27
+        },
+        "1": {
+          "episodes": 9,
+          "mean_gates": 5.444444444444445,
+          "zero_gates": 2,
+          "completed": 0
+        },
+        "2": {
+          "episodes": 10,
+          "mean_gates": 11.4,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "3": {
+          "episodes": 9,
+          "mean_gates": 11.88888888888889,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "4": {
+          "episodes": 10,
+          "mean_gates": 17.2,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "5": {
+          "episodes": 8,
+          "mean_gates": 18.0,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "6": {
+          "episodes": 10,
+          "mean_gates": 2.3,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "7": {
+          "episodes": 11,
+          "mean_gates": 6.363636363636363,
+          "zero_gates": 0,
+          "completed": 0
+        },
+        "8": {
+          "episodes": 7,
+          "mean_gates": 7.428571428571429,
+          "zero_gates": 4,
+          "completed": 0
+        },
+        "9": {
+          "episodes": 10,
+          "mean_gates": 16.3,
+          "zero_gates": 0,
+          "completed": 0
+        }
+      },
+      "reset_diversity": {
+        "distinct_rounded_initial_states_and_gates": 95,
+        "largest_state_multiplicity": 34,
+        "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+        "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies."
+      },
+      "arm": "horizon_long",
+      "step": 0
+    }
+  ],
+  "heldout": [],
+  "contrasts": [
+    {
+      "first": "clip_control",
+      "second": "preserve_nominal",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": -0.078125,
+      "mean_gate_difference_episode_bootstrap_95": [
+        -0.1640625,
+        0.0078125
+      ],
+      "phase": "screen",
+      "step": 0
+    },
+    {
+      "first": "preserve_nominal",
+      "second": "preserve_dr",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 0.125,
+      "mean_gate_difference_episode_bootstrap_95": [
+        0.03125,
+        0.21875
+      ],
+      "phase": "screen",
+      "step": 0
+    },
+    {
+      "first": "horizon_control",
+      "second": "horizon_long",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 3.3125,
+      "mean_gate_difference_episode_bootstrap_95": [
+        1.8828125,
+        4.6875
+      ],
+      "phase": "screen",
+      "step": 0
+    },
+    {
+      "first": "clip_control",
+      "second": "preserve_nominal",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": -0.125,
+      "mean_gate_difference_episode_bootstrap_95": [
+        -0.28125,
+        0.0390625
+      ],
+      "phase": "screen",
+      "step": 32
+    },
+    {
+      "first": "preserve_nominal",
+      "second": "preserve_dr",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 0.4609375,
+      "mean_gate_difference_episode_bootstrap_95": [
+        0.1875,
+        0.7421875
+      ],
+      "phase": "screen",
+      "step": 32
+    },
+    {
+      "first": "clip_control",
+      "second": "preserve_nominal",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 1.0,
+      "mean_gate_difference_episode_bootstrap_95": [
+        0.8203125,
+        1.1796875
+      ],
+      "phase": "screen",
+      "step": 64
+    },
+    {
+      "first": "preserve_nominal",
+      "second": "preserve_dr",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": -0.875,
+      "mean_gate_difference_episode_bootstrap_95": [
+        -1.0390625,
+        -0.7109375
+      ],
+      "phase": "screen",
+      "step": 64
+    },
+    {
+      "first": "clip_control",
+      "second": "preserve_nominal",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 1.6640625,
+      "mean_gate_difference_episode_bootstrap_95": [
+        1.3046875,
+        2.015625
+      ],
+      "phase": "screen",
+      "step": 96
+    },
+    {
+      "first": "preserve_nominal",
+      "second": "preserve_dr",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": -1.625,
+      "mean_gate_difference_episode_bootstrap_95": [
+        -1.875,
+        -1.3828125
+      ],
+      "phase": "screen",
+      "step": 96
+    },
+    {
+      "first": "clip_control",
+      "second": "preserve_nominal",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": 9.6640625,
+      "mean_gate_difference_episode_bootstrap_95": [
+        8.4296875,
+        10.90625
+      ],
+      "phase": "screen",
+      "step": 127
+    },
+    {
+      "first": "preserve_nominal",
+      "second": "preserve_dr",
+      "difference": "second minus first",
+      "initial_state_max_abs_difference": 0.0,
+      "initial_gates_match": true,
+      "paired": true,
+      "mean_gate_difference": -7.8125,
+      "mean_gate_difference_episode_bootstrap_95": [
+        -8.984375,
+        -6.65625
+      ],
+      "phase": "screen",
+      "step": 127
+    }
+  ],
+  "unavailable": [],
+  "missing_screen_results": [
+    {
+      "arm": "horizon_control",
+      "step": 64
+    },
+    {
+      "arm": "horizon_control",
+      "step": 127
+    },
+    {
+      "arm": "horizon_long",
+      "step": 64
+    },
+    {
+      "arm": "horizon_long",
+      "step": 127
+    }
+  ],
+  "missing_heldout_results": [
+    {
+      "arm": "clip_control",
+      "scenario": "seed22"
+    },
+    {
+      "arm": "clip_control",
+      "scenario": "seed23"
+    },
+    {
+      "arm": "clip_control",
+      "scenario": "handoff"
+    },
+    {
+      "arm": "clip_control",
+      "scenario": "randomized_plant"
+    },
+    {
+      "arm": "clip_control",
+      "scenario": "stress_timing"
+    },
+    {
+      "arm": "clip_control",
+      "scenario": "reserved_timing"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "seed22"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "seed23"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "handoff"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "randomized_plant"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "stress_timing"
+    },
+    {
+      "arm": "preserve_nominal",
+      "scenario": "reserved_timing"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "seed22"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "seed23"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "handoff"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "randomized_plant"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "stress_timing"
+    },
+    {
+      "arm": "preserve_dr",
+      "scenario": "reserved_timing"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "seed22"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "seed23"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "handoff"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "randomized_plant"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "stress_timing"
+    },
+    {
+      "arm": "horizon_control",
+      "scenario": "reserved_timing"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "seed22"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "seed23"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "handoff"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "randomized_plant"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "stress_timing"
+    },
+    {
+      "arm": "horizon_long",
+      "scenario": "reserved_timing"
+    }
+  ],
+  "limits": [
+    "Intervals describe reset-sampling uncertainty conditional on each fixed trained actor. They do not quantify training-seed or physical-model uncertainty.",
+    "Approach screens mix jittered approaches with an unperturbed handoff. Repeated handoff poses are not independent draws of a perturbed physical start; numerical divergence between copies is not evidence of robustness. The separate held-out handoff scenario adds pose and velocity variation.",
+    "Screen checkpoints are correlated and used for selection; their intervals are descriptive, without correction for repeated comparisons.",
+    "A paired contrast requires matching initial states and gate indices. Diverging policies need not experience identical later sensor samples.",
+    "Held-out outcomes do not select or rerank actors. Reserved timing remains evaluation-only.",
+    "Ideal perception and state estimation; simulation results do not establish physical transfer."
+  ]
+}

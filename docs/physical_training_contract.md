@@ -136,6 +136,14 @@ motor fractions; their residual steady-thrust difference remains explicit.
 - `Isaac-Archer-B2-Physical-Eval-v1`: nominal, fixed course handoff, two-lap
   scoring. This is an airborne handoff; takeoff is outside this experiment.
 
+The training/approach mixture perturbs gate approaches but leaves its 25%
+handoff component at one fixed pose and zero velocity. Vectorized scene origins
+introduce small floating-point differences between those copies. Their outcomes
+do not measure robustness to handoff errors. The separately declared held-out
+`--start handoff` evaluation perturbs position, attitude and linear velocity;
+screen summaries report repeated initial states explicitly. These distributions
+remain frozen during the campaign rather than changing after seeing scores.
+
 All use separate 3×512 actor/critic PPO networks. The 100 Hz baseline discount
 and GAE factors are squared at 50 Hz to retain their time horizons. Rewards
 and reset ranges are declared design choices and need outcome-based evaluation.

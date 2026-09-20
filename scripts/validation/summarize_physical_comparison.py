@@ -56,7 +56,15 @@ def summarize_report(path: Path) -> dict:
     )
     with np.load(path.parent / "trace.npz", allow_pickle=False) as trace:
         initial_gate = trace["initial_gate"]
+        initial_state = trace["initial_state"]
         assert initial_gate.shape == (count,)
+        assert initial_state.shape == (count, 13)
+    _, reset_counts = np.unique(
+        np.column_stack([initial_gate, np.round(initial_state, 4)]),
+        axis=0,
+        return_counts=True,
+    )
+    complete = np.array([row["completed"] for row in episodes])
     by_start = {}
     for gate in np.unique(initial_gate):
         subset = initial_gate == gate
@@ -64,6 +72,7 @@ def summarize_report(path: Path) -> dict:
             "episodes": int(np.sum(subset)),
             "mean_gates": float(gates[subset].mean()),
             "zero_gates": int(np.sum(gates[subset] == 0)),
+            "completed": int(np.sum(complete[subset])),
         }
     return {
         "report": str(path),
@@ -88,6 +97,12 @@ def summarize_report(path: Path) -> dict:
             np.mean([row["allocation_saturation_fraction"] for row in episodes])
         ),
         "by_initial_gate": by_start,
+        "reset_diversity": {
+            "distinct_rounded_initial_states_and_gates": len(reset_counts),
+            "largest_state_multiplicity": int(np.max(reset_counts)),
+            "rounding": "Four decimal places on each local position, quaternion and velocity component; this groups numerical copies and is not a distance metric.",
+            "scope": "Initial state diversity only; randomized plant parameters and later sensor samples may differ between copies.",
+        },
     }
 
 
@@ -214,6 +229,7 @@ def main() -> None:
         ],
         "limits": [
             "Intervals describe reset-sampling uncertainty conditional on each fixed trained actor. They do not quantify training-seed or physical-model uncertainty.",
+            "Approach screens mix jittered approaches with an unperturbed handoff. Repeated handoff poses are not independent draws of a perturbed physical start; numerical divergence between copies is not evidence of robustness. The separate held-out handoff scenario adds pose and velocity variation.",
             "Screen checkpoints are correlated and used for selection; their intervals are descriptive, without correction for repeated comparisons.",
             "A paired contrast requires matching initial states and gate indices. Diverging policies need not experience identical later sensor samples.",
             "Held-out outcomes do not select or rerank actors. Reserved timing remains evaluation-only.",

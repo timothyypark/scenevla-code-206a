@@ -879,3 +879,44 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   and exact watchdog. This native-call hypothesis does not necessarily address
   the newly observed late-arrival mechanism, and remains unadopted in the main
   runtime. All favorable and adverse scheduling results are retained together.
+
+### 14:24 UTC — second endurance pass and policy transfer limits
+
+- Endurance11 completes 1800 simulated seconds and 14,400,001 states in
+  5851.14 wall seconds. Historical snapshot11 uses prefaulted NumPy arrays with
+  default huge-page advice. Its 50ms limits remain unchanged: maximum exchange
+  gap 49.584ms, maximum roundtrip 49.004ms, zero timeouts, successful disarm and
+  unchanged inputs. Settled component RMS is 0.070642m, maximum position error
+  1.04476m and maximum tilt 10.5377 degrees. The complete archive audit checks
+  605,185,931 finite values, ZIP CRC, clock spacing and independent metrics.
+  The timing margin is narrow. New endurance15 tests current buffer-local
+  mappings plus prefaulting, with the same full recording and watchdog.
+- PyDLL endurance fails after 299.956625 simulated seconds on a 53.968319ms
+  gap. Record preparation takes 48.836398ms wall time but 0.184508ms thread CPU;
+  PyDLL is not adopted. Observed-lag endurance14 also fails, at 925.31725s of its
+  requested 3600s: an 88.899226ms roundtrip includes 88.803167ms in send. Neither
+  result qualifies, and neither establishes a unique kernel/firmware cause.
+- All allocator checkpoint127 screens finish. Mean gates are 2.3594/12.0234/
+  4.2109 for clipping/nominal/DR, with 0/13/0 completed courses out of 128 each.
+  The first horizon screens give 2/128 and 27/128 completions; both arms still
+  train, so these are intermediate selection data. Every screen verifies
+  unchanged inputs and exact GPU export parity.
+- The screen reset distribution contains 34 near-identical handoff copies and
+  94 jittered approaches: 95 distinct initial state/gate combinations after
+  rounding each component to four decimals. In the nominal127 screen, eight
+  of 34 handoff copies finish. They do not demonstrate handoff robustness.
+  Summary metadata and the contract now expose repeated states; the declared
+  held-out handoff scenario already perturbs pose and velocity. Frozen training
+  and selection procedures are unchanged. The updated screen plot is inspected.
+- The fixed nominal127 actual-SITL diagnostic scores 10/1/0/2 gates from its
+  four starts. Gate0, gate1 and handoff end in contact; gate2 instead fails on
+  a 65.566ms roundtrip at 0.46625s and is retained as a transport failure.
+  Gate0 exceeds the fitted motor-command ceiling in 0.0602% of motor samples;
+  the other starts have no excursions. An identical-start Isaac gate0 trial
+  is running to quantify divergence without changing checkpoint selection.
+- Actor packaging verifies source/checkpoint hashes, recorded observation
+  replay on CPU, and exact artifact copy. Actual clip127 and nominal127 exports
+  pass 511/1637 replay samples with maximum error 4.77e-7/7.15e-7. The manifest
+  documents included normalization, the 39-D input, clipped four-action RC
+  conversion and 50Hz timing; physical qualification remains false. Preview
+  packages do not replace the final frozen selection.

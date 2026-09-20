@@ -1,0 +1,2183 @@
+{
+  "scope": "Fixed nominal checkpoint127 diagnostic, declared independently of final actor selection; these starts are not held-out policy selection data. No complete course; gate2 has a transport failure, retained as a failed trial.",
+  "runs": {
+    "gate0": {
+      "report_sha256": "f8f2250a2f23456240d8bf2a133cdc8ed093bc3ee1c9636cc68140876c99c8bd",
+      "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate0",
+      "report": {
+        "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+        "runtime": {
+          "numpy": "2.5.3",
+          "torch": "2.6.0+cu124",
+          "numpy_madvise_hugepage": "1",
+          "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+        },
+        "failure": "",
+        "worker_errors": {
+          "physics": "",
+          "rc": ""
+        },
+        "startup": [
+          {
+            "sim_time_s": 0.000875,
+            "armed": false,
+            "blockers": [
+              "RXLOSS",
+              "ANGLE",
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 1
+          },
+          {
+            "sim_time_s": 0.583875,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 28
+          },
+          {
+            "sim_time_s": 1.1163750000000001,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 54
+          },
+          {
+            "sim_time_s": 1.730375,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 83
+          },
+          {
+            "sim_time_s": 2.283875,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 109
+          },
+          {
+            "sim_time_s": 2.85675,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 137
+          },
+          {
+            "sim_time_s": 3.4082500000000002,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 163
+          },
+          {
+            "sim_time_s": 3.912,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 187
+          }
+        ],
+        "transport_completed": true,
+        "policy_termination": "contact",
+        "gates": 10,
+        "course_completed": false,
+        "simulated_s": 19.1,
+        "wall_s": 95.26926406799612,
+        "seed": 20260921,
+        "start": "approach",
+        "gate": 0,
+        "jitter": false,
+        "height_offset_m": 0,
+        "action_noise_std": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "response": "loaded_prior",
+        "voltage": 22,
+        "timing_role": "clean",
+        "timing_source": "clean",
+        "initial_state": [
+          -8.542100830130863,
+          20.94501247940807,
+          1.35,
+          0.7059887860484562,
+          0.0,
+          0.0,
+          0.7082230114687234,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hover_rc": 1195,
+        "maximum_inference_s": 0.004040387997520156,
+        "transport": {
+          "slow_exchange_gaps": [],
+          "packets": 191223,
+          "timeouts": 0,
+          "maximum_output_age_s": 0.004855141996813472,
+          "maximum_exchange_gap_s": 0.009533420001389459,
+          "maximum_roundtrip_s": 0.006253686995478347
+        },
+        "command_envelope": {
+          "trained_min": 0.09555,
+          "trained_max": 0.52876,
+          "observed_min": [
+            0.19217741753785839,
+            0.15458064285978193,
+            0.169822578949313,
+            0.15153226472677722
+          ],
+          "observed_max": [
+            0.5396935391810632,
+            0.49498389228697737,
+            0.5254677341830345,
+            0.48685484355495817
+          ],
+          "outside_fraction": 0.0006020942408376963
+        },
+        "changed_inputs": [],
+        "hashes": {
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/__init__.py": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_audit.py": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_signals.py": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/calibration.py": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/dynamics.py": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/empirical_timing.py": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/guidance.py": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/identified_dynamics.py": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/learning.py": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/observations.py": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/parameters.py": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/perception_geometry.py": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/physical_track.py": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/pilot_bc.py": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/race.py": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/randomization.py": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/track.py": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/training_env.py": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/transformer_policy.py": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/ports.py": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/runtime.py": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/sim.py": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/evaluate_sitl_policy.py": "1a8a84b224082929d54e74c9ca689c5bef341acc2077e72862f671ef35421740",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/fit_motor_response.py": "4c007ecb821339d646bd3392a919f771ae979793ccd594adbc17b465525bbaa4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/physical_policy_adapter.py": "5ee5b60e990c799a1acb97c7aa1cbfa9104c30c2f6dcae2e704e60bc875ecc56",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/run_sitl_stability.py": "d64e8ea65841625711c82e3b259498f9dff2fbcf6ad89504ca677b2c98ac8e3a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_11/firmware/obj/main/betaflight_SITL.elf": "946065578118b16bccdbde1c794511d840b4a461469281965e8a0f050e88a3d6",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate0/native/motor_plant.so": "3b3c83b0e84801f4428ee015bb8fabb88bcb5476e0cbfd07ac46723ee870addb",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_recorded_profile_validation_02/eeprom/eeprom.bin": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536",
+          "calibrations/aigp_drone691460/SOURCE.json": "caa2922446f6ce1817b59b464c57ded3437f6a8ac5f711aa18fa47362efe0883",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.source.json": "d5219395f1466e8b0ff93e580852d9e916e86505a6f058b41043ba138f2dad2c",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.yaml": "099ce8c7a2c9a7df9f6026d800aa15ed0e2bfce0edcc9ebeeca1f111848846d6",
+          "calibrations/aigp_drone691460/recorded_controller/README.md": "cea347318a49cb335d151308f6b8ef74a0d40767d58019570d88e8f37838317e",
+          "calibrations/aigp_drone691460/recorded_controller/airframe_recorded.bf.txt": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+          "calibrations/aigp_drone691460/recorded_controller/derivation.json": "615c5108aa3d22c8bca2c8679b9dfb243e8cbf0ecdfe0bbcb7c0e0bc995ea0f5",
+          "calibrations/aigp_drone691460/recorded_controller/recorded_settings.bf.txt": "6e6e7ae13a7794f8a6404afca60cb157c686bc084826a88365e406d3a388ac8e",
+          "calibrations/aigp_drone691460/recorded_controller/sitl_overlay.bf.txt": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+          "calibrations/aigp_drone691460/sensor_timing/SOURCE.json": "9a70ba7950f24dc6e1be59afc0680d0656c89faa54b22dfcf6ca48b2f17de338",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260917_204052.npz": "21b6a3bd536e503d5e655a1ed9e10d4639d4e49631ce9150314dd72fdab32ab7",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz": "5a6eadca6663af0d5991f1187bdf753be43142e59a8ee2619ca95ba30ccb9a42",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_004257.npz": "835b58090c7757b9fbb4e704d31842ca0f746fb86d33f569878c0af9460190ad",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_010049.npz": "93a9393a0983bc762a7daab937138e476d9afdd95848689e26f7c52513659efe",
+          "calibrations/aigp_drone691460/sysid_20260920_030910.json": "e5e5f571e8cd79e0bb9087199989f4f552ce94ba7ae1ee1f94123fb142577e71",
+          "drone_racer/dynamics/physical.py": "6f0e706395bba93d57c02dc8e21d2c2b51b3226cca88876ab159a5ebce956dc6",
+          "drone_racer/dynamics/physical_collective.py": "6876e9c8e5816a2fb7342719c5c7a39cd60bee62464f076cc3036bfd45186c3e",
+          "drone_racer/dynamics/physical_observations.py": "04148ee4c3d88ee7c2c3b60fa1059d12374c8943608f2eab62980de9911fee30",
+          "drone_racer/tracks/aigp_handoff.yaml": "34f1857140fe6872a995f05fb812878053083a5cc82ad7aa885f705301eb48a0"
+        }
+      }
+    },
+    "gate1": {
+      "report_sha256": "c8a0965c1d5934bab2033181a69bd2d082ab8258b212186007707e05c6068981",
+      "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate1",
+      "report": {
+        "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+        "runtime": {
+          "numpy": "2.5.3",
+          "torch": "2.6.0+cu124",
+          "numpy_madvise_hugepage": "1",
+          "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+        },
+        "failure": "",
+        "worker_errors": {
+          "physics": "",
+          "rc": ""
+        },
+        "startup": [
+          {
+            "sim_time_s": 0.000625,
+            "armed": false,
+            "blockers": [
+              "RXLOSS",
+              "ANGLE",
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 1
+          },
+          {
+            "sim_time_s": 0.569375,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 28
+          },
+          {
+            "sim_time_s": 1.124,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 54
+          },
+          {
+            "sim_time_s": 1.70575,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 82
+          },
+          {
+            "sim_time_s": 2.2905,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 110
+          },
+          {
+            "sim_time_s": 2.86125,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 137
+          },
+          {
+            "sim_time_s": 3.376,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 161
+          },
+          {
+            "sim_time_s": 3.9285,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 188
+          }
+        ],
+        "transport_completed": true,
+        "policy_termination": "contact",
+        "gates": 1,
+        "course_completed": false,
+        "simulated_s": 2.82,
+        "wall_s": 31.699620829997002,
+        "seed": 20260921,
+        "start": "approach",
+        "gate": 1,
+        "jitter": false,
+        "height_offset_m": 0,
+        "action_noise_std": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "response": "loaded_prior",
+        "voltage": 22,
+        "timing_role": "clean",
+        "timing_source": "clean",
+        "initial_state": [
+          -7.306748212834594,
+          30.695049601733565,
+          1.35,
+          0.7093304184700658,
+          0.0,
+          0.0,
+          0.7048761291411997,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hover_rc": 1195,
+        "maximum_inference_s": 0.004027061004308052,
+        "transport": {
+          "slow_exchange_gaps": [
+            {
+              "since_start_s": 23.815719402999093,
+              "wall_gap_s": 0.02167976399505278,
+              "thread_cpu_s": 0.0008962589999992332,
+              "process_cpu_s": 0.0010275479999997117,
+              "thread_minor_faults": 152.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 101250.0,
+              "thread_involuntary_switches": 7630.0
+            },
+            {
+              "since_start_s": 24.014718960999744,
+              "wall_gap_s": 0.011135592998471111,
+              "thread_cpu_s": 0.002722785999999644,
+              "process_cpu_s": 0.002795533000000461,
+              "thread_minor_faults": 153.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 101788.0,
+              "thread_involuntary_switches": 7712.0
+            },
+            {
+              "since_start_s": 27.89616706700326,
+              "wall_gap_s": 0.012485349005146418,
+              "thread_cpu_s": 0.0006924690000005285,
+              "process_cpu_s": 0.0007872060000018166,
+              "thread_minor_faults": 180.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 116083.0,
+              "thread_involuntary_switches": 9789.0
+            },
+            {
+              "since_start_s": 27.99672119600291,
+              "wall_gap_s": 0.030643957004940603,
+              "thread_cpu_s": 0.0004354499999994488,
+              "process_cpu_s": 0.0004926060000016719,
+              "thread_minor_faults": 180.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 116179.0,
+              "thread_involuntary_switches": 9951.0
+            },
+            {
+              "since_start_s": 28.586426109002787,
+              "wall_gap_s": 0.02095891199860489,
+              "thread_cpu_s": 0.000598760999999115,
+              "process_cpu_s": 0.0007812620000002823,
+              "thread_minor_faults": 184.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 117327.0,
+              "thread_involuntary_switches": 12144.0
+            },
+            {
+              "since_start_s": 29.303507258002355,
+              "wall_gap_s": 0.011697758003720082,
+              "thread_cpu_s": 0.0005745150000002752,
+              "process_cpu_s": 0.0006772859999983893,
+              "thread_minor_faults": 186.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 118408.0,
+              "thread_involuntary_switches": 13026.0
+            },
+            {
+              "since_start_s": 29.794780105999962,
+              "wall_gap_s": 0.011978957001701929,
+              "thread_cpu_s": 0.0005782139999972458,
+              "process_cpu_s": 0.0008014510000009523,
+              "thread_minor_faults": 187.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 119157.0,
+              "thread_involuntary_switches": 13729.0
+            }
+          ],
+          "packets": 61065,
+          "timeouts": 0,
+          "maximum_output_age_s": 0.0072623000014573336,
+          "maximum_exchange_gap_s": 0.030643957004940603,
+          "maximum_roundtrip_s": 0.03014335600164486
+        },
+        "command_envelope": {
+          "trained_min": 0.09555,
+          "trained_max": 0.52876,
+          "observed_min": [
+            0.1444193622277629,
+            0.1982741889453703,
+            0.21148387799339907,
+            0.1535645117682795
+          ],
+          "observed_max": [
+            0.4472258066938769,
+            0.46246772764190547,
+            0.4533225932428913,
+            0.42588709919683393
+          ],
+          "outside_fraction": 0.0
+        },
+        "changed_inputs": [],
+        "hashes": {
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/__init__.py": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_audit.py": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_signals.py": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/calibration.py": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/dynamics.py": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/empirical_timing.py": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/guidance.py": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/identified_dynamics.py": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/learning.py": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/observations.py": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/parameters.py": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/perception_geometry.py": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/physical_track.py": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/pilot_bc.py": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/race.py": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/randomization.py": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/track.py": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/training_env.py": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/transformer_policy.py": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/ports.py": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/runtime.py": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/sim.py": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/evaluate_sitl_policy.py": "1a8a84b224082929d54e74c9ca689c5bef341acc2077e72862f671ef35421740",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/fit_motor_response.py": "4c007ecb821339d646bd3392a919f771ae979793ccd594adbc17b465525bbaa4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/physical_policy_adapter.py": "5ee5b60e990c799a1acb97c7aa1cbfa9104c30c2f6dcae2e704e60bc875ecc56",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/run_sitl_stability.py": "d64e8ea65841625711c82e3b259498f9dff2fbcf6ad89504ca677b2c98ac8e3a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_11/firmware/obj/main/betaflight_SITL.elf": "946065578118b16bccdbde1c794511d840b4a461469281965e8a0f050e88a3d6",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate1/native/motor_plant.so": "3b3c83b0e84801f4428ee015bb8fabb88bcb5476e0cbfd07ac46723ee870addb",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_recorded_profile_validation_02/eeprom/eeprom.bin": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536",
+          "calibrations/aigp_drone691460/SOURCE.json": "caa2922446f6ce1817b59b464c57ded3437f6a8ac5f711aa18fa47362efe0883",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.source.json": "d5219395f1466e8b0ff93e580852d9e916e86505a6f058b41043ba138f2dad2c",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.yaml": "099ce8c7a2c9a7df9f6026d800aa15ed0e2bfce0edcc9ebeeca1f111848846d6",
+          "calibrations/aigp_drone691460/recorded_controller/README.md": "cea347318a49cb335d151308f6b8ef74a0d40767d58019570d88e8f37838317e",
+          "calibrations/aigp_drone691460/recorded_controller/airframe_recorded.bf.txt": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+          "calibrations/aigp_drone691460/recorded_controller/derivation.json": "615c5108aa3d22c8bca2c8679b9dfb243e8cbf0ecdfe0bbcb7c0e0bc995ea0f5",
+          "calibrations/aigp_drone691460/recorded_controller/recorded_settings.bf.txt": "6e6e7ae13a7794f8a6404afca60cb157c686bc084826a88365e406d3a388ac8e",
+          "calibrations/aigp_drone691460/recorded_controller/sitl_overlay.bf.txt": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+          "calibrations/aigp_drone691460/sensor_timing/SOURCE.json": "9a70ba7950f24dc6e1be59afc0680d0656c89faa54b22dfcf6ca48b2f17de338",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260917_204052.npz": "21b6a3bd536e503d5e655a1ed9e10d4639d4e49631ce9150314dd72fdab32ab7",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz": "5a6eadca6663af0d5991f1187bdf753be43142e59a8ee2619ca95ba30ccb9a42",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_004257.npz": "835b58090c7757b9fbb4e704d31842ca0f746fb86d33f569878c0af9460190ad",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_010049.npz": "93a9393a0983bc762a7daab937138e476d9afdd95848689e26f7c52513659efe",
+          "calibrations/aigp_drone691460/sysid_20260920_030910.json": "e5e5f571e8cd79e0bb9087199989f4f552ce94ba7ae1ee1f94123fb142577e71",
+          "drone_racer/dynamics/physical.py": "6f0e706395bba93d57c02dc8e21d2c2b51b3226cca88876ab159a5ebce956dc6",
+          "drone_racer/dynamics/physical_collective.py": "6876e9c8e5816a2fb7342719c5c7a39cd60bee62464f076cc3036bfd45186c3e",
+          "drone_racer/dynamics/physical_observations.py": "04148ee4c3d88ee7c2c3b60fa1059d12374c8943608f2eab62980de9911fee30",
+          "drone_racer/tracks/aigp_handoff.yaml": "34f1857140fe6872a995f05fb812878053083a5cc82ad7aa885f705301eb48a0"
+        }
+      }
+    },
+    "gate2": {
+      "report_sha256": "cdc12806cc5f773a6a23eec6428442066e083326663e5c57af3cf69fd9d5f95b",
+      "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate2",
+      "report": {
+        "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+        "runtime": {
+          "numpy": "2.5.3",
+          "torch": "2.6.0+cu124",
+          "numpy_madvise_hugepage": "1",
+          "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+        },
+        "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+        "worker_errors": {
+          "physics": "AssertionError('lockstep roundtrip exceeded 50 ms')",
+          "rc": ""
+        },
+        "startup": [
+          {
+            "sim_time_s": 0.000625,
+            "armed": false,
+            "blockers": [
+              "ANGLE",
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 1
+          },
+          {
+            "sim_time_s": 0.38825,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 19
+          },
+          {
+            "sim_time_s": 0.6975,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 34
+          },
+          {
+            "sim_time_s": 1.060375,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 51
+          },
+          {
+            "sim_time_s": 1.519125,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 73
+          },
+          {
+            "sim_time_s": 1.8996250000000001,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 92
+          },
+          {
+            "sim_time_s": 2.1975000000000002,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 106
+          },
+          {
+            "sim_time_s": 2.56175,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 123
+          },
+          {
+            "sim_time_s": 2.91575,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 140
+          },
+          {
+            "sim_time_s": 3.345625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 160
+          },
+          {
+            "sim_time_s": 3.752625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 180
+          },
+          {
+            "sim_time_s": 4.000625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 192
+          }
+        ],
+        "transport_completed": false,
+        "policy_termination": "",
+        "gates": 0,
+        "course_completed": false,
+        "simulated_s": 0.46625,
+        "wall_s": 33.37582546899648,
+        "seed": 20260921,
+        "start": "approach",
+        "gate": 2,
+        "jitter": false,
+        "height_offset_m": 0,
+        "action_noise_std": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "response": "loaded_prior",
+        "voltage": 22,
+        "timing_role": "clean",
+        "timing_source": "clean",
+        "initial_state": [
+          -2.5029911288852467,
+          39.89534000787755,
+          1.35,
+          0.9999991128881311,
+          0.0,
+          0.0,
+          0.001331999606122307,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hover_rc": 1195,
+        "maximum_inference_s": 0.005389947997173294,
+        "transport": {
+          "slow_exchange_gaps": [
+            {
+              "since_start_s": 0.16133438399992883,
+              "wall_gap_s": 0.012532625005405862,
+              "thread_cpu_s": 0.0019048109999999993,
+              "process_cpu_s": 0.002083510000000066,
+              "thread_minor_faults": 21.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 346.0,
+              "thread_involuntary_switches": 213.0
+            },
+            {
+              "since_start_s": 6.183429584998521,
+              "wall_gap_s": 0.010427476001495961,
+              "thread_cpu_s": 0.0015163270000000395,
+              "process_cpu_s": 0.0016390450000001167,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 14969.0,
+              "thread_involuntary_switches": 9324.0
+            },
+            {
+              "since_start_s": 7.455848495999817,
+              "wall_gap_s": 0.013790586999675725,
+              "thread_cpu_s": 0.0002619290000001051,
+              "process_cpu_s": 0.0002845620000000437,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 19024.0,
+              "thread_involuntary_switches": 10146.0
+            },
+            {
+              "since_start_s": 11.507083129996317,
+              "wall_gap_s": 0.012907812997582369,
+              "thread_cpu_s": 0.0004533460000000211,
+              "process_cpu_s": 0.0005616289999998969,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 29349.0,
+              "thread_involuntary_switches": 15856.0
+            },
+            {
+              "since_start_s": 11.549124545999803,
+              "wall_gap_s": 0.01653351700224448,
+              "thread_cpu_s": 0.0004789219999996597,
+              "process_cpu_s": 0.00046260099999972937,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 29412.0,
+              "thread_involuntary_switches": 15872.0
+            },
+            {
+              "since_start_s": 13.763856208999641,
+              "wall_gap_s": 0.010632842000632081,
+              "thread_cpu_s": 0.0004630079999996539,
+              "process_cpu_s": 0.0004733919999999614,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 34805.0,
+              "thread_involuntary_switches": 17568.0
+            },
+            {
+              "since_start_s": 15.198717854997085,
+              "wall_gap_s": 0.012214789996505715,
+              "thread_cpu_s": 0.002259292999999829,
+              "process_cpu_s": 0.0026101510000007266,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 37791.0,
+              "thread_involuntary_switches": 18741.0
+            },
+            {
+              "since_start_s": 19.269786611999734,
+              "wall_gap_s": 0.012765428000420798,
+              "thread_cpu_s": 0.0003741200000000333,
+              "process_cpu_s": 0.0003909869999993987,
+              "thread_minor_faults": 27.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 50192.0,
+              "thread_involuntary_switches": 21717.0
+            },
+            {
+              "since_start_s": 20.928547395997157,
+              "wall_gap_s": 0.01263112099695718,
+              "thread_cpu_s": 0.0005130370000001605,
+              "process_cpu_s": 0.0005497449999989357,
+              "thread_minor_faults": 28.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54677.0,
+              "thread_involuntary_switches": 22573.0
+            },
+            {
+              "since_start_s": 20.957986663001066,
+              "wall_gap_s": 0.010677357000531629,
+              "thread_cpu_s": 0.0005080219999999969,
+              "process_cpu_s": 0.0005580930000004258,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54717.0,
+              "thread_involuntary_switches": 22623.0
+            },
+            {
+              "since_start_s": 21.00597803099663,
+              "wall_gap_s": 0.013486128002114128,
+              "thread_cpu_s": 0.0005241659999999371,
+              "process_cpu_s": 0.0005705449999986456,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54782.0,
+              "thread_involuntary_switches": 22711.0
+            },
+            {
+              "since_start_s": 21.0385671299955,
+              "wall_gap_s": 0.012532517001091037,
+              "thread_cpu_s": 0.0005787979999993809,
+              "process_cpu_s": 0.0006141390000014013,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54817.0,
+              "thread_involuntary_switches": 22763.0
+            },
+            {
+              "since_start_s": 21.12129704000108,
+              "wall_gap_s": 0.014489207002043258,
+              "thread_cpu_s": 0.0005665029999999405,
+              "process_cpu_s": 0.0006073449999988156,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54935.0,
+              "thread_involuntary_switches": 22911.0
+            },
+            {
+              "since_start_s": 21.208924933998787,
+              "wall_gap_s": 0.0343496139976196,
+              "thread_cpu_s": 0.0027286600000007155,
+              "process_cpu_s": 0.00392399600000104,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54980.0,
+              "thread_involuntary_switches": 23031.0
+            },
+            {
+              "since_start_s": 21.225862668994523,
+              "wall_gap_s": 0.01693773499573581,
+              "thread_cpu_s": 0.0015645229999998733,
+              "process_cpu_s": 0.0017714249999993825,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54981.0,
+              "thread_involuntary_switches": 23039.0
+            },
+            {
+              "since_start_s": 21.573110697994707,
+              "wall_gap_s": 0.010106907997396775,
+              "thread_cpu_s": 0.0005992910000003349,
+              "process_cpu_s": 0.0006974710000005047,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 55558.0,
+              "thread_involuntary_switches": 23753.0
+            },
+            {
+              "since_start_s": 21.736495167999237,
+              "wall_gap_s": 0.01507038000272587,
+              "thread_cpu_s": 0.00048792599999991637,
+              "process_cpu_s": 0.0004887450000001792,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 55793.0,
+              "thread_involuntary_switches": 24067.0
+            },
+            {
+              "since_start_s": 22.19477950199507,
+              "wall_gap_s": 0.011255243000050541,
+              "thread_cpu_s": 0.000504368999999727,
+              "process_cpu_s": 0.0007150060000000735,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 56507.0,
+              "thread_involuntary_switches": 24891.0
+            },
+            {
+              "since_start_s": 23.558620923999115,
+              "wall_gap_s": 0.015072811002028175,
+              "thread_cpu_s": 0.0005140109999999254,
+              "process_cpu_s": 0.0006291310000001715,
+              "thread_minor_faults": 29.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 58625.0,
+              "thread_involuntary_switches": 28030.0
+            },
+            {
+              "since_start_s": 25.04433518499718,
+              "wall_gap_s": 0.010177333999308757,
+              "thread_cpu_s": 0.0005514439999991794,
+              "process_cpu_s": 0.0005762129999986598,
+              "thread_minor_faults": 30.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 61729.0,
+              "thread_involuntary_switches": 34258.0
+            },
+            {
+              "since_start_s": 25.2458342539976,
+              "wall_gap_s": 0.015039760997751728,
+              "thread_cpu_s": 0.0004556390000001187,
+              "process_cpu_s": 0.0005913440000000492,
+              "thread_minor_faults": 30.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 62122.0,
+              "thread_involuntary_switches": 34479.0
+            },
+            {
+              "since_start_s": 25.264281596995716,
+              "wall_gap_s": 0.018447342998115346,
+              "thread_cpu_s": 0.0005586019999999081,
+              "process_cpu_s": 0.0006965799999996136,
+              "thread_minor_faults": 30.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 62124.0,
+              "thread_involuntary_switches": 34479.0
+            },
+            {
+              "since_start_s": 26.073028617996897,
+              "wall_gap_s": 0.013760002999333665,
+              "thread_cpu_s": 0.0005529160000001809,
+              "process_cpu_s": 0.000612308000000894,
+              "thread_minor_faults": 30.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 64236.0,
+              "thread_involuntary_switches": 35165.0
+            },
+            {
+              "since_start_s": 26.470963825995568,
+              "wall_gap_s": 0.010678457998437807,
+              "thread_cpu_s": 0.0005503010000005304,
+              "process_cpu_s": 0.0006161900000005716,
+              "thread_minor_faults": 30.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 64876.0,
+              "thread_involuntary_switches": 36408.0
+            },
+            {
+              "since_start_s": 29.632814040000085,
+              "wall_gap_s": 0.01080864500545431,
+              "thread_cpu_s": 0.0005372179999998394,
+              "process_cpu_s": 0.0006084150000003063,
+              "thread_minor_faults": 112.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 71448.0,
+              "thread_involuntary_switches": 39674.0
+            },
+            {
+              "since_start_s": 29.966662633996748,
+              "wall_gap_s": 0.012960982996446546,
+              "thread_cpu_s": 0.0005502069999998582,
+              "process_cpu_s": 0.0006260669999988977,
+              "thread_minor_faults": 115.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 71881.0,
+              "thread_involuntary_switches": 40478.0
+            },
+            {
+              "since_start_s": 30.379456656999537,
+              "wall_gap_s": 0.027799713003332727,
+              "thread_cpu_s": 0.0005884070000004016,
+              "process_cpu_s": 0.000898945999999512,
+              "thread_minor_faults": 118.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72409.0,
+              "thread_involuntary_switches": 41138.0
+            },
+            {
+              "since_start_s": 30.398207661994093,
+              "wall_gap_s": 0.018751004994555842,
+              "thread_cpu_s": 0.0006013599999992181,
+              "process_cpu_s": 0.0007192129999999963,
+              "thread_minor_faults": 118.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72411.0,
+              "thread_involuntary_switches": 41139.0
+            },
+            {
+              "since_start_s": 30.553308016998926,
+              "wall_gap_s": 0.011988260004727636,
+              "thread_cpu_s": 0.0008088629999996044,
+              "process_cpu_s": 0.0009052319999991454,
+              "thread_minor_faults": 118.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72595.0,
+              "thread_involuntary_switches": 41411.0
+            },
+            {
+              "since_start_s": 30.619454820996907,
+              "wall_gap_s": 0.011383780001779087,
+              "thread_cpu_s": 0.0006164920000006902,
+              "process_cpu_s": 0.0007200239999995972,
+              "thread_minor_faults": 118.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72642.0,
+              "thread_involuntary_switches": 41516.0
+            },
+            {
+              "since_start_s": 30.63499309799954,
+              "wall_gap_s": 0.010328693999326788,
+              "thread_cpu_s": 0.0005800120000003517,
+              "process_cpu_s": 0.0006219630000003917,
+              "thread_minor_faults": 118.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72650.0,
+              "thread_involuntary_switches": 41522.0
+            },
+            {
+              "since_start_s": 30.885831216997758,
+              "wall_gap_s": 0.011219986001378857,
+              "thread_cpu_s": 0.0010667319999999592,
+              "process_cpu_s": 0.001212170000000512,
+              "thread_minor_faults": 121.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 72898.0,
+              "thread_involuntary_switches": 41918.0
+            }
+          ],
+          "packets": 41106,
+          "timeouts": 0,
+          "maximum_output_age_s": 0.017586148998816498,
+          "maximum_exchange_gap_s": 0.0343496139976196,
+          "maximum_roundtrip_s": 0.06556565799837699
+        },
+        "command_envelope": {
+          "trained_min": 0.09555,
+          "trained_max": 0.52876,
+          "observed_min": [
+            0.24501612830546593,
+            0.32020967766161884,
+            0.32122579361161874,
+            0.32529031797762836
+          ],
+          "observed_max": [
+            0.4269032151468338,
+            0.39032258670176223,
+            0.435032263878853,
+            0.38930644046875734
+          ],
+          "outside_fraction": 0.0
+        },
+        "changed_inputs": [],
+        "hashes": {
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/__init__.py": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_audit.py": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_signals.py": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/calibration.py": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/dynamics.py": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/empirical_timing.py": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/guidance.py": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/identified_dynamics.py": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/learning.py": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/observations.py": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/parameters.py": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/perception_geometry.py": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/physical_track.py": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/pilot_bc.py": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/race.py": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/randomization.py": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/track.py": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/training_env.py": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/transformer_policy.py": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/ports.py": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/runtime.py": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/sim.py": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/evaluate_sitl_policy.py": "1a8a84b224082929d54e74c9ca689c5bef341acc2077e72862f671ef35421740",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/fit_motor_response.py": "4c007ecb821339d646bd3392a919f771ae979793ccd594adbc17b465525bbaa4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/physical_policy_adapter.py": "5ee5b60e990c799a1acb97c7aa1cbfa9104c30c2f6dcae2e704e60bc875ecc56",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/run_sitl_stability.py": "d64e8ea65841625711c82e3b259498f9dff2fbcf6ad89504ca677b2c98ac8e3a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_11/firmware/obj/main/betaflight_SITL.elf": "946065578118b16bccdbde1c794511d840b4a461469281965e8a0f050e88a3d6",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/gate2/native/motor_plant.so": "3b3c83b0e84801f4428ee015bb8fabb88bcb5476e0cbfd07ac46723ee870addb",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_recorded_profile_validation_02/eeprom/eeprom.bin": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536",
+          "calibrations/aigp_drone691460/SOURCE.json": "caa2922446f6ce1817b59b464c57ded3437f6a8ac5f711aa18fa47362efe0883",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.source.json": "d5219395f1466e8b0ff93e580852d9e916e86505a6f058b41043ba138f2dad2c",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.yaml": "099ce8c7a2c9a7df9f6026d800aa15ed0e2bfce0edcc9ebeeca1f111848846d6",
+          "calibrations/aigp_drone691460/recorded_controller/README.md": "cea347318a49cb335d151308f6b8ef74a0d40767d58019570d88e8f37838317e",
+          "calibrations/aigp_drone691460/recorded_controller/airframe_recorded.bf.txt": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+          "calibrations/aigp_drone691460/recorded_controller/derivation.json": "615c5108aa3d22c8bca2c8679b9dfb243e8cbf0ecdfe0bbcb7c0e0bc995ea0f5",
+          "calibrations/aigp_drone691460/recorded_controller/recorded_settings.bf.txt": "6e6e7ae13a7794f8a6404afca60cb157c686bc084826a88365e406d3a388ac8e",
+          "calibrations/aigp_drone691460/recorded_controller/sitl_overlay.bf.txt": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+          "calibrations/aigp_drone691460/sensor_timing/SOURCE.json": "9a70ba7950f24dc6e1be59afc0680d0656c89faa54b22dfcf6ca48b2f17de338",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260917_204052.npz": "21b6a3bd536e503d5e655a1ed9e10d4639d4e49631ce9150314dd72fdab32ab7",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz": "5a6eadca6663af0d5991f1187bdf753be43142e59a8ee2619ca95ba30ccb9a42",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_004257.npz": "835b58090c7757b9fbb4e704d31842ca0f746fb86d33f569878c0af9460190ad",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_010049.npz": "93a9393a0983bc762a7daab937138e476d9afdd95848689e26f7c52513659efe",
+          "calibrations/aigp_drone691460/sysid_20260920_030910.json": "e5e5f571e8cd79e0bb9087199989f4f552ce94ba7ae1ee1f94123fb142577e71",
+          "drone_racer/dynamics/physical.py": "6f0e706395bba93d57c02dc8e21d2c2b51b3226cca88876ab159a5ebce956dc6",
+          "drone_racer/dynamics/physical_collective.py": "6876e9c8e5816a2fb7342719c5c7a39cd60bee62464f076cc3036bfd45186c3e",
+          "drone_racer/dynamics/physical_observations.py": "04148ee4c3d88ee7c2c3b60fa1059d12374c8943608f2eab62980de9911fee30",
+          "drone_racer/tracks/aigp_handoff.yaml": "34f1857140fe6872a995f05fb812878053083a5cc82ad7aa885f705301eb48a0"
+        }
+      }
+    },
+    "handoff": {
+      "report_sha256": "c9b9f3709b38ebaad61218c271bde10364c6975be8a3065ee812fca05b5beecd",
+      "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/handoff",
+      "report": {
+        "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+        "runtime": {
+          "numpy": "2.5.3",
+          "torch": "2.6.0+cu124",
+          "numpy_madvise_hugepage": "1",
+          "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE"
+        },
+        "failure": "",
+        "worker_errors": {
+          "physics": "",
+          "rc": ""
+        },
+        "startup": [
+          {
+            "sim_time_s": 0.0011250000000000001,
+            "armed": false,
+            "blockers": [
+              "RXLOSS",
+              "ANGLE",
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 1
+          },
+          {
+            "sim_time_s": 0.383375,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 19
+          },
+          {
+            "sim_time_s": 0.8170000000000001,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 40
+          },
+          {
+            "sim_time_s": 1.292875,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 63
+          },
+          {
+            "sim_time_s": 1.840125,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 89
+          },
+          {
+            "sim_time_s": 2.296875,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 110
+          },
+          {
+            "sim_time_s": 2.749625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 132
+          },
+          {
+            "sim_time_s": 3.074625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 148
+          },
+          {
+            "sim_time_s": 3.43175,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 165
+          },
+          {
+            "sim_time_s": 3.721625,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 179
+          },
+          {
+            "sim_time_s": 3.97725,
+            "armed": false,
+            "blockers": [
+              "BOOTGRACE"
+            ],
+            "rc": [
+              1500,
+              1500,
+              1500,
+              1000,
+              1000,
+              1000,
+              1000,
+              1000,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500,
+              1500
+            ],
+            "rc_frames": 192
+          }
+        ],
+        "transport_completed": true,
+        "policy_termination": "contact",
+        "gates": 2,
+        "course_completed": false,
+        "simulated_s": 4.2,
+        "wall_s": 43.32823780000035,
+        "seed": 20260921,
+        "start": "handoff",
+        "gate": 0,
+        "jitter": false,
+        "height_offset_m": 0,
+        "action_noise_std": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "response": "loaded_prior",
+        "voltage": 22,
+        "timing_role": "clean",
+        "timing_source": "clean",
+        "initial_state": [
+          -9.168,
+          16.089,
+          1.35,
+          0.7063198031451279,
+          0.0,
+          0.0,
+          0.7078928843299868,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "hover_rc": 1195,
+        "maximum_inference_s": 0.0031101519998628646,
+        "transport": {
+          "slow_exchange_gaps": [
+            {
+              "since_start_s": 0.6996346590021858,
+              "wall_gap_s": 0.011576452001463622,
+              "thread_cpu_s": 0.0005385219999999857,
+              "process_cpu_s": 0.0005947929999998713,
+              "thread_minor_faults": 22.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 1413.0,
+              "thread_involuntary_switches": 1254.0
+            },
+            {
+              "since_start_s": 5.1646071190043585,
+              "wall_gap_s": 0.011139371999888681,
+              "thread_cpu_s": 0.0004856390000000932,
+              "process_cpu_s": 0.000545314000000019,
+              "thread_minor_faults": 22.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 15407.0,
+              "thread_involuntary_switches": 4484.0
+            },
+            {
+              "since_start_s": 14.226622778005549,
+              "wall_gap_s": 0.020550830005959142,
+              "thread_cpu_s": 0.00041077800000000053,
+              "process_cpu_s": 0.0005408330000005179,
+              "thread_minor_faults": 23.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 46657.0,
+              "thread_involuntary_switches": 9710.0
+            },
+            {
+              "since_start_s": 14.258584219001932,
+              "wall_gap_s": 0.027093069002148695,
+              "thread_cpu_s": 0.0005223540000001137,
+              "process_cpu_s": 0.0006235390000011165,
+              "thread_minor_faults": 23.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 46660.0,
+              "thread_involuntary_switches": 9719.0
+            },
+            {
+              "since_start_s": 16.922728040000948,
+              "wall_gap_s": 0.013974333996884525,
+              "thread_cpu_s": 0.0005989300000006637,
+              "process_cpu_s": 0.0006822110000008763,
+              "thread_minor_faults": 23.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 52627.0,
+              "thread_involuntary_switches": 15821.0
+            },
+            {
+              "since_start_s": 18.04881958400074,
+              "wall_gap_s": 0.010388395996415056,
+              "thread_cpu_s": 0.0005283030000002853,
+              "process_cpu_s": 0.000639962999999355,
+              "thread_minor_faults": 23.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 54639.0,
+              "thread_involuntary_switches": 17541.0
+            },
+            {
+              "since_start_s": 19.012690346004092,
+              "wall_gap_s": 0.010664441004337277,
+              "thread_cpu_s": 0.0005507169999994233,
+              "process_cpu_s": 0.0006204949999997211,
+              "thread_minor_faults": 23.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 56217.0,
+              "thread_involuntary_switches": 19914.0
+            },
+            {
+              "since_start_s": 20.052902411000105,
+              "wall_gap_s": 0.01045525399968028,
+              "thread_cpu_s": 0.0004408920000003036,
+              "process_cpu_s": 0.0005197120000008937,
+              "thread_minor_faults": 24.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 57880.0,
+              "thread_involuntary_switches": 21177.0
+            },
+            {
+              "since_start_s": 20.06977183699928,
+              "wall_gap_s": 0.014537833994836546,
+              "thread_cpu_s": 0.0005842289999993255,
+              "process_cpu_s": 0.0007010249999996887,
+              "thread_minor_faults": 24.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 57885.0,
+              "thread_involuntary_switches": 21186.0
+            },
+            {
+              "since_start_s": 20.29967325200414,
+              "wall_gap_s": 0.012788437001290731,
+              "thread_cpu_s": 0.00047399500000011585,
+              "process_cpu_s": 0.0005226690000004197,
+              "thread_minor_faults": 24.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 58382.0,
+              "thread_involuntary_switches": 21609.0
+            },
+            {
+              "since_start_s": 20.48860916000558,
+              "wall_gap_s": 0.01129165800375631,
+              "thread_cpu_s": 0.00043720499999899687,
+              "process_cpu_s": 0.00047400700000110874,
+              "thread_minor_faults": 24.0,
+              "thread_major_faults": 0.0,
+              "thread_voluntary_switches": 58667.0,
+              "thread_involuntary_switches": 21751.0
+            }
+          ],
+          "packets": 71412,
+          "timeouts": 0,
+          "maximum_output_age_s": 0.005997647996991873,
+          "maximum_exchange_gap_s": 0.027093069002148695,
+          "maximum_roundtrip_s": 0.02586942000198178
+        },
+        "command_envelope": {
+          "trained_min": 0.09555,
+          "trained_max": 0.52876,
+          "observed_min": [
+            0.20640322253588703,
+            0.15153226472677722,
+            0.20945161581039426,
+            0.1027580631836768
+          ],
+          "observed_max": [
+            0.4848225813719534,
+            0.48380646542195344,
+            0.48380646542195344,
+            0.4614516116919055
+          ],
+          "outside_fraction": 0.0
+        },
+        "changed_inputs": [],
+        "hashes": {
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/__init__.py": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_audit.py": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_signals.py": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/calibration.py": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/dynamics.py": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/empirical_timing.py": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/guidance.py": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/identified_dynamics.py": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/learning.py": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/observations.py": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/parameters.py": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/perception_geometry.py": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/physical_track.py": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/pilot_bc.py": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/race.py": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/randomization.py": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/track.py": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/training_env.py": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/transformer_policy.py": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/ports.py": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/runtime.py": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/sim.py": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/evaluate_sitl_policy.py": "1a8a84b224082929d54e74c9ca689c5bef341acc2077e72862f671ef35421740",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/fit_motor_response.py": "4c007ecb821339d646bd3392a919f771ae979793ccd594adbc17b465525bbaa4",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/physical_policy_adapter.py": "5ee5b60e990c799a1acb97c7aa1cbfa9104c30c2f6dcae2e704e60bc875ecc56",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/policy_eval_snapshot_03/scripts/validation/run_sitl_stability.py": "d64e8ea65841625711c82e3b259498f9dff2fbcf6ad89504ca677b2c98ac8e3a",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_11/firmware/obj/main/betaflight_SITL.elf": "946065578118b16bccdbde1c794511d840b4a461469281965e8a0f050e88a3d6",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_nominal127_diagnostic_01/handoff/native/motor_plant.so": "3b3c83b0e84801f4428ee015bb8fabb88bcb5476e0cbfd07ac46723ee870addb",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_recorded_profile_validation_02/eeprom/eeprom.bin": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+          "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/preserve_nominal_127/actor_normalized.pt": "95bb0e69dfc1107ac6bb8bccfe5565ef4fe81d78fce2e8062f75f0f515689536",
+          "calibrations/aigp_drone691460/SOURCE.json": "caa2922446f6ce1817b59b464c57ded3437f6a8ac5f711aa18fa47362efe0883",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.source.json": "d5219395f1466e8b0ff93e580852d9e916e86505a6f058b41043ba138f2dad2c",
+          "calibrations/aigp_drone691460/camchain-imucam_20260920.yaml": "099ce8c7a2c9a7df9f6026d800aa15ed0e2bfce0edcc9ebeeca1f111848846d6",
+          "calibrations/aigp_drone691460/recorded_controller/README.md": "cea347318a49cb335d151308f6b8ef74a0d40767d58019570d88e8f37838317e",
+          "calibrations/aigp_drone691460/recorded_controller/airframe_recorded.bf.txt": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+          "calibrations/aigp_drone691460/recorded_controller/derivation.json": "615c5108aa3d22c8bca2c8679b9dfb243e8cbf0ecdfe0bbcb7c0e0bc995ea0f5",
+          "calibrations/aigp_drone691460/recorded_controller/recorded_settings.bf.txt": "6e6e7ae13a7794f8a6404afca60cb157c686bc084826a88365e406d3a388ac8e",
+          "calibrations/aigp_drone691460/recorded_controller/sitl_overlay.bf.txt": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+          "calibrations/aigp_drone691460/sensor_timing/SOURCE.json": "9a70ba7950f24dc6e1be59afc0680d0656c89faa54b22dfcf6ca48b2f17de338",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260917_204052.npz": "21b6a3bd536e503d5e655a1ed9e10d4639d4e49631ce9150314dd72fdab32ab7",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260918_224118.npz": "5a6eadca6663af0d5991f1187bdf753be43142e59a8ee2619ca95ba30ccb9a42",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_004257.npz": "835b58090c7757b9fbb4e704d31842ca0f746fb86d33f569878c0af9460190ad",
+          "calibrations/aigp_drone691460/sensor_timing/flight_20260920_010049.npz": "93a9393a0983bc762a7daab937138e476d9afdd95848689e26f7c52513659efe",
+          "calibrations/aigp_drone691460/sysid_20260920_030910.json": "e5e5f571e8cd79e0bb9087199989f4f552ce94ba7ae1ee1f94123fb142577e71",
+          "drone_racer/dynamics/physical.py": "6f0e706395bba93d57c02dc8e21d2c2b51b3226cca88876ab159a5ebce956dc6",
+          "drone_racer/dynamics/physical_collective.py": "6876e9c8e5816a2fb7342719c5c7a39cd60bee62464f076cc3036bfd45186c3e",
+          "drone_racer/dynamics/physical_observations.py": "04148ee4c3d88ee7c2c3b60fa1059d12374c8943608f2eab62980de9911fee30",
+          "drone_racer/tracks/aigp_handoff.yaml": "34f1857140fe6872a995f05fb812878053083a5cc82ad7aa885f705301eb48a0"
+        }
+      }
+    }
+  }
+}

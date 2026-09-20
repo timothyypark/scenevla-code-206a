@@ -93,7 +93,7 @@ def main() -> None:
         fontsize=14,
     )
     fig.supxlabel(
-        "128 starts per point, fixed seed. Error bars: 95% episode bootstrap, conditional on each actor.\nRepeated checkpoints are correlated; these screens select actors and are not held-out proof.",
+        "128 episodes per point, fixed seed; the reset mixture includes repeated unperturbed handoff poses.\n95% episode-bootstrap bars are conditional on each actor. Correlated selection screens are not held-out proof.",
         fontsize=9,
     )
     save(fig, args.output, "policy_screens")
