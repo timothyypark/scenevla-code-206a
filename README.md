@@ -64,6 +64,14 @@ The timing harness records CPU time by stage and by trace field. Its optional
 thread and reports the allocation size and startup cost; controlled endurance
 runs compare that intervention with process-local NumPy page advice. The policy
 adapter also matches Isaac's one-frame gate-corner transition after a passage.
+Linux trace buffers now use private anonymous mappings with buffer-local
+`MADV_NOHUGEPAGE`. This prevents NumPy from applying huge-page advice to those
+recordings without changing the process-wide NumPy or kernel policy. The actual
+UDP integration test verifies every sample across a 2 MiB boundary and checks
+the kernel mapping flags. Long-run qualification remains recorded separately.
+`screen_physical_comparison.py` accepts explicit `--arms`, `--steps`, and an
+ISO UTC `--deadline`; it records the declared screen schedule before waiting
+for checkpoints. All arms share the supplied frozen evaluation plant and seed.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

@@ -19,17 +19,38 @@ def main() -> None:
     parser.add_argument("--comparison", type=Path, required=True)
     parser.add_argument("--evaluation-snapshot", type=Path, required=True)
     parser.add_argument("--python", type=Path, required=True)
+    parser.add_argument(
+        "--arms", nargs="+", default=["clip_control", "preserve_nominal", "preserve_dr"]
+    )
+    parser.add_argument("--steps", nargs="+", type=int, default=[0, 32, 64, 96, 127])
+    parser.add_argument("--deadline", default="2026-09-20T17:00:00+00:00")
     args = parser.parse_args()
     root = args.comparison.resolve()
     snapshot = args.evaluation_snapshot.resolve()
     output = root / "screens"
     output.mkdir(exist_ok=False)
-    pending = [
-        (arm, step)
-        for step in (0, 32, 64, 96, 127)
-        for arm in ("clip_control", "preserve_nominal", "preserve_dr")
-    ]
-    deadline = datetime(2026, 9, 20, 17, 0, tzinfo=timezone.utc)
+    assert len(set(args.arms)) == len(args.arms)
+    assert len(set(args.steps)) == len(args.steps) and min(args.steps) >= 0
+    pending = [(arm, step) for step in args.steps for arm in args.arms]
+    deadline = datetime.fromisoformat(args.deadline)
+    assert deadline.tzinfo is not None
+    (output / "schedule.json").write_text(
+        json.dumps(
+            {
+                "pending": pending,
+                "deadline": deadline.isoformat(),
+                "evaluation_snapshot": str(snapshot),
+                "seed": 20260921,
+                "num_envs": 128,
+                "source_sha256": hashlib.sha256(
+                    Path(__file__).read_bytes()
+                ).hexdigest(),
+                "started_utc": datetime.now(timezone.utc).isoformat(),
+            },
+            indent=2,
+        )
+        + "\n"
+    )
     results = []
     while pending and datetime.now(timezone.utc) < deadline:
         ready = [

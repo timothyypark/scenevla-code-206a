@@ -637,3 +637,54 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   preserve-nominal checkpoint if the current three arms finish by14:30UTC.
   The paired noise [figure](validation_20260920/collective_noise_comparison.svg)
   retains the improvement, counterexamples and out-of-domain qualification.
+
+
+### 13:00 UTC — prefix transfer correction and local buffer test
+
+- Correct a campaign-journal/user-update summary: prefix79's fourth (handoff)
+  SITL trial passes **two gates** before contact at6.70s. The three individual
+  approach starts pass zero. The already-committed structured report records
+  the two gates correctly. All four trials complete transport and disarm,
+  preserve input hashes, and keep motor commands inside the fitted range.
+- The original-clipping continuation checkpoint32 passes at least one gate in
+  every one of128 deterministic first episodes on the common evaluation plant:
+  197 total gates, maximum4,0complete courses. Actual Betaflight counterparts
+  are running. Sampled training reward is not substituted for this evaluation.
+- A buffer-local candidate allocates recording arrays from private anonymous
+  mappings marked `MADV_NOHUGEPAGE`; it does not change NumPy's global policy.
+  An actual20,000-packet UDP telemetry test crosses the2MiB boundary, verifies
+  every recorded value and the kernel's`nh`mapping flag, and measures25.3us
+  maximum drain time. All seven recording/transport/real-firmware fault tests
+  pass in28.74s, includingRC-loss disarm at5.015125simseconds and the deliberate
+  physics-pause rejection. Its frozen1800s endurance13 is in progress.
+- The one-hour simulated observed-motor endurance12 retains full physics-state
+  recording and the strict watchdog, with optional internal rate telemetry off.
+  It uses process-local NumPy huge-page advice0. Endurance09(page advice0) and
+  endurance11(pre-touched buffers with default advice) continue independently.
+
+### 13:15 UTC — three-gate matched transfer and interim buffer commit
+
+- Original-clipping continuation checkpoint32 passes3/1/1/1 gates from the
+  fixed gate0/gate1/gate2/handoff starts in actual Betaflight. Terminations are
+  floor12.34s, contact2.48s, floor3.26s and contact3.86s. All four complete
+  transport and disarm, retain input hashes, and remain inside the motor-fit
+  range. No complete course is claimed. The NumPy environment switch is
+  deliberately1; only the recording buffers opt out through their own mappings.
+- A matched Isaac start with exactly the same normalized actor also passes
+  three gates and reaches the floor at12.74s. Initial observation difference is
+  3.58e-7. Across the common12.3s interval, position RMS differences are
+  0.250/0.138/0.039m and maximum position distance0.516m. The trajectory plot
+  was visually checked. This is cross-simulator evidence, not physical transfer.
+  Compact actual reports are committed as `policy_clip32_sitl.json` and
+  `policy_clip32_matched_transfer.json` in the validation evidence directory.
+- The common checkpoint32 screen scores197/181/240 total gates for
+  clip/preserve-nominal/preserve-DR, respectively, in128 first episodes each;
+  every arm has zero complete courses and exact export parity. Four fixed-start
+  actual-SITL trials for the DR actor have started using the identical harness.
+- Buffer-local allocation, its UDP integration test and the policy runner pass
+  scoped Ruff and ty. The new screen CLI records explicit arm/step/deadline
+  schedules; the conditional horizon watcher now waits for its declared
+  0/64/127 checkpoints, with a16:30UTC latest evaluation-start deadline to
+  preserve final-validation time. Frozen training/evaluation source is unchanged.
+- Endurance09/11/12/13 are still running. The actual long-run evidence remains
+  pending; the buffer change is not labeled endurance-qualified at commit time.

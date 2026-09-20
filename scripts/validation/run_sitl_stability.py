@@ -15,6 +15,8 @@ import argparse
 import gc
 import hashlib
 import json
+import math
+import mmap
 import os
 import resource
 import select
@@ -45,6 +47,20 @@ from cakeflight_numeric_sim.motor_dynamics import (
 )
 from fit_motor_response import speed
 from native_motor_plant import NativeMotorQuadrotor, build_native
+
+
+def recording_array(shape: tuple[int, ...]) -> np.ndarray:
+    """Own a contiguous float64 trace buffer without transparent huge pages.
+
+    NumPy's large malloc allocations can request huge pages. A measured three-
+    value write across a2MiB boundary stalled for524ms. A private anonymous
+    mapping lets only these buffers opt out, even if NumPy was already imported.
+    ndarray.base retains the mapping for the complete lifetime of every view.
+    """
+    assert sys.platform == "linux"
+    storage = mmap.mmap(-1, math.prod(shape) * 8, flags=mmap.MAP_PRIVATE)
+    storage.madvise(mmap.MADV_NOHUGEPAGE)
+    return np.ndarray(shape, dtype=np.float64, buffer=storage)
 
 
 class MotorTransport:
@@ -179,7 +195,7 @@ class RecordedRCStream(threading.Thread):
         self.endpoint, self.channels = endpoint, channels
         self.halt = threading.Event()
         self.error = ""
-        self.samples = np.empty((round(maximum_sim_s * 60), 10))
+        self.samples = recording_array((round(maximum_sim_s * 60), 10))
         self.sample_count = 0
         self.simulation_time = simulation_time
         self.start()
@@ -220,7 +236,7 @@ class RateTelemetry:
         self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 4 * 1024 * 1024)
         self.socket.bind(("127.0.0.1", port))
         self.socket.setblocking(False)
-        self.samples = np.empty((maximum_samples, 14))
+        self.samples = recording_array((maximum_samples, 14))
         self.count = 0
 
     def drain(self) -> None:
@@ -301,16 +317,17 @@ class FlightLoop(threading.Thread):
             "rotor_speed": (4,),
         }
         self.samples = {
-            name: np.empty((capacity, *shape)) for name, shape in dimensions.items()
+            name: recording_array((capacity, *shape))
+            for name, shape in dimensions.items()
         }
         self.sample_count = 0
         self.calibration: list[dict[str, Any]] = []
         self.latest_pwm = np.zeros(4)
         self.throttle_table = np.zeros((0, 2))
         self.transport_report: dict[str, Any] = {}
-        self.step_wall = np.empty(round((duration + 90) / physics_dt) + 2)
+        self.step_wall = recording_array((round((duration + 90) / physics_dt) + 2,))
         self.step_count = 0
-        self.gc_pauses = np.empty((100000, 3))
+        self.gc_pauses = recording_array((100000, 3))
         self.gc_count = 0
         self.gc_started = 0.0
         self.done = threading.Event()
@@ -549,6 +566,7 @@ class FlightLoop(threading.Thread):
                     for name, values in self.samples.items()
                 },
                 "prefault_recording": self.prefault_recording,
+                "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
                 "prefault_wall_s": self.prefault_wall_s,
                 "recording_bytes": self.recording_bytes,
                 "numpy_madvise_hugepage": os.environ.get(
@@ -651,7 +669,7 @@ def run(args: argparse.Namespace) -> None:
     physics = rc = None
     outcome = {"completed": False, "failure": ""}
     maximum_wall_s = args.duration * max(3, 0.006 / args.physics_dt) + 30
-    status_samples = np.empty((round(maximum_wall_s * 11) + 100, 20))
+    status_samples = recording_array((round(maximum_wall_s * 11) + 100, 20))
     status_count = 0
     with (output / "firmware.log").open("w") as log:
         process = subprocess.Popen(

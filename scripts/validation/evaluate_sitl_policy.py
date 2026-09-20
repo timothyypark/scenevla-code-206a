@@ -34,6 +34,7 @@ from run_sitl_stability import (
     RecordedRCStream,
     encode_fdm,
     hardware_command,
+    recording_array,
 )
 from scipy.spatial.transform import Rotation
 
@@ -118,9 +119,9 @@ class PolicyFlight(threading.Thread):
         for _ in range(10):
             self.adapter.control(self.initial_state, self.course.corners(position), 0)
         self.adapter.reset(self.initial_state, self.hover_action)
-        self.samples = np.empty((round(args.duration / 0.002) + 2, 22))
+        self.samples = recording_array((round(args.duration / 0.002) + 2, 22))
         self.sample_count = 0
-        self.controls = np.empty((round(args.duration / 0.02) + 2, 52))
+        self.controls = recording_array((round(args.duration / 0.02) + 2, 52))
         self.control_count = 0
         self.transport = {}
         self.maximum_inference_s = 0.0
@@ -439,6 +440,7 @@ def run(args: argparse.Namespace) -> dict:
             "numpy_madvise_hugepage": os.environ.get(
                 "NUMPY_MADVISE_HUGEPAGE", "default"
             ),
+            "recording_allocation": "private anonymous mmap with MADV_NOHUGEPAGE",
         },
         "failure": failure,
         "worker_errors": {

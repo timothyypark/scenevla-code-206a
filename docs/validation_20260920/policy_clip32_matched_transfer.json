@@ -1,0 +1,67 @@
+{
+  "scope": "Matched initial root state, normalized actor weights and clean observation contract; actual Isaac surrogate versus actual Betaflight/native motor plant",
+  "isaac": "logs/validation_20260920_090830/eval_clip32_gate0_preserve_01",
+  "sitl": "logs/validation_20260920_090830/sitl_clip32_01/gate0",
+  "initial_observation_max_abs_error": 3.5762786865234375e-07,
+  "common_time_s": [
+    0.0,
+    12.3
+  ],
+  "common_samples": 124,
+  "position_rmse_xyz_m": [
+    0.24998568959962492,
+    0.1379366732741971,
+    0.03905836053494916
+  ],
+  "position_max_norm_m": 0.5161788217934963,
+  "velocity_rmse_xyz_m_s": [
+    0.05713209377053133,
+    0.0634699464111983,
+    0.046625074217874506
+  ],
+  "action_rmse": [
+    0.07362089624599821,
+    0.08479672635319617,
+    0.047446852695871365,
+    0.027320896355511038
+  ],
+  "isaac_episode": {
+    "env_id": 0,
+    "duration_s": 12.74,
+    "gates": 3,
+    "completed": false,
+    "termination": [
+      "floor"
+    ],
+    "final_position_local_m": [
+      5.370645046234131,
+      44.204769134521484,
+      0.24757185578346252
+    ],
+    "allocation_saturation_fraction": 0.0031397175043821335,
+    "mean_requested_collective_mps2": 9.89675235748291,
+    "mean_allocation_collective_change_mps2": 2.119020736657262e-09,
+    "reward": 50.97596740722656
+  },
+  "sitl_episode": {
+    "gates": 3,
+    "course_completed": false,
+    "policy_termination": "floor",
+    "simulated_s": 12.34
+  },
+  "limits": [
+    "Matched starts isolate these two simulated models, not physical transfer.",
+    "Isaac uses PhysX impacts and contact force termination; SITL terminates on analytic box overlap without solving impact dynamics.",
+    "SITL analog PWM quantization and full PID/mixer remain distinct from the effective training surrogate.",
+    "Only the common pre-termination first-episode interval is compared; later outcomes are retained separately."
+  ],
+  "hashes": {
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/scripts/validation/compare_policy_transfer.py": "4dbaeb42a2c701810667d16581de84bda1a5542ae2bebe0731a74ca8b66e48ab",
+    "logs/validation_20260920_090830/eval_clip32_gate0_preserve_01/report.json": "34cc255d78a9d960631b49ce52ca1319eed92bde7ea2e8423da593630cb07822",
+    "logs/validation_20260920_090830/eval_clip32_gate0_preserve_01/trace.npz": "582cfbefc078cfbf18bca9df4d5aa19d2b018fe07a00ce21df8d141f73c1000f",
+    "logs/validation_20260920_090830/eval_clip32_gate0_preserve_01/actor_normalized.pt": "5934c0d6a1a9ec0eec227432f69c470772bc2445bf1abb7b263fd26922126fb6",
+    "logs/validation_20260920_090830/sitl_clip32_01/gate0/report.json": "39de1cd02fc2125f10af47b7c262ac002cf509c101728dcb86d10504fa0d1511",
+    "logs/validation_20260920_090830/sitl_clip32_01/gate0/trace.npz": "c81de143cbaa08d1e0f2707b10d3c14573dda309521808161dd8bba6407bcd00",
+    "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/training_comparison_02/screens/clip_control_32/actor_normalized.pt": "22ff9f2d91cfaf0320f2b8b8759fcaff4b2cf8bf4f45a0b7fa6f6706485269d4"
+  }
+}
