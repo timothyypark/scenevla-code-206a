@@ -1,0 +1,28 @@
+--- a/scripts/validation/run_sitl_stability.py
++++ b/scripts/validation/run_sitl_stability.py
+@@ -486,10 +486,8 @@
+                             "rc": self.channels,
+                             "rotor_speed": self.plant.rotor_speed[0].numpy(),
+                         }
+-                        self.mark_stage("record_preparation")
+                         for name, value in sample.items():
+                             self.samples[name][self.sample_count] = value
+-                            self.mark_stage("record_" + name)
+                         self.sample_count += 1
+                         self.mark_stage("flight_recording")
+                         assert (
+@@ -526,14 +524,6 @@
+                 "slow_exchange_gaps": link.slow_gaps,
+                 "stage_maximum_s": self.stage_maximum_s,
+                 "slow_stages": self.slow_stages,
+-                "recording_arrays": {
+-                    name: {
+-                        "address": values.ctypes.data,
+-                        "bytes": values.nbytes,
+-                        "row_bytes": values.strides[0],
+-                    }
+-                    for name, values in self.samples.items()
+-                },
+                 "packets": link.packets,
+                 "timeouts": link.timeouts,
+                 "maximum_output_age_s": link.maximum_age_s,

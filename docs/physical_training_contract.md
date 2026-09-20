@@ -78,6 +78,17 @@ and horizontal drag in 0.30–0.33/s. These bounded priors are not confidence
 intervals. Additional transport delay spans 0–20 ms in 2 ms steps, an explicit
 one-policy-period design uncertainty outside the internal-setpoint fit.
 
+The [voltage coverage audit](validation_20260920/voltage_support.json) measures
+the limits of that fixed range. Of powered samples below the 50 m/s² impact
+screen, 0.061% and 0.063% fall outside 22–25 V in the two training flights,
+1.94% in the validation orbit, and 9.70% in the reserved steps. Applying the
+original static-fit quality gate gives 0.023%, 0.0045%, 1.36% and 3.02%,
+respectively. These are sample fractions, not independent confidence intervals.
+Source E28 also reports separate bag hover at 20.8 V and a 7% lower thrust/mass
+ratio with battery mass unresolved. This DR experiment therefore does not cover
+the full recorded battery/airframe envelope. Its frozen bounds are retained for
+the declared comparison; low-voltage sensitivity is evaluated separately.
+
 Sensor replay draws a contiguous window long enough for the whole episode
 from one training flight. The stressed and reserved flights remain separate.
 The 500 Hz root-state buffer samples causally by rounding each recorded age

@@ -118,3 +118,21 @@ The randomized-plant case isolates plant variation from timing variation.
 Two concurrent evaluators are allowed after GPU-capacity checks, with staggered
 startup. No new evaluation launches after16:45UTC; every omission is recorded.
 Held-out results never change the selected checkpoint or training configuration.
+
+### Final actual-SITL schedule, declared 13:53 UTC
+
+After the same immutable actor selection, each selected arm runs the four
+existing fixed starts: approaches to gates 0, 1 and 2, and the handoff pose.
+Each uses seed 20260922, a 90-second limit, clean timing, 22 V, the loaded motor
+prior, and the already exercised `policy_eval_snapshot_03` observation/plant
+adapter. Scenarios run across arms in that order. The exported normalization,
+checkpoint and screen-report hashes must match the frozen selection.
+
+Two additional handoff diagnostics follow every primary start: 20.8 V, motivated
+by source E28's independent bag operating point outside the current DR range;
+and the observed 24.49/36.90 ms motor-response hypothesis at nominal voltage.
+These are model-sensitivity checks, not additional checkpoint-selection data.
+They change one condition at a time and retain all failures and fit-domain
+excursions. No new actual-SITL trial starts after 16:30 UTC; omissions remain
+explicit. No aircraft is operated. Actual firmware coupled to an ideal-state
+simulated plant does not establish physical transfer.

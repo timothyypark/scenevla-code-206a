@@ -1,0 +1,150 @@
+{
+  "audited_utc": "2026-09-20T13:50:22.935524+00:00",
+  "training_randomization_v": [
+    22,
+    25
+  ],
+  "motor_candidate_sha256": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+  "source_sha256": "1bed596a7068df4ca3b3d45e2614f19929b1403f4c532349cb6b63fdd50715bb",
+  "flights": {
+    "clean_lap": {
+      "source_sha256": "0baddef7afb0eebe724d539952daf72841808d8c8c37b54816a9ee0226a796a0",
+      "powered_low_impact": {
+        "samples": 164061,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          15.91,
+          22.9,
+          23.24,
+          23.72,
+          24.26,
+          24.57,
+          25.03
+        ],
+        "fraction_below_22_v": 0.0004876235058911015,
+        "fraction_above_25_v": 0.00012190587647277537,
+        "fraction_outside_22_to_25_v": 0.0006095293823638768
+      },
+      "static_fit_eligible_rotor_samples": {
+        "samples": 318354,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          21.37,
+          23.12,
+          23.29,
+          23.74,
+          24.25,
+          24.54,
+          25.03
+        ],
+        "fraction_below_22_v": 3.1411573280059304e-06,
+        "fraction_above_25_v": 0.00022302217028842105,
+        "fraction_outside_22_to_25_v": 0.000226163327616427
+      }
+    },
+    "flat_orbit": {
+      "source_sha256": "5e3dc8c9a77cbc468a55a0cd8b67f1dec7fd47955cdb20c3f333277e913ec1d5",
+      "powered_low_impact": {
+        "samples": 172426,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          16.01,
+          22.57,
+          22.84,
+          23.27,
+          23.75,
+          24.11,
+          24.4
+        ],
+        "fraction_below_22_v": 0.0006263556540196954,
+        "fraction_above_25_v": 0.0,
+        "fraction_outside_22_to_25_v": 0.0006263556540196954
+      },
+      "static_fit_eligible_rotor_samples": {
+        "samples": 373679,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          21.93,
+          22.72,
+          22.91,
+          23.27,
+          23.73,
+          24.07,
+          24.4
+        ],
+        "fraction_below_22_v": 4.5493592093748914e-05,
+        "fraction_above_25_v": 0.0,
+        "fraction_outside_22_to_25_v": 4.5493592093748914e-05
+      }
+    },
+    "slow_quick_orbit": {
+      "source_sha256": "552492e08fb15778034162344e800e10505aadbb9fe6885182860b73780df672",
+      "powered_low_impact": {
+        "samples": 175044,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          17.35,
+          21.9,
+          22.2,
+          23.3,
+          24.04,
+          24.54,
+          25.67
+        ],
+        "fraction_below_22_v": 0.018629601700143963,
+        "fraction_above_25_v": 0.0007312447156143598,
+        "fraction_outside_22_to_25_v": 0.019360846415758325
+      },
+      "static_fit_eligible_rotor_samples": {
+        "samples": 292312,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          21.5,
+          21.95,
+          22.31,
+          23.36,
+          24.01,
+          24.43,
+          24.91
+        ],
+        "fraction_below_22_v": 0.013550589780782179,
+        "fraction_above_25_v": 0.0,
+        "fraction_outside_22_to_25_v": 0.013550589780782179
+      }
+    },
+    "step_response": {
+      "source_sha256": "460bd43b92aa91e4b51e8c0ce7b4793b422197dadd2faf4f5d78d6416cdd5dcf",
+      "powered_low_impact": {
+        "samples": 101575,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          15.39,
+          18.55,
+          21.01,
+          23.79,
+          24.49,
+          24.85,
+          26.95
+        ],
+        "fraction_below_22_v": 0.08981540733448191,
+        "fraction_above_25_v": 0.0071769628353433425,
+        "fraction_outside_22_to_25_v": 0.09699237016982525
+      },
+      "static_fit_eligible_rotor_samples": {
+        "samples": 132977,
+        "voltage_percentiles_0_1_5_50_95_99_100": [
+          16.02,
+          19.78,
+          22.79,
+          23.92,
+          24.47,
+          24.74,
+          25.48
+        ],
+        "fraction_below_22_v": 0.030042789354550035,
+        "fraction_above_25_v": 0.00012784165682787249,
+        "fraction_outside_22_to_25_v": 0.03017063101137791
+      }
+    }
+  },
+  "limits": [
+    "Voltage is filtered firmware telemetry. The powered/acceleration screen is not ground-truth airborne classification.",
+    "These are descriptive sample fractions, not independent flight-level confidence intervals or probability-distribution estimates.",
+    "The original static-fit quality gate is retained; powered screening additionally excludes large measured accelerations but retains low-voltage tails.",
+    "Source E28 independently reports bag hover at 20.8 V, outside this frozen DR range, and a 7% lower thrust-to-mass ratio with battery mass unresolved.",
+    "Neither training bounds nor fitted parameters are changed after viewing reserved recordings. Coverage does not establish robustness inside or outside a range."
+  ]
+}

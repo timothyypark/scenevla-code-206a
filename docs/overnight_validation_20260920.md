@@ -813,3 +813,41 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - The nominal continuation's checkpoint96 screen improves to 489 gates across
   128 first episodes (3.8203 mean), still with zero complete courses. Long SITL
   qualification and the declared training/held-out sequence remain active.
+
+### 13:56 UTC — first complete 30-minute SITL qualification
+
+- Endurance09 exits successfully after 1800.000 simulated seconds, 4833.81 wall
+  seconds, and 14,400,001 full flight-state samples. It uses frozen source08,
+  phase-aligned firmware, loaded 6/11ms motor dynamics, process-local
+  `NUMPY_MADVISE_HUGEPAGE=0`, no prefault, and CPU set 8/10/12/22. All inputs
+  remain unchanged. The 50ms watchdog is unchanged: zero ACK timeouts, maximum
+  exchange gap 39.494ms, maximum roundtrip 31.133ms, and maximum output age
+  12.239ms. The final firmware disarm succeeds.
+- The requested 1m position steps, 2m/s sustained wind and 1m/s velocity impulse
+  complete. Maximum position error is 1.04284m, maximum tilt 10.63985 degrees,
+  and settled component-wise position RMS 0.07067m against the declared 0.5m
+  threshold. The sustained wind contributes steady offset; this full-duration
+  metric is not directly comparable to failed runs ending before that event.
+- A bounded-memory audit reads every float in all 12 flight arrays and all
+  five internal-rate arrays, completing each ZIP member's CRC check. All values
+  are finite. Flight timestamps retain 125us spacing and all 7,244,953 internal
+  telemetry samples retain 250us spacing to below 2.1e-13s interval error.
+  Independently recomputed tracking metrics match the flight report. All flight
+  motor commands remain within the calibrated static command envelope.
+- This pass qualifies the stated frozen configuration under this observed host
+  load. It does not retrospectively qualify failed attempts, the newer
+  buffer-local mapping/pinning variants, a learned policy, or real hardware.
+  Endurance11/14 and the pinned/PyDLL comparison continue separately.
+- The voltage coverage audit retains 0.061/0.063/1.94/9.70% outside the frozen
+  22–25V DR range in powered samples from the two training, validation and
+  reserved flights. The original static-fit gates give 0.023/0.0045/1.36/3.02%.
+  E28's separate 20.8V bag hover and unresolved lower thrust/mass ratio remain
+  outside this training envelope. No bounds are changed after reserved-data
+  inspection. Final actual-SITL sensitivity checks are declared before actor
+  selection: the same handoff at 20.8V, and at nominal voltage with observed lag.
+- The final actual-SITL runner is waiting for the immutable actor selection.
+  It will evaluate every selected arm on all four primary fixed starts before
+  the two sensitivity conditions, retaining failures and deadline omissions.
+  Episode-summary tooling has processed all 1536 completed screening episodes,
+  verified matching initial states for paired contrasts, and rendered an
+  inspected screening plot. It does not select actors on held-out results.

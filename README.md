@@ -28,6 +28,11 @@ It reuses allocation buffers so Python garbage collection does not consume
 the watchdog budget. [Native flight results](docs/validation_20260920/sitl_native_experiments.json)
 include failed attempts as well as qualified 120-second chirps; longer endurance
 and the hardware-to-SITL yaw response discrepancy remain under investigation.
+The [first 1800-second qualification](docs/validation_20260920/sitl_endurance09.json)
+passes with full 8 kHz recording and independently audited archives. It uses
+the historical frozen runtime with process-local NumPy huge-page advice
+disabled; [reproduction details](patches/validation/README.md) distinguish it
+from newer recording and scheduling experiments that require separate results.
 The separate [physical training candidate](docs/physical_training_contract.md)
 uses measured Archer B2 body properties, recorded RC filters, the corrected
 course, paired Kalibr projection, and replayed sensor ages. Its nominal and
@@ -93,6 +98,17 @@ exposes substantial roll/pitch residuals in the untrimmed torque model; the
 physical training contract retains the source's trim and pitch-identification
 limitations. `plot_torque_priors.py` renders all four flights and all three
 declared prior variants, including the unfavorable results.
+`audit_voltage_support.py` reports how much recorded operation lies outside the
+frozen 22–25 V randomization range. `summarize_physical_comparison.py` verifies
+complete first-episode reports and source/export hashes, summarizes failure
+reasons, and computes conditional episode-bootstrap intervals. Its paired
+comparisons require matching initial states. `plot_physical_comparison.py`
+renders screening and held-out results separately. The selected-actor SITL
+runner uses the same immutable selection and preserves its four primary starts
+plus separately declared voltage and motor-lag sensitivity checks.
+`audit_sitl_trace.py` streams every saved flight and internal-rate sample,
+checks finiteness, ZIP CRC and clock spacing, and independently recomputes
+tracking metrics without loading an endurance recording into memory at once.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
