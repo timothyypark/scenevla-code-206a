@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Geometric gate flight</title>
+<style>body{margin:0;background:#101a25;color:#edf3fa;font:16px system-ui}main{max-width:1200px;margin:auto;padding:24px}
+h1{font-size:27px;margin:0 0 8px}.muted{color:#a9bacd}canvas{width:100%;height:65vh;background:#142333;border-radius:12px}
+button,select{background:#263d51;border:1px solid #536c83;color:white;padding:8px 14px;border-radius:6px}
+input{flex:1}nav{display:flex;gap:14px;align-items:center;margin:16px 0}#status{font:18px monospace}</style>
+<main><h1>Geometric controller · Costa Mesa</h1><div id="summary"></div>
+<nav><button id="play">Play</button><select id="view"><option value="orbit">Perspective</option>
+<option value="top">Top view</option><option value="side">Altitude view</option></select>
+<input id="time" aria-label="Flight time" type="range" min="0" value="0" step="1"><span id="status"></span></nav>
+<canvas id="plot"></canvas><p><span style="color:#59dbb7">● Truth</span> &nbsp;
+<span style="color:#f8bd65">● Noisy estimate</span> &nbsp;<span style="color:#8598f7">● Reference</span>
+&nbsp; Drag to rotate. Gates are drawn at their surveyed openings.</p><p id="scope" class="muted"></p></main>
+<script>const d=PAYLOAD; const $=s=>document.getElementById(s),c=$('plot'),ctx=c.getContext('2d');
+let angle=-0.6,playing=false,last=0; $('time').max=d.t.length-1;
+$('summary').textContent=`${d.result.passed?'PASS':'FAIL'} · ${d.result.backend} · ${d.result.scenario.name} · seed ${d.result.seed} · ${d.result.targets_passed}/${d.result.targets_required} ordered targets · body clearance ${d.result.minimum_body_clearance_m?.toFixed(3)} m`;
+$('scope').textContent=d.result.scope; const lo=[0,1,2].map(j=>Math.min(...d.position.map(p=>p[j])));
+const hi=[0,1,2].map(j=>Math.max(...d.position.map(p=>p[j])));
+const centre=lo.map((v,j)=>(v+hi[j])/2);
+function project(p){let x=p[0]-centre[0],y=p[1]-centre[1],z=p[2]-centre[2],u,v;
+ if($('view').value==='top'){u=x;v=y}else if($('view').value==='side'){u=y;v=z*3-4}
+ else{u=Math.cos(angle)*x-Math.sin(angle)*y;v=.62*(Math.sin(angle)*x+Math.cos(angle)*y)+z*2-4}
+ let s=Math.min(c.width/58,c.height/50);return [c.width/2+u*s,c.height/2-v*s]}
+function line(points,color,width=1){ctx.beginPath();points.forEach((p,i)=>{let q=project(p);i?ctx.lineTo(...q):ctx.moveTo(...q)});ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()}
+function draw(){const r=c.getBoundingClientRect();c.width=r.width*devicePixelRatio;c.height=r.height*devicePixelRatio;
+let k=+$('time').value;ctx.clearRect(0,0,c.width,c.height);
+for(let x=-25;x<=30;x+=5)line([[x,-25,0],[x,45,0]],'#294055');
+for(let y=-25;y<=45;y+=5)line([[-25,y,0],[30,y,0]],'#294055');
+const seen=new Set(); d.gates.forEach((g,i)=>{let key=g.join(',');if(seen.has(key))return;seen.add(key);let n=d.normals[i],l=[-n[1],n[0],0];
+let point=(a,b)=>[g[0]+a*l[0],g[1]+a*l[1],g[2]+b];
+if(!d.virtual.includes(i))for(let h of [d.inner,d.outer])line([point(-h[0],-h[1]),point(h[0],-h[1]),point(h[0],h[1]),point(-h[0],h[1]),point(-h[0],-h[1])],'#dde8f0',2);
+let q=project(g);ctx.fillStyle='#d7e5f2';ctx.font=`${12*devicePixelRatio}px system-ui`;ctx.fillText(d.names[i],q[0]+7,q[1]-7);});
+line(d.reference,'#5664a0',1);line(d.position.slice(0,k+1),'#59dbb7',2);line(d.estimate.slice(Math.max(0,k-100),k+1),'#f8bd65',1);
+for(let [key,color] of [['position','#59dbb7'],['estimate','#f8bd65']]){let p=project(d[key][k]);ctx.beginPath();ctx.arc(...p,5*devicePixelRatio,0,2*Math.PI);ctx.fillStyle=color;ctx.fill()}
+$('status').textContent=`${d.t[k].toFixed(1)} / ${d.t.at(-1).toFixed(1)} s`;}
+$('time').oninput=draw;$('view').onchange=draw;window.onresize=draw;$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=e.clientX};c.onpointermove=e=>{if(e.buttons){angle+=(e.clientX-last)*.01;last=e.clientX;draw()}};
+let tick=0;function animate(now){if(playing&&now-tick>30){$('time').value=(+$('time').value+2)%d.t.length;tick=now;draw()}requestAnimationFrame(animate)}draw();requestAnimationFrame(animate);
+</script></html>

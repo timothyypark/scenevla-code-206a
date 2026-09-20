@@ -1,0 +1,50 @@
+# Photo-derived initial extrinsics for the reconstructed Neros Archer B2.
+# This is an engineering seed, not a target-board calibration.
+status: PHOTO_ESTIMATE_REQUIRES_TARGET_CALIBRATION
+body_frame: "FLU: +X forward, +Y left, +Z up"
+camera_optical_frame: "OpenCV: +X right, +Y down, +Z forward"
+estimated_uptilt_deg: 5.0
+
+# No board coordinate drawing or camera/IMU calibration was supplied.
+# Identity is an explicit simulation placeholder, NOT measured IMU placement.
+imu_status: UNMEASURED_ASSUMED_BODY_ORIGIN_AND_ALIGNMENT
+imu_frame: "FLU: +X forward, +Y left, +Z up; assumed aligned with body"
+T_body_imu:
+  - [1.0, 0.0, 0.0, 0.0]
+  - [0.0, 1.0, 0.0, 0.0]
+  - [0.0, 0.0, 1.0, 0.0]
+  - [0.0, 0.0, 0.0, 1.0]
+time_offset_camera_minus_imu_s: null
+time_offset_status: UNMEASURED
+
+# p_body = R_body_camera * p_camera + t_body_camera
+T_body_camera_optical:
+  - [ 0.000000000,  0.087155743,  0.996194698,  0.093000000]
+  - [-1.000000000,  0.000000000,  0.000000000, -0.014000000]
+  - [ 0.000000000, -0.996194698,  0.087155743, -0.015000000]
+  - [ 0.000000000,  0.000000000,  0.000000000,  1.000000000]
+
+# p_camera = R_camera_body * p_body + t_camera_body
+T_camera_optical_body:
+  - [ 0.000000000, -1.000000000,  0.000000000, -0.014000000]
+  - [ 0.087155743,  0.000000000, -0.996194698, -0.023048405]
+  - [ 0.996194698,  0.000000000,  0.087155743, -0.091338771]
+  - [ 0.000000000,  0.000000000,  0.000000000,  1.000000000]
+
+# Revision 6: two front cameras, placed symmetrically about the nose.
+# 28 mm separation and matching 5-degree tilt are VISUAL ESTIMATES, not stereo
+# calibration. Primary is on body right; secondary is on body left.
+secondary_status: PHOTO_ESTIMATE_REQUIRES_TARGET_CALIBRATION
+T_body_secondary_camera_optical:
+  - [ 0.000000000,  0.087155743,  0.996194698,  0.093000000]
+  - [-1.000000000,  0.000000000,  0.000000000,  0.014000000]
+  - [ 0.000000000, -0.996194698,  0.087155743, -0.015000000]
+  - [ 0.000000000,  0.000000000,  0.000000000,  1.000000000]
+
+# Placeholder visualization intrinsics for BOTH cameras; not a stereo model.
+intrinsics:
+  status: PLACEHOLDER
+  assumed_horizontal_fov_deg: 90.0
+  usd_focal_length_mm: 2.8
+  usd_horizontal_aperture_mm: 5.6
+  usd_vertical_aperture_mm: 3.15

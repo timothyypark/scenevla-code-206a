@@ -1,0 +1,17 @@
+{
+  "source": "Neros_Archer_B2_Dual_Camera_v6.zip",
+  "asset_sha256": "fc5035c4512dd467dc069592f56afdc327847eb29314ee2bc20a42c17e28fc21",
+  "hardware_sha256": "66fed705595801a500651f95caeb7b751834c22d87596bcacbf7ba6fdc3f884e",
+  "mass_kg": 1.625,
+  "inertia_kg_m2": [
+    0.008291720257234727,
+    0.009656069131832798,
+    0.01793
+  ],
+  "center_of_mass": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "camera_rig": "dual_camera_v6/sensor_rig.json"
+}

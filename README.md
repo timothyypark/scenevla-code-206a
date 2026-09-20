@@ -1,5 +1,12 @@
 # Isaac Drone Racer — AI-GP
 
+The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
+Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometric
+control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and
+scene; standalone plants accept `--world-config` with the same file. Rendering
+and ROS launch preparation share `flightstack_sim.calibration`, including the
+supplied dual-camera rig. See [simulation](flightstack_sim/README.md).
+
 Simulation interfaces, policy training, domain randomization and visual-inertial
 localization for drone racing. The active target is the surveyed **Costa Mesa
 split-S course** with Ben's physical gate asset: two laps, 11 physical passages
@@ -162,3 +169,5 @@ ordered crossings and reward boundaries. Isaac tests launch the simulator to
 check actual USD/PhysX geometry, reset isolation and material updates. Tests
 requiring unavailable recorded rollouts or a launched simulator report skips.
 Simulation checks do not establish physical-flight transfer.
+
+The [flightstack simulator](flightstack_sim/README.md) owns the external-controller runtime, physics, sensors and scoring. The sibling flightstack `src/sim` is its ROS bridge. The Archer visual lives in `hardware/drones/archer_b2/archer_b2.usda` and Ben’s gate stays in `maps/assets/gate`; both are packaged here. The wrapper references the supplied `dual_camera_v6/Neros_Archer_B2.usd`, with both cameras and textures. It preserves Alex’s calibrated mass and physical inertia. The source model is photo-derived, not manufacturer CAD.

@@ -1,0 +1,65 @@
+{
+  "status": "PASS",
+  "visual_revision": 6,
+  "mesh_count": 506,
+  "triangle_count": 373284,
+  "collision_shape_count": 12,
+  "texture_paths": [
+    "textures/carbon_normal.png",
+    "textures/carbon_twill.png",
+    "textures/strap_weave.png"
+  ],
+  "rotor_positions_m": [
+    [
+      0.10954999923706055,
+      0.1412999927997589,
+      0.028999999165534973
+    ],
+    [
+      0.10954999923706055,
+      -0.1412999927997589,
+      0.028999999165534973
+    ],
+    [
+      -0.10954999923706055,
+      0.1412999927997589,
+      0.028999999165534973
+    ],
+    [
+      -0.10954999923706055,
+      -0.1412999927997589,
+      0.028999999165534973
+    ]
+  ],
+  "camera_usd_transform_max_abs_error": 0.0,
+  "camera_lens_geometry_alignment": "PASS_1e-7_m",
+  "front_camera_count": 2,
+  "camera_baseline_m": 0.028,
+  "camera_housing_gap_m": 0.004500000737607479,
+  "camera_baseline_status": "VISUAL_ESTIMATE_NOT_STEREO_CALIBRATED",
+  "minimum_propeller_sweep_clearance_m": 0.015899971351541795,
+  "calibration_status": "PHOTO_ESTIMATE_REQUIRES_TARGET_CALIBRATION",
+  "imu_status": "UNMEASURED_ASSUMED_BODY_ORIGIN_AND_ALIGNMENT",
+  "physical_inertia_kg_m2": [
+    0.00829,
+    0.00966,
+    0.01793
+  ],
+  "hardware_sha256": "1c430336637af1055f3e6ad12d4a4bf9825a104002c8553a5eddebf6f592f8d8",
+  "dynamics_checks": [
+    "hover",
+    "rise_time",
+    "fall_time",
+    "yaw_reaction_sign",
+    "roll_effectiveness"
+  ],
+  "isaac_runtime_test": "NOT_RUN; no Isaac runtime available on this Mac",
+  "remaining_hardware_unknowns": [
+    "camera intrinsics/distortion",
+    "measured camera/IMU extrinsics",
+    "camera/IMU time offset",
+    "IMU noise/bias",
+    "COM location",
+    "motor spin pairing"
+  ]
+}

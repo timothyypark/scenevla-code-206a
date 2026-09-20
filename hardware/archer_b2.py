@@ -14,13 +14,12 @@ from hardware.archer_b2_profile import ARCHER_B2_HARDWARE
 ARCHER_B2_MASS = ARCHER_B2_HARDWARE.mass_kg
 ARCHER_B2_INERTIA = ARCHER_B2_HARDWARE.inertia_kg_m2
 ARCHER_B2_ENVELOPE = ARCHER_B2_HARDWARE.envelope_m
+ARCHER_B2_ASSET = Path(__file__).parent / "drones/archer_b2/archer_b2.usda"
 
 ARCHER_B2 = RigidObjectCfg(
     prim_path="{ENV_REGEX_NS}/Robot",
     spawn=sim_utils.UsdFileCfg(
-        usd_path=str(
-            Path(__file__).parent / "drones/archer_b2/archer_b2_envelope.usda"
-        ),
+        usd_path=str(ARCHER_B2_ASSET),
         activate_contact_sensors=True,
         rigid_props=sim_utils.RigidBodyPropertiesCfg(
             disable_gravity=False,

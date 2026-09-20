@@ -62,8 +62,10 @@ def test_measured_body_in_actual_physx() -> None:
         np.testing.assert_allclose(
             inertia,
             np.broadcast_to(np.diag(ARCHER_B2_INERTIA), (2, 3, 3)),
-            rtol=1e-6,
-            atol=1e-9,
+            # The profile rounds physical inertia to five decimal places;
+            # the generated asset restores the planner's rectangular arms.
+            rtol=0,
+            atol=5e-6,
         )
         # GPU direct-state writes do not refresh the CPU scene-query dynamic
         # transform. Verify shape extents at initialization; physical contact

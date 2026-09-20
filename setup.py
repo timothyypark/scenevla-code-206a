@@ -33,6 +33,8 @@ setup(
             "hardware.*",
             "train",
             "train.*",
+            "flightstack_sim",
+            "flightstack_sim.*",
         ]
     ),
     author=pkg["author"],
@@ -44,9 +46,12 @@ setup(
     license="Proprietary",
     include_package_data=True,
     package_data={
+        "flightstack_sim": ["viewer.html"],
         "drone_racer": ["envs/agents/*.yaml"],
         "maps": ["**/*.yaml", "**/*.json", "assets/**/*"],
         "hardware": [
+            "drones/archer_b2/dual_camera_v6/*",
+            "drones/archer_b2/dual_camera_v6/textures/*",
             "*.yaml",
             "drone_params/*.yaml",
             "drones/**/*",
