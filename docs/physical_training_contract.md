@@ -34,6 +34,8 @@ mixer implementation. Paired actual-firmware noise trials show that preserving
 collective reduces the large original lift error but omits some real mixer/motor
 coupling. Neither projection identifies transient rotor-inertia torque. Software
 training comparisons and actual SITL evaluation must retain this uncertainty.
+The [paired noise comparison](validation_20260920/collective_noise_comparison.svg)
+shows both the high-noise improvement and the low-noise/yaw counterexamples.
 
 Nominal voltage is 22 V, thrust coefficient 7.611e-6, horizontal body drag
 0.315/s, vertical drag zero. The latter is unmeasured. Roll moment uses the
@@ -144,3 +146,11 @@ input hashes before/after evaluation, and exports the actor with normalization.
 Its export is compared against the runner's inference throughout evaluation.
 The hardware/SITL response discrepancy, detector/estimator errors, and actual
 physical transfer remain qualification items even when the software checks pass.
+
+Gate identity timing also matters: Isaac updates the gate index on a crossing
+but publishes the pre-increment current/lookahead corner pair for that policy
+frame. The CPU SITL runner captures corners before advancing the course so it
+matches that20ms observation transition. An actual Isaac integration test checks
+both the crossing frame and following frame across20 passages, including both
+stacked openings. Event termination/contact differences between the two engines
+remain separate from actor-input parity.

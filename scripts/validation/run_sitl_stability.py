@@ -263,6 +263,7 @@ class FlightLoop(threading.Thread):
         native_library: Path,
         telemetry_port: int,
         lockstep: bool,
+        prefault_recording: bool,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -321,6 +322,19 @@ class FlightLoop(threading.Thread):
             if telemetry_port
             else None
         )
+        self.prefault_recording = prefault_recording
+        self.prefault_wall_s = 0.0
+        recording = [*self.samples.values(), self.step_wall, self.gc_pauses]
+        if self.telemetry is not None:
+            recording.append(self.telemetry.samples)
+        self.recording_bytes = sum(v.nbytes for v in recording)
+        if prefault_recording:
+            started = time.monotonic()
+            # Write each allocated page before starting the physics thread.
+            # np.zeros alone may leave demand-zero pages untouched.
+            for values in recording:
+                values.fill(np.nan)
+            self.prefault_wall_s = time.monotonic() - started
 
     def mark_stage(self, name: str) -> None:
         wall, cpu = time.monotonic(), time.thread_time()
@@ -534,6 +548,12 @@ class FlightLoop(threading.Thread):
                     }
                     for name, values in self.samples.items()
                 },
+                "prefault_recording": self.prefault_recording,
+                "prefault_wall_s": self.prefault_wall_s,
+                "recording_bytes": self.recording_bytes,
+                "numpy_madvise_hugepage": os.environ.get(
+                    "NUMPY_MADVISE_HUGEPAGE", "default"
+                ),
                 "packets": link.packets,
                 "timeouts": link.timeouts,
                 "maximum_output_age_s": link.maximum_age_s,
@@ -662,6 +682,7 @@ def run(args: argparse.Namespace) -> None:
                 native_library,
                 9004 + args.port_offset if args.rate_telemetry else 0,
                 args.lockstep,
+                args.prefault_recording,
             )
             with Msp(runtime.MSP) as msp:
                 # A listening socket precedes application readiness. Do not
@@ -929,6 +950,7 @@ if __name__ == "__main__":
     parser.add_argument("--rate-excitation", type=float, default=0.0)
     parser.add_argument("--rate-telemetry", action="store_true")
     parser.add_argument("--lockstep", action="store_true")
+    parser.add_argument("--prefault-recording", action="store_true")
     parser.add_argument("--physics-dt", type=float, default=0.002)
     parser.add_argument(
         "--plant-backend", choices=["native", "torch"], default="native"

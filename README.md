@@ -59,6 +59,11 @@ uses frozen source trees and one shared checkpoint to compare the original
 allocator, collective-preserving nominal training, and domain randomization.
 `scripts/validation/run_physical_comparison.py` records commands, source and
 checkpoint hashes, completion status, and independent logs for those three arms.
+The timing harness records CPU time by stage and by trace field. Its optional
+`--prefault-recording` touches trace-buffer pages before starting the physics
+thread and reports the allocation size and startup cost; controlled endurance
+runs compare that intervention with process-local NumPy page advice. The policy
+adapter also matches Isaac's one-frame gate-corner transition after a passage.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

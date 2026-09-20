@@ -77,6 +77,25 @@ All final evaluations described above remain required, time permitting; any
 unfinished scope must be reported explicitly. No source used by a running arm
 will be edited; every arm has a source manifest and completion hash check.
 
+### Conditional horizon comparison, declared 12:48 UTC
+
+If the three-arm comparison finishes by 14:30 UTC, the previously deferred
+horizon hypothesis gets a separate equal-budget comparison. Both arms start
+from **preserve-nominal checkpoint127**, irrespective of its validation rank,
+with fresh optimizers, seed20260929,1024 environments,128 steps per iteration
+and128 iterations. One retains gamma0.990025; the other uses gamma0.9975.
+Lambda remains0.9025 and all other model, reward, optimizer and timing settings
+remain identical. This isolates gamma after the allocator experiment instead
+of changing both at once. Save every32 iterations; screen0,64,127 on the same
+frozen nominal plant and seed20260921. Actual execution remains subject to the
+campaign deadline; record any unstarted or unfinished scope explicitly.
+
+The motivation is temporal: even initial gate approaches take several seconds,
+and physical-course legs are substantially longer than the inherited simulator
+task's legs. This is an optimization hypothesis, not a physical calibration.
+Held-out seeds and reserved timing are evaluated after all eligible actors have
+been selected; they are not used to choose the horizon or modify the actor.
+
 Runs record source/configuration/checkpoint hashes and preserve the common
 prefix. The campaign ends at 17:08:30 UTC; if a planned experiment cannot finish,
 report its actual completed scope instead of substituting a projected result.

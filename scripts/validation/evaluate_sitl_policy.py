@@ -165,6 +165,10 @@ class PolicyFlight(threading.Thread):
                     s = self.plant.state
                     if running and self.flight_steps % 160 == 0:
                         state = self.root_state()
+                        # Isaac refreshes poses before scoring the crossing.
+                        # Its gate index advances immediately, while the actor
+                        # observes the old current/lookahead pair for this frame.
+                        observation_corners = self.course.corners(state[:3])
                         tilt = np.arccos(np.clip(self.plant.buffer[14], -1, 1))
                         if contact:
                             self.reason = "contact"
@@ -205,7 +209,7 @@ class PolicyFlight(threading.Thread):
                             inference_start = time.monotonic()
                             self.channels[:] = self.adapter.control(
                                 state,
-                                self.course.corners(state[:3]),
+                                observation_corners,
                                 self.control_count,
                             )
                             self.maximum_inference_s = max(
@@ -429,6 +433,13 @@ def run(args: argparse.Namespace) -> dict:
     ]
     report = {
         "scope": "Actual exported actor -> integer MSP -> recorded-profile Betaflight -> measured native motor plant. Ideal estimator/calibrated projection; analytic collision termination, no impact solver or physical-transfer claim.",
+        "runtime": {
+            "numpy": np.__version__,
+            "torch": torch.__version__,
+            "numpy_madvise_hugepage": os.environ.get(
+                "NUMPY_MADVISE_HUGEPAGE", "default"
+            ),
+        },
         "failure": failure,
         "worker_errors": {
             "physics": flight.error,

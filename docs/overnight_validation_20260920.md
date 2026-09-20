@@ -603,3 +603,37 @@ This tests an ideal-state outer controller, not a deployed perception policy.
 - Six real-loopback/actual-firmware transport and fault tests pass in28.12s
   after instrumentation. No watchdog threshold or physical acceptance criterion
   is relaxed. Source-frozen training and scheduled checkpoint screens continue.
+
+
+### 12:48 UTC — page-boundary evidence and gate-transition parity
+
+- Interim commit `50a225a` is pushed; campaign work continues to17:08:30UTC.
+- Endurance10 localizes a524ms pause to writing the three body-rate values at
+  row328703. The write starts eight bytes before a2MiB boundary and ends16bytes
+  after it. This is direct evidence of the stalled operation and its address,
+  not yet a kernel call-stack proof of compaction. The no-huge-page endurance09
+  and pre-touched-buffer endurance11 continue under unchanged50ms limits.
+- Local NumPy source checks the huge-page environment switch at import time.
+  The [NumPy documentation](https://numpy.org/doc/2.0/reference/global_state.html)
+  documents this process-level control. The
+  [kernel THP documentation](https://www.kernel.org/doc/html/v6.7/admin-guide/mm/transhuge.html)
+  explains that the observed `madvise` defrag policy can enter direct reclaim;
+  this supports the mechanism under investigation without replacing the tests.
+  No kernel setting is modified. The prefault experiment writes every trace page
+  before starting the physics thread; it preserves all recorded samples.
+- The CPU/Isaac adapter test now checks the current/lookahead corner pair on
+  every gate-crossing frame and the following frame, not just final gate counts.
+  Isaac's command poses lag its index increment by one policy frame. The SITL
+  runner now captures corners before course advancement to match that timing.
+  The actual integration test passes in5.41s, including300 PhysX overlaps and
+  the20-pass-plus-finish sequence. Training snapshots remain unchanged.
+- Prefix79 actual-SITL fixed-start probes are running with the corrected timing
+  and process-local huge-page advice disabled. The first three finish transport
+  and disarm correctly, remain inside the motor-fit command range, but score
+  zero gates (gate0 floor8.22s; gate1 stall7.64s; gate2 stall7.62s). These retain
+  the unsuccessful transfer evidence; longer training is not assumed to solve it.
+- A conditional equal-budget gamma comparison is declared before the first
+  continuation checkpoint32 is evaluated. It starts from the fixed final
+  preserve-nominal checkpoint if the current three arms finish by14:30UTC.
+  The paired noise [figure](validation_20260920/collective_noise_comparison.svg)
+  retains the improvement, counterexamples and out-of-domain qualification.

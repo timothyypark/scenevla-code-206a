@@ -1503,5 +1503,209 @@
         ]
       }
     ]
+  },
+  "sitl_lockstep_endurance_10": {
+    "report_sha256": "687ae19a1cb09c523669b7de91e249342dc162485b57cb770af997e0e777b37b",
+    "completed": false,
+    "qualified": false,
+    "failure": "FcError('no reply to MSP command 101 within 1.5s')",
+    "worker_errors": {
+      "physics": "AssertionError('physics exchange stalled: 0.524 s')",
+      "rc": ""
+    },
+    "changed_inputs": [],
+    "metrics": {
+      "position_rmse_m": [
+        0.000929127471031866,
+        0.0010749966134317075,
+        0.008453436314261646
+      ],
+      "max_position_error_m": 0.008997296489806118,
+      "max_tilt_deg": 0.17076556455866415,
+      "simulated_s": 41.087875000000004,
+      "samples": 328704,
+      "wall_s": 121.16646052699798,
+      "simulation_to_wall_ratio": 0.3391027089616513,
+      "flight_tick_gap_ms_p50_p99_max": [
+        0.33546899794600904,
+        1.2260449798486632,
+        14.423510001506656
+      ],
+      "step_wall_ms_p50_p99_max": [
+        0.30329800210893154,
+        1.0839534544356844,
+        524.2841849976685
+      ],
+      "settled_position_rmse_m": 0.005054515773546373
+    },
+    "transport": {
+      "slow_exchange_gaps": [
+        {
+          "since_start_s": 69.82657356099662,
+          "wall_gap_s": 0.014325304997328203,
+          "thread_cpu_s": 0.013901846999999634,
+          "process_cpu_s": 0.014426047999990033,
+          "thread_minor_faults": 3510.0,
+          "thread_major_faults": 0.0,
+          "thread_voluntary_switches": 253956.0,
+          "thread_involuntary_switches": 21530.0
+        },
+        {
+          "since_start_s": 84.83178998700168,
+          "wall_gap_s": 0.014595077998819761,
+          "thread_cpu_s": 0.014014545999998518,
+          "process_cpu_s": 0.014748482999991097,
+          "thread_minor_faults": 3534.0,
+          "thread_major_faults": 0.0,
+          "thread_voluntary_switches": 300419.0,
+          "thread_involuntary_switches": 25807.0
+        },
+        {
+          "since_start_s": 142.43802882500313,
+          "wall_gap_s": 0.5242897019998054,
+          "thread_cpu_s": 0.524231321000002,
+          "process_cpu_s": 0.5252882650000004,
+          "thread_minor_faults": 3677.0,
+          "thread_major_faults": 0.0,
+          "thread_voluntary_switches": 478038.0,
+          "thread_involuntary_switches": 49250.0
+        }
+      ],
+      "stage_maximum_s": {
+        "control_and_state": 0.011405523000576068,
+        "fdm_encoding": 0.0034728929967968725,
+        "motor_exchange": 0.005750087002525106,
+        "telemetry_recording": 0.0011729780017049052,
+        "envelope_checks": 0.00200853400019696,
+        "plant_step": 0.001031862004310824,
+        "record_preparation": 0.0018796730000758544,
+        "record_t": 0.000880336003319826,
+        "record_fdm_time_s": 0.00021809699683217332,
+        "record_wall_t": 0.00042896100057987496,
+        "record_position": 0.0003449399955570698,
+        "record_velocity": 0.00018190500122727826,
+        "record_rate": 0.5238443490015925,
+        "record_requested_rate": 0.00018816100055119023,
+        "record_target": 0.0003038549984921701,
+        "record_tilt_rad": 0.0004931519943056628,
+        "record_pwm": 0.00022204400011105463,
+        "record_rc": 0.00047348700172733516,
+        "record_rotor_speed": 0.0005685389987775125,
+        "flight_recording": 0.00024254500021925196
+      },
+      "slow_stages": [
+        {
+          "stage": "control_and_state",
+          "simulation_time_s": 27.7575,
+          "wall_s": 0.011089942003309261,
+          "thread_cpu_s": 0.010833302999998295,
+          "minor_faults": 3514,
+          "major_faults": 0,
+          "sample_count": 133280
+        },
+        {
+          "stage": "control_and_state",
+          "simulation_time_s": 32.7575,
+          "wall_s": 0.011405523000576068,
+          "thread_cpu_s": 0.011148126999998453,
+          "minor_faults": 3538,
+          "major_faults": 0,
+          "sample_count": 173280
+        },
+        {
+          "stage": "record_rate",
+          "simulation_time_s": 52.185375,
+          "wall_s": 0.5238443490015925,
+          "thread_cpu_s": 0.5238014310000096,
+          "minor_faults": 3681,
+          "major_faults": 0,
+          "sample_count": 328703
+        }
+      ],
+      "recording_arrays": {
+        "t": {
+          "address": 137187269009424,
+          "bytes": 115200016,
+          "row_bytes": 8
+        },
+        "fdm_time_s": {
+          "address": 137187153805328,
+          "bytes": 115200016,
+          "row_bytes": 8
+        },
+        "wall_t": {
+          "address": 137187038601232,
+          "bytes": 115200016,
+          "row_bytes": 8
+        },
+        "position": {
+          "address": 137186692997136,
+          "bytes": 345600048,
+          "row_bytes": 24
+        },
+        "velocity": {
+          "address": 137186347393040,
+          "bytes": 345600048,
+          "row_bytes": 24
+        },
+        "rate": {
+          "address": 137186001788944,
+          "bytes": 345600048,
+          "row_bytes": 24
+        },
+        "requested_rate": {
+          "address": 137185656184848,
+          "bytes": 345600048,
+          "row_bytes": 24
+        },
+        "target": {
+          "address": 137185310580752,
+          "bytes": 345600048,
+          "row_bytes": 24
+        },
+        "tilt_rad": {
+          "address": 137185195376656,
+          "bytes": 115200016,
+          "row_bytes": 8
+        },
+        "pwm": {
+          "address": 137184734572560,
+          "bytes": 460800064,
+          "row_bytes": 32
+        },
+        "rc": {
+          "address": 137183812968464,
+          "bytes": 921600128,
+          "row_bytes": 64
+        },
+        "rotor_speed": {
+          "address": 137183352164368,
+          "bytes": 460800064,
+          "row_bytes": 32
+        }
+      },
+      "packets": 417484,
+      "timeouts": 0,
+      "maximum_output_age_s": 0.003836288997263182,
+      "maximum_exchange_gap_s": 0.5242897019998054,
+      "maximum_roundtrip_s": 0.0046839379938319325,
+      "lockstep": true,
+      "physics_dt_s": 0.000125,
+      "firmware_clock": "fixed simulation increments",
+      "receive_wait_s": 0.0
+    },
+    "cpu_affinity": [
+      8,
+      10,
+      12,
+      22
+    ],
+    "localized_write": {
+      "start_address": 137186009677816,
+      "row_bytes": 24,
+      "offset_in_2MiB_page": 2097144,
+      "end_offset_in_2MiB_page": 16,
+      "crosses_2MiB_boundary": true
+    }
   }
 }

@@ -130,6 +130,7 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
             centre = course.centers[opening]
             normal = course.rotations[opening, :, 0]
             previous, current = centre - normal, centre + normal
+            crossing_corners = course.corners(current)
             assert course.advance(previous, current)
             pose = action.robot.data.root_link_pose_w.clone()
             pose[:, :3] = env.scene.env_origins + torch.tensor(
@@ -145,6 +146,34 @@ def test_cpu_adapter_matches_isaac_and_actual_physx_overlap() -> None:
             assert (command.gates_passed_count == course.passed).all()
             assert command.gate_passed.all()
             assert not command.track_completed.any() and not course.complete
+            # Isaac publishes pre-increment gate poses on the passage step,
+            # then refreshes them on the following command update. Deployment
+            # must retain this one-policy-frame identity timing as well as
+            # matching the eventual integer gate count.
+            actual = (
+                torch.cat(
+                    [
+                        command.target_gate_inner_corners_w[0],
+                        command.next_gate_inner_corners_w[0],
+                    ],
+                    0,
+                )
+                - env.scene.env_origins[0]
+            )
+            np.testing.assert_allclose(crossing_corners, actual.cpu(), atol=3e-5)
+            command._update_command()
+            assert not command.gate_passed.any()
+            actual = (
+                torch.cat(
+                    [
+                        command.target_gate_inner_corners_w[0],
+                        command.next_gate_inner_corners_w[0],
+                    ],
+                    0,
+                )
+                - env.scene.env_origins[0]
+            )
+            np.testing.assert_allclose(course.corners(current), actual.cpu(), atol=3e-5)
         x, y, yaw, width = course.contract["finish_line"]
         normal = np.array([np.cos(yaw), np.sin(yaw), 0])
         tangent = np.array([-np.sin(yaw), np.cos(yaw), 0])
