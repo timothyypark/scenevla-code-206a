@@ -17,6 +17,10 @@ git -C /tmp/aigp-endurance09-repro apply /absolute/path/to/sitl_endurance09_sour
 
 The tested local run and every source/dependency hash are retained in
 [`sitl_endurance09.json`](../../docs/validation_20260920/sitl_endurance09.json).
+The [archived dependency sources and EEPROM](../../artifacts/validation_20260920/README.md)
+allow reconstruction without relying on subsequently edited sibling checkouts.
+All extracted hashes and an actual 30-second flight using that archive passed;
+this packaging check does not replace the original endurance experiment.
 Its local artifact directory is
 `logs/validation_20260920_090830/sitl_lockstep_endurance_09/`. The qualified
 configuration uses Python 3.12.3, NumPy 2.5.3, Torch 2.6.0+cu124, the recorded

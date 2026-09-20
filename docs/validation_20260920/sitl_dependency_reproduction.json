@@ -1,0 +1,444 @@
+{
+  "purpose": "Actual 30-second firmware/plant flight using reconstructed historical source and freshly extracted archived dependencies/EEPROM. This checks packaging and short-run integration; the 1800-second qualification remains the original run09.",
+  "report_sha256": "953da916011c1d23709f612ba97180372e292f749ec4336c2f3d7ad87f6229de",
+  "report": {
+    "completed": true,
+    "failure": "",
+    "qualified": true,
+    "acceptance": {
+      "requested_duration_s": 30.0,
+      "maximum_position_error_m": 1.5,
+      "maximum_tilt_deg": 30.0,
+      "settled_position_rmse_m": 0.5,
+      "settling_exclusion_s": 5.0,
+      "maximum_motor_output_age_s": 0.05,
+      "continuous_armed_status": true
+    },
+    "changed_inputs": [],
+    "metrics": {
+      "position_rmse_m": [
+        0.20568798332595276,
+        0.18806816067596047,
+        0.008447373150487502
+      ],
+      "max_position_error_m": 1.0427680664708878,
+      "max_tilt_deg": 10.50292894138051,
+      "simulated_s": 30.0,
+      "samples": 240001,
+      "wall_s": 68.95553690800443,
+      "simulation_to_wall_ratio": 0.43506296006401723,
+      "flight_tick_gap_ms_p50_p99_max": [
+        0.2490820043021813,
+        0.9611776701785864,
+        8.363702007045504
+      ],
+      "step_wall_ms_p50_p99_max": [
+        0.23312150369747542,
+        0.8703218796290484,
+        8.325098002387676
+      ],
+      "settled_position_rmse_m": 0.005054119034943404
+    },
+    "transport": {
+      "slow_exchange_gaps": [],
+      "stage_maximum_s": {
+        "control_and_state": 0.006195544003276154,
+        "fdm_encoding": 0.0031013740008347668,
+        "motor_exchange": 0.005358600996260066,
+        "telemetry_recording": 0.0023995590017875656,
+        "envelope_checks": 0.0030918889970052987,
+        "plant_step": 0.002394481001829263,
+        "flight_recording": 0.0031248660015990026
+      },
+      "slow_stages": [],
+      "packets": 329662,
+      "timeouts": 0,
+      "maximum_output_age_s": 0.003746826005226467,
+      "maximum_exchange_gap_s": 0.007970275000843685,
+      "maximum_roundtrip_s": 0.005351029001758434,
+      "lockstep": true,
+      "physics_dt_s": 0.000125,
+      "firmware_clock": "fixed simulation increments",
+      "receive_wait_s": 0.0
+    },
+    "worker_errors": {
+      "physics": "",
+      "rc": ""
+    },
+    "gc_pauses_wall_t_duration_s_generation": [
+      [
+        54492.357460019,
+        1.893599983304739e-05,
+        0.0
+      ],
+      [
+        54495.472235276,
+        7.379996532108635e-06,
+        0.0
+      ],
+      [
+        54498.499036356,
+        4.344001354184002e-06,
+        0.0
+      ]
+    ],
+    "plant_backend": "native",
+    "runtime": {
+      "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+      "numpy": "2.5.3",
+      "torch": "2.6.0+cu124"
+    },
+    "response": "loaded_prior",
+    "rate_excitation_rad_s": 0.0,
+    "voltage": 22,
+    "cpu_affinity": [
+      8,
+      10,
+      12,
+      22
+    ],
+    "port_offset": 4400,
+    "hashes": {
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/docs/validation_20260920/motor_response_candidate.json": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/__init__.py": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/bag_audit.py": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/bag_signals.py": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/betaflight.py": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/calibration.py": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/conventions.py": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/dynamics.py": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/empirical_timing.py": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/guidance.py": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/identified_dynamics.py": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/learning.py": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/motor_dynamics.py": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/observations.py": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/parameters.py": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/perception_geometry.py": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/physical_track.py": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/pilot_bc.py": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/race.py": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/randomization.py": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/track.py": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/training_env.py": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/numeric/cakeflight_numeric_sim/transformer_policy.py": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/recorded_controller/eeprom.bin": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/__init__.py": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/__main__.py": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/fc.py": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/ports.py": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/runtime.py": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/sim.py": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/bf_sitl/validate.py": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/config/aigp_drone691460.bf.txt": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependency_archive_check_01/sitl/config/sitl_overlay.bf.txt": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_archive_smoke_01/native/motor_plant.so": "3b3c83b0e84801f4428ee015bb8fabb88bcb5476e0cbfd07ac46723ee870addb",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_reproduction_source_01/scripts/validation/fit_motor_response.py": "4c007ecb821339d646bd3392a919f771ae979793ccd594adbc17b465525bbaa4",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_reproduction_source_01/scripts/validation/native_motor_plant.c": "1fa1e00e2915ba930a318d09d6b7befe4af3c48c01f50c66bb32cf7de2cf8de5",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_reproduction_source_01/scripts/validation/native_motor_plant.py": "4e2436f83bd277c7959b6d6a30742e4f0dacc21fbf16e7e6aed3d1a3fb8c9c5c",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_reproduction_source_01/scripts/validation/run_sitl_stability.py": "2ae275d44d82a4ebfafaeba8bb97ab08abc4510dfe18fa22068af11d91caca7a",
+      "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/runtime_snapshot_08/firmware/obj/main/betaflight_SITL.elf": "946065578118b16bccdbde1c794511d840b4a461469281965e8a0f050e88a3d6"
+    },
+    "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
+    "calibration": [
+      {
+        "rc_throttle": 1100,
+        "pwm": [
+          0.17299999296665192,
+          0.17299999296665192,
+          0.17299999296665192,
+          0.17299999296665192
+        ],
+        "collective_mps2": 2.454331008817988
+      },
+      {
+        "rc_throttle": 1150,
+        "pwm": [
+          0.2759999930858612,
+          0.2759999930858612,
+          0.2759999930858612,
+          0.2759999930858612
+        ],
+        "collective_mps2": 6.468134670772738
+      },
+      {
+        "rc_throttle": 1200,
+        "pwm": [
+          0.34599998593330383,
+          0.34599998593330383,
+          0.34599998593330383,
+          0.34599998593330383
+        ],
+        "collective_mps2": 10.156770736804813
+      },
+      {
+        "rc_throttle": 1250,
+        "pwm": [
+          0.41200000047683716,
+          0.41200000047683716,
+          0.41200000047683716,
+          0.41200000047683716
+        ],
+        "collective_mps2": 14.290558373509723
+      },
+      {
+        "rc_throttle": 1300,
+        "pwm": [
+          0.4569999873638153,
+          0.4569999873638153,
+          0.4569999873638153,
+          0.4569999873638153
+        ],
+        "collective_mps2": 17.453114682010117
+      },
+      {
+        "rc_throttle": 1350,
+        "pwm": [
+          0.4950000047683716,
+          0.4950000047683716,
+          0.4950000047683716,
+          0.4950000047683716
+        ],
+        "collective_mps2": 20.331026398279924
+      },
+      {
+        "rc_throttle": 1400,
+        "pwm": [
+          0.5230000019073486,
+          0.5230000019073486,
+          0.5230000019073486,
+          0.5230000019073486
+        ],
+        "collective_mps2": 22.56901099635348
+      },
+      {
+        "rc_throttle": 1450,
+        "pwm": [
+          0.546999990940094,
+          0.546999990940094,
+          0.546999990940094,
+          0.546999990940094
+        ],
+        "collective_mps2": 24.56447609061538
+      },
+      {
+        "rc_throttle": 1500,
+        "pwm": [
+          0.5649999976158142,
+          0.5649999976158142,
+          0.5649999976158142,
+          0.5649999976158142
+        ],
+        "collective_mps2": 26.1068865193866
+      },
+      {
+        "rc_throttle": 1550,
+        "pwm": [
+          0.5820000171661377,
+          0.5820000171661377,
+          0.5820000171661377,
+          0.5820000171661377
+        ],
+        "collective_mps2": 27.599052421470567
+      },
+      {
+        "rc_throttle": 1600,
+        "pwm": [
+          0.597000002861023,
+          0.597000002861023,
+          0.597000002861023,
+          0.597000002861023
+        ],
+        "collective_mps2": 28.943853565116285
+      },
+      {
+        "rc_throttle": 1650,
+        "pwm": [
+          0.6140000224113464,
+          0.6140000224113464,
+          0.6140000224113464,
+          0.6140000224113464
+        ],
+        "collective_mps2": 30.499469586572218
+      },
+      {
+        "rc_throttle": 1700,
+        "pwm": [
+          0.6359999775886536,
+          0.6359999775886536,
+          0.6359999775886536,
+          0.6359999775886536
+        ],
+        "collective_mps2": 32.56155653090475
+      }
+    ],
+    "status_trace": "status_trace.npz",
+    "status_samples": 658,
+    "firmware_rate_telemetry_samples": 164831,
+    "rc_timing": {
+      "send_gap_ms_p50_p99_max": [
+        43.869911998626776,
+        82.20837538741765,
+        134.61336999898776
+      ],
+      "ack_ms_p50_p99_max": [
+        1.6450369948870502,
+        5.000247958814729,
+        9.92963400494773
+      ]
+    }
+  },
+  "archive_audit": {
+    "audited_utc": "2026-09-20T14:03:55.583663+00:00",
+    "run": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/endurance09_archive_smoke_01",
+    "report_sha256": "953da916011c1d23709f612ba97180372e292f749ec4336c2f3d7ad87f6229de",
+    "source_sha256": "c8974b76521669cdcba2c2eb7d0231fe0487096dd772a8972a4c92713c970bfb",
+    "flight_arrays": {
+      "t": {
+        "rows": 240001,
+        "values_per_row": 1,
+        "min": 0.0,
+        "max": 30.0,
+        "data_sha256": "56f27d35fdb75257852c8d7fce0b66693927efb958199de8696c022140f568c0",
+        "first": 0.0,
+        "last": 30.0,
+        "maximum_interval_error_s": 2.9558603828472307e-15
+      },
+      "fdm_time_s": {
+        "rows": 240001,
+        "values_per_row": 1,
+        "min": 11.08825,
+        "max": 41.08825,
+        "data_sha256": "ea9c3ebe78778bc2695b679ce28e88b79333b96337505be81faf646124f6dc43",
+        "first": 11.08825,
+        "last": 41.08825,
+        "maximum_interval_error_s": 4.149566974753771e-15
+      },
+      "wall_t": {
+        "rows": 240001,
+        "values_per_row": 1,
+        "min": 54489.940378319,
+        "max": 54558.895915227,
+        "data_sha256": "5888baf1aad40fb68f187c5a12db728e62d6a037ce5bd8dc4eeb5866d68051ac",
+        "first": 54489.940378319,
+        "last": 54558.895915227
+      },
+      "position": {
+        "rows": 240001,
+        "values_per_row": 3,
+        "min": -0.003121798612568283,
+        "max": 2.018179592254268,
+        "data_sha256": "42060d65fa7c3a277d823472e259d9aca96d00b6986c620222262cad79494fea"
+      },
+      "velocity": {
+        "rows": 240001,
+        "values_per_row": 3,
+        "min": -0.3621621169086945,
+        "max": 1.0011898023733374,
+        "data_sha256": "66e1d0474cb4751ef9250390127aaa67df27d3a95eded4b2e2bee8f096121c15"
+      },
+      "rate": {
+        "rows": 240001,
+        "values_per_row": 3,
+        "min": -0.7451695774078008,
+        "max": 0.878624173294305,
+        "data_sha256": "030e2f9ea396440949c70ed2571dad504eea640dadec58400a124801839f5e6a"
+      },
+      "requested_rate": {
+        "rows": 240001,
+        "values_per_row": 3,
+        "min": -0.7996794207272113,
+        "max": 0.9002882608387052,
+        "data_sha256": "1b060d3ddf585b410f0186f3f16c6b2831821285a8a53e4e304c20a48e7ae7a6"
+      },
+      "target": {
+        "rows": 240001,
+        "values_per_row": 3,
+        "min": 0.0,
+        "max": 2.0,
+        "data_sha256": "bd6509242232142efbcfe9a8f1013f160694d9372a6ef7c93606f2701635ef23"
+      },
+      "tilt_rad": {
+        "rows": 240001,
+        "values_per_row": 1,
+        "min": 0.0,
+        "max": 0.1833106911300924,
+        "data_sha256": "ec60424b12bf4ab8e4f32978897916cdd67154ff0c28e0afe526066ac5dc1044"
+      },
+      "pwm": {
+        "rows": 240001,
+        "values_per_row": 4,
+        "min": 0.3019999861717224,
+        "max": 0.37400001287460327,
+        "data_sha256": "9bd6aa0870578b23329fb7519c2738a641e3f205248af527607bfd4205ba9819"
+      },
+      "rc": {
+        "rows": 240001,
+        "values_per_row": 8,
+        "min": 1000.0,
+        "max": 1800.0,
+        "data_sha256": "7d7c54aab28f7c2c19f514899c95bec927a73c863546d7d68af529e918fb6516"
+      },
+      "rotor_speed": {
+        "rows": 240001,
+        "values_per_row": 4,
+        "min": 668.5812560813457,
+        "max": 784.1754080034959,
+        "data_sha256": "c0c9516338e6fd323d887c83c183e47747a1d9f3db6d424d74e19732cba00be9"
+      }
+    },
+    "firmware_arrays": {
+      "simulation_time_s": {
+        "rows": 164831,
+        "values_per_row": 1,
+        "min": 0.00012438599999986533,
+        "max": 41.207624386,
+        "data_sha256": "fbbecd3bab662f6e7d282859158295c4adc0e29ed5b886d132706209afeb39b6",
+        "first": 0.00012438599999986533,
+        "last": 41.207624386,
+        "maximum_interval_error_s": 5.9117207656944615e-15
+      },
+      "internal_setpoint_deg_s": {
+        "rows": 164831,
+        "values_per_row": 3,
+        "min": -45.140899658203125,
+        "max": 51.34828186035156,
+        "data_sha256": "717ac947f50d3d79a3bed1cf763fbbb485a1eae1cef4ee12d5632d7a84517843"
+      },
+      "filtered_gyro_deg_s": {
+        "rows": 164831,
+        "values_per_row": 3,
+        "min": -42.72380447387695,
+        "max": 50.3539924621582,
+        "data_sha256": "9e0e2f0fa3a807b402d4e52ca05a9f9a37d1233f2827b9e4ba1a20b908aa32df"
+      },
+      "pid_sum": {
+        "rows": 164831,
+        "values_per_row": 3,
+        "min": -33.02499008178711,
+        "max": 30.518539428710938,
+        "data_sha256": "65764dbad3b358491867fae12d96f7196fc7f3140e0b846281ee47414e99575e"
+      },
+      "motors_pwm_bf_order": {
+        "rows": 164831,
+        "values_per_row": 4,
+        "min": 0.0,
+        "max": 0.636,
+        "data_sha256": "cd528c4bfa0de7914f1b62de8740cbbf2696b66270eb9104e936046d7cccbb71"
+      }
+    },
+    "recomputed_metrics": {
+      "position_rmse_m": [
+        0.20568798332595242,
+        0.18806816067596258,
+        0.008447373150487505
+      ],
+      "settled_position_rmse_m": 0.005054119034943404,
+      "max_position_error_m": 1.0427680664708878,
+      "max_tilt_deg": 10.50292894138051
+    },
+    "scope": "Every float in all archived flight and optional internal-rate arrays checked for finiteness; ZIP CRC verified by reading complete members; clock spacing and tracking metrics independently recomputed in bounded memory.",
+    "qualified_flight_report": true
+  },
+  "dependency_archive_sha256": "498f64041b5ed2686f9db3cf1f50a12eb654d078d01469ad2ff2100e7d61326c"
+}

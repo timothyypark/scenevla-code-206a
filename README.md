@@ -33,6 +33,9 @@ passes with full 8 kHz recording and independently audited archives. It uses
 the historical frozen runtime with process-local NumPy huge-page advice
 disabled; [reproduction details](patches/validation/README.md) distinguish it
 from newer recording and scheduling experiments that require separate results.
+The [dependency archive](artifacts/validation_20260920/README.md) preserves the
+exact small Python snapshots and controller EEPROM; a freshly extracted copy
+passes an actual 30-second flight and complete recording audit.
 The separate [physical training candidate](docs/physical_training_contract.md)
 uses measured Archer B2 body properties, recorded RC filters, the corrected
 course, paired Kalibr projection, and replayed sensor ages. Its nominal and

@@ -1,0 +1,229 @@
+{
+  "scope": "Archival dependency sources for the recorded 2026-09-20 validation runs. Not production package defaults. Numeric YAML assets preserve their source snapshot; the physical training course is drone_racer/tracks/aigp_handoff.yaml.",
+  "files": {
+    "licenses/flightstack.LICENSE": {
+      "sha256": "4c4529c095cffc481b5df6911babecb427f8aef0cc2f9dea1c2256d04f5e0c85",
+      "bytes": 4077,
+      "source": "/home/ckwolfe/AIGP/AIGP_main_flightstack/LICENSE",
+      "in_endurance_input_manifest": false
+    },
+    "numeric/cakeflight_numeric_sim/__init__.py": {
+      "sha256": "3781752b9854af4004a87e62ca4a703b4cf5ffa8705d1d0c252dfbcfdca0e32b",
+      "bytes": 777,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/__init__.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/bag_audit.py": {
+      "sha256": "419205759e6ad143ac1e5b6de0849c448f5bc73c5f05391c9b6f28200eea79fd",
+      "bytes": 4482,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_audit.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/bag_signals.py": {
+      "sha256": "a3b904c264d4b7cc95aaca69afc83c305d792e2355123175c488ba50e555014d",
+      "bytes": 10986,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/bag_signals.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/betaflight.py": {
+      "sha256": "4780f4f5429b3bf685c370937433dc5d7de2e694ce47ad97dc06c5a859214197",
+      "bytes": 5634,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/betaflight.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/calibration.py": {
+      "sha256": "0534524780a4f81ff8fea0f1056995c9004dc084757c4ce8028655d977ce676c",
+      "bytes": 3391,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/calibration.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/conventions.py": {
+      "sha256": "f07858b1323be1b59504a164a5a4c3ca4c46f5737efa4d0d4ef6c8f579a0b73a",
+      "bytes": 3576,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/conventions.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/dynamics.py": {
+      "sha256": "8fc728f8ae11a162ba63cc9e3a0a0d136d5dc3010b8bb2fa38bc71c7d938af7b",
+      "bytes": 7782,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/dynamics.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/empirical_timing.py": {
+      "sha256": "c2123868a5af290cdbaebe8168d1b6a61983f8561ee5cde9c9c4120561c3c0c2",
+      "bytes": 3543,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/empirical_timing.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/guidance.py": {
+      "sha256": "85bfcc45b89ff25bc4aac5a05edf81706cf909351af098f9de3935bb716535d5",
+      "bytes": 5765,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/guidance.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/identified_dynamics.py": {
+      "sha256": "10d18d1b1fd85a1b1f10205a818597f6896daf0a3c39230a04ab223ba69cbaa2",
+      "bytes": 6406,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/identified_dynamics.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/learning.py": {
+      "sha256": "a201ddbb5e8b12772ba3e4d0fc031cbaf3ded5d4a2b67c9ffde8606bc6024801",
+      "bytes": 9034,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/learning.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/motor_dynamics.py": {
+      "sha256": "5c779da97deec6a28a847f0662c82bec1ac45e15f9d2c9716cb9f9084e4983dc",
+      "bytes": 9619,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/motor_dynamics.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/observations.py": {
+      "sha256": "2e6142c43df5a75ad3ca5c5550d721086c615233aeccda16a16719cd60bf0eae",
+      "bytes": 6667,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/observations.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/parameters.py": {
+      "sha256": "4679794b165e376d6f1bab1b61e8d5bd6427c46cfe410662acbdfb11213c94b3",
+      "bytes": 5373,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/parameters.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/perception_geometry.py": {
+      "sha256": "d3b132ab615712669a619197d344efe72d08fff6bb6c161d4c2925349f540214",
+      "bytes": 4180,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/perception_geometry.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/physical_track.py": {
+      "sha256": "17e41e2f2c9dc2f490936e78cf9dbfdaadef720d02c808cfee6f3105d7ed2b6e",
+      "bytes": 5266,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/physical_track.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/pilot_bc.py": {
+      "sha256": "184da0259d9de0d71150262b84d5eba393468d29585136cb6c3c6a41f8d6cbdc",
+      "bytes": 6282,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/pilot_bc.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/profiles/aigp-sim-build-3391.yaml": {
+      "sha256": "36b8526b963813cb27b4d21a9bb8c231dbd1b1a5301fee384f9f041e2a23989e",
+      "bytes": 2142,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/profiles/aigp-sim-build-3391.yaml",
+      "in_endurance_input_manifest": false
+    },
+    "numeric/cakeflight_numeric_sim/profiles/archer-b2-sensors.yaml": {
+      "sha256": "bd66562b479a4085ca14977a59554acf44b69b8028a0d04775b49d38034802b3",
+      "bytes": 2882,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/profiles/archer-b2-sensors.yaml",
+      "in_endurance_input_manifest": false
+    },
+    "numeric/cakeflight_numeric_sim/race.py": {
+      "sha256": "439cfa309ffa999488731515d2f2701bbabf26e953e47cba17aacc0c89f4c89f",
+      "bytes": 7929,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/race.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/randomization.py": {
+      "sha256": "52617e229c98ef3c120a5765f59a630f74864c12c0f9697d0a1412f0bf557445",
+      "bytes": 6776,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/randomization.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/track.py": {
+      "sha256": "b183001b2c71e9abf68e2119224cf1e6feb4756b3b2a10a905909fc3827969f4",
+      "bytes": 3628,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/track.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/tracks/aigp_physical_qualifier.yaml": {
+      "sha256": "2d74789c3f1b95969dc8ccf64ecdf7878d2f398088512cd6ddc7fb7dfd7251e8",
+      "bytes": 9480,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/tracks/aigp_physical_qualifier.yaml",
+      "in_endurance_input_manifest": false
+    },
+    "numeric/cakeflight_numeric_sim/tracks/two-gate-example.yaml": {
+      "sha256": "d5fc26a1362789e305f3f7f6cf405c97ad327e76a7164b3f58debc16f4d0e8ce",
+      "bytes": 166,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/tracks/two-gate-example.yaml",
+      "in_endurance_input_manifest": false
+    },
+    "numeric/cakeflight_numeric_sim/training_env.py": {
+      "sha256": "9f3ccdd0cc30c200528da10c69fee6c4cb421d495cd172dec29c4820c3aefc17",
+      "bytes": 21994,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/training_env.py",
+      "in_endurance_input_manifest": true
+    },
+    "numeric/cakeflight_numeric_sim/transformer_policy.py": {
+      "sha256": "0fa6f7c2155bfc282d6881b08345992fd630ca4a29b6f7b9ed3bb74d1c8df837",
+      "bytes": 6124,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies/numeric/cakeflight_numeric_sim/transformer_policy.py",
+      "in_endurance_input_manifest": true
+    },
+    "recorded_controller/eeprom.bin": {
+      "sha256": "46a96794036f5e4024e07c850370135ce4838495c914c0b5d3586b341aa73b2e",
+      "bytes": 32768,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/sitl_recorded_profile_validation_02/eeprom/eeprom.bin",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/__init__.py": {
+      "sha256": "cba6d3e83fa512f3c1a91df182180a416ffc20441748d6c464402cdafd7b3727",
+      "bytes": 310,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__init__.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/__main__.py": {
+      "sha256": "46a5f5231f03131966c49a4cdf93c3d7b85b72553bf6eee8c64fd77d1b2c66af",
+      "bytes": 4094,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/__main__.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/fc.py": {
+      "sha256": "d62bacfd3aaadcb23700af4b0c380a0d5c0ae826d7244790aa2ff5f1680c0216",
+      "bytes": 11803,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/fc.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/ports.py": {
+      "sha256": "18c8ab3948922a5033b04bf34e328ee2d2daad4ebbe550771f3c7bb6ad1be60b",
+      "bytes": 343,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/ports.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/runtime.py": {
+      "sha256": "c02eed0e2048f94ed6e071b98bc37e475d4032ca2823b0dec864fdbc891dd234",
+      "bytes": 9163,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/runtime.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/sim.py": {
+      "sha256": "5e540d2f4bb2c081d277ade909e4a63887a7a27fca997702fdf57b52cf26ea0f",
+      "bytes": 4359,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/sim.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/bf_sitl/validate.py": {
+      "sha256": "77b27928771e247723891a2ae8a15c6418796c229934278565fa7985bd5b2e6f",
+      "bytes": 12854,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/bf_sitl/validate.py",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/config/aigp_drone691460.bf.txt": {
+      "sha256": "8d1cc21d152fcb0852553c7b16511cdf9c5ce0db9765584d936309b537e1d157",
+      "bytes": 9339,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/config/aigp_drone691460.bf.txt",
+      "in_endurance_input_manifest": true
+    },
+    "sitl/config/sitl_overlay.bf.txt": {
+      "sha256": "40ffa81c316520aa23407f51a85db7715a7b64a2d0efe70e22c0ed2cf89eec90",
+      "bytes": 3190,
+      "source": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/dependencies_recorded_02/sitl/config/sitl_overlay.bf.txt",
+      "in_endurance_input_manifest": true
+    }
+  },
+  "report_sha256": "1ba3f8a2aa23fbe0fdc1ae58d6f67add008e44f2460cfb2908868e02e332e841",
+  "archive_sha256": "498f64041b5ed2686f9db3cf1f50a12eb654d078d01469ad2ff2100e7d61326c"
+}

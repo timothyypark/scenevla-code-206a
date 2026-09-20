@@ -851,3 +851,31 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   Episode-summary tooling has processed all 1536 completed screening episodes,
   verified matching initial states for paired contrasts, and rendered an
   inspected screening plot. It does not select actors on held-out results.
+
+### 14:06 UTC — reproducible dependency archive; pinning alone fails
+
+- All three allocator arms finish their 16,777,216-transition continuations
+  successfully with unchanged source and common-prefix hashes. Completion times
+  are 13:57:08, 13:59:14 and 13:59:47 UTC. Both declared horizon arms start at
+  approximately 14:00 from the fixed nominal checkpoint127, with fresh optimizers
+  and identical settings apart from gamma. Final allocator screens continue.
+- A 72,059-byte dependency archive retains 37 exact source/configuration files,
+  including the tested controller EEPROM. All extracted hashes match; 32 files
+  also match the endurance09 input manifest directly. A 30-second actual flight
+  using the extracted archive and reconstructed historical harness passes:
+  maximum exchange gap 7.970ms, maximum roundtrip 5.351ms, zero timeouts,
+  settled RMS 0.00505m, unchanged inputs and successful disarm. Every archived
+  sample and independently recomputed metric passes the streaming audit.
+  This is a packaging/integration test, separate from the 1800-second result.
+- The explicit-affinity CDLL endurance fails at 725.247125 simulated seconds.
+  The exchange gap is 50.076773ms, exceeding the exact 50ms threshold; it is not
+  rounded into a pass. The previous roundtrip is 49.714479ms, including a
+  49.622495ms select wait. Its reply is only 0.089877ms old at receipt, and the
+  gap consumes 0.466ms thread CPU. This sample points upstream of Python receive
+  processing, unlike earlier replies that waited in the kernel queue. No unique
+  firmware/OS cause is established. All sources remain unchanged.
+- The declared PyDLL counterpart passes its 30-second smoke check and begins
+  the 1800-second continuation. It retains the same CPU layout, full recordings
+  and exact watchdog. This native-call hypothesis does not necessarily address
+  the newly observed late-arrival mechanism, and remains unadopted in the main
+  runtime. All favorable and adverse scheduling results are retained together.
