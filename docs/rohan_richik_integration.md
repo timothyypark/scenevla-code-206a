@@ -4,6 +4,13 @@ Sources were fetched and compared with the remote tips on 2026-09-20 before
 adaptation. Both were already ancestors of `aigp`; no duplicate cherry-pick or
 replacement history was needed.
 
+**Course authority is unresolved for training.** The supplied numeric-sim
+`AGENTS.md` explicitly makes the physical handoff authoritative and calls
+11/11b alternative openings. Richik's existing split-S map instead requires
+both openings in sequence. The diagnostic task and current preview below use
+that named split-S variant; they must not be described as validating the
+handoff rule. Owner clarification has been requested before new training.
+
 | Contribution | Author and preserved upstream commit | Active implementation |
 | --- | --- | --- |
 | Real-track v3 reward and anti-hover push-through term | Rohan Gulati, `025c703eaf5a5789677fd00ea4b7ba6fe0ab4153`; branch tip `c181570f125307181adc301e7fab35070437771c`, merged by `5a2e045` | `train/rewards.py`, Betaflight collector, `drone_racer/envs/costa_mesa.py` |
