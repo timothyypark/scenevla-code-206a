@@ -800,3 +800,304 @@ gym.register(
         "rsl_rl_cfg_entry_point": f"{agents.__name__}.rsl_rl_ppo_cfg:Q2PlantMorphRunnerCfg",
     },
 )
+
+# Camera and course experiments integrated from rohan/dev.
+gym.register(
+    id="Isaac-Drone-Racer-A2RL-full-v6",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.a2rl_v6_camera:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-A2RL-full-Play-v6",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.a2rl_v6_camera:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-full-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_v1:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-full-Play-v1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_v1:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-env-1",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_r1:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-env-1-Play",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_r1:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-env-2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_r2:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-AIGP-env-2-Play",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.aigp_r2:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-oval-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-oval-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-oval-noisy-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-oval-noisy-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-oval-noisy2-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy2:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-oval-noisy2-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy2:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-oval-noisy3-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy3:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-oval-noisy3-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.oval_noisy3:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-gatetest-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-gatetest-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-gatetest-4x-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_4x:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-gatetest-4x-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_4x:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-gatetest-noisy-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_noisy:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-gatetest-noisy-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_noisy:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-gatetest-straight-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_straight:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-gatetest-straight-v0",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.gatetest_straight:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-flip",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_flip:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-flip",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_flip:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-v2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_v2:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-v2",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_v2:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-track-real-v3",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_v3:DroneRacerEnvCfg",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)
+
+gym.register(
+    id="Isaac-Drone-Racer-Play-track-real-v3",
+    entry_point="isaaclab.envs:ManagerBasedRLEnv",
+    disable_env_checker=True,
+    kwargs={
+        "env_cfg_entry_point": f"{__name__}.rohan.track_real_v3:DroneRacerEnvCfg_PLAY",
+        "skrl_cfg_entry_point": f"{agents.__name__}:skrl_cfg.yaml",
+    },
+)

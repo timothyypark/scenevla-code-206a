@@ -4,41 +4,32 @@ The `aigp` branch starts from `richik-dev` commit `e8053899a867`, whose remote
 tip was checked again on 2026-09-20. The [campaign log](docs/overnight_validation_20260920.md)
 records corrections, experiments, failures and interim commits.
 
-For the physical Archer B2, start with the
-[physical training contract](docs/physical_training_contract.md). It defines
-one calibrated 39-D observation and 50 Hz RC-command interface, the measured
-motor/rate candidates, camera calibration, and bounded domain randomization.
-The corrected handoff course has 10 ordered stations, alternative stacked
-openings, two laps and a separate finish line.
+The active target is **Costa Mesa**, using
+[`aigp_costa_mesa_2lap_splits.yaml`](drone_racer/tracks/aigp_costa_mesa_2lap_splits.yaml)
+and Ben's physical qualifier gate asset. This is Richik's latest two-lap route:
+11 physical passes and a virtual timing line per lap, including upper then
+opposite-direction lower passages through the stacked gate.
 
-| Physical task | Purpose |
-| --- | --- |
-| `Isaac-Archer-B2-Physical-Train-v1` | Nominal plant; jittered gate approaches and fixed handoff starts |
-| `Isaac-Archer-B2-Physical-DR-v1` | Declared plant uncertainty and training-only paired sensor ages |
-| `Isaac-Archer-B2-Physical-Eval-v1` | Nominal airborne handoff and course scoring |
+**Training commands must pass through actual Betaflight.** The learned policy
+outputs roll, pitch, yaw and collective commands at 50 Hz, converted to integer
+MSP RC input for the recorded controller profile. The actual firmware controls
+the measured native motor/body plant. The 39-D observation contract and physical
+calibrations remain documented in [the physical contract](docs/physical_training_contract.md).
+The actual-controller training implementation and empirical qualification are
+being recorded in the [campaign log](docs/overnight_validation_20260920.md).
 
-Use the reproduction commands in the contract with the Isaac Python 3.11
-interpreter through `uv`. The inherited Q2/competition calibration and 33-D
-policy interface are separate. The [initial branch baseline](docs/aigp_baseline.md)
-and [older simulator retraining](docs/measured_plant_retraining.md) retain their
-historical scope; the initial split-S recommendation is superseded by the
-physical handoff map.
+The earlier handoff-map, surrogate-controller training comparison was stopped
+on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and
+reports remain diagnostic evidence; they are not the Costa Mesa/Betaflight
+training result. Historical reproduction commands live in
+[the comparison record](docs/physical_training_comparison_20260920.md).
 
-The [declared comparison](docs/physical_training_comparison_20260920.md) freezes
-training sources, checkpoints and evaluation order. `run_physical_comparison.py`
-runs the continuations; `screen_physical_comparison.py` records scheduled first
-episodes on one common plant. `evaluate_selected_physical_policies.py` freezes
-per-arm actor selection before held-out seeds, perturbed handoffs, plant
-randomization and sensor-age scenarios. All live under `scripts/validation/`.
-Repeated fixed handoff poses are reported explicitly in screen summaries.
-
-`evaluate_sitl_policy.py` sends the exported actor through actual packet-lockstep
-Betaflight and the native motor plant. `evaluate_selected_sitl_policies.py` uses
-the same frozen selection for fixed starts and declared voltage/lag checks.
-`compare_policy_transfer.py` verifies matching actor weights and initial
-observations, then measures early and accumulated trajectory divergence.
-`summarize_physical_comparison.py` and `plot_physical_comparison.py` retain
-failures, missing results and conditional uncertainty alongside successes.
+Both `richik-dev` (`e8053899a867`) and `rohan/dev` (`c181570`) are integrated.
+Rohan's older experiments are under `drone_racer/envs/rohan/`; their direct-motor
+action model remains available for reproducing those experiments and is not
+the physical training interface. Thirty registrations construct successfully
+in Isaac Sim 5.1. Full historical environment rollouts have not been qualified;
+the imported configurations retain static-type debt recorded in the campaign.
 
 SITL requires the [firmware patch](patches/betaflight/README.md) and the
 [recorded controller profile](calibrations/aigp_drone691460/recorded_controller/README.md).

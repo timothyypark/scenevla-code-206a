@@ -14,6 +14,8 @@ positions after episode terminations or resampling events.
 
 from __future__ import annotations
 
+import random
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import isaaclab.utils.math as math_utils
@@ -53,16 +55,27 @@ def reset_after_prev_gate(
     asset: RigidObject | Articulation = env.scene[asset_cfg_name]
     root_states = asset.data.default_root_state[env_ids].clone()
 
-    range_list = [pose_range.get(key, (0.0, 0.0)) for key in ["x", "y", "z", "roll", "pitch", "yaw"]]
+    range_list = [
+        pose_range.get(key, (0.0, 0.0))
+        for key in ["x", "y", "z", "roll", "pitch", "yaw"]
+    ]
     ranges = torch.tensor(range_list, device=asset.device)
-    rand_samples = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(env_ids), 6), device=asset.device)
+    rand_samples = math_utils.sample_uniform(
+        ranges[:, 0], ranges[:, 1], (len(env_ids), 6), device=asset.device
+    )
 
     gate_pos = gate_pose[env_ids, :3]
     gate_quat = gate_pose[env_ids, 3:7]
     if isinstance(forward_offset, torch.Tensor):
-        offset_x = forward_offset[env_ids] if forward_offset.shape[0] != len(env_ids) else forward_offset
+        offset_x = (
+            forward_offset[env_ids]
+            if forward_offset.shape[0] != len(env_ids)
+            else forward_offset
+        )
     else:
-        offset_x = torch.full((len(env_ids),), float(forward_offset), device=asset.device)
+        offset_x = torch.full(
+            (len(env_ids),), float(forward_offset), device=asset.device
+        )
     offset = torch.zeros(len(env_ids), 3, device=asset.device)
     offset[:, 0] = offset_x
     offset_world = math_utils.quat_apply(gate_quat, offset)
@@ -72,17 +85,26 @@ def reset_after_prev_gate(
     # include the env origin — do NOT add default_root_state / env_origins on
     # top (that offset every spawn by robot_init_pos, +28.4 m on the Q1 map).
     positions = pos_after_prev_gate + rand_samples[:, 0:3]
-    orientations_delta = math_utils.quat_from_euler_xyz(rand_samples[:, 3], rand_samples[:, 4], rand_samples[:, 5])
+    orientations_delta = math_utils.quat_from_euler_xyz(
+        rand_samples[:, 3], rand_samples[:, 4], rand_samples[:, 5]
+    )
     # Face along the gate's forward axis (the track direction), jittered.
     orientations = math_utils.quat_mul(gate_quat, orientations_delta)
 
-    range_list = [velocity_range.get(key, (0.0, 0.0)) for key in ["x", "y", "z", "roll", "pitch", "yaw"]]
+    range_list = [
+        velocity_range.get(key, (0.0, 0.0))
+        for key in ["x", "y", "z", "roll", "pitch", "yaw"]
+    ]
     ranges = torch.tensor(range_list, device=asset.device)
-    rand_samples = math_utils.sample_uniform(ranges[:, 0], ranges[:, 1], (len(env_ids), 6), device=asset.device)
+    rand_samples = math_utils.sample_uniform(
+        ranges[:, 0], ranges[:, 1], (len(env_ids), 6), device=asset.device
+    )
 
     velocities = root_states[:, 7:13] + rand_samples
 
-    asset.write_root_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+    asset.write_root_pose_to_sim(
+        torch.cat([positions, orientations], dim=-1), env_ids=env_ids
+    )
     asset.write_root_velocity_to_sim(velocities, env_ids=env_ids)
 
 
@@ -168,7 +190,6 @@ def randomize_drone_body_physics(
     range is a genuine robustness challenge — pair with Layer-A CTBR DR and a
     curriculum that opens the range gradually.
     """
-    from drone_racer.assets.drone_physics import interpolate_spec
 
     asset: Articulation = env.scene[asset_cfg_name]
     body_id = asset.body_names.index(body_name)
@@ -181,7 +202,7 @@ def randomize_drone_body_physics(
     s = torch.empty(n).uniform_(lo, hi) if hi > lo else torch.full((n,), lo)
 
     # Homogeneous scaling from the five-inch base (matches DroneSpec.from_scale).
-    from drone_racer.assets.drone_physics import _F5_MASS, _F5_IXX, _F5_IYY, _F5_IZZ
+    from drone_racer.assets.drone_physics import _F5_IXX, _F5_IYY, _F5_IZZ, _F5_MASS
 
     target_mass = _F5_MASS * s**3
     ixx = _F5_IXX * s**5
@@ -258,7 +279,7 @@ def apply_gate_overrides(
     stamp = os.path.getmtime(path) if os.path.exists(path) else None
     cache = getattr(env, "_gate_override_cache", (None, {}))
     if cache[0] != stamp:
-        loaded = json.loads(open(path).read() or "{}") if stamp is not None else {}
+        loaded = json.loads(Path(path).read_text() or "{}") if stamp is not None else {}
         cache = (stamp, loaded)
         env._gate_override_cache = cache
         if loaded:
@@ -271,7 +292,9 @@ def apply_gate_overrides(
     state = track.data.object_link_pose_w[env_ids].clone()
     origins = env.scene.env_origins[env_ids].unsqueeze(1)
     for index, pose in overrides.items():
-        state[:, int(index), :3] = torch.tensor(pose["pos"], device=track.device) + origins[:, 0]
+        state[:, int(index), :3] = (
+            torch.tensor(pose["pos"], device=track.device) + origins[:, 0]
+        )
         state[:, int(index), 3:7] = torch.tensor(pose["quat"], device=track.device)
     track.write_object_link_pose_to_sim(state, env_ids=env_ids)
 
@@ -315,7 +338,9 @@ def sample_procedural_track(
     )
     positions, orientations = sample_tracks(Q2_LEG_STATS, len(env_ids), track.device)
     positions = positions + env.scene.env_origins[env_ids].unsqueeze(1)
-    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+    track.write_object_link_pose_to_sim(
+        torch.cat([positions, orientations], dim=-1), env_ids=env_ids
+    )
 
 
 def randomize_gate_poses(
@@ -377,13 +402,17 @@ def randomize_gate_poses(
     positions, orientations, scale = perturb_gate_poses(
         default[..., :3],
         default[..., 3:7],
-        pos_bounds=tuple((pos_range or {}).get(key, (0.0, 0.0)) for key in ("x", "y", "z")),
+        pos_bounds=tuple(
+            (pos_range or {}).get(key, (0.0, 0.0)) for key in ("x", "y", "z")
+        ),
         yaw_bounds=yaw_range,
         scale_bounds=scale_range,
     )
 
     positions = positions + env.scene.env_origins[env_ids].unsqueeze(1)
-    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+    track.write_object_link_pose_to_sim(
+        torch.cat([positions, orientations], dim=-1), env_ids=env_ids
+    )
 
     # The RSI demonstration rail is expressed in NOMINAL map coordinates, so a
     # stretched course would spawn the drone off its own racing line — by 7.5 m
@@ -458,14 +487,18 @@ def sample_gate_drill(
     track = env.scene[asset_cfg_name]
     device = track.device
     n = len(env_ids)
-    assert track.num_objects == 2, f"the gate drill needs a 2-gate scene, got {track.num_objects}"
+    assert track.num_objects == 2, (
+        f"the gate drill needs a 2-gate scene, got {track.num_objects}"
+    )
 
     def _u(bounds: tuple[float, float]) -> torch.Tensor:
         return torch.empty(n, device=device).uniform_(*bounds)
 
     bearing = _u(bearing_rad)
     radius = _u(range_m)
-    first = torch.stack([radius * bearing.cos(), radius * bearing.sin(), _u(height_m)], dim=-1)
+    first = torch.stack(
+        [radius * bearing.cos(), radius * bearing.sin(), _u(height_m)], dim=-1
+    )
 
     # The second gate continues from the first along a turned leg. Heading is
     # measured in the horizontal plane, so the climb is added on top of a leg
@@ -473,7 +506,9 @@ def sample_gate_drill(
     # need the grade envelope the course sampler enforces.
     heading = bearing + _u(turn_rad)
     leg = _u(leg_m)
-    second = first + torch.stack([leg * heading.cos(), leg * heading.sin(), _u(climb_m)], dim=-1)
+    second = first + torch.stack(
+        [leg * heading.cos(), leg * heading.sin(), _u(climb_m)], dim=-1
+    )
     first[:, 2] = first[:, 2].clamp_min(min_bottom_m)
     second[:, 2] = second[:, 2].clamp_min(min_bottom_m)
 
@@ -485,8 +520,32 @@ def sample_gate_drill(
     ) + _u(gate_yaw_jitter_rad)
     yaw = torch.stack([first_yaw, heading], dim=1)
 
-    positions = torch.stack([first, second], dim=1) + env.scene.env_origins[env_ids].unsqueeze(1)
+    positions = torch.stack([first, second], dim=1) + env.scene.env_origins[
+        env_ids
+    ].unsqueeze(1)
     half = 0.5 * yaw
     zero = torch.zeros_like(half)
     orientations = torch.stack([half.cos(), zero, zero, half.sin()], dim=-1)
-    track.write_object_link_pose_to_sim(torch.cat([positions, orientations], dim=-1), env_ids=env_ids)
+    track.write_object_link_pose_to_sim(
+        torch.cat([positions, orientations], dim=-1), env_ids=env_ids
+    )
+
+
+def randomize_dome_light_texture(
+    env: ManagerBasedEnv,
+    env_ids: torch.Tensor,
+    light_prim_path: str,
+    texture_files: list[str],
+) -> None:
+    """Change the shared dome texture once when environment zero resets."""
+    if 0 not in env_ids:
+        return
+    import omni.usd
+    from pxr import UsdLux
+
+    stage = omni.usd.get_context().get_stage()
+    prim = stage.GetPrimAtPath(light_prim_path)
+    assert prim.IsValid(), light_prim_path
+    attr = UsdLux.DomeLight(prim).GetTextureFileAttr()
+    assert attr.IsValid() and texture_files
+    attr.Set(random.choice(texture_files))

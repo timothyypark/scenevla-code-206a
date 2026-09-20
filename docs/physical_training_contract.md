@@ -1,5 +1,12 @@
 # Physical Archer B2 training candidate
 
+> **2026-09-20 14:39 UTC direction supersedes earlier recommendations:** use
+> Richik's Costa Mesa split-S two-lap track and Ben's physical gate asset.
+> Train the learning policy with its commands passing through actual Betaflight.
+> Earlier handoff-map and surrogate-controller results below are historical
+> diagnostic evidence, not the current target or a zero-shot transfer claim.
+
+
 This is a separate physical-airframe experiment. It does not reuse the
 competition simulator's plant, detector statistics, camera, or 33-D policies.
 Passing software integration checks does not establish zero-shot flight transfer.

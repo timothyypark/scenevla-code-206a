@@ -24,3 +24,5 @@ from .observations_gpn import *  # noqa: F401, F403
 from .rewards import *  # noqa: F401, F403
 from .terminations import *  # noqa: F401, F403
 from .warp_dynamics import *  # noqa: F401, F403
+
+from .controller_actions import *  # noqa: F401, F403

@@ -90,3 +90,7 @@ datasets
 /drone_racer/assets/drones/family/
 drone_racer/perception/gpn_pkg/model.pt
 drone_racer/perception/gpn_far_pkg/model.pt
+
+# Rohan visual assets and private environment.
+**/*.exr
+env_isaaclab_priv/

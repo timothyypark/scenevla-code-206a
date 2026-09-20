@@ -23,6 +23,7 @@ built here at every reset.
 from __future__ import annotations
 
 import os
+from collections.abc import Sequence
 from typing import Any
 
 import isaaclab.sim as sim_utils
@@ -126,6 +127,7 @@ def load_track_from_yaml(yaml_path: str) -> dict[str, Any]:
 def generate_track(
     track_config: dict | None,
     gate_usd_path: str = DEFAULT_GATE_USD_PATH,
+    semantic_tags: Sequence[tuple[str, str]] = (("class", "gate"),),
 ) -> RigidObjectCollectionCfg:
     """Build a collection of gate rigid objects from a track layout.
 
@@ -142,6 +144,8 @@ def generate_track(
             config).
         gate_usd_path: Path to the gate USD asset file; relative paths are
             resolved against the ``drone_racer`` package directory.
+        semantic_tags: Labels attached to rendered physical gates for segmentation.
+            Entries marked virtual or not visible have no rendering or collision.
 
     Returns:
         A :class:`RigidObjectCollectionCfg` with one kinematic gate per entry
@@ -165,15 +169,21 @@ def generate_track(
                     # exist as command targets, so pass credit works unchanged.
                     collision_props=(
                         sim_utils.CollisionPropertiesCfg(collision_enabled=False)
-                        if gate_config.get("virtual", False) else None
+                        if gate_config.get("virtual", False)
+                        or not gate_config.get("visible", True)
+                        else None
                     ),
-                    visible=not gate_config.get("virtual", False),
+                    visible=not gate_config.get("virtual", False)
+                    and gate_config.get("visible", True),
+                    semantic_tags=list(semantic_tags),
                     scale=(1.0, 1.0, 1.0),
                 ),
                 init_state=RigidObjectCfg.InitialStateCfg(
                     pos=gate_config["pos"],
                     rot=math_utils.quat_from_euler_xyz(
-                        torch.tensor(0.0), torch.tensor(0.0), torch.tensor(gate_config["yaw"])
+                        torch.tensor(0.0),
+                        torch.tensor(0.0),
+                        torch.tensor(gate_config["yaw"]),
                     ).tolist(),
                 ),
             )
@@ -182,7 +192,9 @@ def generate_track(
     )
 
 
-def generate_track_from_yaml(yaml_path: str) -> tuple[RigidObjectCollectionCfg, dict[str, Any]]:
+def generate_track_from_yaml(
+    yaml_path: str,
+) -> tuple[RigidObjectCollectionCfg, dict[str, Any]]:
     """Load a YAML track file and generate the corresponding scene config.
 
     Convenience wrapper combining :func:`load_track_from_yaml` and

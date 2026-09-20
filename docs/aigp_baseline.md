@@ -1,5 +1,12 @@
 # AIGP branch baseline — 2026-09-20
 
+> **2026-09-20 14:39 UTC direction supersedes earlier recommendations:** use
+> Richik's Costa Mesa split-S two-lap track and Ben's physical gate asset.
+> Train the learning policy with its commands passing through actual Betaflight.
+> Earlier handoff-map and surrogate-controller results below are historical
+> diagnostic evidence, not the current target or a zero-shot transfer claim.
+
+
 `aigp` starts at `origin/richik-dev`, commit
 `e8053899a867e151ec2e3a79a009b85594bfa911` (2026-09-19), the newest remote
 branch tip fetched on 2026-09-20. It includes that commit's complete ancestry,

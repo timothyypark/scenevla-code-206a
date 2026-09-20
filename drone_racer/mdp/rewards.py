@@ -521,16 +521,18 @@ def gate_in_camera(
     the observation, with no noise — the reward asks whether the gate WOULD
     be visible, not whether the noisy detector happened to see it.
     """
+    from drone_racer.mdp.observations import points_to_body_frame
     from drone_racer.utils.gate_keypoint_projector import (
         body_camera_rotation,
         pinhole_project,
     )
-    from drone_racer.mdp.observations import points_to_body_frame
 
     n = env.num_envs
     corners_w = getattr(env.command_manager.get_term(command_name), gate_attr)
     corners_b = points_to_body_frame(env, corners_w).reshape(n, 4, 3)
-    R_bc = body_camera_rotation(tilt_deg).to(device=corners_b.device, dtype=corners_b.dtype)
+    R_bc = body_camera_rotation(tilt_deg).to(
+        device=corners_b.device, dtype=corners_b.dtype
+    )
     p_cam = corners_b @ R_bc
     _, _, visible = pinhole_project(p_cam, fx, fy, cx, cy, width, height)
     return visible.float().mean(dim=-1)
@@ -597,7 +599,9 @@ class line_tracking(ManagerTermBase):
             rail = json.load(f)
         dev = env.device
         pos = torch.tensor(rail["p_enu"], dtype=torch.float32, device=dev)
-        spd = torch.linalg.vector_norm(torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev), dim=-1)
+        spd = torch.linalg.vector_norm(
+            torch.tensor(rail["v_enu"], dtype=torch.float32, device=dev), dim=-1
+        )
         tgt = torch.tensor(rail["next_gate"], dtype=torch.long, device=dev)
         cmd = env.command_manager.get_term(cfg.params["command_name"])
         n_gates = cmd.num_gates
@@ -614,16 +618,26 @@ class line_tracking(ManagerTermBase):
             self._pos[g, :n] = pos[m]
             self._spd[g, :n] = spd[m]
             self._mask[g, :n] = True
-        print(f"[line] tracking reward: {int(self._mask.sum().item())} line samples over "
-              f"{int((self._mask.any(dim=1)).sum().item())} of {n_gates} targets", flush=True)
+        print(
+            f"[line] tracking reward: {int(self._mask.sum().item())} line samples over "
+            f"{int((self._mask.any(dim=1)).sum().item())} of {n_gates} targets",
+            flush=True,
+        )
 
-    def __call__(self, env, command_name: str, rail_json: str, sigma_m: float = 1.0,
-                 speed_sigma_mps: float = 4.0, speed_weight: float = 0.5,
-                 asset_cfg: SceneEntityCfg = SceneEntityCfg("robot")) -> torch.Tensor:
+    def __call__(
+        self,
+        env,
+        command_name: str,
+        rail_json: str,
+        sigma_m: float = 1.0,
+        speed_sigma_mps: float = 4.0,
+        speed_weight: float = 0.5,
+        asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+    ) -> torch.Tensor:
         cmd = env.command_manager.get_term(command_name)
         asset = env.scene[asset_cfg.name]
         gi = cmd.next_gate_idx.long().clamp(0, self._pos.shape[0] - 1)
-        ref = self._pos[gi]                                            # (N, S, 3), env-local
+        ref = self._pos[gi]  # (N, S, 3), env-local
         pos = (asset.data.root_pos_w - env.scene.env_origins).unsqueeze(1)
         d = torch.linalg.vector_norm(pos - ref, dim=-1)
         d = torch.where(self._mask[gi], d, torch.full_like(d, 1.0e6))
@@ -633,7 +647,11 @@ class line_tracking(ManagerTermBase):
         v_ref = self._spd[gi].gather(1, idx.unsqueeze(1)).squeeze(1)
         match = torch.exp(-(((speed - v_ref) / speed_sigma_mps) ** 2))
         has_line = self._mask[gi].any(dim=1)
-        return torch.where(has_line, near * ((1.0 - speed_weight) + speed_weight * match), torch.zeros_like(near))
+        return torch.where(
+            has_line,
+            near * ((1.0 - speed_weight) + speed_weight * match),
+            torch.zeros_like(near),
+        )
 
 
 def speed_over_cap(
@@ -646,7 +664,9 @@ def speed_over_cap(
     later turn physically impossible, and the sparse gate reward never teaches it to brake. The
     square keeps the cost negligible just over the cap and dominant well over it.
     """
-    speed = torch.linalg.vector_norm(env.scene[asset_cfg.name].data.root_lin_vel_w, dim=-1)
+    speed = torch.linalg.vector_norm(
+        env.scene[asset_cfg.name].data.root_lin_vel_w, dim=-1
+    )
     return torch.clamp(speed - cap_mps, min=0.0) ** 2
 
 
@@ -689,4 +709,125 @@ def speed_over_cap_near(
     centre = torch.tensor(centre_xy, dtype=pos.dtype, device=pos.device)
     inside = torch.linalg.vector_norm(pos - centre, dim=-1) < radius_m
     speed = torch.linalg.vector_norm(asset.data.root_lin_vel_w, dim=-1)
-    return torch.where(inside, torch.clamp(speed - cap_mps, min=0.0) ** 2, torch.zeros_like(speed))
+    return torch.where(
+        inside, torch.clamp(speed - cap_mps, min=0.0) ** 2, torch.zeros_like(speed)
+    )
+
+
+def forward_speed(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Velocity component projected onto the vector toward the next gate.
+
+    Rewards the drone for moving directly toward the next gate. Returns a
+    scalar per environment equal to ``dot(velocity, unit_vec_to_gate)``.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Projected speed toward gate per environment (m/s). Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    target = env.command_manager.get_term(command_name).command[:, :3]
+    vel = asset.data.root_lin_vel_w
+    to_gate = torch.nn.functional.normalize(target - asset.data.root_pos_w, dim=1)
+    return (vel * to_gate).sum(dim=1)
+
+
+def min_height(
+    env: ManagerBasedRLEnv,
+    threshold: float = 0.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Reward for staying above a minimum height.
+
+    Returns ``max(0, z - threshold)`` per environment, encouraging the drone
+    to remain above the given altitude.
+
+    Args:
+        env: The RL environment instance.
+        threshold: Minimum height in metres below which no reward is given.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Height excess above threshold, clipped at 0. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    return torch.clamp(asset.data.root_pos_w[:, 2] - threshold, min=0.0)
+
+
+def gate_push_through(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    near_threshold: float = 2.0,
+    min_vel: float = 0.5,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Constant reward when near a gate, on the approach side, moving through it.
+
+    Breaks hover equilibrium without biasing the race line — any approach angle
+    that produces enough normal-direction velocity earns the same flat reward
+    per step.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        near_threshold: Distance (m) along gate normal within which the reward activates.
+        min_vel: Minimum velocity (m/s) along gate normal required to earn reward.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Binary reward (0 or 1) per environment. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+
+    next_gate = cmd.command  # (num_envs, 7): pos + quat
+    _, _, yaw = math_utils.euler_xyz_from_quat(next_gate[:, 3:7])
+    normal_xy = torch.stack([torch.cos(yaw), torch.sin(yaw)], dim=1)  # (num_envs, 2)
+
+    rel_pos_xy = asset.data.root_pos_w[:, :2] - next_gate[:, :2]
+    projection = (rel_pos_xy * normal_xy).sum(dim=1)  # signed distance along normal
+    vel_normal = (asset.data.root_lin_vel_w[:, :2] * normal_xy).sum(dim=1)
+
+    near = projection.abs() < near_threshold
+    approach_side = projection < 0.0  # drone hasn't crossed yet
+    pushing = vel_normal > min_vel
+
+    return (near & approach_side & pushing).float()
+
+
+def gate_approach_alignment(
+    env: ManagerBasedRLEnv,
+    command_name: str,
+    asset_cfg: SceneEntityCfg = SceneEntityCfg("robot"),
+) -> torch.Tensor:
+    """Reward for aligning velocity with the gate normal on approach.
+
+    Computes the dot product between the drone's normalised velocity and the
+    gate's normal vector, rewarding approaches that are perpendicular to the
+    gate plane.
+
+    Args:
+        env: The RL environment instance.
+        command_name: Name of the command term providing the target gate pose.
+        asset_cfg: Scene entity configuration identifying the robot asset.
+
+    Returns:
+        Alignment reward in [-1, 1] per environment. Shape: ``(num_envs,)``.
+    """
+    asset: RigidObject = env.scene[asset_cfg.name]
+    cmd = env.command_manager.get_term(command_name)
+
+    gate_quat = cmd.command[:, 3:7]
+    gate_normal = math_utils.quat_apply(
+        gate_quat,
+        torch.tensor([1.0, 0.0, 0.0], device=asset.device).expand(env.num_envs, 3),
+    )
+    vel = torch.nn.functional.normalize(asset.data.root_lin_vel_w, dim=1)
+    return (vel * gate_normal).sum(dim=1)

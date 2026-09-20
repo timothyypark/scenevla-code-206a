@@ -954,3 +954,43 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   origin fetch leaves the richik-dev baseline unchanged. The two horizon arms,
   scheduled screens, strict endurance15, and frozen-selection evaluation
   runners continue. No policy is physically qualified by these results.
+
+## 14:39–14:52 UTC — user-directed Costa Mesa and actual Betaflight training
+
+The user explicitly requires Costa Mesa gates/course, integration of both
+Rohan and Richik branches, and learning-policy commands through Betaflight.
+The old handoff map and surrogate-only training are superseded, regardless of
+the earlier map-source interpretation. Default active route is Richik's latest
+`aigp_costa_mesa_2lap_splits.yaml` with Ben's gate USD. An optional route
+clarification remains pending; work proceeds on this explicit existing route.
+
+Stopped the two unfinished horizon training jobs and the pending old final
+selection/evaluation schedulers at 14:39; exact owned PIDs, checkpoint hashes
+and supersession records are retained in `user_direction_1439.json`. Completed
+three-arm checkpoints and all earlier results remain unchanged. No held-out
+final evaluation was silently substituted or claimed complete.
+
+Richik tip e8053899a867 is already an ancestor. Rohan c181570 was merged by
+porting his old root-package modules into `drone_racer/envs/rohan/`, restoring
+its direct-motor experiment dependencies, retaining the current Isaac 5.1
+setup and package paths, and porting semantic tags plus non-colliding invisible
+waypoints without scale hacks. Current physical training does not use that
+historical direct-motor action. Actual Isaac tests: 30 registration/config
+constructions and real USD visibility/collision/semantic check pass (2 tests,
+0.78 s; log `rohan_merge_integration_02.log`). The first test attempt exposed
+a test filter assuming all Gym entrypoints were strings; fixed explicitly.
+Ruff passes with the Isaac SceneEntityCfg immutable-default declaration.
+Ty was run and reports 122 diagnostics in imported historical modules,
+primarily dynamic configclass replace methods and disabled optional terms;
+these are retained as unqualified historical type debt, not reported as clean.
+
+Pilot data: four unique professional-pilot blackboxes (duplicates excluded)
+already supply train/validation/reserved motor and rate-response evidence.
+The DVR camera is separate from the calibrated MCAP camera, and folder names
+do not establish synchronized action/frame labels. MCAP audit covers all 16
+recordings; nine complete and seven quarantined as truncated. Complete bag
+004257 has 21,291 compressed frames with median 16.71 ms log cadence and
+p99 33.78 ms; image record-age p99 is 7.91 ms. Its logged CameraInfo differs
+from the later Kalibr calibration; do not silently treat raw pixels as using
+the newer intrinsics. Further visual inspection and actual-controller
+training are the next priorities. The full-duration endurance15 continues.
