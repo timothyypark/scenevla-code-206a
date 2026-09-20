@@ -40,6 +40,43 @@ selection. Whole-course completion is reported separately from isolated gates.
 Actual SITL trials use the same exported normalization and integer MSP contract,
 with fixed-start Isaac counterparts where needed to interpret disagreement.
 
+### Amendment before continuation, 12:27 UTC
+
+The three arms above did not start. A controlled PhysX experiment and 16 actual
+Betaflight trials found that independent rotor-force clipping adds excessive
+lift under the policy's rotation noise. The paired comparison uses sequential
+CPU RNG calls, verified against recorded raw actions; the earlier batched-RNG
+diagnostic cannot be used for paired cross-runtime inference. Actual firmware
+also adds lift, so preserving collective is a conservative approximation, not
+an exact identified mixer model. The high-noise trials spend up to 1.6% of the
+post-transient samples below the static motor-fit command domain. A lower-noise
+replication is running to assess this limitation.
+
+The continuation comparison is revised before launching any arm:
+
+| Arm | Allocation | Training plant and timing |
+| --- | --- | --- |
+| Clip control | Original independent rotor-force clipping, frozen source | Nominal clean |
+| Preserve nominal | Preserve collective and scale differential rotor forces to feasible bounds | Nominal clean |
+| Preserve DR | Same collective-preserving projection | Existing declared physical priors and training-only paired recorder ages |
+
+All three start from the identical final prefix checkpoint `model_79.pt`, use
+fresh optimizers, seed 20260924, 1024 environments, 128 steps per iteration,
+128 iterations, gamma 0.990025, lambda 0.9025, and save every 16 iterations.
+Each therefore adds 16,777,216 transitions. This is a warm start across a model
+change for the two preserve arms; no new physical evidence is inferred from
+the common prefix. The smaller fixed budget reserves time for actual SITL and
+held-out evaluation before the eight-hour deadline. The gamma ablation is
+deferred. Screen continuation checkpoints 0, 32, 64, 96, 127 on the declared
+approach seed, retaining the original completion/gates/reward selection order.
+The primary screen evaluates every arm on the identical frozen collective-
+preserving nominal plant, including the actor trained with the original clipping
+allocator. This avoids changing evaluation physics with the training arm.
+Actual Betaflight remains the independent common transfer check.
+All final evaluations described above remain required, time permitting; any
+unfinished scope must be reported explicitly. No source used by a running arm
+will be edited; every arm has a source manifest and completion hash check.
+
 Runs record source/configuration/checkpoint hashes and preserve the common
 prefix. The campaign ends at 17:08:30 UTC; if a planned experiment cannot finish,
 report its actual completed scope instead of substituting a projected result.

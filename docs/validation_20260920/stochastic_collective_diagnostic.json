@@ -740,5 +740,198 @@
       }
     },
     "changed_inputs": []
+  },
+  "rng_correction": "Diagnostic02 batches randn(200,4), which does not match 200 sequential randn(1,4) calls in the SITL adapter. It remains a valid within-PhysX controlled intervention, but is not paired cross-runtime evidence. Diagnostic03 and subsequent reports use sequential calls verified against all200 raw actions in each of16 SITL trials.",
+  "stochastic_collective_diagnostic_03": {
+    "report_sha256": "a1ffef8b6a8883a5d47818f15581d77a77f33bb5846b37f6a9a9ff284877f3f5",
+    "scope": "Four-second actual action-manager/PhysX trajectories from rest at20m, away from gates; report force means after1s. Same32 noise streams paired across four interventions. This is a model diagnostic, not hardware evidence.",
+    "mean_action": [
+      0.0,
+      0.0,
+      0.0,
+      -0.4828951060771942
+    ],
+    "noise_std": [
+      0.2677473723888397,
+      0.2702447474002838,
+      0.22160550951957703,
+      0.09672193229198456
+    ],
+    "noise_rng": "Independent CPU Torch generator per trajectory, seed20260925+i, 200 sequential(1,4) draws; all four interventions share the same streams. Verify raw actions against archived SITL traces before calling the comparison paired.",
+    "groups": {
+      "constant": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.455369472503662
+      },
+      "collective_noise": {
+        "mean_requested_collective_mps2": 8.519628524780273,
+        "mean_realized_collective_mps2": 8.519628524780273,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.077829360961914
+      },
+      "rotation_noise": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 9.600202560424805,
+        "mean_allocation_change_mps2": 1.1669198274612427,
+        "mean_saturation_fraction": 0.559583306312561,
+        "mean_final_vertical_velocity_mps": -0.937397301197052
+      },
+      "all_noise": {
+        "mean_requested_collective_mps2": 8.519628524780273,
+        "mean_realized_collective_mps2": 9.654932022094727,
+        "mean_allocation_change_mps2": 1.1353050470352173,
+        "mean_saturation_fraction": 0.5563333034515381,
+        "mean_final_vertical_velocity_mps": -0.694778323173523
+      }
+    },
+    "changed_inputs": []
+  },
+  "stochastic_collective_preserved_01": {
+    "report_sha256": "a7ceaeb17b0a828348472187bff051b70509b8629287a6b14dac8e6d0c705abf",
+    "scope": "Four-second actual action-manager/PhysX trajectories from rest at20m, away from gates; report force means after1s. Same32 noise streams paired across four interventions. This is a model diagnostic, not hardware evidence.",
+    "mean_action": [
+      0.0,
+      0.0,
+      0.0,
+      -0.4828951060771942
+    ],
+    "noise_std": [
+      0.2677473723888397,
+      0.2702447474002838,
+      0.22160550951957703,
+      0.09672193229198456
+    ],
+    "noise_rng": "Independent CPU Torch generator per trajectory, seed20260925+i, 200 sequential(1,4) draws; all four interventions share the same streams. Verify raw actions against archived SITL traces before calling the comparison paired.",
+    "groups": {
+      "constant": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.455369472503662
+      },
+      "collective_noise": {
+        "mean_requested_collective_mps2": 8.519628524780273,
+        "mean_realized_collective_mps2": 8.519628524780273,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.077829360961914
+      },
+      "rotation_noise": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.5713124871253967,
+        "mean_final_vertical_velocity_mps": -5.497731685638428
+      },
+      "all_noise": {
+        "mean_requested_collective_mps2": 8.519628524780273,
+        "mean_realized_collective_mps2": 8.519628524780273,
+        "mean_allocation_change_mps2": -1.4901161193847656e-07,
+        "mean_saturation_fraction": 0.5667916536331177,
+        "mean_final_vertical_velocity_mps": -5.124168872833252
+      }
+    },
+    "changed_inputs": []
+  },
+  "stochastic_collective_preserved_low_01": {
+    "report_sha256": "48634168e790e3546cb297e4d3ff9037e9a18872bba58b0a364d9e7eb912202b",
+    "scope": "Four-second actual action-manager/PhysX trajectories from rest at20m, away from gates; report force means after1s. Same32 noise streams paired across four interventions. This is a model diagnostic, not hardware evidence.",
+    "mean_action": [
+      0.0,
+      0.0,
+      0.0,
+      -0.4828951060771942
+    ],
+    "noise_std": [
+      0.10000000149011612,
+      0.10000000149011612,
+      0.07999999821186066,
+      0.05000000074505806
+    ],
+    "noise_rng": "Independent CPU Torch generator per trajectory, seed20260925+i, 200 sequential(1,4) draws; all four interventions share the same streams. Verify raw actions against archived SITL traces before calling the comparison paired.",
+    "groups": {
+      "constant": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.455369472503662
+      },
+      "collective_noise": {
+        "mean_requested_collective_mps2": 8.47911262512207,
+        "mean_realized_collective_mps2": 8.47911262512207,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.254891395568848
+      },
+      "rotation_noise": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.05427083373069763,
+        "mean_final_vertical_velocity_mps": -5.460684776306152
+      },
+      "all_noise": {
+        "mean_requested_collective_mps2": 8.47911262512207,
+        "mean_realized_collective_mps2": 8.47911262512207,
+        "mean_allocation_change_mps2": -2.9802322387695312e-08,
+        "mean_saturation_fraction": 0.05300000309944153,
+        "mean_final_vertical_velocity_mps": -5.260589122772217
+      }
+    },
+    "changed_inputs": []
+  },
+  "stochastic_collective_clip_low_02": {
+    "report_sha256": "6aaf1be37f7390c5fd1db2f24f8d1aebc65b1d5da093646dfde18e1a9e7ef208",
+    "scope": "Four-second actual action-manager/PhysX trajectories from rest at20m, away from gates; report force means after1s. Same32 noise streams paired across four interventions. This is a model diagnostic, not hardware evidence.",
+    "mean_action": [
+      0.0,
+      0.0,
+      0.0,
+      -0.4828951060771942
+    ],
+    "noise_std": [
+      0.10000000149011612,
+      0.10000000149011612,
+      0.07999999821186066,
+      0.05000000074505806
+    ],
+    "noise_rng": "Independent CPU Torch generator per trajectory, seed20260925+i, 200 sequential(1,4) draws; all four interventions share the same streams. Verify raw actions against archived SITL traces before calling the comparison paired.",
+    "groups": {
+      "constant": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.433281898498535,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.455369472503662
+      },
+      "collective_noise": {
+        "mean_requested_collective_mps2": 8.47911262512207,
+        "mean_realized_collective_mps2": 8.47911262512207,
+        "mean_allocation_change_mps2": 0.0,
+        "mean_saturation_fraction": 0.0,
+        "mean_final_vertical_velocity_mps": -5.254891395568848
+      },
+      "rotation_noise": {
+        "mean_requested_collective_mps2": 8.433281898498535,
+        "mean_realized_collective_mps2": 8.472150802612305,
+        "mean_allocation_change_mps2": 0.03886869549751282,
+        "mean_saturation_fraction": 0.05350000038743019,
+        "mean_final_vertical_velocity_mps": -5.320082664489746
+      },
+      "all_noise": {
+        "mean_requested_collective_mps2": 8.47911262512207,
+        "mean_realized_collective_mps2": 8.517650604248047,
+        "mean_allocation_change_mps2": 0.038538336753845215,
+        "mean_saturation_fraction": 0.052541665732860565,
+        "mean_final_vertical_velocity_mps": -5.122794151306152
+      }
+    },
+    "changed_inputs": []
   }
 }

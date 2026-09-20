@@ -51,6 +51,14 @@ inference, 300 PhysX contact queries and complete two-lap scoring. Matched-start
 Isaac trials and `compare_policy_transfer.py` retain disagreements between the
 two simulated plants. These are local simulation experiments with ideal
 estimation, not physical flight qualification.
+Controlled noise interventions now check whether rotation commands introduce
+spurious collective lift. The candidate preserves collective while limiting
+differential rotor forces; its remaining firmware mismatch is measured rather
+than fitted away. The [declared training comparison](docs/physical_training_comparison_20260920.md)
+uses frozen source trees and one shared checkpoint to compare the original
+allocator, collective-preserving nominal training, and domain randomization.
+`scripts/validation/run_physical_comparison.py` records commands, source and
+checkpoint hashes, completion status, and independent logs for those three arms.
 
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented

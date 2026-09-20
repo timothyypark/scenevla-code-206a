@@ -1,0 +1,994 @@
+{
+  "high_noise": {
+    "scope": "Four seconds at20m; force and rate metrics exclude first1s. Exact raw actions checked against both GPU noise banks. SITL uses a measured candidate plant, not hardware ground truth. Rotor commands outside the static-fit domain remain a limitation, never discarded.",
+    "rows": [
+      {
+        "group": "all_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.892843135214928,
+        "outside_static_fit_fraction_after_1s": 0.006666666666666667,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.713834762573242,
+            "saturation_fraction": 0.5559999942779541,
+            "collective_error_mps2": 0.820991627358314,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.218444207366865,
+              0.12667124388174794,
+              0.24167296743077005
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.564595222473145,
+            "saturation_fraction": 0.5766666531562805,
+            "collective_error_mps2": -0.32824791274178367,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.21839609451121972,
+              0.09652296349123986,
+              0.26053521625873616
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.614319524113528,
+        "outside_static_fit_fraction_after_1s": 0.006,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.577339172363281,
+            "saturation_fraction": 0.5953333377838135,
+            "collective_error_mps2": 0.9630196482497535,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.21879891771350288,
+              0.12712930796210836,
+              0.24535433161044704
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.303677558898926,
+            "saturation_fraction": 0.5973333120346069,
+            "collective_error_mps2": -0.31064196521460197,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.2113085209886188,
+              0.10843010645757983,
+              0.271052111821234
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.960813399744879,
+        "outside_static_fit_fraction_after_1s": 0.015333333333333332,
+        "models": {
+          "clip": {
+            "collective_mps2": 10.079036712646484,
+            "saturation_fraction": 0.6813333630561829,
+            "collective_error_mps2": 1.1182233129016055,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.24078527291053167,
+              0.13466452260106973,
+              0.29727621714798774
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.543010711669922,
+            "saturation_fraction": 0.6819999814033508,
+            "collective_error_mps2": -0.417802688074957,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.2442706101935671,
+              0.11138876604106375,
+              0.3297238982134695
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.889128445063207,
+        "outside_static_fit_fraction_after_1s": 0.006666666666666667,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.589332580566406,
+            "saturation_fraction": 0.5193333625793457,
+            "collective_error_mps2": 0.7002041355031992,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.22397774631301556,
+              0.13181277843981884,
+              0.24637015793040803
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.51469612121582,
+            "saturation_fraction": 0.5379999876022339,
+            "collective_error_mps2": -0.3744323238473868,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.21312582325059737,
+              0.12102830674672109,
+              0.279585345109629
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.536053185586907,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.564595222473145,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02854203688623791,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0021832949594660237,
+              0.0015011155126774395,
+              0.0005031559778319917
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.564595222473145,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02854203688623791,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0021832949594660237,
+              0.0015011155126774395,
+              0.0005031559778319917
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.312493477909824,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.303677558898926,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": -0.008815919010897844,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.001953213002113182,
+              0.0013879757855769447,
+              0.0005110889108993317
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.303677558898926,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": -0.008815919010897844,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.001953213002113182,
+              0.0013879757855769447,
+              0.0005110889108993317
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.5349575678194,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.543010711669922,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.008053143850521138,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0022636821698593245,
+              0.0015764600674605799,
+              0.000424752903347068
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.543010711669922,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.008053143850521138,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0022636821698593245,
+              0.0015764600674605799,
+              0.000424752903347068
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.475950146348222,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.51469612121582,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.038745974867598676,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0023459895013039217,
+              0.0015895967222424858,
+              0.00045836904162986186
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.51469612121582,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.038745974867598676,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0023459895013039217,
+              0.0015895967222424858,
+              0.00045836904162986186
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.407927190886289,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02535470761224623,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007551194324054826,
+              0.000866406906620722,
+              0.000662747927054207
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02535470761224623,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007551194324054826,
+              0.000866406906620722,
+              0.000662747927054207
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.408071583560307,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025210314938227896,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007033139669655033,
+              0.0008522377381016131,
+              0.0006485753603034474
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025210314938227896,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007033139669655033,
+              0.0008522377381016131,
+              0.0006485753603034474
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.407762348443423,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02551955005511175,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007789138346873145,
+              0.0008588449807855239,
+              0.0006501434359765708
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02551955005511175,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007789138346873145,
+              0.0008588449807855239,
+              0.0006501434359765708
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.407988676168932,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025293222329603182,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0006425904585620922,
+              0.0008440334350813133,
+              0.0006577497401102667
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025293222329603182,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0006425904585620922,
+              0.0008440334350813133,
+              0.0006577497401102667
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.826414741814316,
+        "outside_static_fit_fraction_after_1s": 0.005333333333333333,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.622530937194824,
+            "saturation_fraction": 0.5706666707992554,
+            "collective_error_mps2": 0.7961161953805078,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.2233181499335546,
+              0.12252510152129725,
+              0.2604373776040422
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.5899999737739563,
+            "collective_error_mps2": -0.39313284331578124,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.22633425413695143,
+              0.0966844207394732,
+              0.2835905260942462
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.82888046526986,
+        "outside_static_fit_fraction_after_1s": 0.0006666666666666666,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.668890953063965,
+            "saturation_fraction": 0.5786666870117188,
+            "collective_error_mps2": 0.840010487794105,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.226273894348176,
+              0.1309607176217404,
+              0.25204893165957176
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.590666651725769,
+            "collective_error_mps2": -0.39559856677132466,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.21544313015176528,
+              0.1119312116120979,
+              0.2768966948323192
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.893474528026626,
+        "outside_static_fit_fraction_after_1s": 0.016,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.988332748413086,
+            "saturation_fraction": 0.6926666498184204,
+            "collective_error_mps2": 1.0948582203864596,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.21776396743420362,
+              0.13173214771363437,
+              0.30016808004595336
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.6959999799728394,
+            "collective_error_mps2": -0.46019262952809115,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.217690925787012,
+              0.11591969373953885,
+              0.3322750489244652
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.838656726891509,
+        "outside_static_fit_fraction_after_1s": 0.006,
+        "models": {
+          "clip": {
+            "collective_mps2": 9.551643371582031,
+            "saturation_fraction": 0.5080000162124634,
+            "collective_error_mps2": 0.7129866446905222,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.2185366258236915,
+              0.12712931495210303,
+              0.25583275388195403
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.5393333435058594,
+            "collective_error_mps2": -0.4053748283929739,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.20988474628947823,
+              0.11918278550174727,
+              0.2899245190492918
+            ]
+          }
+        }
+      }
+    ],
+    "summary": {
+      "clip": {
+        "collective_mae_mps2": 0.45199657136343196,
+        "rotation_trials_collective_mae_mps2": 0.8808012840330584
+      },
+      "preserve": {
+        "collective_mae_mps2": 0.20443491421483406,
+        "rotation_trials_collective_mae_mps2": 0.38567796973586255
+      }
+    },
+    "source_report_sha256": "31ce1f0f91313c6f9bcdba2b7595fa2cf5007a07f0196635cdf6c073493d4a7c"
+  },
+  "low_noise": {
+    "scope": "Four seconds at20m; force and rate metrics exclude first1s. Exact raw actions checked against both GPU noise banks. SITL uses a measured candidate plant, not hardware ground truth. Rotor commands outside the static-fit domain remain a limitation, never discarded.",
+    "rows": [
+      {
+        "group": "all_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.572713972394935,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.532231330871582,
+            "saturation_fraction": 0.054666668176651,
+            "collective_error_mps2": -0.04048264152335257,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09017745787573395,
+              0.037102204267969445,
+              0.07979703674636489
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.501738548278809,
+            "saturation_fraction": 0.05400000140070915,
+            "collective_error_mps2": -0.070975424116126,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09052127263445695,
+              0.03715148045855402,
+              0.0798613149054771
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.450408541527946,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.3818359375,
+            "saturation_fraction": 0.03866666555404663,
+            "collective_error_mps2": -0.06857260402794552,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09944046362317041,
+              0.048789165255141105,
+              0.07481014063358965
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.369291305541992,
+            "saturation_fraction": 0.03799999877810478,
+            "collective_error_mps2": -0.08111723598595333,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0996948270814428,
+              0.048824185080208075,
+              0.07486241969413653
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.588384964934333,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.573602676391602,
+            "saturation_fraction": 0.08266666531562805,
+            "collective_error_mps2": -0.014782288542731337,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.10605956405567812,
+              0.04851416258236167,
+              0.09939329459217802
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.488811492919922,
+            "saturation_fraction": 0.0860000029206276,
+            "collective_error_mps2": -0.09957347201441102,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.10680584913208424,
+              0.0471688110400816,
+              0.10040850313278896
+            ]
+          }
+        }
+      },
+      {
+        "group": "all_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.544038951696313,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.52381706237793,
+            "saturation_fraction": 0.058666665107011795,
+            "collective_error_mps2": -0.020221889318383646,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09086987076292317,
+              0.0483995422215321,
+              0.08206755074836782
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.479445457458496,
+            "saturation_fraction": 0.06133333221077919,
+            "collective_error_mps2": -0.06459349423781724,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09164203018535319,
+              0.04857367154689325,
+              0.08158043834012058
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.477066976545613,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.501738548278809,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.024671571733195563,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0014067013622347418,
+              0.0009703744236914787,
+              0.0003237237912567128
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.501738548278809,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.024671571733195563,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0014067013622347418,
+              0.0009703744236914787,
+              0.0003237237912567128
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.340529429473355,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.369291305541992,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02876187606863745,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0012830470432181364,
+              0.0009744466023187832,
+              0.00048519455225203283
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.369291305541992,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02876187606863745,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0012830470432181364,
+              0.0009744466023187832,
+              0.00048519455225203283
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.464993784180836,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.488811492919922,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.023817708739086285,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.001398456792700523,
+              0.001026586482736596,
+              0.00046485363076212834
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.488811492919922,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.023817708739086285,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.001398456792700523,
+              0.001026586482736596,
+              0.00046485363076212834
+            ]
+          }
+        }
+      },
+      {
+        "group": "collective_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.445356986397144,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.479445457458496,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.034088471061352266,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0014478566421808415,
+              0.0010726946565218743,
+              0.00045436184013966245
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.479445457458496,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.034088471061352266,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0014478566421808415,
+              0.0010726946565218743,
+              0.00045436184013966245
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.40784781953636,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02543407896217431,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0008074945549705433,
+              0.0008640193861732341,
+              0.0006627665490906756
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.02543407896217431,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0008074945549705433,
+              0.0008640193861732341,
+              0.0006627665490906756
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.40797314675599,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025308751742544544,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0006974317014046134,
+              0.0008610248355581536,
+              0.0007303497741506989
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025308751742544544,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0006974317014046134,
+              0.0008610248355581536,
+              0.0007303497741506989
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.407898455802114,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025383442696421454,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0008054938972142362,
+              0.0008877773553555725,
+              0.0007509560083537221
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025383442696421454,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0008054938972142362,
+              0.0008877773553555725,
+              0.0007509560083537221
+            ]
+          }
+        }
+      },
+      {
+        "group": "constant",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.407983294810753,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025298603687781807,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007113108378412424,
+              0.0009073290964050086,
+              0.0007639650523480755
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.0,
+            "collective_error_mps2": 0.025298603687781807,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0007113108378412424,
+              0.0009073290964050086,
+              0.0007639650523480755
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260925,
+        "sitl_collective_mps2": 8.550999417277493,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.462903022766113,
+            "saturation_fraction": 0.05400000140070915,
+            "collective_error_mps2": -0.08809639451138018,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09917045517292641,
+              0.0464221097215724,
+              0.08357164919964634
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.052666667848825455,
+            "collective_error_mps2": -0.11771751877895831,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.0994844528578488,
+              0.04632506934783097,
+              0.08373212485665651
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260926,
+        "sitl_collective_mps2": 8.548921365272205,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.445093154907227,
+            "saturation_fraction": 0.03200000151991844,
+            "collective_error_mps2": -0.1038282103649788,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.10179358091079511,
+              0.04669234675178527,
+              0.08131369390389481
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.03333333507180214,
+            "collective_error_mps2": -0.11563946677367021,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.10191832282571904,
+              0.046992940665424,
+              0.08140639910506421
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260927,
+        "sitl_collective_mps2": 8.563405641335828,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.51684284210205,
+            "saturation_fraction": 0.08533333241939545,
+            "collective_error_mps2": -0.046562799233777596,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.1114951116197584,
+              0.04809990408875192,
+              0.09731463379503397
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.09000000357627869,
+            "collective_error_mps2": -0.13012374283729322,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.11155438966951278,
+              0.046144669056157564,
+              0.09875244793139382
+            ]
+          }
+        }
+      },
+      {
+        "group": "rotation_noise",
+        "seed": 20260928,
+        "sitl_collective_mps2": 8.550046215945708,
+        "outside_static_fit_fraction_after_1s": 0.0,
+        "models": {
+          "clip": {
+            "collective_mps2": 8.478307723999023,
+            "saturation_fraction": 0.0560000017285347,
+            "collective_error_mps2": -0.07173849194668414,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.08939272580825937,
+              0.05141433066890408,
+              0.07723995997226803
+            ]
+          },
+          "preserve": {
+            "collective_mps2": 8.433281898498535,
+            "saturation_fraction": 0.05533333495259285,
+            "collective_error_mps2": -0.11676431744717242,
+            "maximum_raw_action_difference": 0.0,
+            "body_rate_rmse_rad_s": [
+              0.09010301662782792,
+              0.051586618616381905,
+              0.07794351214803347
+            ]
+          }
+        }
+      }
+    ],
+    "summary": {
+      "clip": {
+        "collective_mae_mps2": 0.041690614010026716,
+        "rotation_trials_collective_mae_mps2": 0.05678566493365422
+      },
+      "preserve": {
+        "collective_mae_mps2": 0.06307932355516221,
+        "rotation_trials_collective_mae_mps2": 0.09956308402392522
+      }
+    },
+    "source_report_sha256": "baed46724a59e4dfd72384d4b44fe6c1fa62bde6e81808db2810f2ac68ca0e8e"
+  }
+}

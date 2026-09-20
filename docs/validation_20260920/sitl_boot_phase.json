@@ -518,5 +518,12 @@
       "major_faults": 0,
       "source_sha256": "ca0c233232a152a21ac4b3de6ef48ecaf4b8de072155ffe09d2eec6e3daca67a"
     }
+  },
+  "boot_phase_sweep_aligned_02": {
+    "report_sha256": "169ea2bd732abba29a3642ef19f6814b55b344bca06667a0cdc207e7d226441d",
+    "qualified_trials": 100,
+    "total_trials": 100,
+    "changed_inputs": [],
+    "all_rc_shutdown_errors_empty": true
   }
 }

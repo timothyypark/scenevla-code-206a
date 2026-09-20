@@ -22,9 +22,18 @@ The [campaign log](overnight_validation_20260920.md) records current outcomes.
 
 The rotation surrogate receives the RC-smoothed setpoint. It does **not** add
 the motor lag beneath the identified rate loop. Collective rotor speed has its
-own lag. Requested thrust and moments are projected through the rectangular
-rotor allocation and capped at the static fit's command envelope. This feasibility
-projection is a model assumption, not Betaflight's mixer implementation.
+own lag. Requested moments are projected through the rectangular rotor
+allocation. A common scale on the differential rotor forces enforces nonnegative
+forces and the static fit's upper command envelope while preserving collective.
+Collective itself is bounded by the weakest rotor's equal-force capacity.
+Independent clipping previously created excess collective under rotation noise;
+the original model remains frozen as an explicit training control.
+
+This feasibility projection is a conservative model assumption, not Betaflight's
+mixer implementation. Paired actual-firmware noise trials show that preserving
+collective reduces the large original lift error but omits some real mixer/motor
+coupling. Neither projection identifies transient rotor-inertia torque. Software
+training comparisons and actual SITL evaluation must retain this uncertainty.
 
 Nominal voltage is 22 V, thrust coefficient 7.611e-6, horizontal body drag
 0.315/s, vertical drag zero. The latter is unmeasured. Roll moment uses the

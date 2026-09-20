@@ -126,6 +126,25 @@
       "max_export_error": 0.0,
       "model": "corrected-collective",
       "changed_inputs": []
+    },
+    {
+      "experiment": "eval_collective_nominal_79",
+      "report_sha256": "bb114adaf275af07eddc9e1f69319a2abd3537d976e4d1af2ea953e807676fc3",
+      "model": "corrected firmware collective, original independent clipping",
+      "seed": 20260921,
+      "num_envs": 128,
+      "start": "approaches",
+      "mean_gates": 0.53125,
+      "completed": 0,
+      "mean_reward": 2.963606595993042,
+      "max_export_error": 0.0,
+      "terminations": {
+        "stalled": 66,
+        "contact": 35,
+        "floor": 27
+      },
+      "changed_inputs": [],
+      "actor_sha256": "a571c6f9ba28e7848997fb7afb4bfe573e8405b73b52d4d2aa27bbaa170f0af4"
     }
   ]
 }

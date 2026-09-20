@@ -6,7 +6,7 @@
 
 RC smoothing precedes the blackbox setpoint-to-gyro fit. Collective motor lag
 is separate; no motor lag is cascaded under the identified rotational loop.
-Feasible rotor-force bounds limit the resulting wrench. This is a surrogate,
+Collective-preserving rotor-force bounds limit the resulting torque. This is a surrogate,
 not an implementation of Betaflight PID, RPM filters, or dynamic idle.
 """
 
@@ -173,7 +173,20 @@ class PhysicalRateAction(ActionTerm):
                 torch.full_like(self.voltage, 0.52876), self.voltage, self.coefficients
             ).square()
         )
-        limited = rotor_force.clamp_min(0).minimum(cap)
+        # Independent clipping of negative rotor forces creates collective lift
+        # from a zero-sum torque request. Preserve collective and scale the
+        # differential instead. This conservative steady-force projection does
+        # not model Betaflight mixer / rotor-inertia coupling; SITL comparisons
+        # quantify that remaining discrepancy separately.
+        base = (collective / 4).minimum(cap.amin(-1, keepdim=True))
+        differential = rotor_force - collective / 4
+        available = torch.where(differential >= 0, cap - base, base)
+        scale = (
+            (available / differential.abs().clamp_min(1e-12))
+            .amin(-1, keepdim=True)
+            .clamp(0, 1)
+        )
+        limited = base + scale * differential
         self.wrench_saturation[:] = (limited - rotor_force).abs().amax(-1) > 1e-5
         realized = limited @ self.allocation.T
         self.force.zero_()

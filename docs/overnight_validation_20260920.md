@@ -531,3 +531,75 @@ This tests an ideal-state outer controller, not a deployed perception policy.
   (disarm after 5.003125 simulated seconds). A validation attempt without starting
   its local firmware reports the missing listener; the corrected owned lifecycle
   runs the full checks. Both frozen 1800 s endurance runs continue.
+
+
+### 12:35 UTC — bounded allocator comparison and continuing endurance diagnosis
+
+- The independent 100-boot sweep finishes **100/100** ready/arm/disarm passes,
+  including clean RC-thread shutdown and unchanged inputs. This adds repeated
+  cold-start evidence to the aligned 120 s chirp and fresh-build fault checks;
+  it does not qualify sustained flight by itself.
+- Correct the prior RNG statement: batching `randn(200,4)` does not reproduce
+  200 sequential `randn(1,4)` calls. The original second diagnostic remains valid
+  within PhysX, but cannot supply paired cross-runtime evidence. Diagnostic03
+  and subsequent comparisons use sequential CPU streams; every raw action in
+  all 16 actual-firmware trials matches exactly. Original reports are retained.
+- Four seeds × constant / collective-only / rotation-only / combined noise
+  complete four simulated seconds through actual Betaflight, with unchanged
+  inputs and confirmed disarm. Independent clipping overpredicts collective by
+  0.881 m/s² MAE in the rotation-bearing trials. Preserving collective and scaling
+  differential rotor forces reduces that error to 0.386 m/s². Firmware itself
+  adds lift, so the remaining underprediction is explicit. Up to 1.6% of the
+  post-transient high-noise samples are below the static motor-fit domain.
+  A lower-noise replication is in progress; no out-of-domain samples are removed.
+- The conservative projection improves high-noise roll/pitch rate agreement
+  slightly but worsens yaw: rotation-only RMS errors change from
+  [0.221,0.128,0.267] to [0.217,0.111,0.296] rad/s. This is a tradeoff, not universal
+  model agreement. It does not reproduce transient rotor-inertia/mixer coupling.
+  Actual nominal and DR action/PhysX integration tests pass in 17.47/16.51 s.
+- Before continuation starts, the declared comparison is amended to three equal
+  128-iteration arms: frozen original clipping control, preserved-collective
+  nominal, and preserved-collective DR. All use the identical checkpoint79,
+  fresh optimizers, seed20260924 and 1024 environments (16,777,216 new transitions
+  per arm). The gamma ablation is deferred. All actors are screened on the same
+  frozen nominal preserved-collective plant, then checked in actual SITL.
+- The first snapshot launch omits `calibrations/` and fails before training.
+  Logs and manifests are preserved. New complete snapshots02 include camera,
+  controller and timing artifacts, and all three arms successfully load the
+  common prefix. Automatic scheduled first-episode screens retain every result.
+- Endurance07 is rejected at 506.325 simulated seconds: 144.449 ms exchange gap,
+  of which 143.783 ms is physics-thread CPU time. Maximum RTT is 9.514 ms, zero
+  ACK timeouts, and tracking remains accurate (0.00505 m settled RMS). The 50 ms
+  threshold is unchanged. Endurance06 continues beyond 1000 simulated seconds.
+- New endurance08 records wall/thread CPU durations separately for control,
+  FDM encoding, exchange, telemetry, plant stepping, trace recording and envelope
+  checks. NumPy requests transparent huge pages by default on this local runtime;
+  the process has resident huge pages and the kernel permits synchronous
+  compaction. That is a hypothesis for the CPU-time spikes, not an attribution.
+  Endurance09 uses identical frozen code/firmware, the same CPU affinity, and
+  only `NUMPY_MADVISE_HUGEPAGE=0` as the intervention. Both retain all trace samples,
+  physics steps, fault checks and strict watchdogs. No system-wide setting changes.
+
+
+### 12:38 UTC — low-noise tradeoff and localized logging stall
+
+- All 16 lower-noise firmware trials complete with **zero** sampled motor
+  commands outside the static-fit domain. This replication does not show a
+  universal advantage for collective preservation: rotation-bearing collective
+  MAE is 0.0568 m/s² for original clipping and 0.0996 for preservation. Rate RMS
+  errors are similar, approximately 0.10/0.047/0.085 rad/s. The high-noise benefit
+  and low-noise regression are both retained in the paired comparison. Selection
+  cannot rely on a single favorable noise regime.
+- Endurance06 also fails, at 1036.464 simulated seconds, with a 221.341 ms gap
+  almost entirely spent in physics-thread CPU execution. Endurance08 localizes
+  its failure at59.280s to **flight trace recording**:267.993 ms wall and267.933 ms
+  CPU; firmware exchange, encoding, telemetry and plant steps each stay below10ms.
+  These remain failed endurance results even though tracking is accurate.
+- A separate four-round,1GiB recording microbenchmark does **not** reproduce
+  the stall with either NumPy page policy: maxima0.425ms with huge pages and
+  0.475ms without, no major faults. Thus huge-page compaction remains unproven.
+  The no-huge-page endurance09 continues; default-policy endurance10 adds timing
+  for each recorded field and allocation addresses to isolate the actual cause.
+- Six real-loopback/actual-firmware transport and fault tests pass in28.12s
+  after instrumentation. No watchdog threshold or physical acceptance criterion
+  is relaxed. Source-frozen training and scheduled checkpoint screens continue.

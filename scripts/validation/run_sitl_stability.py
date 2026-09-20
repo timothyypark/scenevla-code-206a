@@ -313,11 +313,33 @@ class FlightLoop(threading.Thread):
         self.gc_count = 0
         self.gc_started = 0.0
         self.done = threading.Event()
+        self.stage_started = (0.0, 0.0)
+        self.stage_maximum_s: dict[str, float] = {}
+        self.slow_stages: list[dict[str, Any]] = []
         self.telemetry = (
             RateTelemetry(telemetry_port, round((duration + 90) / physics_dt) + 100)
             if telemetry_port
             else None
         )
+
+    def mark_stage(self, name: str) -> None:
+        wall, cpu = time.monotonic(), time.thread_time()
+        elapsed = wall - self.stage_started[0]
+        self.stage_maximum_s[name] = max(self.stage_maximum_s.get(name, 0), elapsed)
+        if elapsed > 0.010 and len(self.slow_stages) < 200:
+            usage = resource.getrusage(resource.RUSAGE_THREAD)
+            self.slow_stages.append(
+                {
+                    "stage": name,
+                    "simulation_time_s": self.sim_time,
+                    "wall_s": elapsed,
+                    "thread_cpu_s": cpu - self.stage_started[1],
+                    "minor_faults": usage.ru_minflt,
+                    "major_faults": usage.ru_majflt,
+                    "sample_count": self.sample_count,
+                }
+            )
+        self.stage_started = (wall, cpu)
 
     def record_gc(self, phase: str, info: dict[str, int]) -> None:
         if phase == "start":
@@ -389,6 +411,7 @@ class FlightLoop(threading.Thread):
             with torch.no_grad():
                 while not self.halt.is_set():
                     started = time.monotonic()
+                    self.stage_started = (started, time.thread_time())
                     s, p = self.plant.state, self.plant.profile
                     if self.activate.is_set() and not active:
                         assert len(self.throttle_table) >= 4
@@ -423,6 +446,7 @@ class FlightLoop(threading.Thread):
                         if active and flight_steps
                         else np.array([0.0, 0.0, p.gravity_mps2])
                     )
+                    self.mark_stage("control_and_state")
                     packet = encode_fdm(
                         (count + 1) * self.plant.dt,
                         s.body_rate[0].numpy(),
@@ -431,12 +455,16 @@ class FlightLoop(threading.Thread):
                         s.velocity[0].numpy(),
                         s.position[0].numpy(),
                     )
+                    self.mark_stage("fdm_encoding")
                     pwm = link.exchange(packet)
+                    self.mark_stage("motor_exchange")
                     if self.telemetry is not None:
                         self.telemetry.drain()
+                    self.mark_stage("telemetry_recording")
                     self.latest_pwm = pwm
                     if active and not self.done.is_set():
                         self.plant.step(self.motor_speed(pwm)[None])
+                        self.mark_stage("plant_step")
                         flight_steps += 1
                         position, rate = s.position[0].numpy(), s.body_rate[0].numpy()
                         tilt = float(
@@ -458,9 +486,12 @@ class FlightLoop(threading.Thread):
                             "rc": self.channels,
                             "rotor_speed": self.plant.rotor_speed[0].numpy(),
                         }
+                        self.mark_stage("record_preparation")
                         for name, value in sample.items():
                             self.samples[name][self.sample_count] = value
+                            self.mark_stage("record_" + name)
                         self.sample_count += 1
+                        self.mark_stage("flight_recording")
                         assert (
                             np.isfinite(position).all() and np.isfinite(rate).all()
                         ), "nonfinite plant"
@@ -475,6 +506,7 @@ class FlightLoop(threading.Thread):
                             # Keep FDM timestamps advancing until the owner
                             # confirms disarm. The packet-driven firmware clock
                             # intentionally pauses when FDM stops.
+                    self.mark_stage("envelope_checks")
                     self.step_wall[self.step_count] = time.monotonic() - started
                     self.step_count += 1
                     count += 1
@@ -492,6 +524,16 @@ class FlightLoop(threading.Thread):
                 self.telemetry.socket.close()
             self.transport_report = {
                 "slow_exchange_gaps": link.slow_gaps,
+                "stage_maximum_s": self.stage_maximum_s,
+                "slow_stages": self.slow_stages,
+                "recording_arrays": {
+                    name: {
+                        "address": values.ctypes.data,
+                        "bytes": values.nbytes,
+                        "row_bytes": values.strides[0],
+                    }
+                    for name, values in self.samples.items()
+                },
                 "packets": link.packets,
                 "timeouts": link.timeouts,
                 "maximum_output_age_s": link.maximum_age_s,
