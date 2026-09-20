@@ -21,6 +21,10 @@ The [real-bag localization audit](docs/bag_localization_audit.md) records actual
 GateNet observations, missing calibration and unresolved planar pose ambiguity.
 `localize_gate_map.py` fits real detected openings to the surveyed course and
 retains alternative locations, with additional openings withheld for checking.
+`reconstruct_mcap_camera.py` connects recorded camera frames with fixed-intrinsic
+COLMAP; `align_reconstruction_gate_map.py` fits a metric survey transform using
+even gate-audit frames and reports the withheld odd-frame residuals. These
+offline estimates remain candidates until the real-data checks support them.
 
 The earlier handoff-map, surrogate-controller training comparison was stopped
 on the user's direction at 14:39 UTC on 2026-09-20. Its checkpoints, failures and

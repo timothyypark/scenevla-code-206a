@@ -97,6 +97,37 @@ second motion estimate without depending on VIO initialization. Its scale and
 survey alignment will still require gate constraints, and image registration
 coverage and withheld residuals must be reported before using its trajectory.
 
+The reconstruction command uses PyCOLMAP 4.2.0 and preserves the exact source,
+sampled image timestamps/hashes, database and all reconstructed components:
+
+```bash
+PYTHONPATH="$PWD" uv run --no-project --with pycolmap==4.2.0 \
+  --python "$ANALYSIS_PYTHON" python scripts/validation/reconstruct_mcap_camera.py \
+  --observations docs/validation_20260920/gate_observations/flight_20260920_004257.json \
+  --output /absolute/path/to/new-reconstruction
+```
+
+Survey alignment selects the largest component by registered-image count,
+then fits one rotation, translation and positive scale. Even gate-audit frames
+provide map anchors and select among alternative alignments; odd frames are
+withheld from map fitting. Both halves still contribute image features to
+SfM, so this is a correlated map-consistency check, not independent trajectory
+ground truth. The declared 10-degree anchor consistency, 15 px inlier threshold,
+60 px assignment threshold and 5 px robust loss are saved in each report.
+All eight refined alternatives remain visible. A known-transform integration
+case recovers scale, translation and withheld reprojection using actual map
+geometry and recorded camera distortion; it does not validate real-bag accuracy.
+
+```bash
+PYTHONPATH="$PWD" uv run --no-project --python "$ANALYSIS_PYTHON" \
+  python scripts/validation/align_reconstruction_gate_map.py \
+  --reconstruction /absolute/path/to/reconstruction/report.json \
+  --images /absolute/path/to/reconstruction/images.json \
+  --observations docs/validation_20260920/gate_observations/flight_20260920_004257.json \
+  --map-hypotheses docs/validation_20260920/offline_gate_map/flight_20260920_004257.json \
+  --output /absolute/path/to/new-map-alignment
+```
+
 The remaining localization work needs continuous calibrated image/IMU
 segments, temporal gate tracks, multiple pose hypotheses and surveyed-map
 association. Association must not use true simulated pose as if it were

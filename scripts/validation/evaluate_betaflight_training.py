@@ -47,6 +47,8 @@ def main() -> None:
     ]:
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--checkpoint", type=int, default=8)
+    parser.add_argument("--seed", type=int, default=20261050)
+    parser.add_argument("--workers", type=int, choices=[1, 2], default=2)
     parser.add_argument("--launch-deadline", default="2026-09-20T16:45:00+00:00")
     args = parser.parse_args()
     output, snapshot = args.output.resolve(), args.snapshot.resolve()
@@ -58,29 +60,29 @@ def main() -> None:
         "randomized": args.randomized_run.resolve(),
     }
     scenarios = [
-        (f"handoff_{index}", 20261050 + index, ["--start", "handoff", "--jitter"])
+        (f"handoff_{index}", args.seed + index, ["--start", "handoff", "--jitter"])
         for index in range(4)
     ]
     scenarios += [
-        ("upper", 20261054, ["--start", "approach", "--gate", "8", "--jitter"]),
-        ("lower", 20261055, ["--start", "approach", "--gate", "9", "--jitter"]),
+        ("upper", args.seed + 4, ["--start", "approach", "--gate", "8", "--jitter"]),
+        ("lower", args.seed + 5, ["--start", "approach", "--gate", "9", "--jitter"]),
         (
             "physical_uncertainty",
-            20261056,
+            args.seed + 6,
             ["--start", "handoff", "--jitter", "--domain-randomization"],
         ),
         (
             "sensor_stress",
-            20261057,
+            args.seed + 7,
             ["--start", "handoff", "--jitter", "--timing-role", "validation_stress"],
         ),
         (
             "sensor_reserved",
-            20261058,
+            args.seed + 8,
             ["--start", "handoff", "--jitter", "--timing-role", "reserved"],
         ),
     ]
-    workers = ((5000, (1, 3, 17, 19)), (5200, (9, 11, 13, 23)))
+    workers = ((5000, (1, 3, 17, 19)), (5200, (9, 11, 13, 23)))[: args.workers]
     schedule = {
         "declared_utc": datetime.now(timezone.utc).isoformat(),
         "checkpoint": args.checkpoint,
@@ -146,7 +148,7 @@ def main() -> None:
 
     def worker(index: int) -> None:
         port, cpus = workers[index]
-        for name, scenario, seed, flags in jobs[index::2]:
+        for name, scenario, seed, flags in jobs[index :: len(workers)]:
             if datetime.now(timezone.utc) >= deadline:
                 break
             actor = actors[name]
@@ -240,8 +242,8 @@ def main() -> None:
                 )
                 print(json.dumps(row), flush=True)
 
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        list(pool.map(worker, range(2)))
+    with ThreadPoolExecutor(max_workers=len(workers)) as pool:
+        list(pool.map(worker, range(len(workers))))
     done = {(row["arm"], row["scenario"]) for row in results}
     (output / "not_started.json").write_text(
         json.dumps([job[:3] for job in jobs if job[:2] not in done], indent=2) + "\n"

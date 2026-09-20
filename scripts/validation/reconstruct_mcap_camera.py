@@ -26,6 +26,7 @@ def main() -> None:
     parser.add_argument("--mapping-seconds", type=int, default=1200)
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=False)
+    (args.output / "source.py").write_text(Path(__file__).read_text())
     images = args.output / "images"
     images.mkdir()
     data = json.loads(args.observations.read_text())
@@ -58,7 +59,7 @@ def main() -> None:
         "image_transform": "JPEG decode grayscale, one cv2.pyrDown to 960x540, lossless PNG. Recorded focal lengths/principal point divided by two; distortion unchanged.",
         "camera_model": "OPENCV",
         "camera_params_fixed": params,
-        "matching": "RootSIFT up to 2048 features, official sequential matching overlap10 with quadratic overlap, geometric verification enabled. No vocabulary-tree loop retrieval.",
+        "matching": "RootSIFT max_num_features configured to 2048 (orientation/scale selection can emit more descriptors), official sequential matching overlap10 with quadratic overlap, geometric verification enabled. No vocabulary-tree loop retrieval.",
         "mapping_limit_s": args.mapping_seconds,
         "scope": "Offline image geometry only. Scale and world alignment remain unknown until surveyed-map fitting; registration and pixel residuals are not independent trajectory truth.",
     }

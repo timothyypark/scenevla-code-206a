@@ -1167,3 +1167,28 @@ frozen runtime after verified cleanup and fails at 24.59525 s with a 90.070 ms
 gap. The unchanged 50 ms contract remains unmet under this host load. The
 all-attempt summary now has 2 qualified historical configurations among 16
 completed flight attempts, with no pooling into a reliability probability.
+
+## 15:47 UTC — final policy comparison and offline metric reconstruction
+
+The fixed update16 evaluation was declared at 15:41:13 UTC before both final
+checkpoints existed. It uses fresh seeds 20261150–58 for the same nine paired
+scenario families, one isolated worker and the unchanged 16:45 launch deadline.
+This reduces our concurrent firmware demand under the observed shared host
+load; it does not relax watchdogs or retry failures. Randomized training has
+finished all 16 updates; nominal training continues. The prospective plan is
+tracked as `betaflight_evaluation_16_plan.json`.
+
+The sysID172311 COLMAP run finishes with components of 280, 12 and 21 registered
+images from 350 inputs. The largest has 939 scene points and 0.673 px mean
+feature reprojection error. Additional initial-pair failures remain in its log;
+they do not mean the entire reconstruction failed. Flight004257 mapping is
+still running and has emitted linear-solver warnings, which remain evidence.
+
+The new metric alignment fits a single Sim(3) transform against even-numbered
+gate-audit frames and checks odd-numbered frames. Largest-component selection
+uses registration count, not gate-fit quality. Two-frame anchors require both
+openings below 15 px and relative rotations within 10 degrees; the best eight
+seeds are refined with a 5 px robust loss and 60 px association threshold.
+All alternatives are retained. The same choices apply to both bags. Two
+known-geometry integration cases pass (1.86 s), including recovery of metric
+scale and withheld reprojection. Real alignment results remain pending.

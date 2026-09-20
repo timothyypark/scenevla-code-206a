@@ -1,0 +1,117 @@
+{
+  "declared_utc": "2026-09-20T15:41:13.136531+00:00",
+  "checkpoint": 16,
+  "selection": "Fixed update budget chosen before results; no best-checkpoint search.",
+  "runs": {
+    "nominal": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_01",
+    "randomized": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_dr_01"
+  },
+  "snapshot": "/home/ckwolfe/AIGP/isaac_drone_racer_aigp/logs/validation_20260920_090830/betaflight_training_snapshot_02",
+  "scenarios": [
+    [
+      "handoff_0",
+      20261150,
+      [
+        "--start",
+        "handoff",
+        "--jitter"
+      ]
+    ],
+    [
+      "handoff_1",
+      20261151,
+      [
+        "--start",
+        "handoff",
+        "--jitter"
+      ]
+    ],
+    [
+      "handoff_2",
+      20261152,
+      [
+        "--start",
+        "handoff",
+        "--jitter"
+      ]
+    ],
+    [
+      "handoff_3",
+      20261153,
+      [
+        "--start",
+        "handoff",
+        "--jitter"
+      ]
+    ],
+    [
+      "upper",
+      20261154,
+      [
+        "--start",
+        "approach",
+        "--gate",
+        "8",
+        "--jitter"
+      ]
+    ],
+    [
+      "lower",
+      20261155,
+      [
+        "--start",
+        "approach",
+        "--gate",
+        "9",
+        "--jitter"
+      ]
+    ],
+    [
+      "physical_uncertainty",
+      20261156,
+      [
+        "--start",
+        "handoff",
+        "--jitter",
+        "--domain-randomization"
+      ]
+    ],
+    [
+      "sensor_stress",
+      20261157,
+      [
+        "--start",
+        "handoff",
+        "--jitter",
+        "--timing-role",
+        "validation_stress"
+      ]
+    ],
+    [
+      "sensor_reserved",
+      20261158,
+      [
+        "--start",
+        "handoff",
+        "--jitter",
+        "--timing-role",
+        "reserved"
+      ]
+    ]
+  ],
+  "duration_limit_s": 120,
+  "launch_deadline": "2026-09-20T16:45:00+00:00",
+  "runner_sha256": "c121ca489a83cdeaf472cac7672644e54c1166aa1d9026ca04f526eb97ac6387",
+  "workers": [
+    {
+      "port_offset": 5000,
+      "cpus": [
+        1,
+        3,
+        17,
+        19
+      ]
+    }
+  ],
+  "limits": "Small paired diagnostics conditional on these two training seeds/runs and ideal estimation; no zero-shot physical qualification. Failure reports remain visible and are not retried."
+}
