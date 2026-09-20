@@ -101,7 +101,7 @@ def load_drone(
     use, so the drawing has the right span — which is the property that lets
     you judge, by eye, whether a pass cleared the frame. ``scale`` is the
     five-inch-to-seven-inch factor the drone family applies (see
-    ``assets/drone_family.py``); the meshes on disk are the five-inch body.
+    ``hardware/drone_physics.py``); the meshes on disk are the five-inch body.
 
     Falls back to the bare body mesh if a propeller mesh will not load, since a
     drone without visible props is still a usable picture and a viewer that

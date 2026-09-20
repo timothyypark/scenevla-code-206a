@@ -22,7 +22,7 @@ the validation harness. The EEPROM is `recorded_controller/eeprom.bin`.
 Use [`patches/validation/README.md`](../../patches/validation/README.md) for the
 historical harness reconstruction and the pinned firmware build. The archived
 numeric YAML assets preserve an earlier package snapshot; the physical training
-course is the current `drone_racer/tracks/aigp_handoff.yaml`.
+course is the current `maps/aigp_handoff.yaml`.
 
 All extracted file hashes were verified, then the reconstructed harness ran
 an actual 30-second Betaflight/plant flight using these extracted dependencies.

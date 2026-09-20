@@ -13,9 +13,7 @@ This file summarizes **this repository’s** `interface_node` entrypoint; keep i
 
 ### Layout of this package
 
-- **`drone_racer/ros/scripts/`** — Mixed helpers:
-  - **`play_*.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** publishers/subscribers (same stack as `train/skrl/play.py`, plus telemetry topics). These are not “just ROS setup”; they load checkpoints and run the skrl `Runner` inside the sim.
-  - **`verify_telemetry.py`** — **ROS 2 only** (no Isaac, no skrl): subscribes to bridge topics to confirm messages arrive. Use after sourcing ROS; no Isaac venv required beyond what `rclpy` needs.
+- **`drone_racer/ros/scripts/play_policy_telemetry.py`** — Full **Isaac Lab + skrl** policy evaluation with **ROS 2** telemetry publishers (same stack as `train/skrl/play.py`).
 - **`drone_racer/ros/launch/`** — `*.launch.py` plus helpers (`play_flightstack.py`, `play_ros.py`) that also drive Isaac for **main_flightstack**-style integration; prefer **`scripts/`** for new skrl+ROS **policy play** variants so `launch/` stays oriented toward launch files and flightstack glue.
 
 ## Build (ROS 2 workspace)

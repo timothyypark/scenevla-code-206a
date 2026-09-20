@@ -17,7 +17,7 @@ behavior). Run inside the Isaac python with the bundled USD libs on the path::
     PXR=$(find env_isaaclab5 -maxdepth 8 -type d -name pxr | head -1)
     PYTHONPATH=$(dirname "$PXR"):. \
       LD_LIBRARY_PATH="$(dirname "$PXR")/bin:$LD_LIBRARY_PATH" \
-      ./env_isaaclab5/bin/python assets/generate_drone_family_usd.py
+      ./env_isaaclab5/bin/python hardware/generate_drone_family_usd.py
 """
 
 from __future__ import annotations
