@@ -1,0 +1,247 @@
+{
+  "scope": "effective physical firmware closed-loop setpoint-to-gyro response; alternative to motor plant, never cascaded",
+  "sample_dt_s": 0.002,
+  "training_flights": [
+    "clean_lap",
+    "flat_orbit"
+  ],
+  "validation_flight": "slow_quick_orbit",
+  "reserved_flight": "step_response",
+  "pooled_axes": [
+    {
+      "tau_s": 0.004,
+      "delay_s": 0.008,
+      "gain": 1.0221691488930225,
+      "rmse_rad_s": 0.03980923238543799,
+      "windows_per_flight": [
+        24,
+        8
+      ],
+      "near_optimal_5percent_ranges": {
+        "tau_s": [
+          0.0,
+          0.012
+        ],
+        "delay_s": [
+          0.0,
+          0.016
+        ],
+        "gain": [
+          1.0214145058537314,
+          1.0235234715488188
+        ]
+      },
+      "search_boundary": false
+    },
+    {
+      "tau_s": 0.003,
+      "delay_s": 0.008,
+      "gain": 1.0583827470250489,
+      "rmse_rad_s": 0.03313152565780461,
+      "windows_per_flight": [
+        4,
+        3
+      ],
+      "near_optimal_5percent_ranges": {
+        "tau_s": [
+          0.0,
+          0.012
+        ],
+        "delay_s": [
+          0.0,
+          0.014
+        ],
+        "gain": [
+          1.057250636617461,
+          1.0609749839150437
+        ]
+      },
+      "search_boundary": false
+    },
+    {
+      "tau_s": 0.012,
+      "delay_s": 0.002,
+      "gain": 1.0075715998946644,
+      "rmse_rad_s": 0.02422741654982093,
+      "windows_per_flight": [
+        21,
+        13
+      ],
+      "near_optimal_5percent_ranges": {
+        "tau_s": [
+          0.0,
+          0.016
+        ],
+        "delay_s": [
+          0.0,
+          0.014
+        ],
+        "gain": [
+          1.007214363992299,
+          1.007804722673371
+        ]
+      },
+      "search_boundary": false
+    }
+  ],
+  "paired_episode_models": {
+    "clean_lap": [
+      {
+        "tau_s": 0.004,
+        "delay_s": 0.008,
+        "gain": 1.0248217301860285,
+        "rmse_rad_s": 0.042493487617896966,
+        "windows_per_flight": [
+          24
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.012
+          ],
+          "delay_s": [
+            0.0,
+            0.016
+          ],
+          "gain": [
+            1.0242261632865155,
+            1.0261276141230768
+          ]
+        },
+        "search_boundary": false
+      },
+      {
+        "tau_s": 0.004,
+        "delay_s": 0.006,
+        "gain": 1.0453054438339702,
+        "rmse_rad_s": 0.03084442492165337,
+        "windows_per_flight": [
+          4
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.012
+          ],
+          "delay_s": [
+            0.0,
+            0.012
+          ],
+          "gain": [
+            1.0440630884148066,
+            1.0465458325161814
+          ]
+        },
+        "search_boundary": false
+      },
+      {
+        "tau_s": 0.012,
+        "delay_s": 0.002,
+        "gain": 1.011397540168754,
+        "rmse_rad_s": 0.02743896330481568,
+        "windows_per_flight": [
+          21
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.016
+          ],
+          "delay_s": [
+            0.0,
+            0.014
+          ],
+          "gain": [
+            1.0110565078150993,
+            1.0116792214640524
+          ]
+        },
+        "search_boundary": false
+      }
+    ],
+    "flat_orbit": [
+      {
+        "tau_s": 0.003,
+        "delay_s": 0.01,
+        "gain": 1.016650826014944,
+        "rmse_rad_s": 0.03685372019613533,
+        "windows_per_flight": [
+          8
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.016
+          ],
+          "delay_s": [
+            0.0,
+            0.016
+          ],
+          "gain": [
+            1.0157268128764037,
+            1.0188894764302292
+          ]
+        },
+        "search_boundary": false
+      },
+      {
+        "tau_s": 0.003,
+        "delay_s": 0.01,
+        "gain": 1.0751110489325855,
+        "rmse_rad_s": 0.03438177419882711,
+        "windows_per_flight": [
+          3
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.012
+          ],
+          "delay_s": [
+            0.0,
+            0.016
+          ],
+          "gain": [
+            1.0741247409511137,
+            1.0787917647261724
+          ]
+        },
+        "search_boundary": false
+      },
+      {
+        "tau_s": 0.012,
+        "delay_s": 0.0,
+        "gain": 1.0031545758675433,
+        "rmse_rad_s": 0.019600972595179154,
+        "windows_per_flight": [
+          13
+        ],
+        "near_optimal_5percent_ranges": {
+          "tau_s": [
+            0.0,
+            0.016
+          ],
+          "delay_s": [
+            0.0,
+            0.012
+          ],
+          "gain": [
+            1.00279557951833,
+            1.0034087646329837
+          ]
+        },
+        "search_boundary": true
+      }
+    ]
+  },
+  "source_hashes": {
+    "clean_lap": "0baddef7afb0eebe724d539952daf72841808d8c8c37b54816a9ee0226a796a0",
+    "flat_orbit": "5e3dc8c9a77cbc468a55a0cd8b67f1dec7fd47955cdb20c3f333277e913ec1d5"
+  },
+  "limitations": [
+    "Delay includes firmware and telemetry filtering, not separately measured transport",
+    "Search ridge ranges are identifiability diagnostics, not confidence intervals",
+    "No out-of-excitation-envelope or full-flight position accuracy claim",
+    "Do not add a motor lag below this closed-loop surrogate"
+  ]
+}

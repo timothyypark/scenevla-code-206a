@@ -1,0 +1,518 @@
+{
+  "schema": "aigp.joint-sensor-timing/1",
+  "policy_dt_s": 0.02,
+  "camera_offset_s": -0.014807525633990449,
+  "topic_order": [
+    "/arducam/image_raw/compressed",
+    "/imu/data_raw"
+  ],
+  "flights": {
+    "flight_20260917_204052": {
+      "role": "train",
+      "mcap_sha256": "482ebb41bfc91c5c88497abc871cc860a821daae512bcc23660f99fc88211bad",
+      "audit_sha256": "de116e6a2bcf1dc158d09c6fccf7cab2bca371d00dce4e6cb5797f7d54788a6b",
+      "joint_duration_s": 151.316087339,
+      "policy_ticks": 7566,
+      "channels": {
+        "/arducam/image_raw/compressed": {
+          "messages": 26940,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 5.952379999999979,
+            "p50": 16.677957000013066,
+            "p95": 18.414544100016883,
+            "p99": 35.57359428000437,
+            "max": 930.4949499999964
+          },
+          "record_arrival_interval_ms": {
+            "min": 2.850160000000046,
+            "p50": 16.676337999967927,
+            "p95": 18.2337674999701,
+            "p99": 35.79751466000228,
+            "max": 1169.525292000003
+          },
+          "record_age_ms": {
+            "min": 3.1319870000174888,
+            "p50": 3.6933410000026257,
+            "p95": 4.85572200000064,
+            "p99": 11.540406110004824,
+            "max": 566.5612740000086
+          },
+          "policy_age_raw_ms": {
+            "min": 3.5976880000703204,
+            "p50": 12.666543500053251,
+            "p95": 31.200466000129268,
+            "p99": 51.470372700102025,
+            "max": 640.6861330001163
+          },
+          "policy_age_corrected_ms": {
+            "min": 18.405213634060768,
+            "p50": 27.4740691340437,
+            "p95": 46.00799163411971,
+            "p99": 66.27789833409247,
+            "max": 655.4936586341069
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 2,
+            "longest_s": 0.6,
+            "fraction": 0.0042294475284166
+          },
+          "stale_over_500ms": {
+            "events": 1,
+            "longest_s": 0.16,
+            "fraction": 0.00105736188210415
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 290,
+            "longest_s": 0.54,
+            "fraction": 0.047449114459423736
+          }
+        },
+        "/imu/data_raw": {
+          "messages": 37648,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 0.6214770000099179,
+            "p50": 4.021320000006767,
+            "p95": 4.205094500005656,
+            "p99": 5.429989300006356,
+            "max": 53.91372200000433
+          },
+          "record_arrival_interval_ms": {
+            "min": 0.33203500001377506,
+            "p50": 4.0027550000001355,
+            "p95": 4.417582099997475,
+            "p99": 5.655400719995216,
+            "max": 53.94018700002334
+          },
+          "record_age_ms": {
+            "min": 0.06371300000296287,
+            "p50": 0.25545499999957144,
+            "p95": 1.6348644499913694,
+            "p99": 2.5004074000020093,
+            "max": 65.19043599999463
+          },
+          "policy_age_raw_ms": {
+            "min": 0.08240300006434609,
+            "p50": 3.5003445000287847,
+            "p95": 4.016986250052312,
+            "p99": 6.787056450119171,
+            "max": 68.87993600011555
+          },
+          "policy_age_corrected_ms": {
+            "min": 0.08240300006434609,
+            "p50": 3.5003445000287847,
+            "p95": 4.016986250052312,
+            "p99": 6.787056450119171,
+            "max": 68.87993600011555
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "stale_over_500ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 3,
+            "longest_s": 0.04,
+            "fraction": 0.000528680941052075
+          }
+        }
+      },
+      "joint_age_correlation": 0.8027187915924895,
+      "both_stale_over_100ms": {
+        "events": 0,
+        "longest_s": 0.0,
+        "fraction": 0.0
+      }
+    },
+    "flight_20260920_004257": {
+      "role": "train",
+      "mcap_sha256": "c6b1b76676c9e417df7acbde1338141b7cc3def1063896512fc5f9d099b9c6ad",
+      "audit_sha256": "0bab30b2f378c6a3df6ebb113a952595fff80f173e9b56450a6df5c8c437b04f",
+      "joint_duration_s": 365.10234950899996,
+      "policy_ticks": 18256,
+      "channels": {
+        "/arducam/image_raw/compressed": {
+          "messages": 21291,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 4.262884999999994,
+            "p50": 16.688722499992537,
+            "p95": 18.508454399990626,
+            "p99": 33.56576045998338,
+            "max": 82.17222100000043
+          },
+          "record_arrival_interval_ms": {
+            "min": 4.395326000000033,
+            "p50": 16.712745000020846,
+            "p95": 18.92669299999028,
+            "p99": 33.778079690002016,
+            "max": 81.75475300000201
+          },
+          "record_age_ms": {
+            "min": 4.338712999981453,
+            "p50": 6.5164769999999095,
+            "p95": 7.433315499994819,
+            "p99": 7.909150599988378,
+            "max": 8.957020999957876
+          },
+          "policy_age_raw_ms": {
+            "min": 5.50133600009417,
+            "p50": 14.777913500140016,
+            "p95": 23.87522425028976,
+            "p99": 34.22662405028092,
+            "max": 73.36613300002526
+          },
+          "policy_age_corrected_ms": {
+            "min": 20.308861634084618,
+            "p50": 29.585439134130464,
+            "p95": 38.682749884280206,
+            "p99": 49.03414968427136,
+            "max": 88.17365863401571
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "stale_over_500ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 408,
+            "longest_s": 0.06,
+            "fraction": 0.024101665205959685
+          }
+        },
+        "/imu/data_raw": {
+          "messages": 91226,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 1.1220560000140267,
+            "p50": 4.021081000018967,
+            "p95": 4.130686399999206,
+            "p99": 5.011979919994474,
+            "max": 11.636305999999763
+          },
+          "record_arrival_interval_ms": {
+            "min": 0.763079999984484,
+            "p50": 4.012716000005412,
+            "p95": 4.31710499996143,
+            "p99": 5.025508840008114,
+            "max": 11.648412999988977
+          },
+          "record_age_ms": {
+            "min": 0.04793399999999948,
+            "p50": 0.23641900000370697,
+            "p95": 0.3942157500063104,
+            "p99": 0.5751220000109747,
+            "max": 2.572914
+          },
+          "policy_age_raw_ms": {
+            "min": 0.2612330001738883,
+            "p50": 3.2366660002765,
+            "p95": 3.708818750240539,
+            "p99": 3.766098050230937,
+            "max": 11.800544000180935
+          },
+          "policy_age_corrected_ms": {
+            "min": 0.2612330001738883,
+            "p50": 3.2366660002765,
+            "p95": 3.708818750240539,
+            "p99": 3.766098050230937,
+            "max": 11.800544000180935
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "stale_over_500ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          }
+        }
+      },
+      "joint_age_correlation": -0.012549665955196913,
+      "both_stale_over_100ms": {
+        "events": 0,
+        "longest_s": 0.0,
+        "fraction": 0.0
+      }
+    },
+    "flight_20260918_224118": {
+      "role": "validation_stress",
+      "mcap_sha256": "093c9b52c5fba7aedbc2021bfdc32da6152740d125b4fe91267e6b2eb1fafb59",
+      "audit_sha256": "52de40109c5f2db6bb2f1b2d01738ebe34b86631a961a50a5955f6e6c0e21d75",
+      "joint_duration_s": 391.929397435,
+      "policy_ticks": 19597,
+      "channels": {
+        "/arducam/image_raw/compressed": {
+          "messages": 23171,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 6.0958399999999635,
+            "p50": 16.67251200001374,
+            "p95": 17.953065599999363,
+            "p99": 19.64266239999602,
+            "max": 66.91344000000754
+          },
+          "record_arrival_interval_ms": {
+            "min": 4.737471999999965,
+            "p50": 16.672079999992206,
+            "p95": 18.128879999974856,
+            "p99": 20.500688320016867,
+            "max": 2000.2102350000541
+          },
+          "record_age_ms": {
+            "min": 4.307743999987679,
+            "p50": 6.460832000016126,
+            "p95": 7.543888000014931,
+            "p99": 1991.140311800018,
+            "max": 1995.428091000008
+          },
+          "policy_age_raw_ms": {
+            "min": 4.866656000217517,
+            "p50": 15.1437760000519,
+            "p95": 48.010604800265575,
+            "p99": 2003.9750092803115,
+            "max": 2026.2097920003157
+          },
+          "policy_age_corrected_ms": {
+            "min": 19.674181634207965,
+            "p50": 29.95130163404235,
+            "p95": 62.81813043425602,
+            "p99": 2018.7825349143018,
+            "max": 2041.017317634306
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 1,
+            "longest_s": 19.48,
+            "fraction": 0.0497014849211614
+          },
+          "stale_over_500ms": {
+            "events": 1,
+            "longest_s": 19.080000000000002,
+            "fraction": 0.04868092054906363
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 155,
+            "longest_s": 1.98,
+            "fraction": 0.01326733683727101
+          }
+        },
+        "/imu/data_raw": {
+          "messages": 97422,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 1.2543359999881432,
+            "p50": 4.0203840000003765,
+            "p95": 4.116640000006555,
+            "p99": 4.504198399990861,
+            "max": 1989.7289869999781
+          },
+          "record_arrival_interval_ms": {
+            "min": 0.4687040000135312,
+            "p50": 4.009503999981234,
+            "p95": 4.28892799999403,
+            "p99": 4.780921599996194,
+            "max": 1989.6309069999916
+          },
+          "record_age_ms": {
+            "min": 0.05123200003254169,
+            "p50": 0.24489599999810707,
+            "p95": 0.3868480000051022,
+            "p99": 0.5347519999929773,
+            "max": 3.75497599998198
+          },
+          "policy_age_raw_ms": {
+            "min": 0.06243200019184769,
+            "p50": 3.71872000022222,
+            "p95": 4.286822400126766,
+            "p99": 5.169369600278067,
+            "max": 1976.0103680003454
+          },
+          "policy_age_corrected_ms": {
+            "min": 0.06243200019184769,
+            "p50": 3.71872000022222,
+            "p95": 4.286822400126766,
+            "p99": 5.169369600278067,
+            "max": 1976.0103680003454
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 1,
+            "longest_s": 1.8800000000000001,
+            "fraction": 0.00479665254885952
+          },
+          "stale_over_500ms": {
+            "events": 1,
+            "longest_s": 1.48,
+            "fraction": 0.0037760881767617493
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 1,
+            "longest_s": 1.96,
+            "fraction": 0.005000765423279073
+          }
+        }
+      },
+      "joint_age_correlation": 0.181612473587029,
+      "both_stale_over_100ms": {
+        "events": 1,
+        "longest_s": 1.8800000000000001,
+        "fraction": 0.00479665254885952
+      }
+    },
+    "flight_20260920_010049": {
+      "role": "reserved",
+      "mcap_sha256": "eea2845242671f13dd163aaf23bcd3edfdd3c1f61de24824efb35324fa92d897",
+      "audit_sha256": "c16a6c5c1fe866654519be16f322aca830ea18bb9ead253fc376260ce08775d4",
+      "joint_duration_s": 218.852002398,
+      "policy_ticks": 10943,
+      "channels": {
+        "/arducam/image_raw/compressed": {
+          "messages": 12781,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 4.432768000000031,
+            "p50": 16.683701499996317,
+            "p95": 18.46521945000319,
+            "p99": 33.61411697999117,
+            "max": 68.15557999999555
+          },
+          "record_arrival_interval_ms": {
+            "min": 4.122400000000026,
+            "p50": 16.707667500014622,
+            "p95": 18.90512709999932,
+            "p99": 33.85594243000054,
+            "max": 68.16518200000132
+          },
+          "record_age_ms": {
+            "min": 4.804599000010512,
+            "p50": 6.409781000002113,
+            "p95": 7.218946999998366,
+            "p99": 7.673584200011875,
+            "max": 23.698111999999995
+          },
+          "policy_age_raw_ms": {
+            "min": 5.187439000096106,
+            "p50": 15.119868000056158,
+            "p95": 22.868322700097107,
+            "p99": 34.89785996009317,
+            "max": 72.34294900010241
+          },
+          "policy_age_corrected_ms": {
+            "min": 19.994964634086553,
+            "p50": 29.927393634046606,
+            "p95": 37.675848334087554,
+            "p99": 49.705385594083616,
+            "max": 87.15047463409286
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "stale_over_500ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 217,
+            "longest_s": 0.06,
+            "fraction": 0.021018002375948093
+          }
+        },
+        "/imu/data_raw": {
+          "messages": 54714,
+          "header_nonincreasing": 0,
+          "source_interval_ms": {
+            "min": 1.3334369999995488,
+            "p50": 4.021378999993885,
+            "p95": 4.123226600004415,
+            "p99": 4.904080520016122,
+            "max": 13.108297000002267
+          },
+          "record_arrival_interval_ms": {
+            "min": 0.033151999999999994,
+            "p50": 4.0141279999943436,
+            "p95": 4.2988034000075,
+            "p99": 4.90192655999948,
+            "max": 13.119689000006929
+          },
+          "record_age_ms": {
+            "min": 0.051200000000001245,
+            "p50": 0.24026649999342453,
+            "p95": 0.39285970000833004,
+            "p99": 0.5557451899949942,
+            "max": 5.8920459999995956
+          },
+          "policy_age_raw_ms": {
+            "min": 1.2913380000725283,
+            "p50": 2.773481000161837,
+            "p95": 3.2323542000562533,
+            "p99": 3.2880794200789865,
+            "max": 7.085306000028879
+          },
+          "policy_age_corrected_ms": {
+            "min": 1.2913380000725283,
+            "p50": 2.773481000161837,
+            "p95": 3.2323542000562533,
+            "p99": 3.2880794200789865,
+            "max": 7.085306000028879
+          },
+          "future_observation_count": 0,
+          "stale_over_100ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "stale_over_500ms": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          },
+          "maximum_repeated_policy_ticks": {
+            "events": 0,
+            "longest_s": 0.0,
+            "fraction": 0.0
+          }
+        }
+      },
+      "joint_age_correlation": -0.002877264949765914,
+      "both_stale_over_100ms": {
+        "events": 0,
+        "longest_s": 0.0,
+        "fraction": 0.0
+      }
+    }
+  },
+  "limits": [
+    "Recorder availability does not include detector, VIO, policy or transport execution time.",
+    "Camera offset comes from the 2026-09-20 remounted-camera calibration; application to earlier flights is an explicit timing assumption.",
+    "Replay contiguous paired camera/IMU windows; independent Gaussian draws erase bursts and temporal correlation.",
+    "No VIO or detector position-error distribution is identified by these clock measurements.",
+    "All complete selected recordings are retained, including the slow-camera validation stress recording."
+  ]
+}

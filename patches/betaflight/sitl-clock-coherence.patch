@@ -1,0 +1,354 @@
+diff --git a/src/main/drivers/serial_tcp.c b/src/main/drivers/serial_tcp.c
+index f6c6551..139e14b 100644
+--- a/src/main/drivers/serial_tcp.c
++++ b/src/main/drivers/serial_tcp.c
+@@ -30,6 +30,7 @@
+ #include <errno.h>
+ 
+ #include "platform.h"
++#include "target/SITL/ports.h"
+ 
+ #include "build/build_config.h"
+ 
+@@ -38,7 +39,11 @@
+ #include "io/serial.h"
+ #include "serial_tcp.h"
+ 
+-#define BASE_PORT 5760
++#define BASE_PORT sitlPort(5760)
++
++// Defined in target/SITL/target.c; serialises stream creation with dyad_update().
++extern pthread_mutex_t dyadLock;
++extern volatile int dyadWanted;
+ 
+ static const struct serialPortVTable tcpVTable; // Forward
+ static tcpPort_t tcpSerialPorts[SERIAL_PORT_COUNT];
+@@ -106,6 +111,8 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
+     s->clientCount = 0;
+     s->id = id;
+     s->conn = NULL;
++    __sync_fetch_and_add(&dyadWanted, 1);
++    pthread_mutex_lock(&dyadLock);
+     s->serv = dyad_newStream();
+     dyad_setNoDelay(s->serv, 1);
+     dyad_addListener(s->serv, DYAD_EVENT_ACCEPT, onAccept, s);
+@@ -115,6 +122,8 @@ static tcpPort_t* tcpReconfigure(tcpPort_t *s, int id)
+     } else {
+         fprintf(stderr, "bind port %u for UART%u failed!!\n", (unsigned)BASE_PORT + id + 1, (unsigned)id + 1);
+     }
++    pthread_mutex_unlock(&dyadLock);
++    __sync_fetch_and_sub(&dyadWanted, 1);
+     return s;
+ }
+ 
+@@ -227,7 +236,21 @@ void tcpWrite(serialPort_t *instance, uint8_t ch)
+ void tcpDataOut(tcpPort_t *instance)
+ {
+     tcpPort_t *s = (tcpPort_t *)instance;
+-    if (s->conn == NULL) return;
++    // dyad_write() appends to a buffer that dyad_update() flushes and frees on
++    // the TCP thread, and onClose() clears s->conn there too.
++    __sync_fetch_and_add(&dyadWanted, 1);
++    pthread_mutex_lock(&dyadLock);
++    if (s->conn == NULL) {
++        // Nobody to send to: drop it. Left queued, the buffer never empties and
++        // waitForSerialPortToFinishTransmitting() spins forever -- a client that
++        // hangs up right after 'exit' or 'save' would hang the FC's reboot.
++        pthread_mutex_lock(&s->txLock);
++        s->port.txBufferTail = s->port.txBufferHead;
++        pthread_mutex_unlock(&s->txLock);
++        pthread_mutex_unlock(&dyadLock);
++        __sync_fetch_and_sub(&dyadWanted, 1);
++        return;
++    }
+     pthread_mutex_lock(&s->txLock);
+ 
+     if (s->port.txBufferHead < s->port.txBufferTail) {
+@@ -242,6 +265,8 @@ void tcpDataOut(tcpPort_t *instance)
+     s->port.txBufferTail = s->port.txBufferHead;
+ 
+     pthread_mutex_unlock(&s->txLock);
++    pthread_mutex_unlock(&dyadLock);
++    __sync_fetch_and_sub(&dyadWanted, 1);
+ }
+ 
+ void tcpDataIn(tcpPort_t *instance, uint8_t* ch, int size)
+diff --git a/src/main/target/SITL/ports.h b/src/main/target/SITL/ports.h
+new file mode 100644
+index 0000000..47eb316
+--- /dev/null
++++ b/src/main/target/SITL/ports.h
+@@ -0,0 +1,18 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++#ifndef SITL_PORTS_H
++#define SITL_PORTS_H
++#include <stdio.h>
++#include <stdlib.h>
++static inline int sitlPort(const int base)
++{
++    const char *value = getenv("BF_SITL_PORT_OFFSET");
++    if (!value || !*value) return base;
++    char *end;
++    const long offset = strtol(value, &end, 10);
++    if (*end || offset < 0 || offset > 55000) {
++        fprintf(stderr, "invalid BF_SITL_PORT_OFFSET\n");
++        exit(EXIT_FAILURE);
++    }
++    return base + (int)offset;
++}
++#endif
+diff --git a/src/main/target/SITL/sim_clock.h b/src/main/target/SITL/sim_clock.h
+new file mode 100644
+index 0000000..5181202
+--- /dev/null
++++ b/src/main/target/SITL/sim_clock.h
+@@ -0,0 +1,64 @@
++/*
++ * Betaflight SITL clock integration.
++ * SPDX-License-Identifier: GPL-3.0-or-later
++ */
++#pragma once
++
++#include <stdint.h>
++#include <stdbool.h>
++
++typedef struct {
++    uint64_t realNanoseconds;
++    double simulationNanoseconds;
++    double rate;
++    double packetEpochNanoseconds;
++    double packetLimitNanoseconds;
++    bool packetDriven;
++} sitlClockState_t;
++
++/* Caller serializes access and supplies CLOCK_MONOTONIC time. Integrate the
++ * OLD rate up to each rate-change boundary, independent of query frequency. */
++static inline void sitlClockAdvance(sitlClockState_t *clock, uint64_t now)
++{
++    double advanced = clock->simulationNanoseconds + (now - clock->realNanoseconds) * clock->rate;
++    if (clock->packetDriven && advanced > clock->packetLimitNanoseconds) {
++        advanced = clock->packetLimitNanoseconds;
++    }
++    clock->simulationNanoseconds = advanced;
++    clock->realNanoseconds = now;
++}
++
++/* Packet timestamps are authoritative. Between packets, the firmware runs at
++ * real time for at most one incoming physics interval. A receiver that drains
++ * queued UDP datagrams must not infer a 1000x clock rate from their arrival gap.
++ * While simulation is stopped, its clock also stops; the transport owner is
++ * responsible for a wall-clock stale-output watchdog. */
++static inline void sitlClockPacket(sitlClockState_t *clock, uint64_t now,
++    double timestampSeconds, double intervalSeconds, bool reset)
++{
++    sitlClockAdvance(clock, now);
++    clock->rate = 1.0;
++    const double packetNanoseconds = timestampSeconds * 1e9;
++    if (reset || !clock->packetDriven) {
++        clock->packetEpochNanoseconds = clock->simulationNanoseconds - packetNanoseconds;
++    }
++    const double base = clock->packetEpochNanoseconds + packetNanoseconds;
++    if (base > clock->simulationNanoseconds) {
++        clock->simulationNanoseconds = base;
++    }
++    const double limit = base + intervalSeconds * 1e9;
++    clock->packetLimitNanoseconds = limit > clock->simulationNanoseconds ? limit : clock->simulationNanoseconds;
++    clock->packetDriven = true;
++}
++
++static inline void sitlClockSetRate(sitlClockState_t *clock, uint64_t now, double rate)
++{
++    sitlClockAdvance(clock, now);
++    clock->rate = rate;
++}
++
++static inline uint64_t sitlClockMicroseconds(sitlClockState_t *clock, uint64_t now)
++{
++    sitlClockAdvance(clock, now);
++    return clock->simulationNanoseconds / 1000;
++}
+diff --git a/src/main/target/SITL/target.c b/src/main/target/SITL/target.c
+index 24987e5..f8b8863 100644
+--- a/src/main/target/SITL/target.c
++++ b/src/main/target/SITL/target.c
+@@ -26,6 +26,7 @@
+ 
+ #include <errno.h>
+ #include <time.h>
++#include <sys/prctl.h>
+ 
+ #include "common/maths.h"
+ 
+@@ -56,6 +57,8 @@ const timerHardware_t timerHardware[1]; // unused
+ 
+ #include "dyad.h"
+ #include "target/SITL/udplink.h"
++#include "target/SITL/sim_clock.h"
++#include "target/SITL/ports.h"
+ 
+ uint32_t SystemCoreClock;
+ 
+@@ -63,7 +66,10 @@ static fdm_packet fdmPkt;
+ static servo_packet pwmPkt;
+ 
+ static struct timespec start_time;
+-static double simRate = 1.0;
++static sitlClockState_t simClock = { .rate = 1.0 };
++static pthread_mutex_t simClockLock = PTHREAD_MUTEX_INITIALIZER;
++
++static void setSimTime(double timestamp, double interval, bool reset);
+ static pthread_t tcpWorker, udpWorker;
+ static bool workerRunning = true;
+ static udpLink_t stateLink, pwmLink;
+@@ -88,15 +94,12 @@ void updateState(const fdm_packet* pkt)
+ {
+     static double last_timestamp = 0; // in seconds
+     static uint64_t last_realtime = 0; // in uS
+-    static struct timespec last_ts; // last packet
+-
+-    struct timespec now_ts;
+-    clock_gettime(CLOCK_MONOTONIC, &now_ts);
+ 
+     const uint64_t realtime_now = micros64_real();
+     if (realtime_now > last_realtime + 500*1e3) { // 500ms timeout
+         last_timestamp = pkt->timestamp;
+         last_realtime = realtime_now;
++        setSimTime(pkt->timestamp, 0, true);
+         sendMotorUpdate();
+         return;
+     }
+@@ -156,20 +159,13 @@ void updateState(const fdm_packet* pkt)
+ #endif
+ 
+ 
+-    if (deltaSim < 0.02 && deltaSim > 0) { // simulator should run faster than 50Hz
+-//        simRate = simRate * 0.5 + (1e6 * deltaSim / (realtime_now - last_realtime)) * 0.5;
+-        struct timespec out_ts;
+-        timeval_sub(&out_ts, &now_ts, &last_ts);
+-        simRate = deltaSim / (out_ts.tv_sec + 1e-9*out_ts.tv_nsec);
++    if (deltaSim < 0.02 && deltaSim > 0) {
++        setSimTime(pkt->timestamp, deltaSim, false);
+     }
+-//    printf("simRate = %lf, millis64 = %lu, millis64_real = %lu, deltaSim = %lf\n", simRate, millis64(), millis64_real(), deltaSim*1e6);
+ 
+     last_timestamp = pkt->timestamp;
+     last_realtime = micros64_real();
+ 
+-    last_ts.tv_sec = now_ts.tv_sec;
+-    last_ts.tv_nsec = now_ts.tv_nsec;
+-
+     pthread_mutex_unlock(&updateLock); // can send PWM output now
+ 
+ #if defined(SIMULATOR_GYROPID_SYNC)
+@@ -194,16 +190,33 @@ static void* udpThread(void* data)
+     return NULL;
+ }
+ 
++// dyad is not thread safe. serial_tcp.c creates streams from the main thread
++// while this thread runs dyad_update(), whose first act is to free every
++// stream in DYAD_STATE_CLOSED -- the state a new stream is in until
++// dyad_listenEx() returns. Losing that race frees the UART listener: the port
++// stays bound but is never accepted again. dyadWanted gives the creating
++// thread priority so the update loop cannot starve it.
++pthread_mutex_t dyadLock = PTHREAD_MUTEX_INITIALIZER;
++volatile int dyadWanted = 0;
++
+ static void* tcpThread(void* data)
+ {
+     UNUSED(data);
+ 
+     dyad_init();
+     dyad_setTickInterval(0.2f);
+-    dyad_setUpdateTimeout(0.5f);
++    // Replies are queued by the main thread and only flushed when select()
++    // returns. At the stock 0.5 s every MSP round trip took 500 ms.
++    dyad_setUpdateTimeout(0.0005f);
+ 
+     while (workerRunning) {
++        while (dyadWanted) {
++            const struct timespec ts = { 0, 100000 };
++            nanosleep(&ts, NULL);
++        }
++        pthread_mutex_lock(&dyadLock);
+         dyad_update();
++        pthread_mutex_unlock(&dyadLock);
+     }
+ 
+     dyad_shutdown();
+@@ -219,6 +232,11 @@ void systemInit(void)
+     clock_gettime(CLOCK_MONOTONIC, &start_time);
+     printf("[system]Init...\n");
+ 
++    // The main loop sleeps 50 us per pass. With Linux's default 50 us timer
++    // slack that becomes >100 us, the 8 kHz gyro task is always overdue, and
++    // the scheduler starves SERIAL and RX (MSP round trips of ~15 ms).
++    prctl(PR_SET_TIMERSLACK, 1UL);
++
+     SystemCoreClock = 500 * 1e6; // fake 500MHz
+ 
+     if (pthread_mutex_init(&updateLock, NULL) != 0) {
+@@ -237,10 +255,10 @@ void systemInit(void)
+         exit(1);
+     }
+ 
+-    ret = udpInit(&pwmLink, "127.0.0.1", 9002, false);
++    ret = udpInit(&pwmLink, "127.0.0.1", sitlPort(9002), false);
+     printf("init PwmOut UDP link...%d\n", ret);
+ 
+-    ret = udpInit(&stateLink, NULL, 9003, true);
++    ret = udpInit(&stateLink, "127.0.0.1", sitlPort(9003), true);
+     printf("start UDP server...%d\n", ret);
+ 
+     ret = pthread_create(&udpWorker, NULL, udpThread, NULL);
+@@ -314,30 +332,24 @@ uint64_t millis64_real(void)
+     return 1.0e3*((ts.tv_sec + (ts.tv_nsec*1.0e-9)) - (start_time.tv_sec + (start_time.tv_nsec*1.0e-9)));
+ }
+ 
+-uint64_t micros64(void)
++static void setSimTime(double timestamp, double interval, bool reset)
+ {
+-    static uint64_t last = 0;
+-    static uint64_t out = 0;
+-    uint64_t now = nanos64_real();
+-
+-    out += (now - last) * simRate;
+-    last = now;
++    pthread_mutex_lock(&simClockLock);
++    sitlClockPacket(&simClock, nanos64_real(), timestamp, interval, reset);
++    pthread_mutex_unlock(&simClockLock);
++}
+ 
+-    return out*1e-3;
+-//    return micros64_real();
++uint64_t micros64(void)
++{
++    pthread_mutex_lock(&simClockLock);
++    const uint64_t time = sitlClockMicroseconds(&simClock, nanos64_real());
++    pthread_mutex_unlock(&simClockLock);
++    return time;
+ }
+ 
+ uint64_t millis64(void)
+ {
+-    static uint64_t last = 0;
+-    static uint64_t out = 0;
+-    uint64_t now = nanos64_real();
+-
+-    out += (now - last) * simRate;
+-    last = now;
+-
+-    return out*1e-6;
+-//    return millis64_real();
++    return micros64() / 1000;
+ }
+ 
+ uint32_t micros(void)
+@@ -379,7 +391,7 @@ void microsleep(uint32_t usec)
+ 
+ void delayMicroseconds(uint32_t us)
+ {
+-    microsleep(us / simRate);
++    microsleep(us);
+ }
+ 
+ void delayMicroseconds_real(uint32_t us)

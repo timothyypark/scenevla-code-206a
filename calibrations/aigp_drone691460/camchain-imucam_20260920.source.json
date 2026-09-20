@@ -1,0 +1,6 @@
+{
+  "source": "/home/ckwolfe/AIGP/AIGP_main_flightstack/config/aigp_drone691460/kalibr_results/camimu_uptilt22_radtan_20260920/flight_recovered_first0.6-camchain-imucam.yaml",
+  "sha256": "099ce8c7a2c9a7df9f6026d800aa15ed0e2bfce0edcc9ebeeca1f111848846d6",
+  "scope": "paired intrinsics, radtan distortion, camera/IMU extrinsic and timing from the remounted camera solve; body frame is IMU FLU",
+  "copied_utc": "2026-09-20T10:01:18.069964+00:00"
+}

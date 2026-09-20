@@ -12,6 +12,7 @@ from mcap.writer import CompressionType
 from mcap_ros2.writer import Writer
 
 from scripts.validation.audit_recordings import audit
+from scripts.validation.audit_sensor_timing import latest_age
 
 SCHEMA = """std_msgs/Header header
 float64[] rpm
@@ -63,6 +64,15 @@ def test_mcap_roundtrip_and_quarantine(tmp_path: Path) -> None:
         values = arrays[topic["array_key"] + "_values"]
         np.testing.assert_allclose(values[:, 1], [1234.5, 1235.5, 1236.5])
         assert arrays[topic["array_key"] + "_timestamps_ns"].dtype == np.int64
+        clock = arrays[topic["array_key"] + "_timestamps_ns"]
+        age, indices = latest_age(
+            np.array([100.004, 100.005, 100.023, 100.025]),
+            clock[:, 0] / 1e9,
+            clock[:, 2] / 1e9,
+        )
+        assert np.isnan(age[0])
+        np.testing.assert_array_equal(indices, [-1, 0, 0, 1])
+        np.testing.assert_allclose(age[1:], [0.005, 0.023, 0.005], atol=1e-12)
 
     damaged = tmp_path / "corrupt" / "recording.mcap"
     damaged.parent.mkdir()

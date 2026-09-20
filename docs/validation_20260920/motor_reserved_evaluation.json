@@ -1,0 +1,105 @@
+{
+  "schema": "aigp.motor-reserved-evaluation/1",
+  "flight": "step_response",
+  "model_sha256": "281b640067364dc14aecde4f660983f99b935f23e0e59c1985f49e9e5074c223",
+  "signal_sha256": "460bd43b92aa91e4b51e8c0ce7b4793b422197dadd2faf4f5d78d6416cdd5dcf",
+  "evaluator_sha256": "0c6b3b8265afc067bcfe55875b7e4973bbe2bd50dcdb41b08617376358c061b0",
+  "training_command_limits": [
+    0.09554777388694347,
+    0.5287643821910956
+  ],
+  "static": {
+    "all_selected": {
+      "samples": 132977,
+      "rmse_rad_s": 23.704644026124903,
+      "mae_rad_s": 17.808270044191946,
+      "p95_abs_error_rad_s": 46.843640967655766,
+      "bias_rad_s": -2.6243102121330057
+    },
+    "within_training_command": {
+      "samples": 130782,
+      "rmse_rad_s": 23.283795633310824,
+      "mae_rad_s": 17.566270739175028,
+      "p95_abs_error_rad_s": 45.93482708824908,
+      "bias_rad_s": -2.661801503778123
+    },
+    "outside_training_command": {
+      "samples": 2195,
+      "rmse_rad_s": 41.71498937716757,
+      "mae_rad_s": 32.227018613085896,
+      "p95_abs_error_rad_s": 81.7489990931305,
+      "bias_rad_s": -0.39051244268809066
+    }
+  },
+  "transient_windows": 92,
+  "dynamic": {
+    "observed_candidate": {
+      "rotor_speed": {
+        "rmse_rad_s": 17.376175606929237,
+        "mae_rad_s": 12.828011575507633,
+        "p95_abs_error_rad_s": 35.56579085037223,
+        "bias_rad_s": 0.6847332468845142
+      },
+      "window_rmse_bootstrap_95pct": [
+        15.98825627501301,
+        18.744850894035025
+      ],
+      "worst_window_start_s": 40.199999999999996,
+      "worst_window_rmse_rad_s": 34.18011420356641,
+      "acceleration_z_mps2": {
+        "rmse": 1.2425225026068834,
+        "bias": -0.057173887145049694,
+        "p95_absolute_error": 2.355199658442203
+      }
+    },
+    "loaded_prior": {
+      "rotor_speed": {
+        "rmse_rad_s": 49.20124114233102,
+        "mae_rad_s": 29.082166700720254,
+        "p95_abs_error_rad_s": 92.26677681322896,
+        "bias_rad_s": -0.024439852710626483
+      },
+      "window_rmse_bootstrap_95pct": [
+        39.77980303150145,
+        58.02047861981072
+      ],
+      "worst_window_start_s": 50.699999999999996,
+      "worst_window_rmse_rad_s": 159.46392253108334,
+      "acceleration_z_mps2": {
+        "rmse": 2.3042396420827043,
+        "bias": 0.005981062846961115,
+        "p95_absolute_error": 5.0549953389904125
+      }
+    },
+    "props_off_prior": {
+      "rotor_speed": {
+        "rmse_rad_s": 98.92591258816229,
+        "mae_rad_s": 57.543376247742934,
+        "p95_abs_error_rad_s": 233.80234520659232,
+        "bias_rad_s": -7.0754678125171875
+      },
+      "window_rmse_bootstrap_95pct": [
+        79.9401337194915,
+        118.3019536540928
+      ],
+      "worst_window_start_s": 6.699999999999999,
+      "worst_window_rmse_rad_s": 339.686520372426,
+      "acceleration_z_mps2": {
+        "rmse": 2.5114114693028555,
+        "bias": -0.4343774934700435,
+        "p95_absolute_error": 5.36087335535568
+      }
+    }
+  },
+  "qualification": {
+    "rpm_response_improves_over_loaded_prior": true,
+    "independent_acceleration_improves_over_loaded_prior": true
+  },
+  "limits": [
+    "Confidence interval resamples windows within one flight; not a population confidence interval.",
+    "accSmooth and eRPM have independent firmware filters, so neither comparison proves bare motor lag.",
+    "Conditional windows initialize from observed RPM; no full-flight free-running claim.",
+    "Quasi-steady scoring excludes commands >=0.98; full-throttle static extrapolation remains unqualified.",
+    "The thrust coefficient and mass are prior values, not fitted to this reserved flight."
+  ]
+}

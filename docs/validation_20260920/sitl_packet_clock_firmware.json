@@ -1,0 +1,203 @@
+{
+  "passed": true,
+  "checks": [
+    {
+      "stage": "load",
+      "check": "89 lines accepted, none rejected",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "load",
+      "check": "the 11 settings declared absent in SITL are exactly the absent ones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "load",
+      "check": "SITL came back after save",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "active PID profile is 2",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "active rate profile is 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "61 settings read back equal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "5 aux mode ranges read back equal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "features on: AIRMODE ANTI_GRAVITY RX_MSP",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "features off: GPS OSD RX_SERIAL SERVO_TILT TELEMETRY",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "mixer is QUADX",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "readback (after reboot, from EEPROM)",
+      "check": "SITL came back after exit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "msp",
+      "check": "same firmware as the FC: BTFL 4.4.3, MSP API 1.45",
+      "ok": true,
+      "detail": "('BTFL', (4, 4, 3), (1, 45))"
+    },
+    {
+      "stage": "msp",
+      "check": "ARM is AUX1, 1600-2100 us",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "msp",
+      "check": "RC source is MSP, not serial (overlay)",
+      "ok": true,
+      "detail": "['AIRMODE', 'ANTI_GRAVITY', 'RX_MSP']"
+    },
+    {
+      "stage": "msp",
+      "check": "MSP round trip under 8 ms (hardware: ~3 ms; unpatched SITL: 500 ms)",
+      "ok": true,
+      "detail": "3.4 ms"
+    },
+    {
+      "stage": "msp",
+      "check": "second MSP port (tcp 5762) answers while 5761 is in use",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "sim link",
+      "check": "FC answers simulator state with motor packets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "sim link",
+      "check": "level rest state reads +1 g on Z (256 counts in SITL)",
+      "ok": true,
+      "detail": "acc=(0, 0, 254)"
+    },
+    {
+      "stage": "sim link",
+      "check": "M1 (rear_right) alone reaches MSP readback and the simulator's motor packet",
+      "ok": true,
+      "detail": "msp=[1100, 1000, 1000, 1000] sim=[0.10000000149011612, 0.0, 0.0, 0.0]"
+    },
+    {
+      "stage": "sim link",
+      "check": "M2 (front_right) alone reaches MSP readback and the simulator's motor packet",
+      "ok": true,
+      "detail": "msp=[1000, 1100, 1000, 1000] sim=[0.0, 0.10000000149011612, 0.0, 0.0]"
+    },
+    {
+      "stage": "sim link",
+      "check": "M3 (rear_left) alone reaches MSP readback and the simulator's motor packet",
+      "ok": true,
+      "detail": "msp=[1000, 1000, 1100, 1000] sim=[0.0, 0.0, 0.10000000149011612, 0.0]"
+    },
+    {
+      "stage": "sim link",
+      "check": "M4 (front_left) alone reaches MSP readback and the simulator's motor packet",
+      "ok": true,
+      "detail": "msp=[1000, 1000, 1000, 1100] sim=[0.0, 0.0, 0.0, 0.10000000149011612]"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "MSP_SET_MOTOR latches: still 1080, 1.5 s after the client disconnected",
+      "ok": true,
+      "detail": "[1080, 1080, 1080, 1080]"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "commanding minimum clears the latch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "with RC streaming, nothing blocks arming",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "AUX1=1800 arms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "still ARMED half a second later",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "while ARMED, MSP_SET_MOTOR 1800 does NOT reach the motors (the mixer owns them)",
+      "ok": true,
+      "detail": "motors=[1346, 1346, 1346, 1346]"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "throttle is a real channel: MSP_SET_RAW_RC throttle reaches rcData with msp_override_channels_mask = 11 (throttle excluded) and no MSP OVERRIDE box",
+      "ok": true,
+      "detail": "rc=[1500, 1500, 1500, 1300]"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "and the armed mixer follows it: mean motor output rises with throttle 1200 -> 1300",
+      "ok": true,
+      "detail": "1346 -> 1426"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "armed MSP RC stream stops mid-throttle: the throttle is HELD, then replaced by the rxfail value",
+      "ok": true,
+      "detail": "held 285 ms, then throttle=885"
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "AUX1=1000 disarms",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "stage": "firmware behaviour (AGENTS.md)",
+      "check": "left disarmed at minimum",
+      "ok": true,
+      "detail": "[1000, 1000, 1000, 1000]"
+    }
+  ]
+}

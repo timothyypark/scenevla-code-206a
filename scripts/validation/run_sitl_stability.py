@@ -19,6 +19,7 @@ import select
 import shutil
 import signal
 import socket
+import struct
 import subprocess
 import sys
 import threading
@@ -45,10 +46,15 @@ from fit_motor_response import speed
 class MotorTransport:
     """Timestamp each received datagram; expire held outputs after a bounded age."""
 
-    def __init__(self, wait_s: float) -> None:
+    def __init__(self, wait_s: float, ports: tuple[int, int]) -> None:
         self.tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         self.rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.rx.bind(("127.0.0.1", 9002))
+        self.rx.bind(("127.0.0.1", ports[1]))
+        # Linux x86_64 SO_TIMESTAMPNS_OLD, verified in asm-generic/socket.h.
+        # Kernel receive time prevents an old queued datagram looking fresh.
+        self.timestamp_option = getattr(socket, "SO_TIMESTAMPNS", 35)
+        self.rx.setsockopt(socket.SOL_SOCKET, self.timestamp_option, 1)
+        self.destination = ("127.0.0.1", ports[0])
         self.rx.setblocking(False)
         self.latest = np.zeros(4)
         self.received_at = 0.0
@@ -57,20 +63,37 @@ class MotorTransport:
         self.timeouts = 0
         self.wait_s = wait_s
         self.started = time.monotonic()
+        self.last_exchange = self.started
 
     def exchange(self, packet: bytes) -> np.ndarray:
-        self.tx.sendto(packet, ("127.0.0.1", 9003))
+        now = time.monotonic()
+        assert now - self.last_exchange <= 0.050, (
+            f"physics exchange stalled: {now - self.last_exchange:.3f} s"
+        )
+        self.last_exchange = now
+        self.tx.sendto(packet, self.destination)
         readable, _, _ = select.select([self.rx], [], [], self.wait_s)
         if not readable:
             self.timeouts += 1
         while True:
             try:
-                data, sender = self.rx.recvfrom(65536)
+                data, ancillary, _, sender = self.rx.recvmsg(
+                    65536, socket.CMSG_SPACE(16)
+                )
             except BlockingIOError:
                 break
             assert sender[0] == "127.0.0.1"
             self.latest = decode_motors(data)
-            self.received_at = time.monotonic()
+            timestamps = [
+                value
+                for level, kind, value in ancillary
+                if level == socket.SOL_SOCKET and kind == self.timestamp_option
+            ]
+            assert len(timestamps) == 1, "missing kernel receive timestamp"
+            seconds, nanoseconds = struct.unpack("@ll", timestamps[0])
+            packet_age = (time.time_ns() - seconds * 10**9 - nanoseconds) / 1e9
+            assert packet_age >= -0.001, "wall clock moved behind packet timestamp"
+            self.received_at = time.monotonic() - max(0, packet_age)
             self.packets += 1
         age = time.monotonic() - (self.received_at or self.started)
         self.maximum_age_s = max(self.maximum_age_s, age)
@@ -80,6 +103,44 @@ class MotorTransport:
     def close(self) -> None:
         self.tx.close()
         self.rx.close()
+
+
+class RecordedRCStream(threading.Thread):
+    """The existing 50 Hz MSP stream, with send/ack timing retained for diagnosis."""
+
+    def __init__(
+        self, endpoint: str, channels: list[int], maximum_wall_s: float
+    ) -> None:
+        super().__init__(daemon=True)
+        self.endpoint, self.channels = endpoint, channels
+        self.halt = threading.Event()
+        self.error = ""
+        self.samples = np.empty((round(maximum_wall_s * 60), 10))
+        self.sample_count = 0
+        self.start()
+
+    def run(self) -> None:
+        from bf_sitl.fc import Msp
+
+        try:
+            with Msp(self.endpoint) as msp:
+                while not self.halt.is_set():
+                    started = time.monotonic()
+                    channels = list(self.channels)
+                    msp.set_rc(channels)
+                    self.samples[self.sample_count] = [
+                        started,
+                        time.monotonic(),
+                        *channels,
+                    ]
+                    self.sample_count += 1
+                    self.halt.wait(0.02)
+        except Exception as exc:  # noqa: BLE001 -- surface every worker failure
+            self.error = repr(exc)
+
+    def stop(self) -> None:
+        self.halt.set()
+        self.join(2)
 
 
 def hardware_command(pwm: np.ndarray) -> np.ndarray:
@@ -101,6 +162,8 @@ class FlightLoop(threading.Thread):
         duration: float,
         voltage: float,
         motor_wait_s: float,
+        ports: tuple[int, int],
+        rate_excitation: float,
     ) -> None:
         super().__init__(daemon=True)
         self.halt = threading.Event()
@@ -110,10 +173,29 @@ class FlightLoop(threading.Thread):
         self.duration = duration
         self.voltage = voltage
         self.motor_wait_s = motor_wait_s
+        self.ports = ports
+        self.rate_excitation = rate_excitation
         self.plant = BatchedMotorQuadrotor(profile, dt=0.002)
         self.rates = rates_from_export(export)
         self.coefficients = np.asarray(model["coefficients_a_b"])[[3, 1, 0, 2]]
-        self.samples: list[dict[str, Any]] = []
+        capacity = round(duration / self.plant.dt) + 2
+        dimensions = {
+            "t": (),
+            "wall_t": (),
+            "position": (3,),
+            "velocity": (3,),
+            "rate": (3,),
+            "requested_rate": (3,),
+            "target": (3,),
+            "tilt_rad": (),
+            "pwm": (4,),
+            "rc": (8,),
+            "rotor_speed": (4,),
+        }
+        self.samples = {
+            name: np.empty((capacity, *shape)) for name, shape in dimensions.items()
+        }
+        self.sample_count = 0
         self.calibration: list[dict[str, Any]] = []
         self.latest_pwm = np.zeros(4)
         self.throttle_table = np.zeros((0, 2))
@@ -141,6 +223,16 @@ class FlightLoop(threading.Thread):
         requested_rate = np.clip(
             4.0 * np.array([skew[2, 1], skew[0, 2], skew[1, 0]]), -2.0, 2.0
         )
+        if self.rate_excitation:
+            elapsed = float(s.time_s[0])
+            segment = self.duration / 3
+            axis = min(2, int(elapsed / segment))
+            local_t = elapsed - axis * segment
+            phase = (
+                2 * np.pi * (0.5 * local_t + 0.5 * (8.0 - 0.5) / segment * local_t**2)
+            )
+            requested_rate[axis] += self.rate_excitation * np.sin(phase)
+            requested_rate = np.clip(requested_rate, -2.0, 2.0)
         sticks = self.rates.stick_from_rate(requested_rate)
         sticks[2] *= -1  # BF yaw RC convention, source fc/rc.c
         collective = max(0.0, float(desired_acc @ rotation[:, 2]))
@@ -160,7 +252,7 @@ class FlightLoop(threading.Thread):
         return values, requested_rate
 
     def run(self) -> None:
-        link = MotorTransport(self.motor_wait_s)
+        link = MotorTransport(self.motor_wait_s, self.ports)
         tick = time.monotonic()
         count, flight_steps = 0, 0
         active = False
@@ -183,7 +275,7 @@ class FlightLoop(threading.Thread):
                         target[0] = 1.0
                     if elapsed >= 2 * self.duration / 3:
                         target[1] = 1.0
-                    if active and flight_steps % 10 == 0:
+                    if active and not self.done.is_set() and flight_steps % 10 == 0:
                         self.channels[:], requested = self.controls(target)
                     if active and flight_steps == round(
                         self.duration / (2 * self.plant.dt)
@@ -209,7 +301,7 @@ class FlightLoop(threading.Thread):
                     )
                     pwm = link.exchange(packet)
                     self.latest_pwm = pwm
-                    if active:
+                    if active and not self.done.is_set():
                         self.plant.step(self.motor_speed(pwm)[None])
                         flight_steps += 1
                         position, rate = s.position[0].numpy(), s.body_rate[0].numpy()
@@ -218,21 +310,22 @@ class FlightLoop(threading.Thread):
                                 np.clip(float(s.rotation_world_body[0, 2, 2]), -1, 1)
                             )
                         )
-                        self.samples.append(
-                            {
-                                "t": elapsed,
-                                "wall_t": started,
-                                "position": position.tolist(),
-                                "velocity": s.velocity[0].tolist(),
-                                "rate": rate.tolist(),
-                                "requested_rate": requested.tolist(),
-                                "target": target.tolist(),
-                                "tilt_rad": tilt,
-                                "pwm": pwm.tolist(),
-                                "rc": list(self.channels),
-                                "rotor_speed": self.plant.rotor_speed[0].tolist(),
-                            }
-                        )
+                        sample = {
+                            "t": elapsed,
+                            "wall_t": started,
+                            "position": position,
+                            "velocity": s.velocity[0].numpy(),
+                            "rate": rate,
+                            "requested_rate": requested,
+                            "target": target,
+                            "tilt_rad": tilt,
+                            "pwm": pwm,
+                            "rc": self.channels,
+                            "rotor_speed": self.plant.rotor_speed[0].numpy(),
+                        }
+                        for name, value in sample.items():
+                            self.samples[name][self.sample_count] = value
+                        self.sample_count += 1
                         assert (
                             np.isfinite(position).all() and np.isfinite(rate).all()
                         ), "nonfinite plant"
@@ -244,7 +337,9 @@ class FlightLoop(threading.Thread):
                         )
                         if elapsed >= self.duration:
                             self.done.set()
-                            break
+                            # Keep FDM timestamps advancing until the owner
+                            # confirms disarm. The packet-driven firmware clock
+                            # intentionally pauses when FDM stops.
                     self.step_wall.append(time.monotonic() - started)
                     count += 1
                     # Slow simulation time when overloaded; never catch up with
@@ -269,10 +364,13 @@ class FlightLoop(threading.Thread):
 def run(args: argparse.Namespace) -> None:
     assert args.duration >= 30 and 15 <= args.voltage <= 26
     assert 0 <= args.motor_wait_s <= 0.005
+    assert 0 <= args.port_offset <= 55000
+    assert 0 <= args.rate_excitation <= 1.0
+    os.environ["BF_SITL_PORT_OFFSET"] = str(args.port_offset)
     sys.path.insert(0, str(args.flightstack_sitl.resolve()))
     from bf_sitl import runtime
     from bf_sitl.fc import Msp
-    from bf_sitl.validate import RC_IDLE, rc_stream, until
+    from bf_sitl.validate import RC_IDLE, until
 
     assert runtime.listener() is None, "SITL port belongs to another process"
     output = args.output.resolve()
@@ -288,6 +386,38 @@ def run(args: argparse.Namespace) -> None:
             motor_tau_up_s=model["tau_up_s"],
             motor_tau_down_s=model["tau_down_s"],
         )
+    import cakeflight_numeric_sim
+
+    dependency_roots = [
+        args.flightstack_sitl.resolve(),
+        Path(cakeflight_numeric_sim.__file__).resolve().parent,
+    ]
+    inputs = {
+        args.model.resolve(),
+        args.eeprom.resolve(),
+        runtime.airframe_config().resolve(),
+        runtime.sitl_overlay().resolve(),
+        Path(__file__).resolve(),
+        (args.source / "obj/main/betaflight_SITL.elf").resolve(),
+    }
+    for root in dependency_roots:
+        inputs.update(root.rglob("*.py"))
+    hashes = {
+        str(path): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(inputs)
+    }
+    acceptance = {
+        "requested_duration_s": args.duration,
+        "maximum_position_error_m": 1.5,
+        "maximum_tilt_deg": 30.0,
+        "settled_position_rmse_m": 0.5,
+        "settling_exclusion_s": 5.0,
+        "maximum_motor_output_age_s": 0.050,
+        "continuous_armed_status": True,
+    }
+    (output / "inputs.json").write_text(
+        json.dumps({"hashes": hashes, "acceptance": acceptance}, indent=2) + "\n"
+    )
     torch.set_num_threads(1)
     environment = dict(
         os.environ,
@@ -317,9 +447,11 @@ def run(args: argparse.Namespace) -> None:
                 args.duration,
                 args.voltage,
                 args.motor_wait_s,
+                (runtime.STATE_PORT, runtime.MOTOR_PORT),
+                args.rate_excitation,
             )
             physics.start()
-            rc = rc_stream(channels)
+            rc = RecordedRCStream(runtime.TOOLS, channels, args.duration * 3 + 60)
             with Msp(runtime.MSP) as msp:
                 clean_since = [0.0]
 
@@ -383,7 +515,7 @@ def run(args: argparse.Namespace) -> None:
                     )
                     if time.monotonic() - last_report >= 20:
                         print(
-                            f"flight t={physics.samples[-1]['t']:.2f} position={physics.samples[-1]['position']}",
+                            f"flight t={physics.samples['t'][physics.sample_count - 1]:.2f} position={physics.samples['position'][physics.sample_count - 1]}",
                             flush=True,
                         )
                         last_report = time.monotonic()
@@ -399,6 +531,8 @@ def run(args: argparse.Namespace) -> None:
                 physics.channels[2], physics.channels[4] = 1000, 1000
                 physics.halt.set()
                 physics.join(2)
+                if physics.error and not outcome["failure"]:
+                    outcome["failure"] = physics.error
             if rc:
                 rc.stop()
             if process.poll() is None:
@@ -409,63 +543,103 @@ def run(args: argparse.Namespace) -> None:
                     os.killpg(process.pid, signal.SIGKILL)
                     process.wait()
     assert physics is not None
-    samples = physics.samples
+    samples = {
+        name: values[: physics.sample_count] for name, values in physics.samples.items()
+    }
     metrics: dict[str, Any] = {}
-    if samples:
-        error = np.array([np.array(s["position"]) - s["target"] for s in samples])
+    if physics.sample_count:
+        error = samples["position"] - samples["target"]
+        sample_time = samples["t"]
+        settled_mask = np.ones(physics.sample_count, dtype=bool)
+        for event_time in [
+            0,
+            args.duration / 3,
+            args.duration / 2,
+            2 * args.duration / 3,
+        ]:
+            settled_mask &= (sample_time < event_time) | (sample_time >= event_time + 5)
         metrics = {
             "position_rmse_m": np.sqrt(np.mean(error**2, axis=0)).tolist(),
-            "max_position_error_m": float(np.linalg.norm(error, axis=1).max()),
-            "max_tilt_deg": float(np.rad2deg(max(s["tilt_rad"] for s in samples))),
-            "simulated_s": samples[-1]["t"],
-            "samples": len(samples),
-            "wall_s": samples[-1]["wall_t"] - samples[0]["wall_t"],
+            "max_position_error_m": float(np.max(np.linalg.norm(error, axis=1))),
+            "max_tilt_deg": float(np.rad2deg(np.max(samples["tilt_rad"]))),
+            "simulated_s": float(samples["t"][-1]),
+            "samples": physics.sample_count,
+            "wall_s": float(samples["wall_t"][-1] - samples["wall_t"][0]),
+            "flight_tick_gap_ms_p50_p99_max": (
+                1000 * np.percentile(np.diff(samples["wall_t"]), [50, 99, 100])
+            ).tolist(),
             "step_wall_ms_p50_p99_max": (
                 1000 * np.percentile(physics.step_wall, [50, 99, 100])
             ).tolist(),
+            "settled_position_rmse_m": float(np.sqrt(np.mean(error[settled_mask] ** 2)))
+            if settled_mask.any()
+            else None,
         }
-    hashes = {
-        str(p): hashlib.sha256(p.read_bytes()).hexdigest()
-        for p in [
-            args.model,
-            args.eeprom,
-            runtime.airframe_config(),
-            runtime.sitl_overlay(),
-            Path(__file__),
-        ]
-    }
-    dependencies: set[str] = set()
-    for name, module in sys.modules.items():
-        filename = getattr(module, "__file__", None)
-        if filename and name.startswith(("bf_sitl", "cakeflight_numeric_sim")):
-            dependencies.add(str(Path(filename).resolve()))
-    hashes.update(
-        {
-            path: hashlib.sha256(Path(path).read_bytes()).hexdigest()
-            for path in sorted(dependencies)
-        }
+    changed_inputs = [
+        path
+        for path, digest in hashes.items()
+        if hashlib.sha256(Path(path).read_bytes()).hexdigest() != digest
+    ]
+    qualified = bool(
+        outcome["completed"]
+        and not outcome["failure"]
+        and not changed_inputs
+        and metrics["simulated_s"] >= args.duration - 0.05
+        and metrics["max_position_error_m"] <= acceptance["maximum_position_error_m"]
+        and metrics["max_tilt_deg"] <= acceptance["maximum_tilt_deg"]
+        and metrics["settled_position_rmse_m"] is not None
+        and metrics["settled_position_rmse_m"] <= acceptance["settled_position_rmse_m"]
     )
-    hashes[str(args.source / "obj/main/betaflight_SITL.elf")] = hashlib.sha256(
-        (args.source / "obj/main/betaflight_SITL.elf").read_bytes()
-    ).hexdigest()
     report = {
         **outcome,
+        "qualified": qualified,
+        "acceptance": acceptance,
+        "changed_inputs": changed_inputs,
         "metrics": metrics,
         "transport": physics.transport_report,
         "response": args.response,
+        "rate_excitation_rad_s": args.rate_excitation,
         "voltage": args.voltage,
         "cpu_affinity": sorted(os.sched_getaffinity(0)),
+        "port_offset": args.port_offset,
         "hashes": hashes,
         "scope": "ideal-state outer-loop diagnostic, measured static motor map, no perception or zero-shot transfer claim",
         "calibration": physics.calibration,
         "status_samples": status_samples,
     }
+    if rc and rc.sample_count > 1:
+        rc_samples = rc.samples[: rc.sample_count]
+        report["rc_timing"] = {
+            "send_gap_ms_p50_p99_max": (
+                1000 * np.percentile(np.diff(rc_samples[:, 0]), [50, 99, 100])
+            ).tolist(),
+            "ack_ms_p50_p99_max": (
+                1000 * np.percentile(rc_samples[:, 1] - rc_samples[:, 0], [50, 99, 100])
+            ).tolist(),
+        }
+        np.savez_compressed(
+            output / "rc_trace.npz",
+            sent_wall_t=rc_samples[:, 0],
+            ack_wall_t=rc_samples[:, 1],
+            channels=rc_samples[:, 2:],
+        )
     (output / "report.json").write_text(
         json.dumps(report, indent=2, allow_nan=False) + "\n"
     )
-    (output / "trace.json").write_text(json.dumps(samples, allow_nan=False) + "\n")
-    print(json.dumps(report, indent=2), flush=True)
+    np.savez_compressed(output / "trace.npz", allow_pickle=False, **samples)
+    print(
+        json.dumps(
+            {
+                k: v
+                for k, v in report.items()
+                if k not in {"status_samples", "rc_samples", "hashes"}
+            },
+            indent=2,
+        ),
+        flush=True,
+    )
     assert outcome["completed"] and not outcome["failure"], outcome["failure"]
+    assert qualified, "qualification criteria failed; see report.json"
 
 
 if __name__ == "__main__":
@@ -478,6 +652,8 @@ if __name__ == "__main__":
     parser.add_argument("--duration", type=float, default=120)
     parser.add_argument("--voltage", type=float, default=22)
     parser.add_argument("--motor-wait-s", type=float, default=0.0)
+    parser.add_argument("--port-offset", type=int, default=400)
+    parser.add_argument("--rate-excitation", type=float, default=0.0)
     parser.add_argument(
         "--response", choices=["loaded_prior", "observed"], default="loaded_prior"
     )

@@ -14,6 +14,12 @@ The handoff course is implemented in `drone_racer/envs/physical_handoff.py`:
 Its geometry is tested in Isaac; that diagnostic configuration still uses the
 Q2 control plant and is not a physical-airframe training calibration.
 
+The campaign's [Betaflight SITL patch](patches/betaflight/README.md) fixes clock
+unit disagreement and packet-burst clock acceleration. Sustained validation
+uses frozen inputs, measured motor mapping, explicit tracking criteria, and a
+50 ms wall-clock motor-output watchdog. Recording audits also retain causal
+camera/IMU age traces for latency and dropout experiments.
+
 The five-way retraining campaign for the manually identified AIGP rate
 dynamics, 40 Hz live cadence, and fused 33-D observation pipeline is documented
 in [docs/measured_plant_retraining.md](docs/measured_plant_retraining.md).

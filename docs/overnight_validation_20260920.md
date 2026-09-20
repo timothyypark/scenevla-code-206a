@@ -159,3 +159,95 @@ uv run --no-project --python /path/to/numeric/python python \
   --model docs/validation_20260920/motor_response_candidate.json \
   --duration 180 --output logs/new_sitl_experiment
 ```
+
+### 09:55 UTC — reserved data, sensor timing and clock diagnosis
+
+- The interim checkpoint `ca0864b` was pushed to `origin/aigp`; the campaign
+  continues. No physical aircraft interface has been opened.
+- The frozen motor candidate was evaluated on the reserved `step_response`
+  flight without refitting. Across 92 conditional transient windows, RPM RMSE
+  is 17.38 rad/s, versus 49.20 for the loaded prior and 98.93 for the unloaded
+  prior. Window-bootstrap 95% bounds are 15.99–18.75 rad/s; these describe
+  windows within one flight, not population uncertainty across flights.
+  Acceleration prediction RMSE is 1.243 m/s² versus 2.304 and 2.511. Both RPM
+  and acceleration telemetry are filtered, so this does not establish a bare
+  actuator time constant. [Reserved evaluation](validation_20260920/motor_reserved_evaluation.json).
+- Causal 50 Hz camera/IMU selection uses only messages already available at
+  each tick and retains their paired temporal structure. The two training
+  flights have camera p99 ages 66.3 and 49.0 ms. The validation-stress flight
+  contains a 19.48 s camera-age burst above 100 ms and a 1.88 s IMU-age burst.
+  The reserved flight's camera p99 is 49.7 ms. These are recorder availability
+  ages, excluding VIO, detector and policy computation. Applying the Sept 20
+  camera/IMU offset to older recordings remains an explicit assumption.
+- A status-instrumented legacy-clock flight disarmed at 159.20 simulated
+  seconds with FAILSAFE/BADRX despite correct continuing RC values. Compiling
+  the actual clock functions against controlled time reproduced 11,000 us
+  versus 2 ms at the same instant. Unifying their integration fixes that
+  defect and passes all 33 firmware checks, but a sustained flight still
+  failed at 30.68 seconds.
+- Further instrumentation found arrival-based clock-rate spikes of
+  **381–1253×** when the receiver drained queued UDP packets. Virtual time
+  advanced from 38.69 to 64.10 seconds in about 47 ms of wall time. Measured
+  RC send gaps never exceeded 61.92 ms in that run; there was no corresponding
+  real RC outage. Its failure at 16.92 simulated seconds is retained.
+- The next patch makes packet timestamps authoritative and bounds clock
+  extrapolation to one incoming physics interval. It passes the compiled C
+  queue/pause checks and all 33 actual firmware checks, including RC-loss
+  behavior. A five-minute sustained flight is in progress. The unchanged
+  motor-output expiry is 50 ms wall time; stalled physics is not treated as
+  continuing simulated time.
+- External numerical-plant and flightstack modules were changing during the
+  campaign, so they are now copied into a read-only-by-convention dependency
+  snapshot under the run directory, with a SHA-256 manifest. New flights hash
+  inputs before execution and reject qualification if any input changes.
+  Early runs hashed files at the end; those source hashes alone cannot prove
+  their in-memory source version. Do not use them as reproducibility evidence.
+
+New flight qualification additionally requires continuous armed status,
+completion of the requested duration, maximum tracking error at most 1.5 m,
+maximum tilt at most 30°, and settled coordinate RMS error at most 0.5 m,
+excluding the first five seconds after each declared step/disturbance.
+This tests an ideal-state outer controller, not a deployed perception policy.
+
+### 10:00 UTC — strict freshness and first complete flight qualification
+
+- The five-minute packet-clock flight remained armed for 300 simulated
+  seconds, with coordinate RMSE `[0.133, 0.059, 0.014]` m and maximum tilt
+  10.55°. It nevertheless **failed end-to-end qualification**: the harness
+  stopped FDM before disarm, pausing the simulated clock before the shutdown
+  acknowledgement. FDM now continues until disarm is confirmed.
+- Reviewing the complete trace exposed 57–147 ms Python pauses as the nested
+  flight-log object graph grew. The prior receiver also timestamped datagrams
+  when read, so queued old packets could appear fresh. Neither behavior is
+  acceptable freshness evidence. Flight and RC logs now use preallocated
+  arrays, UDP age uses Linux kernel receive timestamps, and a physics exchange
+  gap above 50 ms fails even if packets subsequently arrive. The threshold
+  remains 50 ms. Real loopback UDP integration tests verify queued packet age
+  and expiry, source motor ordering, and rejection after a physics pause.
+- The subsequent 30 s flight **passes**, including disarm. Maximum flight
+  tick gap is 15.16 ms, maximum motor-output age 14.10 ms, maximum tracking
+  error 1.043 m at a commanded one-metre step, and maximum tilt 10.64°.
+  No hashed input changed during execution. A 30-minute loaded-prior run and
+  a separate 120 s three-axis rate chirp are now running on isolated ports.
+  [Compact experiment reports](validation_20260920/sitl_clock_experiments.json).
+- The complete firmware patch applies cleanly to a fresh upstream 4.4.3
+  worktree; the compiled C integration check passes against that applied copy.
+  [Patch and reproduction](../patches/betaflight/README.md).
+- A causal, whole-flight-separated closed-loop rate fit uses only `clean_lap`
+  and `flat_orbit`. Pooled tau is `[4, 3, 12]` ms, effective delay `[8, 8, 2]`
+  ms, and DC gain `[1.0222, 1.0584, 1.0076]`. Many tau/delay pairs score within
+  5% of the minimum: individual lag and delay are weakly identifiable. The
+  fitting report retains those ranges instead of treating the optimum as a
+  precise physical constant. Pitch has only seven excited training windows.
+- Frozen rate-model validation RMSE is `[0.0548, 0.0571, 0.0249]` rad/s;
+  reserved step-response RMSE is `[0.1276, 0.1492, 0.2286]` rad/s, with yaw
+  substantially less accurate in the aggressive flight. Ten-second conditional
+  windows are also reported; absent excited pitch windows are marked unavailable.
+  The initial report attempt stopped on that absence; the model was unchanged
+  when reporting was corrected. This rate surrogate is an **alternative** to
+  the firmware-plus-motor plant, never another controller placed below it.
+  [Frozen candidate](validation_20260920/closed_rate_candidate.json),
+  [evaluation](validation_20260920/closed_rate_evaluation.json).
+- Saved the paired Kalibr intrinsics, distortion, extrinsic and time offset
+  byte-for-byte for the physical observation contract. The old competition
+  camera and competition response parameters remain separate.
