@@ -1,5 +1,6 @@
 """Own the local Betaflight process, sensor link and watchdog-protected RC writer."""
 
+import os
 import shutil
 import subprocess
 import threading
@@ -18,10 +19,12 @@ from flightstack_sim.scoring import Array
 
 
 class Firmware:
-    def __init__(self, binary: Path, directory: Path, attach: bool) -> None:
+    def __init__(self, binary: Path, directory: Path, attach: bool, warning_only: bool = False) -> None:
         self.binary, self.directory, self.attach = binary, directory, attach
         self.resources = ExitStack()
         self.commands = Commands()
+        self.warning_only = warning_only
+        self.last_warning_at = float("-inf")
         self.halt = threading.Event()
         self.sensor_halt = threading.Event()
         self.error = ""
@@ -46,7 +49,11 @@ class Firmware:
                 shutil.copy2(runtime.packaged_eeprom(), self.directory / "eeprom.bin")
                 log = self.resources.enter_context((self.directory / "firmware.log").open("w"))
                 self.process = subprocess.Popen(
-                    [str(self.binary.resolve())], cwd=self.directory, stdout=log, stderr=log
+                    [str(self.binary.resolve())],
+                    cwd=self.directory,
+                    stdout=log,
+                    stderr=log,
+                    env={**os.environ, "SITL_WALL_CLOCK": "1"},
                 )
                 self.resources.callback(self.stop_process)
             assert runtime.wait_ready(timeout=15), "Local Betaflight SITL did not start"
@@ -73,7 +80,10 @@ class Firmware:
                     now = time.monotonic()
                     self.rc_max_gap = max(self.rc_max_gap, now - previous)
                     previous = now
-                    port.set_rc(self.commands.current(time.monotonic()))
+                    # In the requested simulation mode, a renderer pause is a
+                    # warning, not a synthetic AUX-low command. Stock BF still
+                    # owns its RX/failsafe behavior if this actual stream stops.
+                    port.set_rc(self.commands.frame.copy() if self.warning_only else self.commands.current(now))
                     self.rc_packets += 1
                     self.halt.wait(0.01)
                 port.set_rc(IDLE)
@@ -83,7 +93,13 @@ class Firmware:
     def exchange(self, state: StateVector, specific_force: Array) -> Array:
         assert not self.error, self.error
         self.sensor = (state, specific_force.copy())
-        assert time.monotonic() - self.last_motor_at < 0.5, "Stale Betaflight motor feedback"
+        now = time.monotonic()
+        if now - self.last_motor_at >= 0.5:
+            if not self.warning_only:
+                raise AssertionError("Stale Betaflight motor feedback")
+            if now - self.last_warning_at >= 1.0:
+                print("[sim] WARNING: stale Betaflight motor feedback; retaining last finite motors", flush=True)
+                self.last_warning_at = now
         return self.motors.copy()
 
     def stream_sensors(self) -> None:

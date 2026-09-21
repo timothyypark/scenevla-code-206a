@@ -50,3 +50,35 @@ def test_bridge_dropout_disarms_instead_of_holding_last_throttle() -> None:
     finally:
         sender.close()
         receiver.close()
+
+
+@pytest.mark.parametrize("warning_only", [False, True])
+def test_firmware_adapter_stale_input_policy_preserves_explicit_stop(monkeypatch, tmp_path, warning_only) -> None:
+    from flightstack_sim import firmware as module
+
+    fc = module.Firmware(tmp_path / "unused", tmp_path, False, warning_only=warning_only)
+    frames = []
+
+    class Port:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            pass
+
+        def set_rc(self, frame):
+            frames.append(frame)
+
+    monkeypatch.setattr(module, "Msp", lambda _: Port())
+    monkeypatch.setattr(fc.halt, "wait", lambda _: fc.halt.set())
+    command = [1510, 1500, 1300, 1500, 1800]
+    fc.commands.update(command, time.monotonic() - 1.0)
+    fc.stream_rc()
+    assert frames[0][:5] == (command if warning_only else IDLE[:5])
+    assert frames[-1] == IDLE  # explicit stream stop remains explicit disarm
+    fc.last_motor_at = time.monotonic() - 1.0
+    if warning_only:
+        np.testing.assert_array_equal(fc.exchange(*fc.sensor), np.zeros(4))
+    else:
+        with pytest.raises(AssertionError, match="Stale Betaflight motor"):
+            fc.exchange(*fc.sensor)

@@ -38,6 +38,9 @@ def arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--task", choices=["track", "hover"], default="track")
     parser.add_argument("--startup-timeout", type=float, default=60.0)
     parser.add_argument("--armed-idle-seconds", type=float, default=10.0)
+    parser.add_argument(
+        "--safety-warning-only", action="store_true", help="Warn on simulation runtime faults without automatic disarm"
+    )
 
 
 def run(
@@ -68,7 +71,7 @@ def run(
     }
     ipc = Datagram(COMMAND_PORT, STATE_PORT)
     incoming = Commands()
-    firmware = Firmware(args.firmware, args.output / "sitl", args.attach)
+    firmware = Firmware(args.firmware, args.output / "sitl", args.attach, warning_only=args.safety_warning_only)
     stopped = False
 
     def stop(signum: int, frame: object) -> None:
@@ -82,6 +85,7 @@ def run(
     preflight = Readiness()
     armed_at: float | None = None
     released_at: float | None = None
+    warned_at = float("-inf")
     try:
         with firmware:
             boot = previous = time.monotonic()
@@ -114,7 +118,14 @@ def run(
                 if message:
                     incoming.update(message["rc"], now)
                 if args.controller == "ros":
-                    frame = incoming.current(now)
+                    stale = now - incoming.received_at > incoming.timeout
+                    if args.safety_warning_only and (released or armed_at is not None) and stale:
+                        frame = incoming.frame.copy()
+                        if now - warned_at >= 1.0:
+                            print("[sim] WARNING: external RC stale; retaining last command as requested", flush=True)
+                            warned_at = now
+                    else:
+                        frame = incoming.current(now)
                 elif not firmware.armed:
                     healthy = firmware.received and now - boot > 2 and not firmware.flags
                     if preflight.update(now, set() if healthy else {"waiting for firmware and sensors"}):
@@ -136,13 +147,32 @@ def run(
                     )
                 if armed_at is not None and not firmware.armed:
                     phase = "flight" if released else "armed idle"
-                    raise RuntimeError(f"Betaflight disarmed during {phase}: {firmware.flags}")
+                    if not args.safety_warning_only:
+                        raise RuntimeError(f"Betaflight disarmed during {phase}: {firmware.flags}")
+                    if now - warned_at >= 1.0:
+                        print(f"[sim] WARNING: firmware disarmed during {phase}: {firmware.flags}", flush=True)
+                        warned_at = now
                 if now - boot > args.startup_timeout and not released:
-                    raise RuntimeError(f"SITL arming blocked: {firmware.flags}")
+                    if not args.safety_warning_only:
+                        raise RuntimeError(f"SITL arming blocked: {firmware.flags}")
+                    if now - warned_at >= 1.0:
+                        print(f"[sim] Waiting for startup readiness: {firmware.flags}", flush=True)
+                        warned_at = now
                 estimate = observer.sample(state) if ticks >= control_tick else state
                 if ticks >= control_tick:
                     control_tick = ticks + max(1, round(cfg.dt / args.dt))
-                    reference = track.sample(estimate, state.stamp) if args.task == "track" else hover
+                    try:
+                        reference = (
+                            track.sample(estimate, state.stamp, enforce_progress_timeout=not args.safety_warning_only)
+                            if args.task == "track"
+                            else hover
+                        )
+                    except ValueError as exc:
+                        if not args.safety_warning_only:
+                            raise
+                        if now - warned_at >= 1.0:
+                            print(f"[sim] WARNING: reference progress: {exc}", flush=True)
+                            warned_at = now
                     if released and args.controller == "geometric":
                         command = controller.compute_command(estimate, reference)
                         frame[:4] = mapper.map_command(command.collective_thrust, command.body_rates)[:4]
@@ -161,31 +191,38 @@ def run(
                             strict=True,
                         ):
                             log[key].append(value)
-                    ipc.send(
-                        {
-                            "stamp": stamp,
-                            "position": state.position.tolist(),
-                            "velocity": state.velocity.tolist(),
-                            "orientation": state.orientation.tolist(),
-                            "rates": state.body_rates.tolist(),
-                            "specific_force": plant.specific_force.tolist(),
-                            "motors": motors.tolist(),
-                            "armed": firmware.armed,
-                            "arming_flags": firmware.flags,
-                            "backend": backend,
-                            "reference": reference.position.tolist(),
-                            "released": released,
-                        }
-                    )
+                # Sensor transport follows physics, not the slower controller.
+                # Several render pauses can fit between control ticks and otherwise
+                # starve the ROS IMU/state stream past its wall-time watchdog.
+                ipc.send(
+                    {
+                        "stamp": stamp,
+                        "position": state.position.tolist(),
+                        "velocity": state.velocity.tolist(),
+                        "orientation": state.orientation.tolist(),
+                        "rates": state.body_rates.tolist(),
+                        "specific_force": plant.specific_force.tolist(),
+                        "motors": motors.tolist(),
+                        "armed": firmware.armed,
+                        "arming_flags": firmware.flags,
+                        "backend": backend,
+                        "reference": reference.position.tolist(),
+                        "released": released,
+                    }
+                )
                 firmware.commands.touch(frame)
                 if released:
                     assert firmware.received > 0, "No Betaflight motor output"
                     plant.step(motors)
                     active_ticks += 1
                     assert np.isfinite(plant.state().to_vector()).all(), "Nonfinite plant state"
-                    assert plant.p[2] > 0.20 and np.linalg.norm(plant.p) < 100 and np.linalg.norm(plant.w) < 25, (
-                        "Plant left its altitude/rate/position envelope"
-                    )
+                    in_envelope = plant.p[2] > 0.20 and np.linalg.norm(plant.p) < 100 and np.linalg.norm(plant.w) < 25
+                    if not in_envelope:
+                        if not args.safety_warning_only:
+                            raise AssertionError("Plant left its altitude/rate/position envelope")
+                        if now - warned_at >= 1.0:
+                            print("[sim] WARNING: plant left its altitude/rate/position envelope", flush=True)
+                            warned_at = now
                     if args.task == "track" and track.finished:
                         break
                 ticks += 1
@@ -231,7 +268,12 @@ def run(
             "maximum_loop_gap_s": maximum_gap,
             "wall_duration_s": time.monotonic() - started,
             "timing_validated": False,
-            "firmware_timebase": "monotonic_wall_time_with_held_sensor_samples",
+            "safety_warning_only": args.safety_warning_only,
+            "firmware_timebase": (
+                "external_firmware_timebase_unverified"
+                if args.attach
+                else "monotonic_wall_clock_with_held_sensor_samples"
+            ),
             "interrupted": stopped,
             "task": args.task,
             "world_config": str(world.config),

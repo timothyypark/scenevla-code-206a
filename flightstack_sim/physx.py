@@ -141,14 +141,16 @@ class PhysxPlant(NumericPlant):
         self.body.reset()
         measured_mass = float(wp.to_torch(self.body.root_view.get_masses())[0])
         assert np.isclose(measured_mass, self.model.mass), "PhysX mass differs from the airframe"
-        self.body.set_inertias_index(
-            inertias=torch.tensor(
-                np.diag(self.model.inertia).reshape(1, 1, 9),
-                dtype=torch.float32,
-                device=self.sim.device,
-            ),
-            full_data=True,
+        # PhysX consumes model properties on the CPU. IsaacLab 6's indexed
+        # setter copies asynchronously into a pinned host buffer then consumes
+        # it before synchronization, installing zero inertia (locked rotation).
+        inertia = np.diag(self.model.inertia).reshape(1, 9).astype(np.float32)
+        self.body.root_view.set_inertias(
+            wp.array(inertia, dtype=wp.float32, device="cpu"),
+            indices=wp.array([0], dtype=wp.int32, device="cpu"),
         )
+        measured_inertia = wp.to_torch(self.body.root_view.get_inertias()).cpu().numpy()
+        assert np.allclose(measured_inertia, inertia), "PhysX inertia differs from the calibrated airframe"
         self.ticks = 0
         self.physics_step_origin = self.sim.get_physics_step_count()
 

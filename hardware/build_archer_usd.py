@@ -10,6 +10,9 @@ from typing import Any
 import yaml
 from pxr import Gf
 
+from flightstack_sim.calibration import ARDUCAM_PRIM, ARDUCAM_UPTILT_DEG, FPV_PRIM
+from flightstack_sim.camera_rig import configure_arducam
+
 Usd: Any = importlib.import_module("pxr.Usd")
 UsdGeom: Any = importlib.import_module("pxr.UsdGeom")
 UsdPhysics: Any = importlib.import_module("pxr.UsdPhysics")
@@ -37,11 +40,16 @@ def build(hardware: Path, output: Path) -> None:
     mass.CreateCenterOfMassAttr(Gf.Vec3f(0, 0, 0))
     mass.CreateDiagonalInertiaAttr(Gf.Vec3f(*inertia))
     mass.CreatePrincipalAxesAttr(Gf.Quatf(1.0))
+    # Keep the supplied source intact. Override the Arducam mount and its visual
+    # housing together in this wrapper; the second onboard camera is FPV-only.
+    configure_arducam(stage, "/ArcherB2/body")
     root.GetPrim().SetCustomData(
         {
             "sourceCredit": "User-supplied Neros Archer B2 Dual Camera v6; Alex's calibrated dynamics",
             "bodyFrame": "FLU; +X forward, +Y left, +Z up",
-            "cameraCalibration": "Supplied asset's photo-estimated 5 degree rig; exact simulation geometry only",
+            "cameraCalibration": (
+                f"Arducam {ARDUCAM_UPTILT_DEG:g} degree uptilt; synthetic pinhole; FPV excluded from perception"
+            ),
         }
     )
     stage.GetRootLayer().Save()
@@ -52,7 +60,9 @@ def build(hardware: Path, output: Path) -> None:
         "mass_kg": float(raw["mass"]),
         "inertia_kg_m2": inertia,
         "center_of_mass": [0.0, 0.0, 0.0],
-        "camera_rig": "dual_camera_v6/sensor_rig.json",
+        "source_camera_rig": "dual_camera_v6/sensor_rig.json",
+        "perception_camera": {"sensor": "Arducam IMX477 12 MP", "prim": ARDUCAM_PRIM, "uptilt_deg": ARDUCAM_UPTILT_DEG},
+        "fpv_camera": {"prim": FPV_PRIM, "perception_input": False},
     }
     output.with_suffix(".json").write_text(json.dumps(report, indent=2) + "\n")
 

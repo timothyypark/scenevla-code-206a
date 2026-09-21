@@ -13,5 +13,14 @@
     0.0,
     0.0
   ],
-  "camera_rig": "dual_camera_v6/sensor_rig.json"
+  "source_camera_rig": "dual_camera_v6/sensor_rig.json",
+  "perception_camera": {
+    "sensor": "Arducam IMX477 12 MP",
+    "prim": "Sensors/IMU/CameraOptical/PrimaryCamera",
+    "uptilt_deg": 10.0
+  },
+  "fpv_camera": {
+    "prim": "Sensors/IMU/SecondaryCameraOptical/SecondaryCamera",
+    "perception_input": false
+  }
 }

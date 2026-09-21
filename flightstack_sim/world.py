@@ -6,6 +6,7 @@ from pathlib import Path
 import yaml
 
 from flightstack_sim.assets import asset_path
+from flightstack_sim.calibration import ARDUCAM_UPTILT_DEG
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,7 @@ class World:
     config: Path
     drone_type: str
     rendering_mode: str
+    arducam_uptilt_deg: float
     gate_map: Path
     gate_asset: Path
     light_intensity: float
@@ -29,6 +31,8 @@ def load_world(root: Path, config: Path) -> World:
     assert drone_type == "archer_b2_dual_camera_v6", f"Unsupported drone_type: {drone_type}"
     rendering_mode = settings.get("rendering_mode", "performance")
     assert rendering_mode in ("performance", "balanced", "quality")
+    uptilt = float(settings.get("arducam_uptilt_deg", ARDUCAM_UPTILT_DEG))
+    assert -90 <= uptilt <= 90, "arducam_uptilt_deg must be finite and between -90 and 90"
     gate_map = (root / settings["gate_map"]).resolve()
     gate_asset = (
         (root / settings["gate_asset"]).resolve()
@@ -44,4 +48,6 @@ def load_world(root: Path, config: Path) -> World:
     )
     assert 1 <= domain <= 232, "Use an isolated, nonzero simulation ROS domain"
     assert 1024 <= state_port <= 65535 and 1024 <= command_port <= 65535 and state_port != command_port
-    return World(config, drone_type, rendering_mode, gate_map, gate_asset, intensity, domain, state_port, command_port)
+    return World(
+        config, drone_type, rendering_mode, uptilt, gate_map, gate_asset, intensity, domain, state_port, command_port
+    )

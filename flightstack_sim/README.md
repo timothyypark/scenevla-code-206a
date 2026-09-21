@@ -76,11 +76,27 @@ is **incomplete**, even when its actuator/physics pipeline works. Failures keep
 their logs and traces and return a nonzero exit status.
 
 Isaac also writes `camera.png`, `overview.png`, and timestamped `camera.npz`.
-Its 640×360 pinhole camera uses the supplied primary camera mount with centered,
-square pixels, zero lens distortion and zero camera/IMU time offset. The
+The only perception/VIO input is the **Arducam IMX477 12 MP**, represented by
+the source asset's `PrimaryCamera`. `SecondaryCamera` is FPV-only and is not
+published to perception or OpenVINS. The overview is an external scene viewer.
+The Arducam renders at 640×360 for simulation throughput; 12 MP identifies the
+physical sensor, not the rendered stream size. The recorded hardware mode is
+1920×1080. The synthetic camera has centered, square pixels, zero lens distortion
+and zero camera/IMU time offset. Its default optical uptilt is **10°**; set
+`arducam_uptilt_deg` in a copied world YAML to use another mounting angle.
+Positive angles look upward from body +X. The same value sets the USD optics,
+visible housing and estimator/PnP extrinsics. The
 matching `kalibr_imucam_chain.yaml` is written beside the images; never give
 synthetic rectified images the hardware distortion or measured capture delay.
 The overview depicts the actual PhysX body, not playback of a numeric trajectory.
+
+The source asset's photo-estimated camera position `[0.093, -0.014, -0.015]` m
+and body-aligned IMU at the body origin remain explicit simulation assumptions.
+The archived hardware Kalibr solve locates the camera relative to the IMU at
+`[0.0633456, -0.0271615, -0.0125376]` m, but belongs to an earlier 22.35° mount.
+The available ROSBAGS TF records contain attitude/altitude, not an IMU-to-body
+mount. Do not treat those relative measurements as a measured body-frame IMU
+location. The original USD/rig and hardware calibration records remain intact.
 
 ## ROS launch
 
@@ -188,15 +204,76 @@ Replay publishes only `/sim/{markers,truth,estimate,reference}`; use
 
 ## Model and validation limits
 
+The ROS sensor transport publishes every physics sample, independently of the
+slower geometric control update. This prevents multiple renderer pauses between
+control updates from starving the IMU/state stream. The bridge still consumes
+the newest received sample; simulation stamps are never replaced with wall time.
+
+`--safety-warning-only` retains the last external command during a simulated
+command-stream gap and reports altitude/rate/position envelope violations without
+ending the run. The ROS controller's matching `safety_warning_only` parameter
+requires simulation time and keeps active tracking on watchdog faults while
+preserving fault diagnostics. Explicit stop, run completion, invalid numerical
+states and firmware protections remain separate from this simulation option.
+The firmware adapter also retains its RC frame through host-side timing gaps
+instead of inserting AUX-low; motor feedback age and route-progress stalls warn.
+Startup timeout remains a status message while waiting for readiness. Actual
+stock Betaflight disarm is reported without ending the physics process; the
+stock firmware still decides whether its motors can run. The default mode retains
+the earlier custom watchdog behavior. Warning-only mode is simulation-only.
+
 Both motor plants use Archer mass, restored rectangular inertia and drag from
 `calibrations/aigp_drone691460/dynamics/archer_b2_hw.yaml`. Affine PWM-to-thrust,
 6/11 ms motor lag, and 0.54/0.41 roll/pitch torque factors remain priors. PWM
 fraction is `(PWM - mincommand) / 1000`; the shipped firmware has mincommand
 1000 and armed minimum throttle 1070, corresponding to wire values 0 and 0.07.
 
+The PhysX adapter supplies inertia directly from a CPU buffer and verifies the
+readback. IsaacLab 6's GPU indexed setter can hand PhysX an unfinished pinned
+memory copy, installing zero inertia and silently locking all angular motion.
+The flightstack's opt-in `test_isaac_motor_physics.py` checks calibrated inertia
+after reset and actual rotation from asymmetric motor commands.
+
 This implementation uses the flightstack's **asynchronous** SITL protocol.
+The owned firmware process sets `SITL_WALL_CLOCK=1`, selecting monotonic host
+time for firmware timers. Sensor UDP delivery jitter therefore cannot accelerate
+the RX-loss timer through upstream SITL's per-packet clock-rate estimator. The
+same firmware's default mode remains unchanged for other simulator clients.
 `timing_validated` is false: it does not import Cakeflight's separate instrumented
 8 kHz lockstep firmware branch or claim hardware timing equivalence. Reports
-retain intermittent firmware failsafes and incomplete courses. Camera publication
-also does not establish a complete GateNet → OpenVINS → ESKF closed-loop flight.
-See [validation](../../docs/SIM_BRIDGE_VALIDATION.md) for the measured scope.
+retain earlier firmware failsafes and incomplete courses. The later headless
+classical baseline completed 23/23 crossings without collision in 118.45 simulated
+seconds, with 680 global gate corrections. That result exercises GateNet →
+OpenVINS → ESKF → geometric control → Betaflight → PhysX in the baseline scene;
+it does not establish noisy/randomized robustness or hardware transfer. See the
+[flightstack audit](../../AIGP_main_flightstack_ck_dev/README.md) for the recorded
+baseline and remaining limits.
+
+
+## Visual variation and flight perception labels
+
+Isaac accepts `--randomize-background --visual-seed 42 --background-interval-s 2`
+to change only the ground material's diffuse color at deterministic flight-time
+intervals. Seed and interval identify each appearance profile. Preflight images
+stay stable for static VIO initialization; lighting, sky, assets, physics, gates,
+surveyed map, drone dynamics and controller inputs remain unchanged. The default
+is off. These color steps test background appearance robustness, not illumination
+or geometry variation.
+
+Add `--record-perception-dataset` to write `OUTPUT/perception_dataset/` with
+lossless RGB PNGs, `frames.jsonl`, and a calibration/map-hash/seed manifest. A
+fresh output directory is required. Only frames after physics release are saved,
+at most 10 per simulation second, using the existing camera capture schedule.
+Each frame records its actual camera timestamp, flight elapsed time, pinhole K,
+optical-camera world transform, appearance values and surveyed physical gate IDs.
+Repeated lap references are deduplicated.
+
+Labels contain projected **inner aperture** corners and bounding boxes, including
+clipped boxes, positive-depth flags and geometric field-of-view overlap. These are
+map/pose-derived labels, not predicted detections or segmentation masks. They do
+**not** establish actual occlusion visibility: `visibility_scope=geometric_only`
+and `occlusion_verified=false` are explicit on every gate. Behind/near-plane
+corners are null, and a bounding box crossing the near plane is omitted. Dataset
+truth is written only to this offline recording sink and never fed to perception,
+localization or control. Fully occlusion-verified training labels require a later
+depth/instance-mask pass.

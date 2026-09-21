@@ -5,7 +5,10 @@ Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometr
 control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and
 scene; standalone plants accept `--world-config` with the same file. Rendering
 and ROS launch preparation share `flightstack_sim.calibration`, including the
-supplied dual-camera rig. See [simulation](flightstack_sim/README.md).
+one Arducam IMX477 12 MP perception input at **10° upward tilt** by default.
+The other onboard camera is FPV-only. Set `arducam_uptilt_deg` in the world YAML
+for another angle; the USD camera, its housing, OpenVINS and PnP update together.
+See [simulation](flightstack_sim/README.md).
 
 Simulation interfaces, policy training, domain randomization and visual-inertial
 localization for drone racing. The active target is the surveyed **Costa Mesa
@@ -171,3 +174,7 @@ requiring unavailable recorded rollouts or a launched simulator report skips.
 Simulation checks do not establish physical-flight transfer.
 
 The [flightstack simulator](flightstack_sim/README.md) owns the external-controller runtime, physics, sensors and scoring. The sibling flightstack `src/sim` is its ROS bridge. The Archer visual lives in `hardware/drones/archer_b2/archer_b2.usda` and Ben’s gate stays in `maps/assets/gate`; both are packaged here. The wrapper references the supplied `dual_camera_v6/Neros_Archer_B2.usd`, with both cameras and textures. It preserves Alex’s calibrated mass and physical inertia. The source model is photo-derived, not manufacturer CAD.
+
+Background variation changes only the ground diffuse color, with fixed lighting
+and existing assets. It remains fixed during preflight initialization; seeded
+color changes start on flight time. No environment assets are loaded at runtime.

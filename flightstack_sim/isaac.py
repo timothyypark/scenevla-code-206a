@@ -25,6 +25,10 @@ def main() -> int:
     parser.set_defaults(output=Path("runs/sim/isaac"))
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--hold", action="store_true", help="Keep the final scene visible after disarming")
+    parser.add_argument("--randomize-background", action="store_true")
+    parser.add_argument("--visual-seed", type=int, default=0)
+    parser.add_argument("--background-interval-s", type=float, default=2.0)
+    parser.add_argument("--record-perception-dataset", action="store_true")
     AppLauncher.add_app_launcher_args(parser)
     args = parser.parse_args()
     args.enable_cameras = True
@@ -60,7 +64,15 @@ def main() -> int:
             gate_asset=world.gate_asset,
             light_intensity=world.light_intensity,
         )
-        cameras = Cameras(args.root, args.output, args.device)
+        cameras = Cameras(args.root, args.output, args.device, world.arducam_uptilt_deg)
+        cameras.configure_visuals(
+            Course.read(track_file),
+            track_file,
+            randomize=args.randomize_background,
+            seed=args.visual_seed,
+            interval=args.background_interval_s,
+            record=args.record_perception_dataset,
+        )
         # Cameras created after the rigid body need their play initialization.
         plant.sim.reset()
         plant.physics_step_origin = plant.sim.get_physics_step_count()
