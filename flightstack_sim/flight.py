@@ -103,7 +103,7 @@ def configuration(root: Path, hardware: Path) -> tuple[GeometricConfig, RcMapper
             "mass": mass,
             "gravity": gravity,
             "dt": 1 / params["control_frequency"],
-            "thrust_max": max_thrust,
+            "thrust_max": min(float(params["geometric"]["thrust_max"]), max_thrust),
             "thrust_min": 4 * float(hw["thrust_min"]),
             "dob_tau_s": 0.25,
         }

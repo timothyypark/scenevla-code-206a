@@ -30,6 +30,8 @@ class Firmware:
         self.error = ""
         self.armed = False
         self.flags: list[str] = []
+        self.altitude_m: float | None = None
+        self.altitude_sequence = 0
         self.received = 0
         self.motors = np.zeros(4)
         self.disarmed_at_exit = False
@@ -138,6 +140,8 @@ class Firmware:
 
     def status(self) -> tuple[bool, list[str]]:
         self.armed, self.flags = self.monitor.status()[:2]
+        self.altitude_m, _ = self.monitor.altitude()
+        self.altitude_sequence += 1
         return self.armed, self.flags
 
     def stop_stream(self) -> None:

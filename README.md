@@ -178,3 +178,17 @@ The [flightstack simulator](flightstack_sim/README.md) owns the external-control
 Background variation changes only the ground diffuse color, with fixed lighting
 and existing assets. It remains fixed during preflight initialization; seeded
 color changes start on flight time. No environment assets are loaded at runtime.
+
+Flightstack simulation honors `geometric.thrust_max` from the flightstack airframe
+configuration (currently 30 N collective). The controller ceiling is independent
+of the calibrated full-throttle plant/RC scale; increasing the ceiling does not
+rescale existing thrust commands.
+
+The flightstack firmware monitor now polls Betaflight `MSP_ALTITUDE` and sends
+`bf_altitude_m` plus a measurement sequence in simulator telemetry. The ROS
+bridge uses only fresh MSP samples for the altimeter topic. Rebuild Betaflight
+using the main stack's `bf_sitl build` to install the SITL fake-barometer
+registration and NED-height-to-pressure input patch; old SITL binaries can
+answer MSP with constant zero despite changing physical height. Validate the
+unarmed 1 m step with the main stack's `test_sitl_altimeter.py` before testing
+altimeter feedback. This is sensor emulation, not a change to flight gains.

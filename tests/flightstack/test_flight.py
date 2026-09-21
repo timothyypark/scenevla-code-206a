@@ -32,6 +32,7 @@ def test_two_laps_with_independent_truth_scoring(scenario: str) -> None:
 def test_hardware_profile_is_used_without_changing_deployment_defaults() -> None:
     controller, mapper, plant, _ = configuration(ROOT, HARDWARE)
     assert controller.mass == plant.mass == 1.625
-    assert controller.thrust_max == mapper.max_thrust == pytest.approx(1.625 * 9.81 * 3.6)
+    assert controller.thrust_max == 30.0
+    assert mapper.max_thrust == plant.max_thrust == pytest.approx(1.625 * 9.81 * 3.6)
     assert plant.drag == 0.30
     assert mapper.throttle_override

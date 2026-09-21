@@ -205,6 +205,8 @@ def run(
                         "motors": motors.tolist(),
                         "armed": firmware.armed,
                         "arming_flags": firmware.flags,
+                        "bf_altitude_m": firmware.altitude_m,
+                        "bf_altitude_sequence": firmware.altitude_sequence,
                         "backend": backend,
                         "reference": reference.position.tolist(),
                         "released": released,
