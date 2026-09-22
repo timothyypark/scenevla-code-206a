@@ -192,3 +192,10 @@ registration and NED-height-to-pressure input patch; old SITL binaries can
 answer MSP with constant zero despite changing physical height. Validate the
 unarmed 1 m step with the main stack's `test_sitl_altimeter.py` before testing
 altimeter feedback. This is sensor emulation, not a change to flight gains.
+
+Interactive ROS simulation waits indefinitely for Fly before its first arm.
+Commanded disarm returns to a waiting state, allowing another start in the same
+world; unexpected firmware disarm remains a reported fault. SIGINT/SIGTERM waits
+for the Isaac worker to disarm/close Betaflight and write its report before the
+parent exits. An interrupted run remains incomplete in the fixed-duration score,
+with commanded stops reported separately.

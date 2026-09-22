@@ -39,7 +39,9 @@ def arguments(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--startup-timeout", type=float, default=60.0)
     parser.add_argument("--armed-idle-seconds", type=float, default=10.0)
     parser.add_argument(
-        "--safety-warning-only", action="store_true", help="Warn on simulation runtime faults without automatic disarm"
+        "--safety-warning-only",
+        action="store_true",
+        help="Warn on simulation runtime faults without automatic disarm",
     )
 
 
@@ -62,16 +64,15 @@ def run(
     from control.geometric import Setpoint
 
     hover = Setpoint(position=track.start.copy(), velocity=np.zeros(3), yaw=track.start_yaw)
-    log: dict[str, list] = {k: [] for k in ("t", "position", "orientation", "estimate", "reference", "motors", "rc")}
-    result = {
-        "passed": False,
-        "backend": backend,
-        "error": "",
-        "controller_source": args.controller,
+    log: dict[str, list] = {
+        k: [] for k in ("t", "position", "orientation", "estimate", "reference", "motors", "rc")
     }
+    result = {"passed": False, "backend": backend, "error": "", "controller_source": args.controller}
     ipc = Datagram(COMMAND_PORT, STATE_PORT)
     incoming = Commands()
-    firmware = Firmware(args.firmware, args.output / "sitl", args.attach, warning_only=args.safety_warning_only)
+    firmware = Firmware(
+        args.firmware, args.output / "sitl", args.attach, warning_only=args.safety_warning_only
+    )
     stopped = False
 
     def stop(signum: int, frame: object) -> None:
@@ -84,7 +85,8 @@ def run(
     maximum_gap = 0.0
     preflight = Readiness()
     armed_at: float | None = None
-    released_at: float | None = None
+    armed_idle_actual_s: float | None = None
+    commanded_stops = 0
     warned_at = float("-inf")
     try:
         with firmware:
@@ -107,7 +109,7 @@ def run(
                     observe(stamp)
                     # Schedule from completion: a >100 ms GUI frame must not
                     # trigger another render on every physics step thereafter.
-                    next_observe_wall, next_observe_stamp = time.monotonic() + 0.1, stamp + 0.1
+                    next_observe_wall, next_observe_stamp = (time.monotonic() + 0.1, stamp + 0.1)
                 # Sensors have an advancing boot clock while an explicit starting
                 # fixture supports the vehicle. Physics starts only after arming.
                 motors = firmware.exchange(state, plant.specific_force)
@@ -122,7 +124,10 @@ def run(
                     if args.safety_warning_only and (released or armed_at is not None) and stale:
                         frame = incoming.frame.copy()
                         if now - warned_at >= 1.0:
-                            print("[sim] WARNING: external RC stale; retaining last command as requested", flush=True)
+                            print(
+                                "[sim] WARNING: external RC stale; retaining last command as requested",
+                                flush=True,
+                            )
                             warned_at = now
                     else:
                         frame = incoming.current(now)
@@ -132,27 +137,29 @@ def run(
                         frame[4] = 1800
                 if firmware.armed and armed_at is None:
                     armed_at = now
-                    print(
-                        f"[sim] armed; holding landing pad for {args.armed_idle_seconds:g} s",
-                        flush=True,
-                    )
+                    print(f"[sim] armed; holding landing pad for {args.armed_idle_seconds:g} s", flush=True)
                 idle_complete = armed_at is not None and now - armed_at >= args.armed_idle_seconds
                 ready = idle_complete and (args.controller == "geometric" or frame[2] > 1050)
                 if firmware.armed and ready and not released:
                     released = True
-                    released_at = now
-                    print(
-                        f"[sim] {backend}: Betaflight armed; releasing the starting fixture",
-                        flush=True,
-                    )
+                    assert armed_at is not None
+                    armed_idle_actual_s = now - armed_at
+                    print(f"[sim] {backend}: Betaflight armed; releasing the starting fixture", flush=True)
                 if armed_at is not None and not firmware.armed:
                     phase = "flight" if released else "armed idle"
-                    if not args.safety_warning_only:
+                    if args.controller == "ros" and not stale and frame[4] < 1600:
+                        commanded_stops += 1
+                        armed_at = None
+                        print("[sim] requested disarm; waiting for the next Fly command", flush=True)
+                    elif not args.safety_warning_only:
                         raise RuntimeError(f"Betaflight disarmed during {phase}: {firmware.flags}")
-                    if now - warned_at >= 1.0:
-                        print(f"[sim] WARNING: firmware disarmed during {phase}: {firmware.flags}", flush=True)
+                    elif now - warned_at >= 1.0:
+                        print(
+                            f"[sim] WARNING: firmware disarmed during {phase}: {firmware.flags}", flush=True
+                        )
                         warned_at = now
-                if now - boot > args.startup_timeout and not released:
+                # Interactive ROS sessions wait for the operator indefinitely.
+                if args.controller == "geometric" and now - boot > args.startup_timeout and not released:
                     if not args.safety_warning_only:
                         raise RuntimeError(f"SITL arming blocked: {firmware.flags}")
                     if now - warned_at >= 1.0:
@@ -163,7 +170,9 @@ def run(
                     control_tick = ticks + max(1, round(cfg.dt / args.dt))
                     try:
                         reference = (
-                            track.sample(estimate, state.stamp, enforce_progress_timeout=not args.safety_warning_only)
+                            track.sample(
+                                estimate, state.stamp, enforce_progress_timeout=not args.safety_warning_only
+                            )
                             if args.task == "track"
                             else hover
                         )
@@ -218,7 +227,9 @@ def run(
                     plant.step(motors)
                     active_ticks += 1
                     assert np.isfinite(plant.state().to_vector()).all(), "Nonfinite plant state"
-                    in_envelope = plant.p[2] > 0.20 and np.linalg.norm(plant.p) < 100 and np.linalg.norm(plant.w) < 25
+                    in_envelope = (
+                        plant.p[2] > 0.20 and np.linalg.norm(plant.p) < 100 and np.linalg.norm(plant.w) < 25
+                    )
                     if not in_envelope:
                         if not args.safety_warning_only:
                             raise AssertionError("Plant left its altitude/rate/position envelope")
@@ -243,7 +254,9 @@ def run(
         result.update(score(Course.read(track_file), traces["t"], traces["position"]))
         result["passed"] = bool(result["passed"] and not result["error"])
         if args.task == "hover":
-            result["hover_max_error_m"] = float(np.linalg.norm(traces["position"] - hover.position, axis=1).max())
+            result["hover_max_error_m"] = float(
+                np.linalg.norm(traces["position"] - hover.position, axis=1).max()
+            )
             result["passed"] = bool(
                 not result["error"] and plant.t >= args.duration and result["hover_max_error_m"] < 1.0
             )
@@ -259,13 +272,16 @@ def run(
     result.update(
         {
             "armed_idle_required_s": args.armed_idle_seconds,
-            "armed_idle_actual_s": released_at - armed_at if released_at is not None and armed_at is not None else None,
+            "armed_idle_actual_s": armed_idle_actual_s,
+            "commanded_stops": commanded_stops,
             "disarmed_at_exit": firmware.disarmed_at_exit,
             "motor_packets": firmware.received,
             "rc_packets": firmware.rc_packets,
             "maximum_rc_gap_s": firmware.rc_max_gap,
             "hardware_sha256": sha256(hardware.read_bytes()).hexdigest(),
-            "firmware_sha256": sha256(args.firmware.read_bytes()).hexdigest() if args.firmware.is_file() else "",
+            "firmware_sha256": sha256(args.firmware.read_bytes()).hexdigest()
+            if args.firmware.is_file()
+            else "",
             "physics_steps": active_ticks,
             "maximum_loop_gap_s": maximum_gap,
             "wall_duration_s": time.monotonic() - started,
@@ -290,4 +306,5 @@ def run(
     result["passed"] = bool(result["passed"] and firmware.disarmed_at_exit and not stopped)
     (args.output / "flight.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result, indent=2), flush=True)
-    return 0 if result["passed"] else 1
+    clean_shutdown = stopped and not result["error"] and firmware.disarmed_at_exit
+    return 0 if result["passed"] or clean_shutdown else 1

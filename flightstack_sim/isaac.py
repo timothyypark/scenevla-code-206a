@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import signal
 import subprocess
 import sys
 import time
@@ -15,6 +16,25 @@ from flightstack_sim.flight import configuration
 from flightstack_sim.runner import arguments, run
 from flightstack_sim.scoring import Course
 from flightstack_sim.world import load_world
+
+
+def wait_for_worker(command: list[str]) -> int:
+    """Forward shutdown and let the worker unwind firmware resources before exiting."""
+    process = subprocess.Popen(command)
+    stopping = False
+
+    def stop(signum: int, frame: object) -> None:
+        nonlocal stopping
+        if not stopping:
+            stopping = True
+            process.send_signal(signum)
+
+    previous = {sig: signal.signal(sig, stop) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        return process.wait()
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)
 
 
 def main() -> int:
@@ -38,13 +58,15 @@ def main() -> int:
     if not args.worker:
         # Kit shutdown may replace the exit code. Check only this run's report.
         started = time.time_ns()
-        completed = subprocess.run(
-            [sys.executable, "-m", "flightstack_sim.isaac", "--worker", *sys.argv[1:]], check=False
+        returncode = wait_for_worker(
+            [sys.executable, "-m", "flightstack_sim.isaac", "--worker", *sys.argv[1:]]
         )
         report = args.output / "flight.json"
-        if completed.returncode or not report.is_file() or report.stat().st_mtime_ns < started:
-            return completed.returncode or 1
-        return 0 if json.loads(report.read_text())["passed"] else 1
+        if returncode or not report.is_file() or report.stat().st_mtime_ns < started:
+            return returncode or 1
+        result = json.loads(report.read_text())
+        clean_shutdown = result["interrupted"] and not result["error"] and result["disarmed_at_exit"]
+        return 0 if result["passed"] or clean_shutdown else 1
     launcher = AppLauncher(args)
     from flightstack_sim.camera import Cameras
     from flightstack_sim.physx import PhysxPlant
@@ -91,7 +113,8 @@ def main() -> int:
             cameras.capture(plant, stamp, plant.sim.render)
 
         status = run(args, plant, "isaac_betaflight", observe)
-        while args.hold and launcher.app.is_running():
+        interrupted = json.loads((args.output / "flight.json").read_text())["interrupted"]
+        while args.hold and not interrupted and launcher.app.is_running():
             plant.sim.render()
             time.sleep(0.05)
         return status
