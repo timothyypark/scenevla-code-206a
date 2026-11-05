@@ -1,0 +1,74 @@
+{
+  "scene_id": "nighttime_net",
+  "asset_directory": "../../assets/splats/nighttime_net/exports",
+  "composite_asset": "../../assets/splats/nighttime_net/runtime/nighttime_net.usdz",
+  "world_from_splat": [
+    [
+      1.9095867264053676,
+      0.03886333015306334,
+      0.09294827865758505,
+      -0.36897290220436074
+    ],
+    [
+      -0.03738289964369969,
+      1.911621350667417,
+      -0.03126558949182515,
+      -0.5138783902860898
+    ],
+    [
+      -0.09355351276260641,
+      0.029405098902337463,
+      1.909726233523508,
+      0.5652416146059704
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "net_dimensions_m": [
+    5.629,
+    4.953,
+    3.376
+  ],
+  "spawn_position_m": [
+    0,
+    0,
+    0.45
+  ],
+  "spawn_yaw_rad": 0,
+  "alignment": {
+    "method": "COLMAP floor plane, white beam underside height, image net perimeter fit",
+    "status": "image_estimate_not_survey_verified",
+    "height_reference_m": 3.376,
+    "net_fit_rms_m": 0.20924551290000676,
+    "source": "User measurements 2026-11-04; beam frame 630, floor frames 260/297/334",
+    "source_pixels": "alignment_measurements.json"
+  },
+  "objects": [
+    {
+      "name": "christmas_dog",
+      "max_span_m": 1.524,
+      "position_m": [
+        1.35,
+        0,
+        0
+      ],
+      "yaw_deg": 0
+    },
+    {
+      "name": "christmas_dino",
+      "max_span_m": 1.0668,
+      "position_m": [
+        -1.35,
+        0,
+        0
+      ],
+      "yaw_deg": 180
+    }
+  ],
+  "capture_hz": 15,
+  "control_timeout_s": 0.2
+}

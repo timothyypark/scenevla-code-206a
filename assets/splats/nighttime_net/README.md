@@ -1,0 +1,60 @@
+# Nighttime net asset bundle
+
+This directory contains the assets required to run and rebuild the nighttime-net
+simulation. Large files are tracked by Git LFS; `manifest.json` records their
+SHA-256 checksums and byte counts. The source exports and cleaned PLYs were copied
+from the local drone reconstruction project without modifying their contents.
+
+| Directory | Contents |
+| --- | --- |
+| `exports/` | Original nighttime, dog, and dinosaur USDZ visuals, simulation USDs with collision proxies, and source metadata. |
+| `inputs/` | The trained nighttime PLY and the two cleaned object PLYs used to generate the combined scene. |
+| `runtime/` | The combined NuRec USDZ and its scale, placement, source-hash, and exporter provenance. |
+
+The original metadata in `exports/*.json` retains historical workstation paths.
+They document provenance; the loader and rebuild command do not resolve those
+paths. Active source paths are relative to this bundle. Photographs, COLMAP
+reconstructions, and training checkpoints are not needed to run or recombine the
+splats and are not included. Retraining from photographs is outside this bundle.
+
+After cloning, fetch and verify the actual LFS content:
+
+```bash
+git lfs install
+git lfs pull
+uv run --no-project --python 3.11 python -m drone_vla.assets
+```
+
+`scripts/setup_vla.sh` verifies the bundle before building the pinned Betaflight
+SITL dependency. Select an existing Isaac Sim 5.1 / Isaac Lab 2.3.1 interpreter with
+`ISAAC_PYTHON`, or use the repository's `vendor/env_isaaclab5` installation. The
+existing workstation's sibling runtime is a fallback, not a requirement.
+
+To rebuild after changing `configs/vla/nighttime_net.json`:
+
+```bash
+scripts/prepare_vla.sh
+```
+
+This fetches the public NVIDIA 3DGRUT source at commit
+`bb203b1fa990e044412396483d4dbc1f3164ae02` into ignored `external/3dgrut`, then
+uses the Python 3.11 environment locked in `tools/splat_export/uv.lock`. Export
+runs on CPU and does not install or modify Isaac. The script updates the runtime
+USDZ, its provenance, and the bundle checksums. Previous local composites move to
+ignored `outputs/splat_asset_backups`. Stage the new asset and metadata together.
+
+For a comparison that leaves the distributed runtime asset unchanged:
+
+```bash
+scripts/prepare_vla.sh --output outputs/rebuilt/nighttime_net.usdz
+```
+
+USDZ container timestamps can change between exports, so bit-for-bit archive
+identity is not promised for a rebuild. The checked-in runtime hash identifies
+the exact distributed asset; source hashes and transforms identify its inputs.
+
+Commit `.gitattributes` with these files. A regular `git push` uploads referenced
+LFS content through the LFS pre-push hook. Collaborators need repository access,
+Git LFS, and access to the private pinned flightstack dependency for flight.
+GitHub must also have sufficient LFS storage and download allowance for the
+approximately 1.03 GB bundle. See [GitHub's LFS setup instructions](https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage).

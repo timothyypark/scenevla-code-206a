@@ -11,6 +11,7 @@ import isaaclab.sim as sim_utils
 import numpy as np
 import torch
 from isaaclab.sensors import Camera, CameraCfg
+from scipy.spatial.transform import Rotation
 
 from flightstack_sim.calibration import (
     ARDUCAM_PRIM,
@@ -29,7 +30,7 @@ from flightstack_sim.visual_dataset import (
 )
 
 
-class Cameras:
+class OnboardCamera:
     def __init__(
         self,
         root: Path,
@@ -38,10 +39,6 @@ class Cameras:
         uptilt_deg: float = ARDUCAM_UPTILT_DEG,
     ) -> None:
         self.output, self.device = output, device
-        self.dataset_enabled, self.randomize_background = False, False
-        self.visual_seed, self.background_interval_s = 0, 2.0
-        self.appearance: Appearance | None = None
-        self.dataset_index, self.last_dataset_stamp = 0, float("-inf")
         self.body_from_camera = arducam_mount(uptilt_deg)
         output.mkdir(parents=True, exist_ok=True)
         (output / "camera.npz").unlink(missing_ok=True)
@@ -49,7 +46,8 @@ class Cameras:
             root, output / "kalibr_imucam_chain.yaml", uptilt_deg
         )
         self.calibration = calibration
-        stage = importlib.import_module("omni.usd").get_context().get_stage()
+        context: Any = importlib.import_module("omni.usd").get_context()
+        stage = context.get_stage()
         configure_arducam(stage, "/World/Drone/body", uptilt_deg)
         self.mount = np.linalg.inv(np.asarray(calibration["T_cam_imu"]))
         self.width, self.height = calibration["resolution"]
@@ -71,6 +69,52 @@ class Cameras:
                 spawn=None,
             )
         )
+
+    def initialize(self) -> None:
+        # Lab 2.3's camera pose buffers query USD, whose transforms can lag
+        # PhysX. Query the same Fabric hierarchy used by rendering explicitly.
+        prims: Any = importlib.import_module("isaacsim.core.prims")
+        self.pose_view = prims.XFormPrim(
+            self.arducam.cfg.prim_path, reset_xform_properties=False
+        )
+        self.pose_view.initialize()
+        self.arducam.set_intrinsic_matrices(
+            torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
+        )
+
+    def capture_rgb(self, render: Callable[[], None]) -> np.ndarray:
+        # Propagate the latest rigid-body pose through the camera hierarchy
+        # before rendering, rather than first updating it when labeling RGB.
+        self.pose_view.get_world_poses(usd=False)
+        render()
+        self.arducam.update(0.0, force_recompute=True)
+        return self.arducam.data.output["rgb"][0, :, :, :3].cpu().numpy()
+
+    def optical_pose(self) -> np.ndarray:
+        positions, quaternions = self.pose_view.get_world_poses(usd=False)
+        pose = np.eye(4)
+        pose[:3, 3] = positions[0].cpu().numpy()
+        quat = quaternions[0].cpu().numpy()
+        # Fabric camera axes are OpenGL; the recording uses optical RDF.
+        pose[:3, :3] = Rotation.from_quat(np.roll(quat, -1)).as_matrix() @ np.diag(
+            [1, -1, -1]
+        )
+        return pose
+
+
+class Cameras(OnboardCamera):
+    def __init__(
+        self,
+        root: Path,
+        output: Path,
+        device: str,
+        uptilt_deg: float = ARDUCAM_UPTILT_DEG,
+    ) -> None:
+        super().__init__(root, output, device, uptilt_deg)
+        self.dataset_enabled, self.randomize_background = False, False
+        self.visual_seed, self.background_interval_s = 0, 2.0
+        self.appearance: Appearance | None = None
+        self.dataset_index, self.last_dataset_stamp = 0, float("-inf")
         self.orbit = Camera(
             CameraCfg(
                 prim_path="/World/OverviewCamera",
@@ -145,7 +189,8 @@ class Cameras:
         geometry = importlib.import_module("pxr.UsdGeom")
         sdf = importlib.import_module("pxr.Sdf")
         gf = importlib.import_module("pxr.Gf")
-        stage = importlib.import_module("omni.usd").get_context().get_stage()
+        context: Any = importlib.import_module("omni.usd").get_context()
+        stage = context.get_stage()
         material = shade.Material.Define(
             stage, "/World/VisualRandomization/GroundMaterial"
         )
@@ -166,9 +211,7 @@ class Cameras:
         self.appearance = profile
 
     def initialize(self) -> None:
-        self.arducam.set_intrinsic_matrices(
-            torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
-        )
+        super().initialize()
         self.orbit.set_world_poses_from_view(
             eyes=torch.tensor([[42.0, 22.0, 35.0]], device=self.device),
             targets=torch.tensor([[3.0, -10.0, 1.0]], device=self.device),
@@ -182,12 +225,10 @@ class Cameras:
         # The camera is a child of the rigid body; USD/PhysX owns its world pose.
         # Keep the preflight image stable for static VIO initialization.
         self.update_background(float(plant.t))
-        render()
-        self.arducam.update(0.1, force_recompute=True)
+        rgb = self.capture_rgb(render)
         self.orbit.update(0.1, force_recompute=True)
-        arducam_output, orbit_output = self.arducam.data.output, self.orbit.data.output
-        assert arducam_output is not None and orbit_output is not None
-        rgb = arducam_output["rgb"][0, :, :, :3].cpu().numpy()
+        orbit_output = self.orbit.data.output
+        assert orbit_output is not None
         overview = orbit_output["rgb"][0, :, :, :3].cpu().numpy()
         # Atomic replacement keeps the ROS process independent of Isaac's
         # Python/ROS ABI, and preserves the image's simulation timestamp.

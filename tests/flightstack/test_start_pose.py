@@ -1,15 +1,17 @@
 """Survey and checkpoint courses initialize the body for a clockwise departure."""
 
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import pytest
 import yaml
+
 from flightstack_sim.numeric import NumericPlant
 from flightstack_sim.start_pose import pad_yaw
 
-ROOT = Path(__file__).resolve().parents[3] / "AIGP_main_flightstack_ck_dev"
+ROOT = Path(os.environ["FLIGHTSTACK_ROOT"])
 
 
 @pytest.mark.parametrize("course", ["survey", "transformer"])
@@ -29,7 +31,12 @@ def test_pad_pose_agrees_with_body_axes_and_clockwise_course(course: str) -> Non
         centers = np.array([data["gates"][key]["pos"] for key in keys])
         first = centers[0]
         yaw = pad_yaw(position, first)
-    plant = NumericPlant(ROOT / "calibrations/aigp_drone691460/dynamics/archer_b2_hw.yaml", position, yaw, 0.0025)
+    plant = NumericPlant(
+        ROOT / "calibrations/aigp_drone691460/dynamics/archer_b2_hw.yaml",
+        position,
+        yaw,
+        0.0025,
+    )
     forward = plant.rotation.apply([1.0, 0.0, 0.0])
     toward_first = first - position
     toward_first[2] = 0

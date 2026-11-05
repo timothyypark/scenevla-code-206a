@@ -1,5 +1,21 @@
 # Isaac Drone Racer — AI-GP
 
+Manual data collection in the nighttime Gaussian-splat net scene is available
+with `scripts/run_vla.sh`, using the existing Isaac Sim 5.1 installation and
+actual Betaflight SITL. It includes the rigid dog and dinosaur, measured net
+dimensions, terminal collisions, repeated resets, and synchronized RGB/state/RC
+recording. Existing external RC packets remain supported; `scripts/run_vla.sh
+--keyboard` provides a local rate-mode input console. See the
+[setup, controls, alignment limitations, and recording guide](docs/vla/teleop.md).
+The prepared combined NuRec asset uses the existing splats; rebuild it with
+`scripts/prepare_vla.sh` after changing scene placement or scale.
+Object sizes use the maximum end-to-end span in 3D: 5 ft for the dog and 3.5 ft
+for the dinosaur, with the same scale applied to visuals and collision proxies.
+The [versioned splat bundle](assets/splats/nighttime_net/README.md) includes the
+runtime scene, original exports, and cleaned rebuild inputs. Run `git lfs pull`
+after cloning. Setup uses the bundled scene; rebuilding is optional and uses the
+locked CPU export environment in `tools/splat_export/`.
+
 The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
 Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometric
 control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and

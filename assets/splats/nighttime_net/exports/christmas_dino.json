@@ -1,0 +1,68 @@
+{
+  "scene": "christmas_dino",
+  "source_ply": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/christmas_dino_3dgut_mcmc_1m/ply/point_cloud_29999.ply",
+  "input_gaussians": 1000000,
+  "retained_gaussians": 685297,
+  "mask_consensus_threshold": 0.85,
+  "sampled_views": 50,
+  "alignment_method": "observed_floor_ransac",
+  "floor_inliers": 4213,
+  "metric_scale_calibrated": false,
+  "measured_height_m": null,
+  "training_to_asset": [
+    [
+      -2.143561883980753,
+      3.0839888290777577,
+      0.4651672044097792,
+      -0.003784514531619265
+    ],
+    [
+      3.107182778056022,
+      2.1604660186632785,
+      -0.005190601432001538,
+      0.11089242642616692
+    ],
+    [
+      -0.2697828936142279,
+      0.37897844360170335,
+      -3.755771253150048,
+      1.2346052429646803
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "collision": "coarse_static_convex_hull",
+  "bounds": [
+    [
+      -1.1617581577671796,
+      -1.8529470955002587,
+      0.02560576863809932
+    ],
+    [
+      0.8954559864742634,
+      1.9525791308122746,
+      3.4344945812763874
+    ]
+  ],
+  "usdz": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/christmas_dino.usdz",
+  "simulation_stage": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/christmas_dino_sim.usd",
+  "volume_prims": [
+    "/World/gauss/gauss"
+  ],
+  "render_settings_copied_to_sim_stage": true,
+  "structural_validation": "passed",
+  "render_validation": "passed",
+  "renderer": "Isaac Sim 5.1.0-rc.19 NuRec",
+  "render_evidence": [
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dino/isaac_view_0.png",
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dino/isaac_view_1.png",
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dino/isaac_view_2.png"
+  ],
+  "visual_review_notes": "Isolated dinosaur renders from three recorded viewpoints; hat, mouth, feet and tail retained. Fabric detail remains softer than source.",
+  "collision_validation": "raycast_hit",
+  "reviewed_unix": 1793699668.7584782
+}

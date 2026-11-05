@@ -57,7 +57,7 @@ make sim SCRIPT_ARGS='--task hover --duration 10'
 make sim SCRIPT_ARGS='--duration 180'
 make sim SCRIPT_ARGS='--scenario state_noise --duration 180'
 
-# Use an installed Isaac Sim 6 / Isaac Lab 3 interpreter.
+# Use the installed Isaac Sim 5.1 / Isaac Lab 2.3.1 interpreter.
 make sim-isaac ISAAC_PYTHON=/path/to/isaac/python \
   SCRIPT_ARGS='--viz kit --task hover --duration 10 --hold'
 ```

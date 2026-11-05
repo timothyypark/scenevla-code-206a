@@ -1,0 +1,61 @@
+{
+  "schema": "splat_asset_bundle_v1",
+  "files": {
+    "exports/christmas_dino.json": {
+      "bytes": 2101,
+      "sha256": "9ebe7bfb581f8b9727c8872c974e2ea3246d5a1e1a1b45fd44b6b57fea164272"
+    },
+    "exports/christmas_dino.usdz": {
+      "bytes": 80877215,
+      "sha256": "df259b0403388b5ca8d59c3446614931dc7d045bd5b6a7ba72c33a8f90941096"
+    },
+    "exports/christmas_dino_sim.usd": {
+      "bytes": 26107,
+      "sha256": "50352e69652ee0ff50dd3f62dc81cda2188167a003bdbe15576db38e86aa59ad"
+    },
+    "exports/christmas_dog.json": {
+      "bytes": 2104,
+      "sha256": "df0038b2ba71dabcf3d2126ab597a8084378ea126eb052e29fbcf91f168af809"
+    },
+    "exports/christmas_dog.usdz": {
+      "bytes": 57366643,
+      "sha256": "dd1c4cb39439b40e5909b06383cebbc8cf2135d32aa043a38e639b2b97abb1c9"
+    },
+    "exports/christmas_dog_sim.usd": {
+      "bytes": 25356,
+      "sha256": "3a336b6050c0aae1406e7ce39758d8dc53b60fc4b66bd1ebffdd7898edb5c707"
+    },
+    "exports/nighttime_walk.json": {
+      "bytes": 1213,
+      "sha256": "7675d1db15e54df54269717e286ae4988516e8d0cb3f1fb41ef813365cca9030"
+    },
+    "exports/nighttime_walk.usdz": {
+      "bytes": 118014599,
+      "sha256": "f3bfe128b32fc9a0363b658fe40c6a1f25e4e68dcb27a5effab3892381ff4d91"
+    },
+    "exports/nighttime_walk_sim.usd": {
+      "bytes": 981,
+      "sha256": "554f90f3ab80f75d4a23dbd75513ce505db7b14332b9d8a8b851e030c3613c15"
+    },
+    "inputs/christmas_dino.ply": {
+      "bytes": 161731569,
+      "sha256": "3bb7951ec3a12284fd5e574702ac01f2278ef7afbf2a0ed68d749c9c53dccfa3"
+    },
+    "inputs/christmas_dog.ply": {
+      "bytes": 114713997,
+      "sha256": "e53be90b10409137362e27b378d493cf070ee324c8fbad719051a1b594244acc"
+    },
+    "inputs/nighttime_walk.ply": {
+      "bytes": 236001478,
+      "sha256": "3ebfff0bf71d4bf9e85fde01a23add06865255dc9c345deed2260a5b6b0b8235"
+    },
+    "runtime/nighttime_net.json": {
+      "bytes": 4989,
+      "sha256": "73ca95d9b75276df16a71377ddf0a3b0df209db687bad0bb2fd184e54bfa273d"
+    },
+    "runtime/nighttime_net.usdz": {
+      "bytes": 256246330,
+      "sha256": "b3a9a5e7f2b2c171d4a317aafc81e768d95a298f40a8cf08a147402f95537ab6"
+    }
+  }
+}

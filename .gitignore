@@ -93,6 +93,7 @@ datasets
 
 # Vendored toolchain (IsaacLab checkout + venv; rebuilt by setup.sh)
 /vendor/
+/tools/splat_export/.venv/
 
 # Generated multi-size drone USDs (regenerate: hardware/generate_drone_family_usd.py)
 /hardware/drones/family/

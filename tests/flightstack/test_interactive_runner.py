@@ -12,11 +12,16 @@ import pytest
 from bf_sitl import runtime
 from sim.transport import IDLE, Datagram
 
-ROOT = Path(__file__).resolve().parents[3] / "AIGP_main_flightstack_ck_dev"
+ROOT = Path(os.environ["FLIGHTSTACK_ROOT"])
 
 
-@pytest.mark.skipif(os.environ.get("RUN_FLIGHTSTACK_SITL") != "1", reason="Opt-in local firmware integration")
-@pytest.mark.parametrize("stop_signal,fly", [(signal.SIGINT, True), (signal.SIGTERM, False)])
+@pytest.mark.skipif(
+    os.environ.get("RUN_FLIGHTSTACK_SITL") != "1",
+    reason="Opt-in local firmware integration",
+)
+@pytest.mark.parametrize(
+    "stop_signal,fly", [(signal.SIGINT, True), (signal.SIGTERM, False)]
+)
 def test_forwarded_shutdown_waits_for_firmware_report(tmp_path, stop_signal, fly):
     command = [
         sys.executable,
@@ -27,7 +32,7 @@ def test_forwarded_shutdown_waits_for_firmware_report(tmp_path, stop_signal, fly
         "--output",
         str(tmp_path),
         "--firmware",
-        str(ROOT / "external/betaflight/obj/main/betaflight_SITL.elf"),
+        str(runtime.elf()),
         "--controller",
         "ros",
         "--task",
@@ -101,14 +106,22 @@ def test_forwarded_shutdown_waits_for_firmware_report(tmp_path, stop_signal, fly
                 frame[:] = IDLE
                 wait(lambda: not sample["armed"])
                 # Wait until the runner records the commanded stop before interrupting.
-                wait(lambda: "requested disarm" in (tmp_path / "supervisor.log").read_text())
+                wait(
+                    lambda: (
+                        "requested disarm" in (tmp_path / "supervisor.log").read_text()
+                    )
+                )
             process.send_signal(stop_signal)
-            assert process.wait(timeout=12) == 0, (tmp_path / "supervisor.log").read_text()
+            assert process.wait(timeout=12) == 0, (
+                tmp_path / "supervisor.log"
+            ).read_text()
             report = json.loads((tmp_path / "flight.json").read_text())
             assert report["interrupted"] and report["disarmed_at_exit"]
             assert report["error"] == ""
             assert report["commanded_stops"] == int(fly)
-            assert not report["passed"], "Interrupted fixed-duration score must remain incomplete"
+            assert not report["passed"], (
+                "Interrupted fixed-duration score must remain incomplete"
+            )
             assert not runtime.listener() and not runtime.listener(runtime.TOOLS_PORT)
         finally:
             transport.close()

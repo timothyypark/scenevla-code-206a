@@ -1,0 +1,22 @@
+{
+  "metric_scale_calibrated": false,
+  "alignment_method": "unchanged_training_coordinates",
+  "collision": "none_pending_user_inspection",
+  "usdz": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/nighttime_walk.usdz",
+  "simulation_stage": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/nighttime_walk_sim.usd",
+  "volume_prims": [
+    "/World/gauss/gauss"
+  ],
+  "render_settings_copied_to_sim_stage": true,
+  "structural_validation": "passed",
+  "render_validation": "passed",
+  "renderer": "Isaac Sim 5.1.0-rc.19 NuRec",
+  "render_evidence": [
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/nighttime_walk/isaac_view_0.png",
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/nighttime_walk/isaac_view_1.png",
+    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/nighttime_walk/isaac_view_2.png"
+  ],
+  "visual_review_notes": "Full scene renders from three recorded viewpoints with no cleanup. Fine net strands are mostly missing, and some floor/ceiling areas are blurry; retained for user inspection. No collision geometry supplied.",
+  "collision_validation": "not_applicable",
+  "reviewed_unix": 1793699668.7584782
+}

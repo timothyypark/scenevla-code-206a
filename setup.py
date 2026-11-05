@@ -35,6 +35,8 @@ setup(
             "train.*",
             "flightstack_sim",
             "flightstack_sim.*",
+            "drone_vla",
+            "drone_vla.*",
         ]
     ),
     author=pkg["author"],

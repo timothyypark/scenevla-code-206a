@@ -1,13 +1,15 @@
 """Actual reference/controller/RC/plant flights, scored without estimated progress."""
 
+import os
 from pathlib import Path
 
 import numpy as np
 import pytest
+
 from flightstack_sim.flight import SCENARIOS, configuration, run
 from flightstack_sim.scoring import Course, score
 
-ROOT = Path(__file__).resolve().parents[3] / "AIGP_main_flightstack_ck_dev"
+ROOT = Path(os.environ["FLIGHTSTACK_ROOT"])
 HARDWARE = ROOT / "calibrations/aigp_drone691460/dynamics/archer_b2_hw.yaml"
 TRACK = ROOT / "config/perception/gate_map.yaml"
 

@@ -1,9 +1,15 @@
 """Use the actual sibling flightstack's controller and transport in integration tests."""
 
+import os
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3] / "AIGP_main_flightstack_ck_dev"
+ROOT = Path(
+    os.environ.setdefault(
+        "FLIGHTSTACK_ROOT",
+        str(Path(__file__).resolve().parents[2] / "external/flightstack"),
+    )
+)
 for relative in (
     "src/control",
     "src/sim",
