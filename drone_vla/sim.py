@@ -36,9 +36,38 @@ def main() -> int:
     parser.add_argument("--validate-physics", action="store_true")
     parser.add_argument("--smoke-seconds", type=float, default=0)
     parser.add_argument("--dt", type=float, default=0.0025)
+    parser.add_argument(
+        "--control-source",
+        choices=("auto", "hid", "keyboard", "external"),
+        default="auto",
+    )
+    parser.add_argument("--display-hz", type=float, default=25.0)
+    parser.add_argument(
+        "--rates-config",
+        type=Path,
+        help="Effective reference config_used.yaml; opt-in SITL rates",
+    )
+    parser.add_argument("--rate-profile", default="")
+    parser.add_argument(
+        "--pilot-camera",
+        action="store_true",
+        help="Use one configurable synthetic camera instead of the fixed Arducam stream",
+    )
+    parser.add_argument("--hfov", type=float, default=90.0)
+    parser.add_argument("--uptilt", type=float, default=10.0)
     parser.add_argument("--worker", action="store_true", help=argparse.SUPPRESS)
     AppLauncher.add_app_launcher_args(parser)
+    # One rigid body is cheaper on CPU; RTX/NuRec rendering still uses the GPU.
+    # --device cuda:0 remains available for direct comparisons.
+    parser.set_defaults(device="cpu")
     args = parser.parse_args()
+    assert not args.rate_profile or args.rates_config, (
+        "--rate-profile requires --rates-config"
+    )
+    assert 15 <= args.display_hz <= 120
+    assert args.pilot_camera or (args.hfov == 90 and args.uptilt == 10), (
+        "Select --pilot-camera for custom optics"
+    )
     if not args.worker:
         from flightstack_sim.isaac import wait_for_worker
 
@@ -78,7 +107,14 @@ def main() -> int:
             build_scene=partial(scene.compose, args.debug_collisions),
             device=args.device,
         )
-        cameras = OnboardCamera(root, args.output, args.device)
+        cameras = OnboardCamera(
+            root,
+            args.output,
+            args.device,
+            args.uptilt,
+            pilot=args.pilot_camera,
+            hfov_deg=args.hfov,
+        )
         contacts = ContactSensor(
             ContactSensorCfg(
                 prim_path="/World/Drone/body", update_period=0, history_length=1
@@ -87,6 +123,14 @@ def main() -> int:
         plant.sim.reset()
         plant.reset_fixture()
         cameras.initialize()
+        # Warm both physics and Fabric propagation before accepting RC. Rendering
+        # an unmoving fixture alone leaves first-flight kernels on the control path.
+        for step in range(80):
+            plant.step(np.zeros(4))
+            if step % 4 == 0:
+                cameras.render_view(plant.sim.render)
+        plant.reset_fixture()
+        contacts.reset()
         viewport = get_active_viewport()
         if viewport is not None:
             viewport.camera_path = cameras.arducam.cfg.prim_path
@@ -119,7 +163,9 @@ def main() -> int:
                 plant.sim.render()
             result = {"preview": True, "error": ""}
         else:
+            from drone_vla.rates import reference_profile
             from drone_vla.session import run
+            from drone_vla.viewer import PilotView
 
             result = run(
                 scene,
@@ -129,6 +175,12 @@ def main() -> int:
                 args.output,
                 launcher.app,
                 args.smoke_seconds,
+                source=args.control_source,
+                display_hz=args.display_hz,
+                reference=reference_profile(args.rates_config, args.rate_profile)
+                if args.rates_config
+                else {},
+                viewer=PilotView(not args.headless, cameras),
             )
             (args.output / "session.json").write_text(json.dumps(result, indent=2))
         (args.output / "complete.json").write_text(json.dumps(result, indent=2))

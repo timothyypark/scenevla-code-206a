@@ -1,0 +1,494 @@
+{
+  "schema": "vla_pilot_compatibility_verification_v1",
+  "date": "2026-11-07",
+  "verdict": "NO-GO: sustained performance below 0.90x, physical transmitter and human acceptance outstanding",
+  "hardware": {
+    "cpu": "AMD Ryzen 9 7945HX",
+    "gpu": "NVIDIA GeForce RTX 4090 Laptop GPU, 580.159.04, 3679, 34",
+    "gpu_vram_gib": 16,
+    "gpu_snapshot_scope": "nvidia-smi whole-device snapshot: name, driver, memory MiB, utilization percent; includes desktop"
+  },
+  "runtime": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "0.48.0",
+    "torch": "2.7.0+cu128",
+    "numpy": "1.26.0"
+  },
+  "base_commit": "080cbaae297b97627c8367e1ea90ed171b36c53b",
+  "implementation_sha256": {
+    "drone_vla/__init__.py": "1a619009d8c21a15c5d01935ec0a62d92f1926c5f6da14d775e417dbaf16f0f7",
+    "drone_vla/assets.py": "611510c02858c210efb23b01b0468d806c52e75e32488305470a1af87bc5eabc",
+    "drone_vla/benchmark.py": "ceb69453e59059cf26656208afaa1ab3d3412fddbeeaaae2c8a5cc7998d6beac",
+    "drone_vla/hid_calibration.py": "d790cc4204ba204515fa60d8eaa7a35089c78fae480f5d3e2961ce5698e7a977",
+    "drone_vla/hid_device.py": "633371786538068350de0920286a24da1a95546df45f109a9e3d3ae063f89a1f",
+    "drone_vla/hid_teleop.py": "18c0690a53ef432ee412430fb016ab7b7ac2348b76d6c27df570f66930da4c78",
+    "drone_vla/inspect.py": "92cebf94d7463d0bd14c9d11f933149a862eba47357efeb46828d39578f1bfc8",
+    "drone_vla/prepare.py": "221b6ad63f62ebfb1dd3198dbcb8e16f4b8ba1914d92dccfaa9abdf29b5b7b39",
+    "drone_vla/rate_comparison.py": "212e38a85c5b11a4a5b2bba6958054ae0e9f34cdc0be9806758623bf0906d48d",
+    "drone_vla/rates.py": "30f87b59ed52750c653636ea314316577fc2f1e84bc719289bcf7a04c5b4eb9d",
+    "drone_vla/recording.py": "1fc536ee235b8ecf9f99a70010d01509b9677c7e7dbf265ad37de13146fc13d7",
+    "drone_vla/scene.py": "b318955f0030b32b30920d43e32c19455dead5010d8d268ad35ec5a29ae8019c",
+    "drone_vla/session.py": "6dbaa139ea1573c76b5bc9ba778c0317094840d1661baf2fb094181950474c30",
+    "drone_vla/sim.py": "cee24e576cc5630a863674e28dc08e9dbced98ecbde3848c07b11451f55f12d9",
+    "drone_vla/teleop.py": "7d78834b8f37c84b68ae674005818b7d6e5cae09414a65242bfdf71d7d4e1580",
+    "drone_vla/timing.py": "78a8e8c0745bb80efad17935e749fb27cfb9514d636a9eb35cedf07b9f49c7a6",
+    "drone_vla/transport.py": "266a9033c34dd2719e763944c309a1a4a89e5e2d4a68437e98c8cc2cbf3a177b",
+    "drone_vla/validation.py": "17b1ca249a2f0fc0891b6a18d4f6b40073553d65584c9dbfc5dae623b9a054ac",
+    "drone_vla/viewer.py": "835c96c33ebb55bea9c9007d8d5fe0288c1ed445a929c052951a9f968d270ba6",
+    "flightstack_sim/__init__.py": "3a377e7166c1a59f8e0de6a618418fdb276d60eb61653c8025f20052cf0dea0d",
+    "flightstack_sim/__main__.py": "63ce9b92ed1c39b038474615aec45478c906b937422a00bcb82b642a1a019158",
+    "flightstack_sim/approximate.py": "799bc51ee6c659ab313706a53313baa01622a99b2bc14e0eca986f04f0e38ff3",
+    "flightstack_sim/assets.py": "45902559c36c3b335194c17c8905dc831c851515a4b667b23fa89ed5ede4d16a",
+    "flightstack_sim/calibration.py": "042b10cdf9df47bd9db74edbe8734d8c8443b46dafbde52728916839da13ff8a",
+    "flightstack_sim/camera.py": "92f8b729102621b6776916df2c8bef77d9b9ec5b7ebd171935c086b38093c0a9",
+    "flightstack_sim/camera_rig.py": "145e1c68ae0479aaf1448463ad37bea6ccf8d118df76496d830ba76f95f88e45",
+    "flightstack_sim/firmware.py": "d339ae3111aa77833e28f3f242275eda464c162d9c74c893cb4444f91fae646a",
+    "flightstack_sim/flight.py": "fa06dd7be6c660d2c786aba4a5ccb9b482649f166a5b97b27981562bc23bb1c0",
+    "flightstack_sim/isaac.py": "1d651907bdc65d55a1423a80c76f66c4da14a921563b0d3a234435723aa23728",
+    "flightstack_sim/numeric.py": "3dfd68f4a4e8256b5f34d1138ac08d92404b72d0222d029e44f08bab466f25e0",
+    "flightstack_sim/physx.py": "88187103bcb61096dc2c09aaadc2258fe2515dfd0f0cc2c27fc957578271ea82",
+    "flightstack_sim/report.py": "1242b61d670da3fbd20657fe282700f1b6a23e04f07cd5d8a2f57b19bb76ad03",
+    "flightstack_sim/runner.py": "6c99c9df03cba9144afe689218a01da622b69a5e7985de8ab1bcf6e9b44e74b5",
+    "flightstack_sim/scoring.py": "d16e13966211c7706fc5dafde19c4be0ecca82e3c525ef13336ac4da365525e1",
+    "flightstack_sim/start_pose.py": "c38a2b88965195bd1d8b0db150d5fb28c784eb03680f6123180c4c8caf4070ab",
+    "flightstack_sim/transformer.py": "0fa86d4002d36e8042fbe27d200b0d5d6dc400f2203c207ef20a65ff75cda312",
+    "flightstack_sim/visual_dataset.py": "2be892418818b113d7dd463448b31e64d30f8e53f334d7125a1306e3bd22db73",
+    "flightstack_sim/world.py": "daa9f644c6bc98341b7949cca04e93ab8b40da44ce0cd2ed9a0263f259a1a170"
+  },
+  "scope": "Automated fixed-stick repeated flights, not human acceptance or USB verification",
+  "powered_sim_s_observed": 65.00500000000022,
+  "episodes_validated": 68,
+  "all_episodes_valid": true,
+  "episode_outcomes": [
+    "disarmed"
+  ],
+  "frames": 2117,
+  "dropped_frames": 0,
+  "rc_max_gap_all_phases_s": 0.5308562270001858,
+  "rc_gap_scope": "Includes disarmed cyclic GC/closing; see powered input age and gc timing separately",
+  "peak_simulator_rss_mib": 5665.0078125,
+  "encode_write_ms": {
+    "p50": 12.463369996112306,
+    "p95": 13.938505001715384,
+    "p99": 16.977255165111274,
+    "max": 26.187682000454515
+  },
+  "timing": {
+    "latency_scope": "Pipeline timing only; input-to-display latency requires an external measurement",
+    "input_to_display_p95_ms": null,
+    "human_signoff": false,
+    "verdict": "NO-GO",
+    "powered_wall_s": 135.4207345050454,
+    "real_time_factor": 0.4788594614924593,
+    "powered_intervals": [
+      {
+        "wall_s": 2.0236597640032414,
+        "sim_s": 1.0224999999999893,
+        "rtf": 0.5052726837723258
+      },
+      {
+        "wall_s": 2.021001339999202,
+        "sim_s": 1.0049999999999897,
+        "rtf": 0.497278245248658
+      },
+      {
+        "wall_s": 2.013562735999585,
+        "sim_s": 1.0024999999999897,
+        "rtf": 0.49787373498562615
+      },
+      {
+        "wall_s": 2.0125250130004133,
+        "sim_s": 1.032499999999989,
+        "rtf": 0.5130371018150307
+      },
+      {
+        "wall_s": 2.0190386879985454,
+        "sim_s": 1.0199999999999894,
+        "rtf": 0.5051909139052239
+      },
+      {
+        "wall_s": 2.012268550999579,
+        "sim_s": 1.034999999999989,
+        "rtf": 0.5143448668846217
+      },
+      {
+        "wall_s": 2.0174274849996436,
+        "sim_s": 1.0299999999999891,
+        "rtf": 0.5105511884112014
+      },
+      {
+        "wall_s": 2.046265281001979,
+        "sim_s": 1.032499999999989,
+        "rtf": 0.5045777835288359
+      },
+      {
+        "wall_s": 2.012982132997422,
+        "sim_s": 0.9149999999999915,
+        "rtf": 0.45454948903968406
+      },
+      {
+        "wall_s": 2.0248197820037603,
+        "sim_s": 1.0599999999999885,
+        "rtf": 0.5235033801136678
+      },
+      {
+        "wall_s": 2.0341319880026276,
+        "sim_s": 1.0049999999999897,
+        "rtf": 0.4940682344742181
+      },
+      {
+        "wall_s": 2.0351340910056024,
+        "sim_s": 1.0624999999999885,
+        "rtf": 0.5220786211069685
+      },
+      {
+        "wall_s": 2.0269415360016865,
+        "sim_s": 0.9599999999999905,
+        "rtf": 0.47361997519359716
+      },
+      {
+        "wall_s": 2.067107616996509,
+        "sim_s": 1.0224999999999893,
+        "rtf": 0.4946525239385812
+      },
+      {
+        "wall_s": 2.043908437000937,
+        "sim_s": 0.8949999999999919,
+        "rtf": 0.4378865431531959
+      },
+      {
+        "wall_s": 2.014966157003073,
+        "sim_s": 0.9799999999999901,
+        "rtf": 0.4863605260038596
+      },
+      {
+        "wall_s": 2.0168765659982455,
+        "sim_s": 0.937499999999991,
+        "rtf": 0.4648276527205218
+      },
+      {
+        "wall_s": 2.015978947005351,
+        "sim_s": 0.9949999999999898,
+        "rtf": 0.4935567414917794
+      },
+      {
+        "wall_s": 2.010747584994533,
+        "sim_s": 0.9749999999999902,
+        "rtf": 0.48489427876281205
+      },
+      {
+        "wall_s": 2.038585651003814,
+        "sim_s": 1.0124999999999895,
+        "rtf": 0.4966678733863487
+      },
+      {
+        "wall_s": 2.0059769050058094,
+        "sim_s": 0.9874999999999899,
+        "rtf": 0.49227884804442956
+      },
+      {
+        "wall_s": 2.0264060520057683,
+        "sim_s": 0.9874999999999899,
+        "rtf": 0.487315954777448
+      },
+      {
+        "wall_s": 2.022420194996812,
+        "sim_s": 1.0249999999999893,
+        "rtf": 0.5068185150324832
+      },
+      {
+        "wall_s": 2.021713736001402,
+        "sim_s": 0.9774999999999902,
+        "rtf": 0.4835006967570567
+      },
+      {
+        "wall_s": 2.010371201999078,
+        "sim_s": 0.9924999999999898,
+        "rtf": 0.4936899210519257
+      },
+      {
+        "wall_s": 2.016797014999611,
+        "sim_s": 0.939999999999991,
+        "rtf": 0.46608557678779206
+      },
+      {
+        "wall_s": 2.0341521719965385,
+        "sim_s": 1.0224999999999893,
+        "rtf": 0.5026664248999604
+      },
+      {
+        "wall_s": 2.012462083999708,
+        "sim_s": 0.9874999999999899,
+        "rtf": 0.49069247458186316
+      },
+      {
+        "wall_s": 2.028878066004836,
+        "sim_s": 0.98499999999999,
+        "rtf": 0.48548999395493597
+      },
+      {
+        "wall_s": 2.017993840003328,
+        "sim_s": 1.0124999999999895,
+        "rtf": 0.5017359220473734
+      },
+      {
+        "wall_s": 2.0198140119973687,
+        "sim_s": 0.9949999999999898,
+        "rtf": 0.4926196145238377
+      },
+      {
+        "wall_s": 2.035966408002423,
+        "sim_s": 0.9749999999999902,
+        "rtf": 0.47888805835289094
+      },
+      {
+        "wall_s": 1.999080910005432,
+        "sim_s": 0.9899999999999899,
+        "rtf": 0.49522757935660533
+      },
+      {
+        "wall_s": 2.037053998996271,
+        "sim_s": 0.9674999999999904,
+        "rtf": 0.4749505906454675
+      },
+      {
+        "wall_s": 2.0384229859992047,
+        "sim_s": 0.98249999999999,
+        "rtf": 0.48199024772985627
+      },
+      {
+        "wall_s": 2.0286512860038783,
+        "sim_s": 0.8099999999999937,
+        "rtf": 0.3992800564534506
+      },
+      {
+        "wall_s": 2.044784683996113,
+        "sim_s": 0.9899999999999899,
+        "rtf": 0.4841585560320403
+      },
+      {
+        "wall_s": 2.0171460889978334,
+        "sim_s": 0.98249999999999,
+        "rtf": 0.48707429043382755
+      },
+      {
+        "wall_s": 2.0172007069995743,
+        "sim_s": 0.9624999999999905,
+        "rtf": 0.4771463725251379
+      },
+      {
+        "wall_s": 1.9997280039970065,
+        "sim_s": 1.0024999999999897,
+        "rtf": 0.5013181782703536
+      },
+      {
+        "wall_s": 2.0270733299985295,
+        "sim_s": 0.9524999999999907,
+        "rtf": 0.46988926641380147
+      },
+      {
+        "wall_s": 2.0278890219997265,
+        "sim_s": 0.9699999999999903,
+        "rtf": 0.4783299231254091
+      },
+      {
+        "wall_s": 2.012823032004235,
+        "sim_s": 0.9624999999999905,
+        "rtf": 0.4781841148953851
+      },
+      {
+        "wall_s": 2.0142240780041902,
+        "sim_s": 0.9949999999999898,
+        "rtf": 0.4939867469888918
+      },
+      {
+        "wall_s": 2.010326084004191,
+        "sim_s": 0.9549999999999906,
+        "rtf": 0.47504731078144813
+      },
+      {
+        "wall_s": 2.01774925099744,
+        "sim_s": 0.9749999999999902,
+        "rtf": 0.4832116773271087
+      },
+      {
+        "wall_s": 2.0082328259959468,
+        "sim_s": 0.9774999999999902,
+        "rtf": 0.48674635099404706
+      },
+      {
+        "wall_s": 2.0144449209983577,
+        "sim_s": 0.9624999999999905,
+        "rtf": 0.4777991147670476
+      },
+      {
+        "wall_s": 2.0119919030039455,
+        "sim_s": 0.8299999999999933,
+        "rtf": 0.4125265110464839
+      },
+      {
+        "wall_s": 2.017632892995607,
+        "sim_s": 0.9949999999999898,
+        "rtf": 0.4931521504502733
+      },
+      {
+        "wall_s": 1.9981357979995664,
+        "sim_s": 0.9774999999999902,
+        "rtf": 0.4892059893920194
+      },
+      {
+        "wall_s": 2.01870267400227,
+        "sim_s": 0.7149999999999958,
+        "rtf": 0.3541878698671559
+      },
+      {
+        "wall_s": 2.010406821995275,
+        "sim_s": 1.0124999999999895,
+        "rtf": 0.5036294091934638
+      },
+      {
+        "wall_s": 1.9963037530033034,
+        "sim_s": 0.9549999999999906,
+        "rtf": 0.47838411292031985
+      },
+      {
+        "wall_s": 2.012629498000024,
+        "sim_s": 0.9699999999999903,
+        "rtf": 0.48195656526146113
+      },
+      {
+        "wall_s": 2.0176507020005374,
+        "sim_s": 0.9674999999999904,
+        "rtf": 0.4795180845924899
+      },
+      {
+        "wall_s": 2.0116000850030105,
+        "sim_s": 0.9249999999999913,
+        "rtf": 0.45983294935017216
+      },
+      {
+        "wall_s": 2.0273689739988185,
+        "sim_s": 0.9899999999999899,
+        "rtf": 0.4883176238251769
+      },
+      {
+        "wall_s": 1.9990108580022934,
+        "sim_s": 0.9999999999999898,
+        "rtf": 0.5002474078601741
+      },
+      {
+        "wall_s": 2.014700195999467,
+        "sim_s": 0.9274999999999912,
+        "rtf": 0.46036626285226045
+      },
+      {
+        "wall_s": 2.018009276005614,
+        "sim_s": 0.9599999999999905,
+        "rtf": 0.47571634650767575
+      },
+      {
+        "wall_s": 2.0174013649957487,
+        "sim_s": 0.6874999999999963,
+        "rtf": 0.34078493845048285
+      },
+      {
+        "wall_s": 1.995223285004613,
+        "sim_s": 0.9199999999999914,
+        "rtf": 0.46110127468658946
+      },
+      {
+        "wall_s": 2.017312313997536,
+        "sim_s": 0.9274999999999912,
+        "rtf": 0.4597701573347577
+      },
+      {
+        "wall_s": 2.0428410309978062,
+        "sim_s": 0.9274999999999912,
+        "rtf": 0.4540245598782411
+      },
+      {
+        "wall_s": 2.015724859003967,
+        "sim_s": 0.889999999999992,
+        "rtf": 0.441528513191909
+      },
+      {
+        "wall_s": 2.011699820002832,
+        "sim_s": 0.8974999999999919,
+        "rtf": 0.446140120447358
+      },
+      {
+        "wall_s": 0.09067615500680404,
+        "sim_s": 0.04750000000000001,
+        "rtf": 0.5238422383088008
+      }
+    ],
+    "loop_s": {
+      "p50_ms": 1.9151589985995088,
+      "p95_ms": 23.81819279944466,
+      "p99_ms": 33.09563215872913,
+      "max_ms": 621.5964959992561
+    },
+    "gc_s": {},
+    "physics_s": {
+      "p50_ms": 1.2241340009495616,
+      "p95_ms": 2.30222700338345,
+      "p99_ms": 3.497651339712315,
+      "max_ms": 8.539254995412193
+    },
+    "render_s": {
+      "p50_ms": 18.284834004589356,
+      "p95_ms": 20.009545396897007,
+      "p99_ms": 21.248021404608153,
+      "max_ms": 34.400422002363484
+    },
+    "camera_sync_s": {
+      "p50_ms": 0.5627930004266091,
+      "p95_ms": 0.7278312012203969,
+      "p99_ms": 0.9026054831338113,
+      "max_ms": 1.5245280010276474
+    },
+    "camera_update_s": {
+      "p50_ms": 0.9225530011462979,
+      "p95_ms": 1.1756911961128933,
+      "p99_ms": 1.8242090367130064,
+      "max_ms": 10.404545995697845
+    },
+    "readback_s": {
+      "p50_ms": 0.04511800216278061,
+      "p95_ms": 0.07503940141759792,
+      "p99_ms": 0.12447991815861331,
+      "max_ms": 0.21015699894633144
+    },
+    "input_age_s": {
+      "p50_ms": 8.018018001166638,
+      "p95_ms": 30.76720199896954,
+      "p99_ms": 39.080982460291104,
+      "max_ms": 58.415296000021044
+    },
+    "motor_age_s": {
+      "p50_ms": 1.0769060027087107,
+      "p95_ms": 2.685732999088941,
+      "p99_ms": 3.8705425623629677,
+      "max_ms": 11.39002700074343
+    },
+    "schedule_lag_s": {
+      "p50_ms": 538.4297044511186,
+      "p95_ms": 1008.1666283876984,
+      "p99_ms": 1092.734243044979,
+      "max_ms": 1331.3217393661034
+    },
+    "render_fps": 20.201534271603318,
+    "timing_target_met": false,
+    "minimum_real_time_factor": 0.9,
+    "rtf_tolerance": "Original target 1.0; pilot permits modest slowdown. Working minimum 0.90; dt and timestamps remain unchanged."
+  },
+  "physical_transmitter_verified": false,
+  "human_signoff": false,
+  "input_to_display_latency_ms": null,
+  "raw_evidence": "outputs/vla_validation/pilot_compatibility/handoff_benchmark",
+  "process_tree_rss_sum_mib_after_first_release": {
+    "min": 5439.34375,
+    "max": 5463.2734375,
+    "scope": "Sum of process RSS, including shared pages; not unique physical memory usage"
+  }
+}

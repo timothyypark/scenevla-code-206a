@@ -5,6 +5,7 @@ import logging
 import queue
 import threading
 import time
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -46,7 +47,15 @@ class Episode:
         )
 
     def sample(
-        self, state: Any, specific_force: np.ndarray, rc: list[int], motors: np.ndarray
+        self,
+        state: Any,
+        specific_force: np.ndarray,
+        rc: list[int],
+        motors: np.ndarray,
+        *,
+        input_seq: int = -1,
+        input_age_s: float = -1,
+        motor_age_s: float = -1,
     ) -> None:
         self.samples.append(
             {
@@ -59,11 +68,22 @@ class Episode:
                 "specific_force": specific_force.copy(),
                 "rc": rc.copy(),
                 "motors": motors.copy(),
+                "input_seq": input_seq,
+                "input_age_s": input_age_s,
+                "motor_age_s": motor_age_s,
             }
         )
 
     def frame(
-        self, rgb: np.ndarray, stamp: float, pose: np.ndarray, elapsed: float
+        self,
+        rgb: np.ndarray,
+        stamp: float,
+        pose: np.ndarray,
+        elapsed: float,
+        *,
+        camera: dict[str, Any] | None = None,
+        mount: np.ndarray | None = None,
+        input_seq: int = -1,
     ) -> None:
         metadata = {
             "frame_id": self.frame_id,
@@ -72,7 +92,12 @@ class Episode:
             "T_world_camera_optical": pose.tolist(),
             "capture_duration_s": elapsed,
             "image": f"images/{self.frame_id:08d}.png",
+            "input_seq": input_seq,
         }
+        if camera is not None and mount is not None:
+            metadata.update(
+                camera=deepcopy(camera), T_body_camera_optical=mount.tolist()
+            )
         self.frame_id += 1
         try:
             self.images.put_nowait((rgb.copy(), metadata))
@@ -95,10 +120,13 @@ class Episode:
                     if item is None:
                         return
                     rgb, metadata = item
+                    started = time.monotonic()
                     assert cv2.imwrite(
                         str(self.folder / metadata["image"]),
                         cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR),
                     )
+                    metadata["encode_write_s"] = time.monotonic() - started
+                    metadata["written_wall"] = time.monotonic()
                     frames.write(json.dumps(metadata) + "\n")
                     frames.flush()
                     self.written += 1

@@ -2,6 +2,8 @@
 
 import importlib
 import json
+import math
+import time
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
@@ -37,8 +39,14 @@ class OnboardCamera:
         output: Path,
         device: str,
         uptilt_deg: float = ARDUCAM_UPTILT_DEG,
+        *,
+        pilot: bool = False,
+        hfov_deg: float = 90.0,
     ) -> None:
         self.output, self.device = output, device
+        self.pilot, self.hfov_deg, self.uptilt_deg = pilot, hfov_deg, uptilt_deg
+        self.timings: dict[str, float] = {}
+        assert pilot or (hfov_deg == 90.0), "Custom FOV requires --pilot-camera"
         self.body_from_camera = arducam_mount(uptilt_deg)
         output.mkdir(parents=True, exist_ok=True)
         (output / "camera.npz").unlink(missing_ok=True)
@@ -48,12 +56,21 @@ class OnboardCamera:
         self.calibration = calibration
         context: Any = importlib.import_module("omni.usd").get_context()
         stage = context.get_stage()
-        configure_arducam(stage, "/World/Drone/body", uptilt_deg)
+        camera_path = f"/World/Drone/body/{ARDUCAM_PRIM}"
+        if pilot:
+            geometry: Any = importlib.import_module("pxr.UsdGeom")
+            camera_path = "/World/Drone/body/PilotCamera"
+            geometry.Camera.Define(stage, camera_path)
+            calibration["scope"] = (
+                "configurable_synthetic_pilot_camera_not_hardware_calibration"
+            )
+        else:
+            configure_arducam(stage, "/World/Drone/body", uptilt_deg)
         self.mount = np.linalg.inv(np.asarray(calibration["T_cam_imu"]))
         self.width, self.height = calibration["resolution"]
         # Omniverse pinhole rendering uses centered, square pixels. Export that
         # actual synthetic camera, not the hardware distortion or time delay.
-        focal = calibration["intrinsics"][0]
+        focal = self.width / (2 * math.tan(math.radians(hfov_deg) / 2))
         self.k = np.array(
             [[focal, 0, self.width / 2], [0, focal, self.height / 2], [0, 0, 1]]
         )
@@ -61,7 +78,7 @@ class OnboardCamera:
         # stream is reduced to 640x360; the second onboard camera is FPV-only.
         self.arducam = Camera(
             CameraCfg(
-                prim_path=f"/World/Drone/body/{ARDUCAM_PRIM}",
+                prim_path=camera_path,
                 width=self.width,
                 height=self.height,
                 data_types=["rgb"],
@@ -69,6 +86,8 @@ class OnboardCamera:
                 spawn=None,
             )
         )
+        if pilot:
+            self.set_view(hfov_deg, uptilt_deg, initialize=False)
 
     def initialize(self) -> None:
         # Lab 2.3's camera pose buffers query USD, whose transforms can lag
@@ -83,12 +102,70 @@ class OnboardCamera:
         )
 
     def capture_rgb(self, render: Callable[[], None]) -> np.ndarray:
+        self.render_view(render)
+        return self.read_rgb()
+
+    def render_view(self, render: Callable[[], None]) -> None:
         # Propagate the latest rigid-body pose through the camera hierarchy
         # before rendering, rather than first updating it when labeling RGB.
+        started = time.monotonic()
         self.pose_view.get_world_poses(usd=False)
+        synced = time.monotonic()
         render()
+        self.timings = {
+            "camera_sync_s": synced - started,
+            "render_s": time.monotonic() - synced,
+        }
+
+    def read_rgb(self) -> np.ndarray:
+        started = time.monotonic()
         self.arducam.update(0.0, force_recompute=True)
-        return self.arducam.data.output["rgb"][0, :, :, :3].cpu().numpy()
+        updated = time.monotonic()
+        rgb = self.arducam.data.output["rgb"][0, :, :, :3].cpu().numpy()
+        self.timings.update(
+            camera_update_s=updated - started, readback_s=time.monotonic() - updated
+        )
+        return rgb
+
+    def set_view(
+        self, hfov_deg: float, uptilt_deg: float, *, initialize: bool = True
+    ) -> None:
+        assert self.pilot, (
+            "Keep the calibrated Arducam fixed; select --pilot-camera for adjustable optics"
+        )
+        assert 60 <= hfov_deg <= 130 and 0 <= uptilt_deg <= 60
+        self.hfov_deg, self.uptilt_deg = hfov_deg, uptilt_deg
+        self.body_from_camera = arducam_mount(uptilt_deg)
+        focal = self.width / (2 * math.tan(math.radians(hfov_deg) / 2))
+        self.k[0, 0] = self.k[1, 1] = focal
+        self.calibration["intrinsics"] = [focal, focal, self.width / 2, self.height / 2]
+        self.calibration.update(hfov_deg=hfov_deg, uptilt_deg=uptilt_deg)
+        context: Any = importlib.import_module("omni.usd").get_context()
+        geometry: Any = importlib.import_module("pxr.UsdGeom")
+        gf: Any = importlib.import_module("pxr.Gf")
+        camera = geometry.Camera(
+            context.get_stage().GetPrimAtPath(self.arducam.cfg.prim_path)
+        )
+        camera.CreateFocalLengthAttr(20.0)
+        camera.CreateHorizontalApertureAttr(20 * self.width / focal)
+        camera.CreateVerticalApertureAttr(20 * self.height / focal)
+        camera.CreateClippingRangeAttr(gf.Vec2f(0.03, 200.0))
+        pose = self.body_from_camera @ np.diag([1.0, -1.0, -1.0, 1.0])
+        geometry.Xformable(camera.GetPrim()).MakeMatrixXform().Set(
+            gf.Matrix4d(pose.T.tolist())
+        )
+        # T_cam_imu must follow the synthetic camera too.
+        imu: Any = geometry.Xformable(
+            context.get_stage().GetPrimAtPath("/World/Drone/body/Sensors/IMU")
+        )
+        self.calibration["T_cam_imu"] = (
+            np.linalg.inv(self.body_from_camera)
+            @ np.asarray(imu.GetLocalTransformation()).T
+        ).tolist()
+        if initialize:
+            self.arducam.set_intrinsic_matrices(
+                torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
+            )
 
     def optical_pose(self) -> np.ndarray:
         positions, quaternions = self.pose_view.get_world_poses(usd=False)

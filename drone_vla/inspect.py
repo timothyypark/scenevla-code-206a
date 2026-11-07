@@ -38,7 +38,16 @@ def validate(folder: Path) -> dict:
         body[:3, :3] = Rotation.from_quat(
             np.roll(data["orientation_wxyz"][index], -1)
         ).as_matrix()
-        assert np.allclose(body @ mount, frame["T_world_camera_optical"], atol=1e-3)
+        frame_mount = np.array(frame.get("T_body_camera_optical", mount))
+        assert np.allclose(
+            body @ frame_mount, frame["T_world_camera_optical"], atol=1e-3
+        )
+        if "camera" in frame:
+            camera = frame["camera"]
+            assert len(camera["intrinsics"]) == 4 and all(
+                np.isfinite(camera["intrinsics"])
+            )
+            assert camera["intrinsics"][0] > 0 and camera["intrinsics"][1] > 0
     wall = np.array([frame["t_wall"] for frame in frames])
     assert np.all(np.diff(wall) > 0)
     capture = np.array([frame["capture_duration_s"] for frame in frames])

@@ -3,11 +3,11 @@
 import curses
 import time
 
-from sim.transport import COMMAND_PORT, IDLE, STATE_PORT, Datagram
+from drone_vla.transport import IDLE, Publisher
 
 
 def console(screen: curses.window) -> None:
-    ipc = Datagram(STATE_PORT, COMMAND_PORT)
+    ipc = Publisher("keyboard")
     screen.nodelay(True)
     frame = IDLE.copy()
     state: dict = {}
@@ -43,7 +43,7 @@ def console(screen: curses.window) -> None:
             for channel in (0, 1, 3):
                 value, until = pulses.get(channel, (1500, 0))
                 frame[channel] = value if now < until else 1500
-            ipc.send({"rc": frame, "reset": reset, "source": "keyboard"})
+            ipc.send(frame, reset=reset)
             reset = False
             state = ipc.receive() or state
             screen.erase()
@@ -63,7 +63,7 @@ def console(screen: curses.window) -> None:
             time.sleep(0.02)
     finally:
         for _ in range(10):
-            ipc.send({"rc": IDLE})
+            ipc.send(IDLE)
             time.sleep(0.01)
         ipc.close()
 

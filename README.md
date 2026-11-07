@@ -16,6 +16,22 @@ runtime scene, original exports, and cleaned rebuild inputs. Run `git lfs pull`
 after cloning. Setup uses the bundled scene; rebuilding is optional and uses the
 locked CPU export environment in `tools/splat_export/`.
 
+USB transmitters can now use their unchanged Open Drone Racing Sim calibration
+with `scripts/run_vla_hid.sh --calibration /path/to/calibration.yaml --show-status`.
+The isolated SDL adapter also provides a Mode 2 calibration wizard, live disarmed
+verification, disconnect protection, and persistent arm/reset switch handling.
+The simulator enforces one control owner, rejects stale/reordered input, reads
+back real Betaflight rates, and supports opt-in reference profiles. Start
+`scripts/run_vla.sh --pilot-camera --uptilt 20` for adjustable pilot optics and a
+native status overlay. CPU PhysX for the single drone plus GPU splat rendering is
+the lightweight default; `--device cuda:0` permits comparison. Physics retains
+the same timestep and calibrated plant. See the [pilot runbook](docs/vla/pilot_compatibility.md)
+for configuration, controls, testing, timing evidence and outstanding acceptance
+gates. Automated tests and benchmarks do not substitute for human transmitter
+acceptance or input-to-display latency measurement.
+The [implementation verification report](docs/vla/pilot_compatibility_validation.md)
+records measured results and the remaining release blockers.
+
 The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
 Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometric
 control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and

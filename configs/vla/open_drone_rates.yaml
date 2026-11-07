@@ -1,0 +1,30 @@
+# Interoperability example, not the pilot's effective configuration.
+# These numeric presets describe the reference's public stick-response choices.
+# Select explicitly; the recorded Archer controller profile is never overwritten.
+rates:
+  default_preset: default
+  rc_deadband: 2
+  yaw_deadband: 2
+  throttle: {mid: 0.5, expo: 0.0}
+  preset_cycle: [default, pro, max]
+  presets:
+    default:
+      type: actual
+      roll: {center_dps: 70, max_dps: 670, expo: 0.0}
+      pitch: {center_dps: 70, max_dps: 670, expo: 0.0}
+      yaw: {center_dps: 70, max_dps: 670, expo: 0.0}
+    pro:
+      type: actual
+      roll: {center_dps: 200, max_dps: 670, expo: 0.54}
+      pitch: {center_dps: 200, max_dps: 670, expo: 0.54}
+      yaw: {center_dps: 150, max_dps: 500, expo: 0.30}
+    max:
+      type: actual
+      roll: {center_dps: 250, max_dps: 1000, expo: 0.50}
+      pitch: {center_dps: 250, max_dps: 1000, expo: 0.50}
+      yaw: {center_dps: 200, max_dps: 800, expo: 0.30}
+    bf_classic:
+      type: betaflight
+      roll: {rc_rate: 1.0, super_rate: 0.70, expo: 0.0}
+      pitch: {rc_rate: 1.0, super_rate: 0.70, expo: 0.0}
+      yaw: {rc_rate: 1.0, super_rate: 0.70, expo: 0.0}

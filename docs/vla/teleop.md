@@ -1,5 +1,10 @@
 # Nighttime net data collection
 
+USB transmitter support, reference-compatible calibration, configurable pilot FPV,
+firmware rate readback and the lightweight runtime are described in the
+[pilot compatibility runbook](pilot_compatibility.md). The historical measurements
+at the end of this document describe the original baseline, not current qualification.
+
 This workflow requires Isaac Sim **5.1.0 / Isaac Lab 2.3.1**. Set `ISAAC_PYTHON`
 to an existing compatible interpreter. By default the scripts try this checkout's
 `vendor/env_isaaclab5/bin/python`, then the existing workstation installation at
@@ -46,7 +51,9 @@ Channel order is roll, pitch, throttle, yaw, AUX1 arm. Publish continuously at
 50–100 Hz. AUX1 >=1600 requests arm; <1600 disarms. Remaining AUX channels stay
 low, preserving the simulation EEPROM's rate mode. State is returned on port
 9010. `{"rc": [1500,1500,1000,1500,1000], "reset": true}` resets while disarmed.
-Use one publisher; the receiving socket does not authenticate publisher identity.
+Use one publisher. The VLA receiver now enforces one endpoint/source owner and
+accepts legacy external packets in auto/external mode. The new HID and keyboard
+publishers also send sample timestamps, sequences and persistent stop/reset events.
 `SIM_STATE_PORT` and `SIM_COMMAND_PORT` select isolated test ports.
 
 The body starts held at the center, 0.45 m above the floor. Raising throttle after

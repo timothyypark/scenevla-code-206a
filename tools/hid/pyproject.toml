@@ -1,0 +1,8 @@
+[project]
+name = "drone-vla-hid"
+version = "0.1.0"
+requires-python = ">=3.11,<3.13"
+dependencies = ["pygame-ce==2.5.8", "PyYAML==6.0.3"]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "ty"]
