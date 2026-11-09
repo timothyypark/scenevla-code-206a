@@ -9,7 +9,7 @@ import numpy as np
 import torch
 from scipy.spatial.transform import Rotation
 
-from drone_vla.gates import colliders, transform, usd_modules
+from drone_vla.gates import GATE_LIGHT_PATH, colliders, transform, usd_modules
 from drone_vla.scene import Scene
 
 
@@ -174,11 +174,20 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
             plant.sim.render()
         # The camera returns a view of its reusable readback buffer.
         rgb = cameras.capture_rgb(plant.sim.render).copy()
+        light = stage.GetPrimAtPath(GATE_LIGHT_PATH)
+        light.SetActive(False)
+        for _ in range(8):
+            plant.sim.render()
+        unlit = cameras.capture_rgb(plant.sim.render).copy()
+        light.SetActive(True)
+        for _ in range(8):
+            plant.sim.render()
         optical = cameras.optical_pose()
         body = np.eye(4)
         body[:3, :3], body[:3, 3] = plant.rotation.as_matrix(), plant.p
         assert np.allclose(optical, body @ cameras.body_from_camera, atol=1e-3)
         overlay = rgb.copy()
+        gate_mask = np.zeros(rgb.shape[:2], dtype=np.uint8)
         for points in colliders(root).values():
             camera = transform(points, np.linalg.inv(optical))
             projected = camera @ cameras.k.T
@@ -186,12 +195,18 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
             if len(visible) > 2:
                 hull = cv2.convexHull(visible.astype(np.float32)).astype(np.int32)
                 cv2.polylines(overlay, [hull], True, (0, 255, 255), 1)
+                cv2.fillConvexPoly(gate_mask, hull, (1,))
         # The grouping ancestor is an untyped USD prim, not an Imageable.
         for placement in placements:
             placement.MakeInvisible()
         for _ in range(3):
             plant.sim.render()
-        without = cameras.capture_rgb(plant.sim.render)
+        without = cameras.capture_rgb(plant.sim.render).copy()
+        light.SetActive(False)
+        for _ in range(8):
+            plant.sim.render()
+        background_unlit = cameras.capture_rgb(plant.sim.render).copy()
+        light.SetActive(True)
         for placement in placements:
             placement.MakeVisible()
         difference = np.abs(rgb.astype(float) - without.astype(float))
@@ -200,18 +215,41 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
             ("", rgb),
             ("_colliders", overlay),
             ("_without_gates", without),
+            ("_dome_off", unlit),
+            ("_background_dome_off", background_unlit),
         ):
             assert cv2.imwrite(
                 str(folder / f"inspection_{gate.id}{suffix}.png"),
                 cv2.cvtColor(pixels, cv2.COLOR_RGB2BGR),
             )
         assert changed > 1000, (gate.id, changed)
+        outside = cv2.dilate(gate_mask, np.ones((9, 9), dtype=np.uint8)) == 0
+        inside = cv2.erode(gate_mask, np.ones((3, 3), dtype=np.uint8)) > 0
+        light_difference = np.abs(rgb.astype(float) - unlit.astype(float))
+        assert np.count_nonzero(inside) > 100
         evidence[gate.id] = {
             "body_position_m": plant.p.tolist(),
             "T_world_camera_optical": optical.tolist(),
             "intrinsics": cameras.k.tolist(),
             "changed_pixels_over_20": changed,
             "mean_absolute_rgb_difference": float(difference.mean()),
+            "background_light_difference_mean": float(
+                np.abs(without.astype(float) - background_unlit.astype(float)).mean()
+            ),
+            "background_light_difference_p99": float(
+                np.percentile(
+                    np.abs(without.astype(float) - background_unlit.astype(float)), 99
+                )
+            ),
+            "light_difference_mean": float(light_difference.mean()),
+            "outside_gate_light_difference_mean": float(
+                light_difference[outside].mean()
+            ),
+            "outside_gate_light_difference_p99": float(
+                np.percentile(light_difference[outside], 99)
+            ),
+            "gate_median_rgb": np.median(rgb[inside], axis=0).tolist(),
+            "gate_dome_off_median_rgb": np.median(unlit[inside], axis=0).tolist(),
         }
     plant.reset_fixture()
     (folder / "gate_views.json").write_text(json.dumps(evidence, indent=2))

@@ -14,6 +14,7 @@ import yaml
 
 from drone_vla.gates import (
     ASSET_ROOT,
+    GATE_LIGHT_PATH,
     Layout,
     asset_path,
     colliders,
@@ -60,7 +61,7 @@ def test_source_and_relocated_asset_are_self_contained(tmp_path: Path) -> None:
 
 
 def test_two_gate_composition_and_recording_provenance(tmp_path: Path) -> None:
-    from pxr import UsdShade
+    from pxr import UsdLux, UsdShade
 
     usd, geometry, physics, _ = usd_modules()
     scene_hash = sha256(SCENE.read_bytes()).hexdigest()
@@ -69,6 +70,26 @@ def test_two_gate_composition_and_recording_provenance(tmp_path: Path) -> None:
     stage = usd.Stage.CreateInMemory()
     scene.compose_geometry(stage)
     report = scene.gate_report
+    assert scene.gates is not None
+    light = UsdLux.DomeLight(stage.GetPrimAtPath(GATE_LIGHT_PATH))
+    assert light and light.GetIntensityAttr().Get() > 0
+    assert not light.GetPrim().GetAttribute("visibleInPrimaryRay").Get()
+    api = UsdLux.LightAPI(light.GetPrim())
+    for collection in (
+        api.GetLightLinkCollectionAPI(),
+        api.GetShadowLinkCollectionAPI(),
+    ):
+        query = collection.ComputeMembershipQuery()
+        for path in (
+            "/World/Environment",
+            "/World/Objects/christmas_dog",
+            "/World/Objects/christmas_dino",
+            "/World/Drone/body",
+            "/World/Net/Floor",
+        ):
+            assert not query.IsPathIncluded(path)
+        for gate in scene.gates.gates:
+            assert query.IsPathIncluded(gate.prim_path + "/Visuals")
     assert len(report["instances"]) == 2
     assert report["layout_sha256"] == sha256(PRACTICE.read_bytes()).hexdigest()
     for gate in report["instances"]:

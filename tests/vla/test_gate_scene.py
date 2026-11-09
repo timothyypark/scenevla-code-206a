@@ -59,6 +59,20 @@ def test_gate_passage_impacts_and_rendering(tmp_path: Path, debug: bool) -> None
         assert all(item["passed"] for item in instance["archer_trajectories"].values())
         assert views[name]["changed_pixels_over_20"] > 1000
         assert (tmp_path / f"inspection_{name}_colliders.png").is_file()
+        if not debug:
+            lighting = views[name]
+            # Allow subpixel/TAA variation, but reject relighting the splats or
+            # illuminating other geometry. Masks come from projected colliders.
+            assert lighting["background_light_difference_mean"] < 0.5
+            assert lighting["background_light_difference_p99"] <= 2
+            assert lighting["outside_gate_light_difference_mean"] < 1
+            assert lighting["outside_gate_light_difference_p99"] <= 8
+            assert min(lighting["gate_median_rgb"]) >= 205
+            assert max(lighting["gate_median_rgb"]) < 250
+            assert (
+                np.mean(lighting["gate_median_rgb"])
+                > np.mean(lighting["gate_dome_off_median_rgb"]) + 40
+            )
 
 
 def test_firmware_gate_contact_disarm_and_reset(tmp_path: Path) -> None:

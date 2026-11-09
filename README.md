@@ -35,6 +35,8 @@ records measured results and the remaining release blockers.
 Two fixed, metric stacked PVC gates are available through
 `--gate-layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml`. Their explicit
 poses stay unchanged across launches and resets; edit the YAML to change them.
+A dome light linked only to the gates makes the authored white PVC visible under
+the room's existing exposure; the splat appearance is checked against light-off renders.
 Run CPU/OpenUSD validation with `scripts/run_vla_cpu.sh -m drone_vla.gates check
 --layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml`.
 See the [PVC gate workflow](docs/vla/pvc_gates.md) for verified Isaac/PhysX passages,

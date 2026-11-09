@@ -22,6 +22,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_ROOT = ROOT / "assets/gates/pvc"
 GATE_TYPE = "stacked_single_gate"
+GATE_LIGHT_PATH = "/World/PVCGateLight"
 DRONE_SIZE = np.array([0.422, 0.486, 0.20])
 MARGINS = {
     "net_wall_margin_m": 0.15,
@@ -179,6 +180,24 @@ class Layout:
                         imageable = geometry.Imageable(prim)
                         imageable.MakeVisible()
                         imageable.CreatePurposeAttr(geometry.Tokens.default_)
+        targets = [gate.prim_path for gate in self.gates if gate.enabled]
+        if targets:
+            lighting: Any = importlib.import_module("pxr.UsdLux")
+            sdf: Any = importlib.import_module("pxr.Sdf")
+            light = lighting.DomeLight.Define(stage, GATE_LIGHT_PATH)
+            light.CreateColorAttr(gf.Vec3f(1, 1, 1))
+            light.CreateIntensityAttr(3000.0)
+            light.GetPrim().CreateAttribute(
+                "visibleInPrimaryRay", sdf.ValueTypeNames.Bool
+            ).Set(False)
+            api = lighting.LightAPI(light.GetPrim())
+            for collection in (
+                api.GetLightLinkCollectionAPI(),
+                api.GetShadowLinkCollectionAPI(),
+            ):
+                collection.CreateIncludeRootAttr(False)
+                collection.CreateExpansionRuleAttr(usd.Tokens.expandPrims)
+                collection.CreateIncludesRel().SetTargets(targets)
 
 
 def asset_path() -> Path:
@@ -443,12 +462,37 @@ def validate_stage(
                 "passages": passages,
             }
         )
+    light = stage.GetPrimAtPath(GATE_LIGHT_PATH)
+    lighting = (
+        {
+            "prim_path": GATE_LIGHT_PATH,
+            "type": light.GetTypeName(),
+            "intensity": light.GetAttribute("inputs:intensity").Get(),
+            "color": list(light.GetAttribute("inputs:color").Get()),
+            "visible_in_primary_ray": light.GetAttribute("visibleInPrimaryRay").Get(),
+            "illuminated_paths": [
+                str(path)
+                for path in light.GetRelationship(
+                    "collection:lightLink:includes"
+                ).GetTargets()
+            ],
+            "shadow_casting_paths": [
+                str(path)
+                for path in light.GetRelationship(
+                    "collection:shadowLink:includes"
+                ).GetTargets()
+            ],
+        }
+        if light
+        else {}
+    )
     return {
         "schema": "pvc_gate_layout_evidence_v1",
         "layout_sha256": layout.digest,
         "layout": layout.data,
         "asset": asset,
         "instances": records,
+        "lighting": lighting,
         "scope": "Conservative enclosing-box geometry checks; level, passage-aligned Archer; not PhysX or pilot validation",
         "isaac_runtime_verified": False,
         "net_alignment": settings["alignment"],
