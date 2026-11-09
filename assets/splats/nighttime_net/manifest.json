@@ -2,28 +2,28 @@
   "schema": "splat_asset_bundle_v1",
   "files": {
     "exports/christmas_dino.json": {
-      "bytes": 2101,
-      "sha256": "9ebe7bfb581f8b9727c8872c974e2ea3246d5a1e1a1b45fd44b6b57fea164272"
+      "bytes": 1454,
+      "sha256": "0ca46a8d6d789b259764f71226e54378b4e9de3f0b123e6187b9a2e20d807acc"
     },
     "exports/christmas_dino.usdz": {
-      "bytes": 80877215,
-      "sha256": "df259b0403388b5ca8d59c3446614931dc7d045bd5b6a7ba72c33a8f90941096"
+      "bytes": 5623567,
+      "sha256": "537b4c4e403399052c22f8e436ad5d2628ffc182dd60a45c1e00b53cb4279cd1"
     },
     "exports/christmas_dino_sim.usd": {
-      "bytes": 26107,
-      "sha256": "50352e69652ee0ff50dd3f62dc81cda2188167a003bdbe15576db38e86aa59ad"
+      "bytes": 23601,
+      "sha256": "caec76fb8fee2f2770c25e6d2691379a5e31f49c9a1a00f41c2861600be2c7fe"
     },
     "exports/christmas_dog.json": {
-      "bytes": 2104,
-      "sha256": "df0038b2ba71dabcf3d2126ab597a8084378ea126eb052e29fbcf91f168af809"
+      "bytes": 1449,
+      "sha256": "f197fb667ad263c823cad317989948718dccb7b5dc630ee5ad4d881a0b809aec"
     },
     "exports/christmas_dog.usdz": {
-      "bytes": 57366643,
-      "sha256": "dd1c4cb39439b40e5909b06383cebbc8cf2135d32aa043a38e639b2b97abb1c9"
+      "bytes": 5363357,
+      "sha256": "af5a4917ef64270618b45c3176e76cf3ad91d27ffc5ae6df94f5c4ea7f864c73"
     },
     "exports/christmas_dog_sim.usd": {
-      "bytes": 25356,
-      "sha256": "3a336b6050c0aae1406e7ce39758d8dc53b60fc4b66bd1ebffdd7898edb5c707"
+      "bytes": 25168,
+      "sha256": "df96b1df52ee2d2d6a704847b63520cb95770f820ed0f4b20be94404b86b2b5f"
     },
     "exports/nighttime_walk.json": {
       "bytes": 1213,
@@ -38,24 +38,24 @@
       "sha256": "554f90f3ab80f75d4a23dbd75513ce505db7b14332b9d8a8b851e030c3613c15"
     },
     "inputs/christmas_dino.ply": {
-      "bytes": 161731569,
-      "sha256": "3bb7951ec3a12284fd5e574702ac01f2278ef7afbf2a0ed68d749c9c53dccfa3"
+      "bytes": 11235784,
+      "sha256": "f0fe8aebc3fc9f53d71f494590bed652711ce679e64b66d30f2270292823a8c5"
     },
     "inputs/christmas_dog.ply": {
-      "bytes": 114713997,
-      "sha256": "e53be90b10409137362e27b378d493cf070ee324c8fbad719051a1b594244acc"
+      "bytes": 10715404,
+      "sha256": "6d9cb812ad416b77f0266605f944299a657adea27a58438257ed3ef7df896d99"
     },
     "inputs/nighttime_walk.ply": {
       "bytes": 236001478,
       "sha256": "3ebfff0bf71d4bf9e85fde01a23add06865255dc9c345deed2260a5b6b0b8235"
     },
     "runtime/nighttime_net.json": {
-      "bytes": 4989,
-      "sha256": "73ca95d9b75276df16a71377ddf0a3b0df209db687bad0bb2fd184e54bfa273d"
+      "bytes": 4981,
+      "sha256": "82d9e025c3370180d78dab5e4bdc103aebf1d4eb9caae6fb07fdc83d408ade91"
     },
     "runtime/nighttime_net.usdz": {
-      "bytes": 256246330,
-      "sha256": "b3a9a5e7f2b2c171d4a317aafc81e768d95a298f40a8cf08a147402f95537ab6"
+      "bytes": 128989431,
+      "sha256": "ceeeadba4e59155677b0f4f1a448a44d922cef13ab2c4ad85889610ee28ceda8"
     }
   }
 }

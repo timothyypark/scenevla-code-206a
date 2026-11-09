@@ -1,8 +1,8 @@
 {
   "scene": "christmas_dog",
-  "source_ply": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/christmas_dog_3dgut_mcmc_1m/ply/point_cloud_29999.ply",
-  "input_gaussians": 1000000,
-  "retained_gaussians": 486070,
+  "source_ply": "outputs/christmas_dog_3dgut_mcmc_cap50000/ply/point_cloud_29999.ply",
+  "input_gaussians": 50000,
+  "retained_gaussians": 45398,
   "mask_consensus_threshold": 0.85,
   "sampled_views": 49,
   "alignment_method": "observed_floor_ransac",
@@ -38,31 +38,22 @@
   "collision": "coarse_static_convex_hull",
   "bounds": [
     [
-      -1.4737040812616868,
-      -1.8152606009597068,
-      0.007960739591113925
+      -1.4681038651261784,
+      -1.814948396510992,
+      0.0112719085596016
     ],
     [
-      1.3826037933865385,
-      1.8884511709354146,
-      2.941944916429714
+      1.3850798744535662,
+      1.8685808225033822,
+      2.9370203968071826
     ]
   ],
-  "usdz": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/christmas_dog.usdz",
-  "simulation_stage": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim/christmas_dog_sim.usd",
+  "usdz": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim_cap50000/christmas_dog.usdz",
+  "simulation_stage": "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/isaac_sim_cap50000/christmas_dog_sim.usd",
   "volume_prims": [
     "/World/gauss/gauss"
   ],
   "render_settings_copied_to_sim_stage": true,
   "structural_validation": "passed",
-  "render_validation": "passed",
-  "renderer": "Isaac Sim 5.1.0-rc.19 NuRec",
-  "render_evidence": [
-    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dog/isaac_view_0.png",
-    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dog/isaac_view_1.png",
-    "/home/tpark/Desktop/a2rl/drone-reconstruction/outputs/pipeline/christmas_dog/isaac_view_2.png"
-  ],
-  "visual_review_notes": "Isolated dog renders from three recorded viewpoints; ears, hat, muzzle, tongue, paws and tail retained. Fabric detail remains softer than source.",
-  "collision_validation": "raycast_hit",
-  "reviewed_unix": 1793699668.7584782
+  "render_validation": "pending"
 }

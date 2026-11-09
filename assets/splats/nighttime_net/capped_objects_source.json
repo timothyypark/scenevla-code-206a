@@ -1,0 +1,53 @@
+{
+  "schema": "capped_object_import_v1",
+  "source_repository": "drone-reconstruction",
+  "source_checkout_commit": "fc1a49d203e12e09fa3f538a75073f6326bb151d",
+  "source_scope": "Generated local outputs; source packaging scripts are untracked in that checkout. Exact imported file hashes below are the authority.",
+  "training_gaussian_cap": 50000,
+  "objects": {
+    "christmas_dog": {
+      "exports/christmas_dog.json": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dog.json",
+        "sha256": "f197fb667ad263c823cad317989948718dccb7b5dc630ee5ad4d881a0b809aec",
+        "bytes": 1449
+      },
+      "exports/christmas_dog.usdz": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dog.usdz",
+        "sha256": "af5a4917ef64270618b45c3176e76cf3ad91d27ffc5ae6df94f5c4ea7f864c73",
+        "bytes": 5363357
+      },
+      "exports/christmas_dog_sim.usd": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dog_sim.usd",
+        "sha256": "df96b1df52ee2d2d6a704847b63520cb95770f820ed0f4b20be94404b86b2b5f",
+        "bytes": 25168
+      },
+      "inputs/christmas_dog.ply": {
+        "source_path": "outputs/christmas_dog_3dgut_mcmc_cap50000/ply/isolated.ply",
+        "sha256": "6d9cb812ad416b77f0266605f944299a657adea27a58438257ed3ef7df896d99",
+        "bytes": 10715404
+      }
+    },
+    "christmas_dino": {
+      "exports/christmas_dino.json": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dino.json",
+        "sha256": "0ca46a8d6d789b259764f71226e54378b4e9de3f0b123e6187b9a2e20d807acc",
+        "bytes": 1454
+      },
+      "exports/christmas_dino.usdz": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dino.usdz",
+        "sha256": "537b4c4e403399052c22f8e436ad5d2628ffc182dd60a45c1e00b53cb4279cd1",
+        "bytes": 5623567
+      },
+      "exports/christmas_dino_sim.usd": {
+        "source_path": "outputs/isaac_sim_cap50000/christmas_dino_sim.usd",
+        "sha256": "caec76fb8fee2f2770c25e6d2691379a5e31f49c9a1a00f41c2861600be2c7fe",
+        "bytes": 23601
+      },
+      "inputs/christmas_dino.ply": {
+        "source_path": "outputs/christmas_dino_3dgut_mcmc_cap50000/ply/isolated.ply",
+        "sha256": "f0fe8aebc3fc9f53d71f494590bed652711ce679e64b66d30f2270292823a8c5",
+        "bytes": 11235784
+      }
+    }
+  }
+}
