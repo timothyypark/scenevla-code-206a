@@ -1,9 +1,10 @@
 # Static stacked PVC gates
 
-**Status: CPU/OpenUSD implementation verified; Isaac, PhysX and GPU verification
-deferred because the GPU is occupied.** This is not a new pilot-readiness claim.
-The existing performance and human-transmitter acceptance blockers still apply.
-Results and exact geometry are in [pvc_cpu_validation.json](pvc_cpu_validation.json).
+**Status: CPU/OpenUSD, Isaac/PhysX, GPU rendering and automated firmware integration
+verified.** This is not a human pilot-readiness claim. Physical transmitter,
+uninterrupted flight and external display-latency acceptance remain outstanding. Runtime evidence and performance
+results are in [pvc_gpu_validation.json](pvc_gpu_validation.json); original geometry
+and CPU-only delivery evidence remain in [pvc_cpu_validation.json](pvc_cpu_validation.json).
 
 Only `stacked_single_gate` is supported. The team-authored source asset was copied
 unchanged from `timothyypark/drone-vla-sim` commit
@@ -110,7 +111,7 @@ actual composed USD stage again before RC readiness. Gates are references under
 `/World/PVCGates/<id>`; their source USDs remain unchanged. Debug mode reveals
 collision guides and makes their purpose renderable without toggling collision.
 
-## Isaac commands — deferred, do not run while GPU is occupied
+## Isaac commands
 
 ```bash
 scripts/run_vla.sh --preview --debug-collisions \
@@ -125,30 +126,57 @@ resets. `gate_layout.json` in each session and `gate_layout` in each episode man
 contain the YAML/hash, source/hash, IDs, poses, bounds and passage checks. No-layout
 runs record an empty gate report. Collision events explicitly report object identity
 as `unknown` when the current contact sensor supplies force without a collider path.
-The existing stop/reset/watchdog behavior is retained and awaits GPU regression.
+The existing stop/reset/watchdog behavior passed the GPU regression suite.
 
-`--validate-physics` still runs the existing net/decoration diagnostics. **Dedicated
-gate PhysX passage/impact tests are not yet implemented or executed**; do not treat
-that flag or CPU geometry checks as proof of physical gate collisions.
-
-When the GPU is available, finish these checks:
-
-1. Add and run gate-specific PhysX rays, dynamic pipe/connector impacts, and full
-   Archer passage through both levels; confirm static gates do not move.
-2. Run a firmware-driven gate contact, confirm disarm, reset, unchanged gate poses
-   and correct recorded metadata. Verify the rendered PVC and collider overlay.
-3. Re-run existing `test_collection.py` and `test_pilot_gpu.py` with their opt-in GPU
-   flag; retain no-layout regression evidence. Human transmitter acceptance remains
-   separate from automated RC tests.
-4. Run matched performance measurements, sequentially, on the same device/cadence:
-
-Use the normal Isaac Python via `uv run` for these future GPU benchmarks. Compare real-time factor,
-render/physics p95, `contact_s` (contact polling plus net-envelope check), input/motor
-age, frame drops and memory. The existing ~0.479× baseline is not fixed by adding
-gates, and the new layer has no measured runtime overhead yet.
+`--validate-physics` runs the original net/decoration diagnostics plus gate checks
+when a layout is selected. These include PhysX rays through every opening and into
+uprights, the shared middle rail and connectors. The **actual Archer compound body**
+travels from local Y = −0.8 to +0.8 m through both levels of each placed gate without
+contact. Separate trajectories target the frame and must produce nonzero contact
+before crossing its plane. All gate transforms must remain unchanged after impacts
+and resets. Gravity is temporarily disabled for these unpowered straight-line
+diagnostics and restored afterward; they do not demonstrate controlled flight.
 
 ```bash
-# These commands launch Isaac/GPU; they were NOT run in this CPU-only delivery.
+scripts/run_vla.sh --headless --preview --validate-physics --smoke-seconds 1 \
+  --gate-layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml
+
+RUN_VLA_GPU=1 UV_CACHE_DIR=/tmp/uv-cache uv run --no-project \
+  --python ../isaac_drone_racer_private/vendor/env_isaaclab5/bin/python \
+  python -m pytest tests/vla/test_gate_scene.py -q
+```
+
+The integration suite runs both normal rendering and `--debug-collisions`. Its
+separate test-only elevated fixture releases the Archer at low throttle above the
+first gate's middle rail, with normal gravity and actual Betaflight. Two contacts
+must end/disarm episodes; resets must preserve both gate transforms. Recordings
+are validated for images, poses, source/layout hashes and physical contact events.
+The fixture and its scope are explicit in episode metadata; production spawn and
+flight controls are unchanged. This is contact-handling evidence, not a manual
+gate traversal or human transmitter acceptance.
+
+Inspection snapshots include camera pose/intrinsics and projected collider bounds.
+The render comparison hides each gate's Imageable placement, keeping the camera
+fixed, and requires more than 1,000 pixels to change by over 20 RGB levels. Camera
+poses must match the physical mount within 1 mm/matrix tolerance. This verifies
+visibility and pose labeling, not photometric calibration or survey-grade alignment
+with the photographed net. White authored PVC appears gray under the existing scene
+lighting; no material, exposure or splat changes were made.
+
+![First stacked gate with projected collision geometry](evidence/pvc/stacked_01_colliders.png)
+![Second stacked gate with projected collision geometry](evidence/pvc/stacked_02_colliders.png)
+
+`gate_layout.json` remains a CPU geometry report; its `isaac_runtime_verified: false`
+does not assert that a runtime test was run for that particular session. The explicit
+`physics_checks.json`, `gate_views.json` and test reports hold the runtime evidence.
+
+Use the normal Isaac Python via `uv run` for GPU benchmarks. Compare real-time factor,
+render/physics p95, `contact_s` (contact polling plus net-envelope check), input/motor
+age, frame drops and memory. Run the pair sequentially with the same camera, device
+and cadence. These measurements do not replace uninterrupted human-flight acceptance.
+
+```bash
+# These commands launch Isaac/GPU. The recorded pair uses the defaults shown here.
 UV_CACHE_DIR=/tmp/uv-cache uv run --no-project \
   --python ../isaac_drone_racer_private/vendor/env_isaaclab5/bin/python \
   python -m drone_vla.benchmark --output outputs/vla_validation/pvc_no_gates
@@ -159,7 +187,7 @@ UV_CACHE_DIR=/tmp/uv-cache uv run --no-project \
   --gate-layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml
 ```
 
-## Current verification
+## Original CPU delivery
 
 On 2026-11-08: **24 new gate integration cases passed**, plus **24 CPU regression
 cases passed**. Three opt-in tests were skipped: two SITL process tests and one
@@ -172,10 +200,61 @@ The CPU suite checks real USD references, all gate material bindings at source,
 relocated self-contained assets, YAML rejections, yaw conventions, full-envelope
 blockage, debug collisions, no-gate/empty/disabled equivalence, reproducible explicit
 generation, overwrite refusal and actual episode-manifest serialization. Raw test
-reports are under `outputs/vla_validation/pvc_cpu/` locally. Runtime readiness and
-the pending work above remain explicitly unverified.
+reports are under `outputs/vla_validation/pvc_cpu/` locally. The runtime checks
+described above were performed later, after the GPU became available.
 
 After pushing implementation commit `3b667955e2e0fa9ec78b5a6c251371269d0e76fb`, a
 fresh shallow remote checkout fetched just the new asset through Git LFS. Its
 964,716-byte payload matched the source SHA-256, opened with 21 colliders, and
 resolved without external dependencies. This check used CPU/OpenUSD only.
+
+## GPU verification results — 2026-11-08
+
+**59 distinct integration cases passed.** The recorded suites cover 18 original
+flight/firmware/flightstack cases, 36 CPU/OpenUSD/input cases, the splat rebuild,
+the SDL virtual transmitter and three new gate runtime cases. Three USD cases
+skipped by the plain Isaac interpreter passed in the OpenUSD wrapper; the optional
+rebuild skipped there passed separately in the locked export environment. No case
+in these selected suites remains untested. Ruff formatting/checks and ty passed.
+JUnit reports and inspection overlays are committed under [evidence/pvc](evidence/pvc).
+Raw episodes, logs, stages and timing traces are under
+`outputs/vla_validation/pvc_gpu/` locally.
+The normal native Isaac window/pilot HUD also completed a three-second disarmed
+startup/shutdown smoke check. An out-of-net layout was rejected by the launcher
+before Kit startup or output creation.
+
+The default lightweight runtime uses CPU PhysX with GPU RTX rendering. Both
+benchmark runs used the RTX 4090 Laptop GPU (16 GB), Ryzen 9 7945HX, driver
+580.159.04, Isaac Sim 5.1, the existing IsaacLab installation, 640×360 pilot camera,
+90° horizontal FOV, 20° uptilt, 25 Hz display target and 15 Hz recording. Each
+recorded 65 powered simulation seconds across 33 short fixed-stick flights.
+
+| Measurement | No gates | Two gates |
+| --- | ---: | ---: |
+| Powered real-time factor | 0.998× | 0.999× |
+| Physics step p95 | 0.966 ms | 0.987 ms |
+| Render p95 | 18.291 ms | 18.331 ms |
+| Contact polling + net check p95 | 0.214 ms | 0.214 ms |
+| Powered input age p95 / maximum | 19.830 / 42.782 ms | 19.665 / 47.226 ms |
+| Powered motor age p95 / maximum | 2.660 / 8.684 ms | 2.654 / 9.134 ms |
+| Whole-session render FPS | 20.85 | 20.74 |
+| Saved / dropped frames | 1,011 / 0 | 1,009 / 0 |
+| Peak simulator process RSS | 5,641 MiB | 5,716 MiB |
+| Sampled total GPU memory | 5,017 MiB | 4,872 MiB |
+
+There was **no material throughput regression** in this matched pair: render p95
+increased 0.2%, physics p95 increased 2.1%, and contact p95 was unchanged. All 66
+benchmark episodes passed recording validation; both sessions shut down disarmed.
+GPU memory includes the desktop and is sampled every five seconds; the lower
+two-gate sample is not evidence that adding gates saves memory. Whole-session FPS
+includes disarmed resets/episode closing; active flight status was approximately
+24 FPS.
+
+The previous ~0.479× result did not reproduce during this available-machine session.
+No scheduler, physics, rendering, material, firmware or hardware tuning was made
+to obtain the new numbers. Do not treat one matched pair as a fix for historical
+performance variation. Both runs meet the 0.90× working real-time-factor minimum,
+but their `timing_target_met` remains false because they consist of short flights,
+not an uninterrupted 60-second flight. Physical USB calibration, manual gate
+traversal, human acceptance and externally measured input-to-display latency still
+require the operator and transmitter.

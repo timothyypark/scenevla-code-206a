@@ -1,0 +1,1582 @@
+{
+  "schema": "pvc_gpu_validation_v1",
+  "recorded_at": "2026-11-08T23:11:24.230775-08:00",
+  "base_commit": "39640de2e931f5e1fbcd8c8153be3b6b00d40c03",
+  "implementation_sha256": {
+    "drone_vla/gate_validation.py": "36befea9f9b0045ef3370591e547218fa5164449fb9aba8833a1d0797cd88282",
+    "drone_vla/validation.py": "c3c5e0ff1a556e252a801e9a1c0f4621749e6e37000b70016429401f976ce4a3",
+    "tests/vla/test_gate_scene.py": "0c5c65fa0bf649916ce964ee7b3d5df74993d71c88d93ae68988f9e3e987021f",
+    "tests/vla/fixtures/gate_contact.py": "3b288955713e6a72ee2c3e4d209940210578214dea1a157e080d0394e294ffcc"
+  },
+  "runtime": {
+    "isaacsim": "5.1.0.0",
+    "isaaclab": "0.48.0",
+    "torch": "2.7.0+cu128",
+    "numpy": "1.26.0"
+  },
+  "test_suites": {
+    "regression": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "3",
+      "tests": "21",
+      "time": "134.809",
+      "timestamp": "2026-11-08T21:04:41.494405-08:00",
+      "hostname": "legion16",
+      "passed": 18
+    },
+    "cpu": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "1",
+      "tests": "37",
+      "time": "3.676",
+      "timestamp": "2026-11-08T21:09:04.196339-08:00",
+      "hostname": "legion16",
+      "passed": 36
+    },
+    "rebuild": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "12.272",
+      "timestamp": "2026-11-08T23:05:41.036000-08:00",
+      "hostname": "legion16",
+      "passed": 1
+    },
+    "gates": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "3",
+      "time": "122.071",
+      "timestamp": "2026-11-08T23:04:24.173333-08:00",
+      "hostname": "legion16",
+      "passed": 3
+    },
+    "hid": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.153",
+      "timestamp": "2026-11-08T23:08:42.330553-08:00",
+      "hostname": "legion16",
+      "passed": 1
+    }
+  },
+  "unique_integration_cases_passed": 59,
+  "skip_resolution": "Three USD calibration cases skipped in the plain Isaac interpreter passed in the CPU/OpenUSD suite. The splat rebuild skipped there passed separately in the locked export environment. SDL virtual joystick passed in tools/hid. No remaining skipped case in the selected suites.",
+  "physics": {
+    "raycasts": {
+      "Floor": "/World/Net/Floor",
+      "Ceiling": "/World/Net/Ceiling",
+      "East": "/World/Net/East",
+      "West": "/World/Net/West",
+      "North": "/World/Net/North",
+      "South": "/World/Net/South",
+      "christmas_dog": "/World/Objects/christmas_dog/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull",
+      "christmas_dino": "/World/Objects/christmas_dino/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull"
+    },
+    "drops": {
+      "floor": {
+        "contact_force_n": 953.1778564453125,
+        "position_m": [
+          -2.0730842152261175e-05,
+          -3.3247026749450015e-06,
+          0.024934854358434677
+        ]
+      },
+      "dog": {
+        "contact_force_n": 312.66845703125,
+        "position_m": [
+          1.3500487804412842,
+          -7.847250526538119e-05,
+          0.8951225280761719
+        ]
+      },
+      "dino": {
+        "contact_force_n": 2622.139892578125,
+        "position_m": [
+          -1.3489155769348145,
+          -0.00040844088653102517,
+          0.8132355213165283
+        ]
+      }
+    },
+    "object_sizes": {
+      "christmas_dog": {
+        "collision_max_span_m": 1.5165420438255124,
+        "visual_max_span_m": 1.5239999999999998,
+        "axis_extents_m": [
+          0.9699834933580385,
+          1.2579013970174513,
+          0.996635817880028
+        ]
+      },
+      "christmas_dino": {
+        "collision_max_span_m": 1.0512333326496897,
+        "visual_max_span_m": 1.0668,
+        "axis_extents_m": [
+          0.464472171795161,
+          0.8594637486360005,
+          0.7700997573025844
+        ]
+      }
+    },
+    "mass_kg": 1.625,
+    "inertia_kg_m2": [
+      0.008291720257234727,
+      0.009656069131832798,
+      0.01793
+    ],
+    "scope": "unpowered PhysX contacts; not flight",
+    "gates": {
+      "scope": "Unpowered actual Archer, gravity disabled only during straight-line clearance/impact diagnostics; not controlled flight",
+      "instances": {
+        "stacked_01": {
+          "raycasts": {
+            "lower": "",
+            "upper": "",
+            "upright": "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_0_left",
+            "middle": "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_horizontal_1",
+            "connector": "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level1_left_connector"
+          },
+          "archer_trajectories": {
+            "lower": {
+              "final_local_position_m": [
+                -6.247547045534763e-07,
+                0.8026787980911901,
+                0.6096000075340271
+              ],
+              "peak_contact_force_n": 0.0,
+              "passed": true
+            },
+            "upper": {
+              "final_local_position_m": [
+                -6.247547045534763e-07,
+                0.8026787980911901,
+                1.7884000539779663
+              ],
+              "peak_contact_force_n": 0.0,
+              "passed": true
+            },
+            "upright": {
+              "final_local_position_m": [
+                -0.5894002407782197,
+                -0.10920239570825852,
+                0.6098638772964478
+              ],
+              "peak_contact_force_n": 1814.398193359375,
+              "passed": true
+            },
+            "middle": {
+              "final_local_position_m": [
+                1.0285241272625645e-05,
+                -0.14435757522493464,
+                1.198790192604065
+              ],
+              "peak_contact_force_n": 1772.5306396484375,
+              "passed": true
+            },
+            "connector": {
+              "final_local_position_m": [
+                -0.5902689851904042,
+                -0.14269536017889928,
+                1.1989622116088867
+              ],
+              "peak_contact_force_n": 1804.656005859375,
+              "passed": true
+            }
+          },
+          "static_after_impacts_and_reset": true,
+          "world_transform": [
+            [
+              -0.8960219558485609,
+              -0.44400974610623084,
+              0.0,
+              -0.2793
+            ],
+            [
+              0.44400974610623084,
+              -0.8960219558485609,
+              0.0,
+              -0.6399
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        },
+        "stacked_02": {
+          "raycasts": {
+            "lower": "",
+            "upper": "",
+            "upright": "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_0_left",
+            "middle": "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_horizontal_1",
+            "connector": "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level1_left_connector"
+          },
+          "archer_trajectories": {
+            "lower": {
+              "final_local_position_m": [
+                3.260389647152806e-07,
+                0.8026783927158185,
+                0.6096000075340271
+              ],
+              "peak_contact_force_n": 0.0,
+              "passed": true
+            },
+            "upper": {
+              "final_local_position_m": [
+                3.260389647152806e-07,
+                0.8026783927158185,
+                1.7884000539779663
+              ],
+              "peak_contact_force_n": 0.0,
+              "passed": true
+            },
+            "upright": {
+              "final_local_position_m": [
+                -0.5894001323119396,
+                -0.10920236847888898,
+                0.6098637580871582
+              ],
+              "peak_contact_force_n": 1814.3970947265625,
+              "passed": true
+            },
+            "middle": {
+              "final_local_position_m": [
+                -1.0266217932874966e-05,
+                -0.14435790209938304,
+                1.198790192604065
+              ],
+              "peak_contact_force_n": 1772.532958984375,
+              "passed": true
+            },
+            "connector": {
+              "final_local_position_m": [
+                -0.5902534863030933,
+                -0.1426672646631133,
+                1.1989635229110718
+              ],
+              "peak_contact_force_n": 1722.025146484375,
+              "passed": true
+            }
+          },
+          "static_after_impacts_and_reset": true,
+          "world_transform": [
+            [
+              0.5269557954966777,
+              -0.8498926929868639,
+              0.0,
+              -1.0361
+            ],
+            [
+              0.8498926929868639,
+              0.5269557954966777,
+              0.0,
+              1.3473
+            ],
+            [
+              0.0,
+              0.0,
+              1.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.0,
+              1.0
+            ]
+          ]
+        }
+      },
+      "gravity_restored": true
+    }
+  },
+  "collision_guide_mode_physics": {
+    "scope": "Unpowered actual Archer, gravity disabled only during straight-line clearance/impact diagnostics; not controlled flight",
+    "instances": {
+      "stacked_01": {
+        "raycasts": {
+          "lower": "",
+          "upper": "",
+          "upright": "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_0_left",
+          "middle": "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_horizontal_1",
+          "connector": "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level1_left_connector"
+        },
+        "archer_trajectories": {
+          "lower": {
+            "final_local_position_m": [
+              -6.247547045534763e-07,
+              0.8026787980911901,
+              0.6096000075340271
+            ],
+            "peak_contact_force_n": 0.0,
+            "passed": true
+          },
+          "upper": {
+            "final_local_position_m": [
+              -6.247547045534763e-07,
+              0.8026787980911901,
+              1.7884000539779663
+            ],
+            "peak_contact_force_n": 0.0,
+            "passed": true
+          },
+          "upright": {
+            "final_local_position_m": [
+              -0.5894002407782197,
+              -0.10920239570825852,
+              0.6098638772964478
+            ],
+            "peak_contact_force_n": 1814.398193359375,
+            "passed": true
+          },
+          "middle": {
+            "final_local_position_m": [
+              1.0285241272625645e-05,
+              -0.14435757522493464,
+              1.198790192604065
+            ],
+            "peak_contact_force_n": 1772.5306396484375,
+            "passed": true
+          },
+          "connector": {
+            "final_local_position_m": [
+              -0.5902689851904042,
+              -0.14269536017889928,
+              1.1989622116088867
+            ],
+            "peak_contact_force_n": 1804.656005859375,
+            "passed": true
+          }
+        },
+        "static_after_impacts_and_reset": true,
+        "world_transform": [
+          [
+            -0.8960219558485609,
+            -0.44400974610623084,
+            0.0,
+            -0.2793
+          ],
+          [
+            0.44400974610623084,
+            -0.8960219558485609,
+            0.0,
+            -0.6399
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "stacked_02": {
+        "raycasts": {
+          "lower": "",
+          "upper": "",
+          "upright": "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_0_left",
+          "middle": "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_horizontal_1",
+          "connector": "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level1_left_connector"
+        },
+        "archer_trajectories": {
+          "lower": {
+            "final_local_position_m": [
+              3.260389647152806e-07,
+              0.8026783927158185,
+              0.6096000075340271
+            ],
+            "peak_contact_force_n": 0.0,
+            "passed": true
+          },
+          "upper": {
+            "final_local_position_m": [
+              3.260389647152806e-07,
+              0.8026783927158185,
+              1.7884000539779663
+            ],
+            "peak_contact_force_n": 0.0,
+            "passed": true
+          },
+          "upright": {
+            "final_local_position_m": [
+              -0.5894001323119396,
+              -0.10920236847888898,
+              0.6098637580871582
+            ],
+            "peak_contact_force_n": 1814.3970947265625,
+            "passed": true
+          },
+          "middle": {
+            "final_local_position_m": [
+              -1.0266217932874966e-05,
+              -0.14435790209938304,
+              1.198790192604065
+            ],
+            "peak_contact_force_n": 1772.532958984375,
+            "passed": true
+          },
+          "connector": {
+            "final_local_position_m": [
+              -0.5902534863030933,
+              -0.1426672646631133,
+              1.1989635229110718
+            ],
+            "peak_contact_force_n": 1722.025146484375,
+            "passed": true
+          }
+        },
+        "static_after_impacts_and_reset": true,
+        "world_transform": [
+          [
+            0.5269557954966777,
+            -0.8498926929868639,
+            0.0,
+            -1.0361
+          ],
+          [
+            0.8498926929868639,
+            0.5269557954966777,
+            0.0,
+            1.3473
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "gravity_restored": true
+  },
+  "views": {
+    "stacked_01": {
+      "body_position_m": [
+        0.8307243585586548,
+        1.6001548767089844,
+        0.7999386787414551
+      ],
+      "T_world_camera_optical": [
+        [
+          -0.8960219666299807,
+          -0.07710144608448188,
+          -0.437264224843771,
+          0.7768871784210205
+        ],
+        [
+          0.4440097243490737,
+          -0.1555924222727858,
+          -0.8824094077097926,
+          1.523041009902954
+        ],
+        [
+          4.145630178031823e-08,
+          -0.9848077808095188,
+          0.17364802002046975,
+          0.7849386930465698
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "intrinsics": [
+        [
+          320.00000000000006,
+          0.0,
+          320.0
+        ],
+        [
+          0.0,
+          320.00000000000006,
+          180.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "changed_pixels_over_20": 5321,
+      "mean_absolute_rgb_difference": 1.4117679398148149
+    },
+    "stacked_02": {
+      "body_position_m": [
+        1.0886317491531372,
+        0.029910510405898094,
+        0.7999386787414551
+      ],
+      "T_world_camera_optical": [
+        [
+          0.5269557781644064,
+          -0.14758233270378734,
+          -0.8369809214867763,
+          1.016969084739685
+        ],
+        [
+          0.8498927037333259,
+          0.09150487389202377,
+          0.5189501423016102,
+          0.09081590175628662
+        ],
+        [
+          -3.888715666144904e-08,
+          -0.9848077544006816,
+          0.17364816979250042,
+          0.7849386930465698
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "intrinsics": [
+        [
+          320.00000000000006,
+          0.0,
+          320.0
+        ],
+        [
+          0.0,
+          320.00000000000006,
+          180.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "changed_pixels_over_20": 5000,
+      "mean_absolute_rgb_difference": 1.3454282407407407
+    }
+  },
+  "collision_guide_mode_views": {
+    "stacked_01": {
+      "body_position_m": [
+        0.8307243585586548,
+        1.6001548767089844,
+        0.7999386787414551
+      ],
+      "T_world_camera_optical": [
+        [
+          -0.8960219666299807,
+          -0.07710144608448188,
+          -0.437264224843771,
+          0.7768871784210205
+        ],
+        [
+          0.4440097243490737,
+          -0.1555924222727858,
+          -0.8824094077097926,
+          1.523041009902954
+        ],
+        [
+          4.145630178031823e-08,
+          -0.9848077808095188,
+          0.17364802002046975,
+          0.7849386930465698
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "intrinsics": [
+        [
+          320.00000000000006,
+          0.0,
+          320.0
+        ],
+        [
+          0.0,
+          320.00000000000006,
+          180.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "changed_pixels_over_20": 6730,
+      "mean_absolute_rgb_difference": 0.9076692708333334
+    },
+    "stacked_02": {
+      "body_position_m": [
+        1.0886317491531372,
+        0.029910510405898094,
+        0.7999386787414551
+      ],
+      "T_world_camera_optical": [
+        [
+          0.5269557781644064,
+          -0.14758233270378734,
+          -0.8369809214867763,
+          1.016969084739685
+        ],
+        [
+          0.8498927037333259,
+          0.09150487389202377,
+          0.5189501423016102,
+          0.09081590175628662
+        ],
+        [
+          -3.888715666144904e-08,
+          -0.9848077544006816,
+          0.17364816979250042,
+          0.7849386930465698
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "intrinsics": [
+        [
+          320.00000000000006,
+          0.0,
+          320.0
+        ],
+        [
+          0.0,
+          320.00000000000006,
+          180.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "changed_pixels_over_20": 5857,
+      "mean_absolute_rgb_difference": 0.9151822916666666
+    }
+  },
+  "gate_layout": {
+    "schema": "pvc_gate_layout_evidence_v1",
+    "layout_sha256": "e3b549450d67e59a632b769bbc3cd25aa2f80faceb2cc76d9c0dadb45a9d559a",
+    "layout": {
+      "schema": "pvc_gate_layout_v1",
+      "scene_id": "nighttime_net",
+      "asset_root": "../../../assets/gates/pvc",
+      "net_wall_margin_m": 0.15,
+      "object_clearance_m": 0.1,
+      "spawn_clearance_m": 0.3,
+      "passage_clearance_m": 0.1,
+      "approach_exit_m": 0.5,
+      "generation": {
+        "seed": 42,
+        "requested_count": 2,
+        "method": "bounded rejection sampling, saved explicit poses; never sampled at launch/reset"
+      },
+      "gates": [
+        {
+          "id": "stacked_01",
+          "type": "stacked_single_gate",
+          "position_m": [
+            -0.2793,
+            -0.6399,
+            0.0
+          ],
+          "yaw_deg": 153.64,
+          "enabled": true
+        },
+        {
+          "id": "stacked_02",
+          "type": "stacked_single_gate",
+          "position_m": [
+            -1.0361,
+            1.3473,
+            0.0
+          ],
+          "yaw_deg": 58.2,
+          "enabled": true
+        }
+      ]
+    },
+    "asset": {
+      "source": {
+        "repository": "https://github.com/timothyypark/drone-vla-sim",
+        "commit": "f4bd05b20b994b35ebf39ed506de2ae1bdd64571",
+        "authorship": "Team-authored; confirmed by repository owner in this conversation on 2026-11-08.",
+        "rights": "Internal project use; no new public license granted. Source drone subtree is not imported.",
+        "assets": {
+          "stacked_single_gate": {
+            "source_path": "assets/gates/stacked_single_gate/stacked_single_gate.usd",
+            "source_blob": "2196e7cce3ccca596d4b19d7ce1ea7b2e07f041a",
+            "path": "stacked_single_gate/stacked_single_gate.usd",
+            "sha256": "4116d802921f2beff562c14d287838cf3c29bd5e82b40e3dc21d6363a3af0260",
+            "bytes": 964716,
+            "dimensions_m": [
+              1.2192,
+              0.6,
+              2.398
+            ],
+            "colliders": 21,
+            "levels": 2
+          }
+        }
+      },
+      "source_manifest_sha256": "6029b34190529305bcd15af7d2d49d5b1f0c8fa75cb0860e939ee291680112ab",
+      "asset_sha256": "4116d802921f2beff562c14d287838cf3c29bd5e82b40e3dc21d6363a3af0260",
+      "local_bounds_m": [
+        [
+          -0.6095999479293823,
+          -0.30000001192092896,
+          -7.105427695090692e-18
+        ],
+        [
+          0.6095999479293823,
+          0.30000001192092896,
+          2.3980000019073486
+        ]
+      ],
+      "flight_corridor_mins": [
+        [
+          -0.5394,
+          -0.3,
+          0.0702
+        ],
+        [
+          -0.5394,
+          -0.3,
+          1.249
+        ]
+      ],
+      "flight_corridor_maxs": [
+        [
+          0.5394,
+          0.3,
+          1.149
+        ],
+        [
+          0.5394,
+          0.3,
+          2.3278000000000003
+        ]
+      ],
+      "frame_planes_y": [
+        0.0
+      ],
+      "static_colliders": 21
+    },
+    "instances": [
+      {
+        "id": "stacked_01",
+        "type": "stacked_single_gate",
+        "prim_path": "/World/PVCGates/stacked_01",
+        "position_m": [
+          -0.2793,
+          -0.6399,
+          0.0
+        ],
+        "yaw_deg": 153.64,
+        "world_from_gate": [
+          [
+            -0.8960219558485609,
+            -0.44400974610623084,
+            0.0,
+            -0.2793
+          ],
+          [
+            0.44400974610623084,
+            -0.8960219558485609,
+            0.0,
+            -0.6399
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "world_bounds_m": [
+          [
+            -0.9587178667537439,
+            -1.1793749155424789,
+            -7.105427695090692e-18
+          ],
+          [
+            0.40011786675374394,
+            -0.10042508445752107,
+            2.3980000019073486
+          ]
+        ],
+        "clearance_lower_bounds_m": {
+          "/World/Objects/christmas_dog/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 0.4661664692938951,
+          "/World/Objects/christmas_dino/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 0.16543960123902324,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_horizontal_0": 0.9594451022226193,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_horizontal_1": 1.1832509857269065,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_horizontal_2": 1.1832509857269065,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_0_left": 1.0604600163428963,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_0_right": 1.9256644378678494,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_1_left": 1.2504434055954803,
+          "/World/PVCGates/stacked_02/Collisions/FrameColliders/single_vertical_1_right": 2.1496701111506007,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level0_left_connector": 1.0280254416890018,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level0_right_connector": 1.89551271791367,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level1_left_connector": 1.2198013419435334,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level1_right_connector": 2.1195182293280834,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level2_left_connector": 1.2198013419435334,
+          "/World/PVCGates/stacked_02/Collisions/ConnectorColliders/single_level2_right_connector": 2.1195182293280834,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/foot_front_left": 0.8277610695004425,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/cap_front_left": 0.8216995816123603,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/foot_rear_left": 1.096981166009996,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/cap_rear_left": 1.3159073652945896,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/foot_front_right": 1.7781635283483355,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/cap_front_right": 1.7797961964011624,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/foot_rear_right": 1.9479126975009657,
+          "/World/PVCGates/stacked_02/Collisions/SupportColliders/cap_rear_right": 2.083546266558224,
+          "spawn": 0.33953071281353825
+        },
+        "passages": [
+          {
+            "level": 0,
+            "center_world_m": [
+              -0.2793,
+              -0.6399,
+              0.6096
+            ],
+            "swept_envelope_world_corners_m": [
+              [
+                0.5213303587800788,
+                0.20328505003331399,
+                0.4096
+              ],
+              [
+                0.5213303587800788,
+                0.20328505003331399,
+                0.8096000000000001
+              ],
+              [
+                -0.4652592970679661,
+                -1.7876757358621882,
+                0.4096
+              ],
+              [
+                -0.4652592970679661,
+                -1.7876757358621882,
+                0.8096000000000001
+              ],
+              [
+                -0.09334070293203389,
+                0.5078757358621883,
+                0.4096
+              ],
+              [
+                -0.09334070293203389,
+                0.5078757358621883,
+                0.8096000000000001
+              ],
+              [
+                -1.0799303587800788,
+                -1.483085050033314,
+                0.4096
+              ],
+              [
+                -1.0799303587800788,
+                -1.483085050033314,
+                0.8096000000000001
+              ]
+            ]
+          },
+          {
+            "level": 1,
+            "center_world_m": [
+              -0.2793,
+              -0.6399,
+              1.7884000000000002
+            ],
+            "swept_envelope_world_corners_m": [
+              [
+                0.5213303587800788,
+                0.20328505003331399,
+                1.5884000000000003
+              ],
+              [
+                0.5213303587800788,
+                0.20328505003331399,
+                1.9884000000000002
+              ],
+              [
+                -0.4652592970679661,
+                -1.7876757358621882,
+                1.5884000000000003
+              ],
+              [
+                -0.4652592970679661,
+                -1.7876757358621882,
+                1.9884000000000002
+              ],
+              [
+                -0.09334070293203389,
+                0.5078757358621883,
+                1.5884000000000003
+              ],
+              [
+                -0.09334070293203389,
+                0.5078757358621883,
+                1.9884000000000002
+              ],
+              [
+                -1.0799303587800788,
+                -1.483085050033314,
+                1.5884000000000003
+              ],
+              [
+                -1.0799303587800788,
+                -1.483085050033314,
+                1.9884000000000002
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stacked_02",
+        "type": "stacked_single_gate",
+        "prim_path": "/World/PVCGates/stacked_02",
+        "position_m": [
+          -1.0361,
+          1.3473,
+          0.0
+        ],
+        "yaw_deg": 58.19999999999999,
+        "world_from_gate": [
+          [
+            0.5269557954966777,
+            -0.8498926929868639,
+            0.0,
+            -1.0361
+          ],
+          [
+            0.8498926929868639,
+            0.5269557954966777,
+            0.0,
+            1.3473
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "world_bounds_m": [
+          [
+            -1.6123000435234305,
+            0.6711187136788394,
+            -7.105427695090692e-18
+          ],
+          [
+            -0.45989995647656945,
+            2.0234812863211604,
+            2.3980000019073486
+          ]
+        ],
+        "clearance_lower_bounds_m": {
+          "/World/Objects/christmas_dog/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 1.607796310103681,
+          "/World/Objects/christmas_dino/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 0.24642778900619328,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_horizontal_0": 1.084571155710917,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_horizontal_1": 1.2331577349283918,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_horizontal_2": 1.2331577349283918,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_0_left": 1.9811924582890679,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_0_right": 1.0572477824114404,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_1_left": 1.9811924582890679,
+          "/World/PVCGates/stacked_01/Collisions/FrameColliders/single_vertical_1_right": 1.2146708863223665,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level0_left_connector": 1.9386086855818494,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level0_right_connector": 1.0225337254114717,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level1_left_connector": 1.9386086855818494,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level1_right_connector": 1.1832509857269065,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level2_left_connector": 1.9386086855818494,
+          "/World/PVCGates/stacked_01/Collisions/ConnectorColliders/single_level2_right_connector": 1.1832509857269065,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/foot_front_left": 1.7753084920437998,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/cap_front_left": 1.8318250408728154,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/foot_rear_left": 1.9584219854912488,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/cap_rear_left": 2.157478064416592,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/foot_front_right": 0.8216995816123603,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/cap_front_right": 0.8583537763911511,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/foot_rear_right": 1.071855763860453,
+          "/World/PVCGates/stacked_01/Collisions/SupportColliders/cap_rear_right": 1.2895280007834877,
+          "spawn": 0.8607795178718937
+        },
+        "passages": [
+          {
+            "level": 0,
+            "center_world_m": [
+              -1.0361,
+              1.3473,
+              0.6096
+            ],
+            "swept_envelope_world_corners_m": [
+              [
+                -0.2726150559469547,
+                0.4703389175086967,
+                0.4096
+              ],
+              [
+                -0.2726150559469547,
+                0.4703389175086967,
+                0.8096000000000001
+              ],
+              [
+                -2.161076619763766,
+                1.6412346951023147,
+                0.4096
+              ],
+              [
+                -2.161076619763766,
+                1.6412346951023147,
+                0.8096000000000001
+              ],
+              [
+                0.08887661976376626,
+                1.0533653048976852,
+                0.4096
+              ],
+              [
+                0.08887661976376626,
+                1.0533653048976852,
+                0.8096000000000001
+              ],
+              [
+                -1.7995849440530454,
+                2.224261082491303,
+                0.4096
+              ],
+              [
+                -1.7995849440530454,
+                2.224261082491303,
+                0.8096000000000001
+              ]
+            ]
+          },
+          {
+            "level": 1,
+            "center_world_m": [
+              -1.0361,
+              1.3473,
+              1.7884000000000002
+            ],
+            "swept_envelope_world_corners_m": [
+              [
+                -0.2726150559469547,
+                0.4703389175086967,
+                1.5884000000000003
+              ],
+              [
+                -0.2726150559469547,
+                0.4703389175086967,
+                1.9884000000000002
+              ],
+              [
+                -2.161076619763766,
+                1.6412346951023147,
+                1.5884000000000003
+              ],
+              [
+                -2.161076619763766,
+                1.6412346951023147,
+                1.9884000000000002
+              ],
+              [
+                0.08887661976376626,
+                1.0533653048976852,
+                1.5884000000000003
+              ],
+              [
+                0.08887661976376626,
+                1.0533653048976852,
+                1.9884000000000002
+              ],
+              [
+                -1.7995849440530454,
+                2.224261082491303,
+                1.5884000000000003
+              ],
+              [
+                -1.7995849440530454,
+                2.224261082491303,
+                1.9884000000000002
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "scope": "Conservative enclosing-box geometry checks; level, passage-aligned Archer; not PhysX or pilot validation",
+    "isaac_runtime_verified": false,
+    "net_alignment": {
+      "method": "COLMAP floor plane, white beam underside height, image net perimeter fit",
+      "status": "image_estimate_not_survey_verified",
+      "height_reference_m": 3.376,
+      "net_fit_rms_m": 0.20924551290000676,
+      "source": "User measurements 2026-11-04; beam frame 630, floor frames 260/297/334",
+      "source_pixels": "alignment_measurements.json"
+    }
+  },
+  "firmware_contact_test": {
+    "fixture": {
+      "scope": "Elevated rail-contact fixture; no controlled-flight acceptance",
+      "fixture": [
+        -0.2793,
+        -0.6399,
+        1.65,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "before": {
+        "stacked_01": [
+          [
+            -0.8960219558485609,
+            0.44400974610623084,
+            0.0,
+            0.0
+          ],
+          [
+            -0.44400974610623084,
+            -0.8960219558485609,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.2793,
+            -0.6399,
+            0.0,
+            1.0
+          ]
+        ],
+        "stacked_02": [
+          [
+            0.5269557954966777,
+            0.8498926929868639,
+            0.0,
+            0.0
+          ],
+          [
+            -0.8498926929868639,
+            0.5269557954966777,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0361,
+            1.3473,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      "after": {
+        "stacked_01": [
+          [
+            -0.8960219558485609,
+            0.44400974610623084,
+            0.0,
+            0.0
+          ],
+          [
+            -0.44400974610623084,
+            -0.8960219558485609,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -0.2793,
+            -0.6399,
+            0.0,
+            1.0
+          ]
+        ],
+        "stacked_02": [
+          [
+            0.5269557954966777,
+            0.8498926929868639,
+            0.0,
+            0.0
+          ],
+          [
+            -0.8498926929868639,
+            0.5269557954966777,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            -1.0361,
+            1.3473,
+            0.0,
+            1.0
+          ]
+        ]
+      }
+    },
+    "contacts": [
+      {
+        "event": "collision",
+        "t_sim": 0.3825000000000003,
+        "t_wall": 12410.788498099,
+        "physics_contact": true,
+        "net_boundary": false,
+        "position": [
+          -0.27929219603538513,
+          -0.6398876905441284,
+          1.239700436592102
+        ],
+        "collision_object": "unknown"
+      },
+      {
+        "event": "collision",
+        "t_sim": 0.3850000000000003,
+        "t_wall": 12411.634928508,
+        "physics_contact": true,
+        "net_boundary": false,
+        "position": [
+          -0.2792956829071045,
+          -0.6398889422416687,
+          1.239697813987732
+        ],
+        "collision_object": "unknown"
+      }
+    ],
+    "episodes": [
+      {
+        "outcome": "collision",
+        "duration_sim_s": 0.3825000000000003,
+        "samples": 154,
+        "frames": 6,
+        "dropped_frames": 0,
+        "recording_error": ""
+      },
+      {
+        "outcome": "collision",
+        "duration_sim_s": 0.3850000000000003,
+        "samples": 155,
+        "frames": 6,
+        "dropped_frames": 0,
+        "recording_error": ""
+      }
+    ],
+    "disarmed_at_exit": true,
+    "all_recordings_validated": true,
+    "scope": "Actual Betaflight low-throttle release onto a rail from a test-only elevated fixture with normal gravity; not controlled gate traversal"
+  },
+  "benchmarks": {
+    "no_gates": {
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+      "gpu_identity_sample": "NVIDIA GeForce RTX 4090 Laptop GPU, 580.159.04, 2300, 54",
+      "settings": {
+        "physx_device": "cpu",
+        "renderer": "GPU RTX",
+        "powered_sim_seconds_requested": 65,
+        "flight_wall_seconds": 2,
+        "throttle": 1320,
+        "display_hz": 25,
+        "record_hz": 15,
+        "pilot_camera_hfov_deg": 90,
+        "uptilt_deg": 20
+      },
+      "powered_sim_seconds_observed": 65.0024999999988,
+      "episodes_validated": 33,
+      "all_episodes_valid": true,
+      "frames": 1011,
+      "dropped_frames": 0,
+      "peak_process_rss_mib": 5640.734375,
+      "sampled_peak_process_tree_rss_mib": 5589.41796875,
+      "sampled_peak_total_gpu_memory_mib": 5017,
+      "gpu_memory_scope": "Entire GPU including desktop; samples every five seconds, not allocation instrumentation",
+      "rc_max_gap_all_phases_s": 0.3002131850007572,
+      "rc_gap_scope": "Includes disarmed episode closing/GC; powered input freshness is in timing.input_age_s",
+      "timing": {
+        "latency_scope": "Pipeline timing only; input-to-display latency requires an external measurement",
+        "input_to_display_p95_ms": null,
+        "human_signoff": false,
+        "verdict": "NO-GO",
+        "powered_wall_s": 65.06057822599905,
+        "real_time_factor": 0.9981466776151108,
+        "loop_s": {
+          "p50_ms": 0.9831070001382614,
+          "p95_ms": 16.406421300689537,
+          "p99_ms": 24.512359999789624,
+          "max_ms": 386.8298559991672
+        },
+        "gc_s": {},
+        "physics_s": {
+          "p50_ms": 0.6482810003944905,
+          "p95_ms": 0.9664839999459218,
+          "p99_ms": 2.900448999571377,
+          "max_ms": 5.592307999904733
+        },
+        "contact_s": {
+          "p50_ms": 0.13535499965655617,
+          "p95_ms": 0.2137179999408545,
+          "p99_ms": 0.25764999918465037,
+          "max_ms": 2.143123998394003
+        },
+        "render_s": {
+          "p50_ms": 15.798569000253337,
+          "p95_ms": 18.291242800296455,
+          "p99_ms": 19.38147034066787,
+          "max_ms": 24.963544001366245
+        },
+        "camera_sync_s": {
+          "p50_ms": 0.35382200076128356,
+          "p95_ms": 0.4476220001379261,
+          "p99_ms": 0.5354824188543716,
+          "max_ms": 0.8180679997167317
+        },
+        "camera_update_s": {
+          "p50_ms": 0.6233469994185725,
+          "p95_ms": 1.0442539996802225,
+          "p99_ms": 4.0243256005851435,
+          "max_ms": 6.546919999891543
+        },
+        "readback_s": {
+          "p50_ms": 0.02612100070109591,
+          "p95_ms": 0.04036900099890772,
+          "p99_ms": 0.07693849875067821,
+          "max_ms": 0.8952410007623257
+        },
+        "input_age_s": {
+          "p50_ms": 6.706022000798839,
+          "p95_ms": 19.829780399959414,
+          "p99_ms": 29.280189040800895,
+          "max_ms": 42.78161000002001
+        },
+        "motor_age_s": {
+          "p50_ms": 1.1243970002396964,
+          "p95_ms": 2.659607399982633,
+          "p99_ms": 3.864463039644755,
+          "max_ms": 8.684108001034474
+        },
+        "schedule_lag_s": {
+          "p50_ms": 14.803479867623537,
+          "p95_ms": 45.5287298563235,
+          "p99_ms": 71.17489741402107,
+          "max_ms": 97.26877489083563
+        },
+        "render_fps": 20.846437234094928,
+        "timing_target_met": false,
+        "minimum_real_time_factor": 0.9,
+        "rtf_tolerance": "Original target 1.0; pilot permits modest slowdown. Working minimum 0.90; dt and timestamps remain unchanged."
+      },
+      "longest_powered_interval_wall_s": 2.038546171001144,
+      "disarmed_at_exit": true,
+      "recording_errors": []
+    },
+    "two_gates": {
+      "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+      "gpu_identity_sample": "NVIDIA GeForce RTX 4090 Laptop GPU, 580.159.04, 2148, 22",
+      "settings": {
+        "physx_device": "cpu",
+        "renderer": "GPU RTX",
+        "powered_sim_seconds_requested": 65,
+        "flight_wall_seconds": 2,
+        "throttle": 1320,
+        "display_hz": 25,
+        "record_hz": 15,
+        "pilot_camera_hfov_deg": 90,
+        "uptilt_deg": 20
+      },
+      "powered_sim_seconds_observed": 65.00749999999876,
+      "episodes_validated": 33,
+      "all_episodes_valid": true,
+      "frames": 1009,
+      "dropped_frames": 0,
+      "peak_process_rss_mib": 5716.10546875,
+      "sampled_peak_process_tree_rss_mib": 5439.08203125,
+      "sampled_peak_total_gpu_memory_mib": 4872,
+      "gpu_memory_scope": "Entire GPU including desktop; samples every five seconds, not allocation instrumentation",
+      "rc_max_gap_all_phases_s": 0.31974191200060886,
+      "rc_gap_scope": "Includes disarmed episode closing/GC; powered input freshness is in timing.input_age_s",
+      "timing": {
+        "latency_scope": "Pipeline timing only; input-to-display latency requires an external measurement",
+        "input_to_display_p95_ms": null,
+        "human_signoff": false,
+        "verdict": "NO-GO",
+        "powered_wall_s": 64.9749507500037,
+        "real_time_factor": 0.999385136124867,
+        "loop_s": {
+          "p50_ms": 0.9902260007947916,
+          "p95_ms": 16.458521450658722,
+          "p99_ms": 24.691593940096947,
+          "max_ms": 403.3387910003512
+        },
+        "gc_s": {},
+        "physics_s": {
+          "p50_ms": 0.6554009996762034,
+          "p95_ms": 0.986664001175086,
+          "p99_ms": 2.9029286604782083,
+          "max_ms": 4.856142000789987
+        },
+        "contact_s": {
+          "p50_ms": 0.13535499965655617,
+          "p95_ms": 0.2137179999408545,
+          "p99_ms": 0.2600230000098236,
+          "max_ms": 0.8085650006250944
+        },
+        "render_s": {
+          "p50_ms": 15.83767099873512,
+          "p95_ms": 18.33080659907864,
+          "p99_ms": 19.170147820113925,
+          "max_ms": 29.6642499997688
+        },
+        "camera_sync_s": {
+          "p50_ms": 0.34907500048575457,
+          "p95_ms": 0.45462539874279156,
+          "p99_ms": 0.5473557208824786,
+          "max_ms": 0.7254530009959126
+        },
+        "camera_update_s": {
+          "p50_ms": 0.6209690000105184,
+          "p95_ms": 0.8779051997407791,
+          "p99_ms": 4.039122958565709,
+          "max_ms": 6.488708000688348
+        },
+        "readback_s": {
+          "p50_ms": 0.02612100070109591,
+          "p95_ms": 0.03680700137920212,
+          "p99_ms": 0.05224291999184061,
+          "max_ms": 0.10210999971604906
+        },
+        "input_age_s": {
+          "p50_ms": 6.663243999355473,
+          "p95_ms": 19.66488140060384,
+          "p99_ms": 29.210689999672468,
+          "max_ms": 47.226045999195776
+        },
+        "motor_age_s": {
+          "p50_ms": 1.1232050001126481,
+          "p95_ms": 2.654142799292451,
+          "p99_ms": 3.9833185597672096,
+          "max_ms": 9.134059000643902
+        },
+        "schedule_lag_s": {
+          "p50_ms": 17.025618247316743,
+          "p95_ms": 53.88107171702357,
+          "p99_ms": 71.78862529544861,
+          "max_ms": 102.37460375356022
+        },
+        "render_fps": 20.739682644841015,
+        "timing_target_met": false,
+        "minimum_real_time_factor": 0.9,
+        "rtf_tolerance": "Original target 1.0; pilot permits modest slowdown. Working minimum 0.90; dt and timestamps remain unchanged."
+      },
+      "longest_powered_interval_wall_s": 2.0361351459996513,
+      "disarmed_at_exit": true,
+      "recording_errors": []
+    }
+  },
+  "performance_change_percent": {
+    "real_time_factor": 0.1240758034395606,
+    "physics_s_p95": 2.0879808905572395,
+    "render_s_p95": 0.21629912857286104,
+    "contact_s_p95": 0.0
+  },
+  "limitations": [
+    "Full-body passages are unpowered straight-line diagnostics with gravity temporarily disabled, not controlled flights.",
+    "Actual contact sensor returns total force, not collider identity; episode collision_object remains unknown.",
+    "Image overlays are projected conservative collider bounds, not an image-space IoU certification.",
+    "No physical USB transmitter or human pilot acceptance, external input-to-display latency measurement, or uninterrupted 60-second flight was performed.",
+    "Earlier 0.479x performance did not reproduce. This pair measures this available-machine session only; no performance remediation is claimed.",
+    "Visible net alignment remains approximate, not survey-grade."
+  ],
+  "local_raw_evidence": "outputs/vla_validation/pvc_gpu",
+  "native_window_smoke": {
+    "passed": true,
+    "headless": false,
+    "pilot_camera": true,
+    "requested_seconds": 3,
+    "gate_count": 2,
+    "error": "",
+    "disarmed_at_exit": true,
+    "episodes": 0,
+    "scope": "Native Isaac window and pilot HUD startup/shutdown with no arming or human input"
+  },
+  "invalid_layout_launch": {
+    "passed": true,
+    "returncode": 1,
+    "kit_started": false,
+    "output_created": false,
+    "layout": "configs/vla/gate_layouts/invalid_outside_net.yaml"
+  }
+}

@@ -100,6 +100,10 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
             references.AddReference(str(scene.composite))
     plant.reset_fixture()
     (folder / "inspection_poses.json").write_text(json.dumps(poses, indent=2))
+    if scene.gates is not None:
+        from drone_vla.gate_validation import capture_views as capture_gate_views
+
+        capture_gate_views(plant, cameras, folder, scene)
 
 
 def physics_checks(plant: Any, contacts: Any, scene: Scene) -> dict[str, Any]:
@@ -171,7 +175,7 @@ def physics_checks(plant: Any, contacts: Any, scene: Scene) -> dict[str, Any]:
     plant.reset_fixture()
     contacts.reset()
     assert not scene.outside_net(plant.p, plant.rotation.as_matrix())
-    return {
+    result = {
         "raycasts": hits,
         "drops": drops,
         "object_sizes": sizes,
@@ -179,3 +183,8 @@ def physics_checks(plant: Any, contacts: Any, scene: Scene) -> dict[str, Any]:
         "inertia_kg_m2": plant.model.inertia.tolist(),
         "scope": "unpowered PhysX contacts; not flight",
     }
+    if scene.gates is not None:
+        from drone_vla.gate_validation import physics_checks as gate_physics_checks
+
+        result["gates"] = gate_physics_checks(plant, contacts, scene)
+    return result

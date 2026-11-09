@@ -37,8 +37,8 @@ Two fixed, metric stacked PVC gates are available through
 poses stay unchanged across launches and resets; edit the YAML to change them.
 Run CPU/OpenUSD validation with `scripts/run_vla_cpu.sh -m drone_vla.gates check
 --layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml`.
-See the [PVC gate workflow](docs/vla/pvc_gates.md): CPU checks pass, while Isaac/GPU
-collision, rendering and performance verification is deferred. Omitting the option
+See the [PVC gate workflow](docs/vla/pvc_gates.md) for verified Isaac/PhysX passages,
+impacts, rendered collision overlays, firmware resets and performance results. Omitting the option
 retains the original scene; no splat rebuild is required.
 
 The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
