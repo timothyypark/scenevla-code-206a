@@ -174,3 +174,8 @@ blockage, debug collisions, no-gate/empty/disabled equivalence, reproducible exp
 generation, overwrite refusal and actual episode-manifest serialization. Raw test
 reports are under `outputs/vla_validation/pvc_cpu/` locally. Runtime readiness and
 the pending work above remain explicitly unverified.
+
+After pushing implementation commit `3b667955e2e0fa9ec78b5a6c251371269d0e76fb`, a
+fresh shallow remote checkout fetched just the new asset through Git LFS. Its
+964,716-byte payload matched the source SHA-256, opened with 21 colliders, and
+resolved without external dependencies. This check used CPU/OpenUSD only.

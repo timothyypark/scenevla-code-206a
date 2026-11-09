@@ -392,5 +392,13 @@
     "Existing GPU flight regressions",
     "Matched no-gates/two-gates performance A/B",
     "Human transmitter acceptance"
-  ]
+  ],
+  "implementation_commit": "3b667955e2e0fa9ec78b5a6c251371269d0e76fb",
+  "fresh_remote_lfs_fetch": {
+    "passed": true,
+    "bytes": 964716,
+    "colliders": 21,
+    "self_contained": true,
+    "sha256": "4116d802921f2beff562c14d287838cf3c29bd5e82b40e3dc21d6363a3af0260"
+  }
 }
