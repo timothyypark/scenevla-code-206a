@@ -2,12 +2,14 @@
 
 import importlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+from drone_vla.gates import DRONE_SIZE, Layout, inspect_asset, validate_stage
 
 
 @dataclass(frozen=True)
@@ -15,13 +17,15 @@ class Scene:
     path: Path
     settings: dict[str, Any]
     assets: Path
+    gates: Layout | None = None
+    gate_report: dict[str, Any] = field(default_factory=dict)
 
     @property
     def composite(self) -> Path:
         return (self.path.parent / self.settings["composite_asset"]).resolve()
 
     @classmethod
-    def read(cls, path: Path) -> "Scene":
+    def read(cls, path: Path, gate_layout: Path | None = None) -> "Scene":
         path = path.resolve()
         settings = json.loads(path.read_text())
         assets = (path.parent / settings["asset_directory"]).resolve()
@@ -35,11 +39,13 @@ class Scene:
         )
         for name in ("nighttime_walk", *(obj["name"] for obj in settings["objects"])):
             assert (assets / f"{name}_sim.usd").is_file(), name
-        return cls(path, settings, assets)
+        return cls(
+            path, settings, assets, Layout.read(gate_layout) if gate_layout else None
+        )
 
     def outside_net(self, position: np.ndarray, rotation: np.ndarray) -> bool:
         """Entire rotated Archer collision envelope must remain inside the net."""
-        half = np.abs(rotation) @ (np.array([0.422, 0.486, 0.20]) / 2)
+        half = np.abs(rotation) @ (DRONE_SIZE / 2)
         size = np.asarray(self.settings["net_dimensions_m"])
         lower = np.array([-size[0] / 2, -size[1] / 2, 0])
         upper = np.array([size[0] / 2, size[1] / 2, size[2]])
@@ -50,18 +56,24 @@ class Scene:
     def compose(self, debug: bool = False) -> None:
         import carb.settings
         import omni.usd
-        from pxr import Gf, Usd, UsdGeom
+        from pxr import Usd
 
         context: Any = omni.usd.get_context()
         stage = context.get_stage()
-        physics: Any = importlib.import_module("pxr.UsdPhysics")
-        UsdGeom.SetStageMetersPerUnit(stage, 1.0)
-        UsdGeom.SetStageUpAxis(stage, "Z")
         source = Usd.Stage.Open(str(self.assets / "nighttime_walk_sim.usd"))
         render = source.GetRootLayer().customLayerData["renderSettings"]
         stage.GetRootLayer().customLayerData = {"renderSettings": render}
         for key, value in render.items():
             carb.settings.get_settings().set("/" + key.replace(":", "/"), value)
+        self.compose_geometry(stage, debug)
+
+    def compose_geometry(self, stage: Any, debug: bool = False) -> None:
+        """Shared CPU/OpenUSD and Isaac composition; no renderer initialization."""
+        from pxr import Gf, Usd, UsdGeom
+
+        physics: Any = importlib.import_module("pxr.UsdPhysics")
+        UsdGeom.SetStageMetersPerUnit(stage, 1.0)
+        UsdGeom.SetStageUpAxis(stage, "Z")
         environment = UsdGeom.Xform.Define(stage, "/World/Environment")
         manifest = json.loads(self.composite.with_suffix(".json").read_text())
         assert (
@@ -122,3 +134,10 @@ class Scene:
             if not debug:
                 cube.MakeInvisible()
             physics.CollisionAPI.Apply(cube.GetPrim())
+        if self.gates is not None:
+            asset = inspect_asset()
+            self.gates.compose(stage, debug)
+            self.gate_report.clear()
+            self.gate_report.update(
+                validate_stage(stage, self.settings, self.gates, asset)
+            )

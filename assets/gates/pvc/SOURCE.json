@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/timothyypark/drone-vla-sim",
+  "commit": "f4bd05b20b994b35ebf39ed506de2ae1bdd64571",
+  "authorship": "Team-authored; confirmed by repository owner in this conversation on 2026-11-08.",
+  "rights": "Internal project use; no new public license granted. Source drone subtree is not imported.",
+  "assets": {
+    "stacked_single_gate": {
+      "source_path": "assets/gates/stacked_single_gate/stacked_single_gate.usd",
+      "source_blob": "2196e7cce3ccca596d4b19d7ce1ea7b2e07f041a",
+      "path": "stacked_single_gate/stacked_single_gate.usd",
+      "sha256": "4116d802921f2beff562c14d287838cf3c29bd5e82b40e3dc21d6363a3af0260",
+      "bytes": 964716,
+      "dimensions_m": [
+        1.2192,
+        0.6,
+        2.398
+      ],
+      "colliders": 21,
+      "levels": 2
+    }
+  }
+}

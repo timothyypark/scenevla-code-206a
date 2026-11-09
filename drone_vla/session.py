@@ -44,6 +44,7 @@ def run(
     manifest = {
         "schema": "manual_betaflight_episode_v2",
         "scene": scene.settings,
+        "gate_layout": scene.gate_report,
         "world_frame": "ENU",
         "body_frame": "FLU",
         "quaternion": "wxyz",
@@ -167,6 +168,7 @@ def run(
                     readback
                 ) = 0.0
                 step_dt = 0.0
+                contact_elapsed = 0.0
                 actions = viewer.consume()
                 if "disarm" in actions and armed_request:
                     finish("disarmed")
@@ -321,9 +323,11 @@ def run(
                         input_age_s=time.monotonic() - ipc.sample_at,
                         motor_age_s=time.monotonic() - firmware.last_motor_at,
                     )
+                    contact_start = time.monotonic()
                     contacts.update(plant.dt, force_recompute=True)
                     contact = float(contacts.data.net_forces_w.norm().item()) > 1e-5
                     outside = scene.outside_net(plant.p, plant.rotation.as_matrix())
+                    contact_elapsed = time.monotonic() - contact_start
                     assert np.isfinite(plant.state().to_vector()).all()
                     if contact or outside:
                         episode.event(
@@ -332,6 +336,7 @@ def run(
                             physics_contact=contact,
                             net_boundary=outside,
                             position=plant.p.tolist(),
+                            collision_object="unknown" if contact else "net_boundary",
                         )
                         finish("collision")
                     elif time.monotonic() - next_step > ipc.timeout:
@@ -436,6 +441,7 @@ def run(
                     loop_s=time.monotonic() - tick,
                     gc_s=gc_elapsed,
                     physics_s=physics_elapsed,
+                    contact_s=contact_elapsed,
                     render_s=render_elapsed,
                     camera_sync_s=camera_sync,
                     camera_update_s=camera_update,

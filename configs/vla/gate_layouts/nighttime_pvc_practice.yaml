@@ -1,0 +1,31 @@
+# Static poses: edit entries and restart to change the layout.
+# generation records how these poses were chosen; it never triggers resampling.
+schema: pvc_gate_layout_v1
+scene_id: nighttime_net
+asset_root: ../../../assets/gates/pvc
+net_wall_margin_m: 0.15
+object_clearance_m: 0.1
+spawn_clearance_m: 0.3
+passage_clearance_m: 0.1
+approach_exit_m: 0.5
+generation:
+  seed: 42
+  requested_count: 2
+  method: bounded rejection sampling, saved explicit poses; never sampled at launch/reset
+gates:
+- id: stacked_01
+  type: stacked_single_gate
+  position_m:
+  - -0.2793
+  - -0.6399
+  - 0.0
+  yaw_deg: 153.64
+  enabled: true
+- id: stacked_02
+  type: stacked_single_gate
+  position_m:
+  - -1.0361
+  - 1.3473
+  - 0.0
+  yaw_deg: 58.2
+  enabled: true

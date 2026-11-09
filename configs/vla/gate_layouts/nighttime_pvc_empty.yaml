@@ -1,0 +1,13 @@
+schema: pvc_gate_layout_v1
+scene_id: nighttime_net
+asset_root: ../../../assets/gates/pvc
+net_wall_margin_m: 0.15
+object_clearance_m: 0.1
+spawn_clearance_m: 0.3
+passage_clearance_m: 0.1
+approach_exit_m: 0.5
+generation:
+  seed: 42
+  requested_count: 0
+  method: bounded rejection sampling, saved explicit poses; never sampled at launch/reset
+gates: []

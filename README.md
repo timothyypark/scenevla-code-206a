@@ -32,6 +32,15 @@ acceptance or input-to-display latency measurement.
 The [implementation verification report](docs/vla/pilot_compatibility_validation.md)
 records measured results and the remaining release blockers.
 
+Two fixed, metric stacked PVC gates are available through
+`--gate-layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml`. Their explicit
+poses stay unchanged across launches and resets; edit the YAML to change them.
+Run CPU/OpenUSD validation with `scripts/run_vla_cpu.sh -m drone_vla.gates check
+--layout configs/vla/gate_layouts/nighttime_pvc_practice.yaml`.
+See the [PVC gate workflow](docs/vla/pvc_gates.md): CPU checks pass, while Isaac/GPU
+collision, rendering and performance verification is deferred. Omitting the option
+retains the original scene; no splat rebuild is required.
+
 The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
 Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometric
 control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and

@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import subprocess
 import sys
 import time
 import traceback
@@ -32,6 +33,11 @@ def main() -> int:
         default=Path("outputs/vla") / time.strftime("%Y%m%d_%H%M%S"),
     )
     parser.add_argument("--preview", action="store_true")
+    parser.add_argument(
+        "--gate-layout",
+        type=Path,
+        help="Static PVC layout YAML; omitted means no gates",
+    )
     parser.add_argument("--debug-collisions", action="store_true")
     parser.add_argument("--validate-physics", action="store_true")
     parser.add_argument("--smoke-seconds", type=float, default=0)
@@ -71,6 +77,21 @@ def main() -> int:
     if not args.worker:
         from flightstack_sim.isaac import wait_for_worker
 
+        if args.gate_layout:
+            # Reject invalid layouts with CPU/OpenUSD before starting Kit/RTX.
+            subprocess.run(
+                [
+                    str(Path(__file__).resolve().parents[1] / "scripts/run_vla_cpu.sh"),
+                    "-m",
+                    "drone_vla.gates",
+                    "check",
+                    "--scene",
+                    str(args.scene.resolve()),
+                    "--layout",
+                    str(args.gate_layout.resolve()),
+                ],
+                check=True,
+            )
         started = time.time_ns()
         status = wait_for_worker(
             [
@@ -96,7 +117,7 @@ def main() -> int:
     from flightstack_sim.camera import OnboardCamera
     from flightstack_sim.physx import PhysxPlant
 
-    scene = Scene.read(args.scene)
+    scene = Scene.read(args.scene, args.gate_layout)
     root = Path(__file__).resolve().parents[1]
     try:
         plant = PhysxPlant(
@@ -114,6 +135,9 @@ def main() -> int:
             args.uptilt,
             pilot=args.pilot_camera,
             hfov_deg=args.hfov,
+        )
+        (args.output / "gate_layout.json").write_text(
+            json.dumps(scene.gate_report, indent=2)
         )
         contacts = ContactSensor(
             ContactSensorCfg(

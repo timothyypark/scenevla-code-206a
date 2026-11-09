@@ -30,6 +30,9 @@ def main() -> None:
     parser.add_argument("--throttle", type=int, default=1320)
     parser.add_argument("--display-hz", type=float, default=25)
     parser.add_argument("--device", default="cpu")
+    parser.add_argument(
+        "--gate-layout", type=Path, help="Fixed PVC YAML for later matched GPU A/B runs"
+    )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     args.output.mkdir(parents=True, exist_ok=False)
@@ -78,6 +81,11 @@ def main() -> None:
                 str(args.display_hz),
                 "--output",
                 str(args.output / "run"),
+                *(
+                    ["--gate-layout", str(args.gate_layout.resolve())]
+                    if args.gate_layout
+                    else []
+                ),
             ],
             cwd=root,
             stdout=log,
