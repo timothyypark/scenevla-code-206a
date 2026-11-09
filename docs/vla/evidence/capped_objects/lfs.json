@@ -1,0 +1,53 @@
+{
+  "remote": "git@github.com:timothyypark/isaac_drone_vla.git",
+  "fetched_commit": "89e66a45870bd5c32835af15502da044f98ebd8e",
+  "checkout": "/tmp/vla-capped-fetch.Thzp07",
+  "method": "Fresh shallow remote clone with LFS smudge disabled, then git lfs pull for the complete splat bundle; no local LFS cache copied",
+  "verified_bundle": {
+    "files": 14,
+    "bytes": 516002467
+  },
+  "counts": {
+    "nighttime_walk": 1000000,
+    "christmas_dog": 45398,
+    "christmas_dino": 47603
+  },
+  "all_dependencies_portable": true,
+  "replacement_lfs_objects": {
+    "assets/splats/nighttime_net/runtime/nighttime_net.usdz": {
+      "sha256": "ceeeadba4e59155677b0f4f1a448a44d922cef13ab2c4ad85889610ee28ceda8",
+      "bytes": 128989431,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/exports/christmas_dino.usdz": {
+      "sha256": "537b4c4e403399052c22f8e436ad5d2628ffc182dd60a45c1e00b53cb4279cd1",
+      "bytes": 5623567,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/exports/christmas_dino_sim.usd": {
+      "sha256": "caec76fb8fee2f2770c25e6d2691379a5e31f49c9a1a00f41c2861600be2c7fe",
+      "bytes": 23601,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/exports/christmas_dog.usdz": {
+      "sha256": "af5a4917ef64270618b45c3176e76cf3ad91d27ffc5ae6df94f5c4ea7f864c73",
+      "bytes": 5363357,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/exports/christmas_dog_sim.usd": {
+      "sha256": "df96b1df52ee2d2d6a704847b63520cb95770f820ed0f4b20be94404b86b2b5f",
+      "bytes": 25168,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/inputs/christmas_dino.ply": {
+      "sha256": "f0fe8aebc3fc9f53d71f494590bed652711ce679e64b66d30f2270292823a8c5",
+      "bytes": 11235784,
+      "remote_index_pointer_matches_payload": true
+    },
+    "assets/splats/nighttime_net/inputs/christmas_dog.ply": {
+      "sha256": "6d9cb812ad416b77f0266605f944299a657adea27a58438257ed3ef7df896d99",
+      "bytes": 10715404,
+      "remote_index_pointer_matches_payload": true
+    }
+  }
+}

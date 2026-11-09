@@ -1,0 +1,100 @@
+{
+  "scope": "Automated fixed-stick repeated flights, not human acceptance or USB verification",
+  "platform": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "gpu_identity": "NVIDIA GeForce RTX 4090 Laptop GPU, 580.159.04, 1905, 27",
+  "powered_sim_s": 65.00249999999882,
+  "episodes": 33,
+  "frames": 1004,
+  "dropped_frames": 0,
+  "all_recordings_valid": true,
+  "peak_process_rss_mib": 5444.72265625,
+  "timing": {
+    "latency_scope": "Pipeline timing only; input-to-display latency requires an external measurement",
+    "input_to_display_p95_ms": null,
+    "human_signoff": false,
+    "verdict": "NO-GO",
+    "powered_wall_s": 65.01430102999984,
+    "real_time_factor": 0.9990878771430073,
+    "loop_s": {
+      "p50_ms": 1.1623980008153012,
+      "p95_ms": 11.930341000152112,
+      "p99_ms": 17.67244539969393,
+      "max_ms": 395.3547900000558
+    },
+    "gc_s": {},
+    "physics_s": {
+      "p50_ms": 0.6625339992751833,
+      "p95_ms": 0.9724262006784556,
+      "p99_ms": 2.9836023592361025,
+      "max_ms": 4.921513000226696
+    },
+    "contact_s": {
+      "p50_ms": 0.13416900037555024,
+      "p95_ms": 0.21134500093467068,
+      "p99_ms": 0.2529028591015958,
+      "max_ms": 0.9997340002882993
+    },
+    "render_s": {
+      "p50_ms": 9.277851999286213,
+      "p95_ms": 10.81898009942961,
+      "p99_ms": 11.731701620046806,
+      "max_ms": 13.947649998954148
+    },
+    "camera_sync_s": {
+      "p50_ms": 0.34670199966058135,
+      "p95_ms": 0.4619926003215368,
+      "p99_ms": 0.5440606990669039,
+      "max_ms": 0.6803420001233462
+    },
+    "camera_update_s": {
+      "p50_ms": 0.5924815004618722,
+      "p95_ms": 2.386783500878652,
+      "p99_ms": 4.217385909796576,
+      "max_ms": 8.10473199999251
+    },
+    "readback_s": {
+      "p50_ms": 0.024934000975918025,
+      "p95_ms": 0.04036900072605931,
+      "p99_ms": 0.06645539033343087,
+      "max_ms": 2.9315239989955444
+    },
+    "input_age_s": {
+      "p50_ms": 6.987480001043878,
+      "p95_ms": 16.37516109985881,
+      "p99_ms": 22.717868459221798,
+      "max_ms": 35.19386200059671
+    },
+    "motor_age_s": {
+      "p50_ms": 1.1137220008095028,
+      "p95_ms": 2.695254999707686,
+      "p99_ms": 4.114645999907228,
+      "max_ms": 8.994044999781181
+    },
+    "schedule_lag_s": {
+      "p50_ms": 6.696986991300946,
+      "p95_ms": 15.610957847457028,
+      "p99_ms": 19.014508282343733,
+      "max_ms": 26.298828663129825
+    },
+    "render_fps": 20.81565622411569,
+    "timing_target_met": false,
+    "minimum_real_time_factor": 0.9,
+    "rtf_tolerance": "Original target 1.0; pilot permits modest slowdown. Working minimum 0.90; dt and timestamps remain unchanged."
+  },
+  "disarmed_at_exit": true,
+  "settings": {
+    "physx_device": "cpu",
+    "gpu_renderer": "RTX",
+    "camera_resolution": [
+      640,
+      360
+    ],
+    "hfov_deg": 90,
+    "uptilt_deg": 20,
+    "display_hz": 25,
+    "record_hz": 15,
+    "gate_layout": "configs/vla/gate_layouts/nighttime_pvc_practice.yaml",
+    "flight_wall_seconds": 2,
+    "throttle": 1320
+  }
+}

@@ -210,6 +210,10 @@ resolved without external dependencies. This check used CPU/OpenUSD only.
 
 ## GPU verification results — 2026-11-08
 
+This section's benchmark and images record the original object assets at `638b66b`.
+The subsequently activated 50k-capped dog/dinosaur were revalidated with this same
+gate layout; see [capped-object verification](capped_objects.md) for current assets.
+
 **59 distinct integration cases passed.** The recorded suites cover 18 original
 flight/firmware/flightstack cases, 36 CPU/OpenUSD/input cases, the splat rebuild,
 the SDL virtual transmitter and three new gate runtime cases. Three USD cases

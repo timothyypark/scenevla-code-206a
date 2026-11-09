@@ -41,6 +41,13 @@ See the [PVC gate workflow](docs/vla/pvc_gates.md) for verified Isaac/PhysX pass
 impacts, rendered collision overlays, firmware resets and performance results. Omitting the option
 retains the original scene; no splat rebuild is required.
 
+The active dog and dinosaur use the reconstruction project's **50k-capped**
+models (45,398 and 47,603 Gaussians after cleanup). The combined scene has
+1,093,001 Gaussians, including the unchanged one-million-Gaussian background.
+The exports, collision proxies, rebuild inputs and combined runtime are distributed
+through Git LFS. See the [asset bundle](assets/splats/nighttime_net/README.md)
+and [capped-asset verification](docs/vla/capped_objects.md).
+
 The sibling flightstack's `autonomy_launch/isaac.launch.py` composes the visible
 Isaac world, Betaflight SITL, OpenVINS, segmentation/color/PnP, ESKF and geometric
 control. `config:=config/sim/archer_b2_costa_mesa.yaml` selects the shared map and

@@ -77,6 +77,8 @@ coefficients into one derived NuRec volume at
 and cleaned rebuild inputs are versioned with Git LFS in the
 [asset bundle](../../assets/splats/nighttime_net/README.md). Checksums are verified
 by `scripts/setup_vla.sh`, which uses the prepared scene without rebuilding it.
+The active dog/dinosaur come from the 50k-capped reconstruction runs, retaining
+45,398/47,603 Gaussians after cleanup; the rebuilt scene contains 1,093,001 total.
 The optional rebuild uses pinned public 3DGRUT source and the locked CPU export
 environment in `tools/splat_export/`, without retraining or modifying the source
 exports. Re-run it after changing scene configuration; launch rejects a stale

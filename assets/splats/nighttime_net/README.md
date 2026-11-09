@@ -5,6 +5,21 @@ simulation. Large files are tracked by Git LFS; `manifest.json` records their
 SHA-256 checksums and byte counts. The source exports and cleaned PLYs were copied
 from the local drone reconstruction project without modifying their contents.
 
+The active objects are the **50,000-Gaussian training-cap** versions from
+`drone-reconstruction/outputs/isaac_sim_cap50000`. Cleanup retains **45,398 dog**
+and **47,603 dinosaur** Gaussians; the cap is not a promise of exactly 50,000
+retained points. [capped_objects_source.json](capped_objects_source.json) records
+the exact copied files and hashes. The corresponding `isolated.ply` files from
+`outputs/<name>_3dgut_mcmc_cap50000/ply/` are the active rebuild inputs.
+
+The combined runtime contains **1,093,001 Gaussians**: the unchanged 1,000,000-point
+nighttime background plus those two cleaned objects. Object maximum spans remain
+1.524 m for the dog and 1.0668 m for the dinosaur; their configured positions,
+yaws and gate layout are unchanged. New source collision proxies and normalization
+transforms accompany the new visuals. Older high-count versions remain in Git/LFS
+history at `638b66b`; no duplicate high-count assets are shipped in this checkout.
+See [runtime verification](../../../docs/vla/capped_objects.md) for results.
+
 | Directory | Contents |
 | --- | --- |
 | `exports/` | Original nighttime, dog, and dinosaur USDZ visuals, simulation USDs with collision proxies, and source metadata. |
@@ -57,4 +72,5 @@ Commit `.gitattributes` with these files. A regular `git push` uploads reference
 LFS content through the LFS pre-push hook. Collaborators need repository access,
 Git LFS, and access to the private pinned flightstack dependency for flight.
 GitHub must also have sufficient LFS storage and download allowance for the
-approximately 1.03 GB bundle. See [GitHub's LFS setup instructions](https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage).
+approximately 516 MB current bundle (historical LFS versions still consume remote
+storage). See [GitHub's LFS setup instructions](https://docs.github.com/en/repositories/working-with-files/managing-large-files/configuring-git-large-file-storage).
