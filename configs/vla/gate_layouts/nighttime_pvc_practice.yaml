@@ -1,6 +1,5 @@
-# Static poses: edit entries and restart to change the layout.
-# generation records how these poses were chosen; it never triggers resampling.
-schema: pvc_gate_layout_v1
+# Static poses and numbers: change this file explicitly to change the layout.
+schema: pvc_gate_layout_v2
 scene_id: nighttime_net
 asset_root: ../../../assets/gates/pvc
 net_wall_margin_m: 0.15
@@ -21,6 +20,7 @@ gates:
   - 0.0
   yaw_deg: 153.64
   enabled: true
+  number: 1
 - id: stacked_02
   type: stacked_single_gate
   position_m:
@@ -29,3 +29,4 @@ gates:
   - 0.0
   yaw_deg: 58.2
   enabled: true
+  number: 2

@@ -12,15 +12,12 @@ from typing import Any
 import numpy as np
 
 
-class Episode:
-    def __init__(self, folder: Path, manifest: dict[str, Any]) -> None:
+class ImageWriter:
+    """Shared bounded PNG writer; synthetic callers wait, manual callers may drop."""
+
+    def __init__(self, folder: Path) -> None:
         self.folder = folder
-        folder.mkdir(parents=True, exist_ok=False)
-        (folder / "images").mkdir()
-        (folder / "manifest.json").write_text(json.dumps(manifest, indent=2))
-        self.events = (folder / "events.jsonl").open("w")
-        self.inputs = (folder / "inputs.jsonl").open("w")
-        self.samples: list[dict[str, Any]] = []
+        self.queue_peak = 0
         self.images: queue.Queue[tuple[np.ndarray, dict[str, Any]] | None] = (
             queue.Queue(maxsize=8)
         )
@@ -30,6 +27,63 @@ class Episode:
         self.error = ""
         self.worker = threading.Thread(target=self.write_images, daemon=True)
         self.worker.start()
+
+    def enqueue(self, rgb: np.ndarray, metadata: dict[str, Any]) -> None:
+        item = (rgb.copy(), metadata.copy())
+        while self.worker.is_alive():
+            assert not self.error, self.error
+            try:
+                self.images.put(item, timeout=0.1)
+                self.queue_peak = max(self.queue_peak, self.images.qsize())
+                return
+            except queue.Full:
+                continue
+        assert False, self.error or "Image writer stopped"
+
+    def finish_images(self) -> None:
+        while self.worker.is_alive():
+            try:
+                self.images.put(None, timeout=0.1)
+                break
+            except queue.Full:
+                continue
+        self.worker.join()
+
+    def write_images(self) -> None:
+        import cv2
+
+        try:
+            with (self.folder / "frames.jsonl").open("w") as frames:
+                while True:
+                    item = self.images.get()
+                    if item is None:
+                        return
+                    rgb, metadata = item
+                    started = time.monotonic()
+                    assert cv2.imwrite(
+                        str(self.folder / metadata["image"]),
+                        cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR),
+                    )
+                    metadata["encode_write_s"] = time.monotonic() - started
+                    metadata["written_wall"] = time.monotonic()
+                    frames.write(json.dumps(metadata) + "\n")
+                    frames.flush()
+                    self.written += 1
+        except Exception as exc:
+            logging.getLogger(__name__).exception("recording failed")
+            self.error = repr(exc)
+
+
+class Episode(ImageWriter):
+    def __init__(self, folder: Path, manifest: dict[str, Any]) -> None:
+        self.folder = folder
+        folder.mkdir(parents=True, exist_ok=False)
+        (folder / "images").mkdir()
+        (folder / "manifest.json").write_text(json.dumps(manifest, indent=2))
+        self.events = (folder / "events.jsonl").open("w")
+        self.inputs = (folder / "inputs.jsonl").open("w")
+        self.samples: list[dict[str, Any]] = []
+        super().__init__(folder)
 
     def event(self, name: str, stamp: float, **details: Any) -> None:
         self.events.write(
@@ -110,39 +164,9 @@ class Episode:
                 reason="encoder_queue_full",
             )
 
-    def write_images(self) -> None:
-        import cv2
-
-        try:
-            with (self.folder / "frames.jsonl").open("w") as frames:
-                while True:
-                    item = self.images.get()
-                    if item is None:
-                        return
-                    rgb, metadata = item
-                    started = time.monotonic()
-                    assert cv2.imwrite(
-                        str(self.folder / metadata["image"]),
-                        cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR),
-                    )
-                    metadata["encode_write_s"] = time.monotonic() - started
-                    metadata["written_wall"] = time.monotonic()
-                    frames.write(json.dumps(metadata) + "\n")
-                    frames.flush()
-                    self.written += 1
-        except Exception as exc:
-            logging.getLogger(__name__).exception("recording failed")
-            self.error = repr(exc)
-
     def close(self, outcome: str, stamp: float) -> dict[str, Any]:
         self.event("episode_end", stamp, outcome=outcome)
-        while self.worker.is_alive():
-            try:
-                self.images.put(None, timeout=0.1)
-                break
-            except queue.Full:
-                pass
-        self.worker.join()
+        self.finish_images()
         self.events.close()
         self.inputs.close()
         arrays = (

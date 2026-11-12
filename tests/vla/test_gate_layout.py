@@ -239,6 +239,7 @@ def test_invalid_layout_rejected_before_runtime(layout_file: Path, case: str) ->
     else:
         duplicate = copy.deepcopy(first)
         duplicate["id"] = "second_gate"
+        duplicate["number"] = 2
         data["gates"] = [first, duplicate]
         match = "PVCGates"
     layout_file.write_text(yaml.safe_dump(data))

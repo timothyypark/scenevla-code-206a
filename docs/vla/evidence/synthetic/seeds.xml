@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="39.053" timestamp="2026-11-12T02:41:56.957177-08:00" hostname="legion16"><testcase classname="tests.vla.test_synthetic_qualification" name="test_hundred_seed_actual_scene_sweep" time="38.723" /></testsuite></testsuites>

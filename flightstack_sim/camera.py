@@ -1,5 +1,7 @@
 """Rendered, rectified camera observations and an orbit view from Isaac."""
 
+from __future__ import annotations
+
 import importlib
 import json
 import math
@@ -7,7 +9,7 @@ import time
 from collections.abc import Callable
 from hashlib import sha256
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import isaaclab.sim as sim_utils
 import numpy as np
@@ -22,7 +24,9 @@ from flightstack_sim.calibration import (
     write_camera_calibration,
 )
 from flightstack_sim.camera_rig import configure_arducam
-from flightstack_sim.numeric import NumericPlant
+
+if TYPE_CHECKING:
+    from flightstack_sim.numeric import NumericPlant
 from flightstack_sim.scoring import Course
 from flightstack_sim.visual_dataset import (
     Appearance,
@@ -32,7 +36,76 @@ from flightstack_sim.visual_dataset import (
 )
 
 
-class OnboardCamera:
+class RGBCamera:
+    """One RGB render product with explicit optics; no plant or firmware dependency."""
+
+    def __init__(
+        self, prim_path: str, width: int, height: int, k: np.ndarray, device: str
+    ) -> None:
+        self.device, self.width, self.height, self.k = device, width, height, k
+        self.timings: dict[str, float] = {}
+        self.arducam = Camera(
+            CameraCfg(
+                prim_path=prim_path,
+                width=width,
+                height=height,
+                data_types=["rgb"],
+                update_period=0,
+                spawn=None,
+            )
+        )
+
+    def initialize(self) -> None:
+        # Lab 2.3's camera pose buffers query USD, whose transforms can lag
+        # PhysX. Query the same Fabric hierarchy used by rendering explicitly.
+        prims: Any = importlib.import_module("isaacsim.core.prims")
+        self.pose_view = prims.XFormPrim(
+            self.arducam.cfg.prim_path, reset_xform_properties=False
+        )
+        self.pose_view.initialize()
+        self.arducam.set_intrinsic_matrices(
+            torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
+        )
+
+    def capture_rgb(self, render: Callable[[], None]) -> np.ndarray:
+        self.render_view(render)
+        return self.read_rgb()
+
+    def render_view(self, render: Callable[[], None]) -> None:
+        # Propagate the latest rigid-body pose through the camera hierarchy
+        # before rendering, rather than first updating it when labeling RGB.
+        started = time.monotonic()
+        self.pose_view.get_world_poses(usd=False)
+        synced = time.monotonic()
+        render()
+        self.timings = {
+            "camera_sync_s": synced - started,
+            "render_s": time.monotonic() - synced,
+        }
+
+    def read_rgb(self) -> np.ndarray:
+        started = time.monotonic()
+        self.arducam.update(0.0, force_recompute=True)
+        updated = time.monotonic()
+        rgb = self.arducam.data.output["rgb"][0, :, :, :3].cpu().numpy()
+        self.timings.update(
+            camera_update_s=updated - started, readback_s=time.monotonic() - updated
+        )
+        return rgb
+
+    def optical_pose(self) -> np.ndarray:
+        positions, quaternions = self.pose_view.get_world_poses(usd=False)
+        pose = np.eye(4)
+        pose[:3, 3] = positions[0].cpu().numpy()
+        quat = quaternions[0].cpu().numpy()
+        # Fabric camera axes are OpenGL; the recording uses optical RDF.
+        pose[:3, :3] = Rotation.from_quat(np.roll(quat, -1)).as_matrix() @ np.diag(
+            [1, -1, -1]
+        )
+        return pose
+
+
+class OnboardCamera(RGBCamera):
     def __init__(
         self,
         root: Path,
@@ -76,56 +149,9 @@ class OnboardCamera:
         )
         # The 12 MP Arducam is the only VIO/perception input. Its synthetic
         # stream is reduced to 640x360; the second onboard camera is FPV-only.
-        self.arducam = Camera(
-            CameraCfg(
-                prim_path=camera_path,
-                width=self.width,
-                height=self.height,
-                data_types=["rgb"],
-                update_period=0,
-                spawn=None,
-            )
-        )
+        super().__init__(camera_path, self.width, self.height, self.k, device)
         if pilot:
             self.set_view(hfov_deg, uptilt_deg, initialize=False)
-
-    def initialize(self) -> None:
-        # Lab 2.3's camera pose buffers query USD, whose transforms can lag
-        # PhysX. Query the same Fabric hierarchy used by rendering explicitly.
-        prims: Any = importlib.import_module("isaacsim.core.prims")
-        self.pose_view = prims.XFormPrim(
-            self.arducam.cfg.prim_path, reset_xform_properties=False
-        )
-        self.pose_view.initialize()
-        self.arducam.set_intrinsic_matrices(
-            torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
-        )
-
-    def capture_rgb(self, render: Callable[[], None]) -> np.ndarray:
-        self.render_view(render)
-        return self.read_rgb()
-
-    def render_view(self, render: Callable[[], None]) -> None:
-        # Propagate the latest rigid-body pose through the camera hierarchy
-        # before rendering, rather than first updating it when labeling RGB.
-        started = time.monotonic()
-        self.pose_view.get_world_poses(usd=False)
-        synced = time.monotonic()
-        render()
-        self.timings = {
-            "camera_sync_s": synced - started,
-            "render_s": time.monotonic() - synced,
-        }
-
-    def read_rgb(self) -> np.ndarray:
-        started = time.monotonic()
-        self.arducam.update(0.0, force_recompute=True)
-        updated = time.monotonic()
-        rgb = self.arducam.data.output["rgb"][0, :, :, :3].cpu().numpy()
-        self.timings.update(
-            camera_update_s=updated - started, readback_s=time.monotonic() - updated
-        )
-        return rgb
 
     def set_view(
         self, hfov_deg: float, uptilt_deg: float, *, initialize: bool = True
@@ -166,17 +192,6 @@ class OnboardCamera:
             self.arducam.set_intrinsic_matrices(
                 torch.as_tensor(self.k[None], device=self.device, dtype=torch.float32)
             )
-
-    def optical_pose(self) -> np.ndarray:
-        positions, quaternions = self.pose_view.get_world_poses(usd=False)
-        pose = np.eye(4)
-        pose[:3, 3] = positions[0].cpu().numpy()
-        quat = quaternions[0].cpu().numpy()
-        # Fabric camera axes are OpenGL; the recording uses optical RDF.
-        pose[:3, :3] = Rotation.from_quat(np.roll(quat, -1)).as_matrix() @ np.diag(
-            [1, -1, -1]
-        )
-        return pose
 
 
 class Cameras(OnboardCamera):

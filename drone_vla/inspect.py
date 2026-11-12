@@ -9,8 +9,12 @@ from scipy.spatial.transform import Rotation
 
 
 def validate(folder: Path) -> dict:
-    data = np.load(folder / "telemetry.npz")
     manifest = json.loads((folder / "manifest.json").read_text())
+    if manifest.get("schema") == "synthetic_camera_episode_v1":
+        from drone_vla.synthetic_recording import inspect_episode
+
+        return inspect_episode(folder)
+    data = np.load(folder / "telemetry.npz")
     summary = json.loads((folder / "summary.json").read_text())
     assert not summary["recording_error"], summary
     stamps = data["t_sim"]
@@ -104,7 +108,8 @@ def main() -> None:
     args = parser.parse_args()
     result = validate(args.episode)
     (args.episode / "validation.json").write_text(json.dumps(result, indent=2))
-    plot(args.episode)
+    if (args.episode / "telemetry.npz").exists():
+        plot(args.episode)
     print(json.dumps(result, indent=2))
 
 

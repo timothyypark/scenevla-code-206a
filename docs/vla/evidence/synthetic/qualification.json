@@ -1,0 +1,616 @@
+[
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 591,
+    "samples": 4721,
+    "duration_s": 39.333333333333336,
+    "real_time_factor": 3.851754658749031,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.8805607872171655,
+        "position": [
+          -0.2942822514370403,
+          -0.6324757782906558,
+          0.5722690690357112
+        ],
+        "t_sim": 9.92400467322681,
+        "exit_t_sim": 10.758333333333333,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.9625311212906474,
+        "position": [
+          -1.092808536629303,
+          1.2558384935072293,
+          1.7127356631712185
+        ],
+        "t_sim": 27.066354426010754,
+        "exit_t_sim": 27.9,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      14.179070998579846,
+      17.287495999880775
+    ],
+    "encode_p50_p95_ms": [
+      16.514545000973158,
+      20.27243799966527
+    ],
+    "bytes": 171130328
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 595,
+    "samples": 4753,
+    "duration_s": 39.6,
+    "real_time_factor": 2.879280646596121,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.9781336196697382,
+        "position": [
+          -0.3562697425831497,
+          -0.6017588410260091,
+          0.6550164402831795
+        ],
+        "t_sim": 9.533151113497247,
+        "exit_t_sim": 10.358333333333333,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.06489645619078237,
+        "position": [
+          -1.035863568446504,
+          1.3476813250588096,
+          1.8826255762139106
+        ],
+        "t_sim": 27.358874137134926,
+        "exit_t_sim": 28.191666666666666,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      16.12153899986879,
+      23.244913600865388
+    ],
+    "encode_p50_p95_ms": [
+      21.222301000307198,
+      34.767101200304694
+    ],
+    "bytes": 171878707
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 552,
+    "samples": 4409,
+    "duration_s": 36.733333333333334,
+    "real_time_factor": 3.1958825371369914,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.2217810664482768,
+        "position": [
+          -0.2733918069384114,
+          -0.6428277131928516,
+          0.5215106425196822
+        ],
+        "t_sim": 8.618514842220403,
+        "exit_t_sim": 9.4,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.7047315695088026,
+        "position": [
+          -1.0729902465726933,
+          1.2878021231903058,
+          1.7946583362164559
+        ],
+        "t_sim": 25.20587276307924,
+        "exit_t_sim": 25.983333333333334,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      15.07847149969166,
+      20.951115400384875
+    ],
+    "encode_p50_p95_ms": [
+      18.54962549987249,
+      29.747909549769233
+    ],
+    "bytes": 158963927
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 483,
+    "samples": 3857,
+    "duration_s": 32.13333333333333,
+    "real_time_factor": 3.0486213562528404,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.32204508030116685,
+        "position": [
+          -0.2734738391560611,
+          -0.6427870634030854,
+          0.528230200619058
+        ],
+        "t_sim": 7.811017042335843,
+        "exit_t_sim": 8.483333333333333,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.09960980978000078,
+        "position": [
+          -1.0288606667160312,
+          1.358975849307896,
+          1.8410636904739244
+        ],
+        "t_sim": 22.117496748414833,
+        "exit_t_sim": 22.791666666666668,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      14.997140000559739,
+      23.854487999778936
+    ],
+    "encode_p50_p95_ms": [
+      19.506611999531742,
+      37.85118589876219
+    ],
+    "bytes": 139036663
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 544,
+    "samples": 4345,
+    "duration_s": 36.2,
+    "real_time_factor": 3.341780399652601,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.22579502254708028,
+        "position": [
+          -0.27532115295250487,
+          -0.6418716557789935,
+          0.5862100585423189
+        ],
+        "t_sim": 8.685214958521225,
+        "exit_t_sim": 9.433333333333334,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.2888586245606645,
+        "position": [
+          -0.9897869718515344,
+          1.4219952677052852,
+          1.7236840899260537
+        ],
+        "t_sim": 25.04407382187134,
+        "exit_t_sim": 25.791666666666668,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      14.719898999828729,
+      17.846370849565574
+    ],
+    "encode_p50_p95_ms": [
+      19.568352499845787,
+      23.05345754912196
+    ],
+    "bytes": 157144543
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 668,
+    "samples": 5337,
+    "duration_s": 44.46666666666667,
+    "real_time_factor": 2.6631467047744257,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.8805607872171655,
+        "position": [
+          -0.2942822514370403,
+          -0.6324757782906558,
+          0.5722690690357112
+        ],
+        "t_sim": 9.92400467322681,
+        "exit_t_sim": 10.758333333333333,
+        "step_id": "first"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "reverse",
+        "fraction": 0.8381770285923321,
+        "position": [
+          -0.18287427636599907,
+          -0.6876822678221051,
+          0.5339356631712183
+        ],
+        "t_sim": 24.215318141904934,
+        "exit_t_sim": 25.05,
+        "step_id": "return"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.5533906872989799,
+        "position": [
+          -0.37214220722255714,
+          -0.5938934880080139,
+          1.8544568519935793
+        ],
+        "t_sim": 40.171278255727486,
+        "exit_t_sim": 41.00833333333333,
+        "step_id": "upper"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      16.909331499846303,
+      29.984603249613425
+    ],
+    "encode_p50_p95_ms": [
+      21.928167000623944,
+      42.48568319972036
+    ],
+    "bytes": 185500598
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 662,
+    "samples": 5289,
+    "duration_s": 44.06666666666667,
+    "real_time_factor": 3.0671685753018596,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.9781336196697382,
+        "position": [
+          -0.3562697425831497,
+          -0.6017588410260091,
+          0.6550164402831795
+        ],
+        "t_sim": 9.533151113497247,
+        "exit_t_sim": 10.358333333333333,
+        "step_id": "first"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "reverse",
+        "fraction": 0.09760341797503291,
+        "position": [
+          -0.2797020220762317,
+          -0.6397007842120033,
+          0.7038255762139103
+        ],
+        "t_sim": 24.092480028483124,
+        "exit_t_sim": 24.925,
+        "step_id": "return"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.2404027197024047,
+        "position": [
+          -0.20737435584736771,
+          -0.6755416344379567,
+          1.7855559789462911
+        ],
+        "t_sim": 39.75200335599752,
+        "exit_t_sim": 40.583333333333336,
+        "step_id": "upper"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      15.666199000406777,
+      19.2351289491853
+    ],
+    "encode_p50_p95_ms": [
+      21.097630999065586,
+      26.775552099661578
+    ],
+    "bytes": 184081658
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 609,
+    "samples": 4865,
+    "duration_s": 40.53333333333333,
+    "real_time_factor": 2.500933352852047,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.2217810664482768,
+        "position": [
+          -0.2733918069384114,
+          -0.6428277131928516,
+          0.5215106425196822
+        ],
+        "t_sim": 8.618514842220403,
+        "exit_t_sim": 9.4,
+        "step_id": "first"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "reverse",
+        "fraction": 0.0639465644281476,
+        "position": [
+          -0.21657278233149488,
+          -0.6709834972392691,
+          0.6158583362164556
+        ],
+        "t_sim": 21.992199554703568,
+        "exit_t_sim": 22.775,
+        "step_id": "return"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.4565046240823042,
+        "position": [
+          -0.1859521149278891,
+          -0.6861570927864927,
+          1.701346639538959
+        ],
+        "t_sim": 36.495470871867354,
+        "exit_t_sim": 37.275,
+        "step_id": "upper"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      17.75411500057089,
+      29.146052401119963
+    ],
+    "encode_p50_p95_ms": [
+      24.358034001124906,
+      43.48280060003163
+    ],
+    "bytes": 167785433
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 531,
+    "samples": 4241,
+    "duration_s": 35.333333333333336,
+    "real_time_factor": 2.057054821969899,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.32204508030116685,
+        "position": [
+          -0.2734738391560611,
+          -0.6427870634030854,
+          0.528230200619058
+        ],
+        "t_sim": 7.811017042335843,
+        "exit_t_sim": 8.483333333333333,
+        "step_id": "first"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "reverse",
+        "fraction": 0.01506721112163636,
+        "position": [
+          -0.29160957439613594,
+          -0.6338001818352453,
+          0.6622636904739242
+        ],
+        "t_sim": 19.308458893426014,
+        "exit_t_sim": 19.983333333333334,
+        "step_id": "return"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.9321891259522884,
+        "position": [
+          -0.18042451782479912,
+          -0.6888962075707908,
+          1.8278371659085069
+        ],
+        "t_sim": 31.807768242716268,
+        "exit_t_sim": 32.483333333333334,
+        "step_id": "upper"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      20.809109999390785,
+      36.104863999753434
+    ],
+    "encode_p50_p95_ms": [
+      28.36526600003708,
+      52.111232000243035
+    ],
+    "bytes": 147558202
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 599,
+    "samples": 4785,
+    "duration_s": 39.86666666666667,
+    "real_time_factor": 2.6384808765646763,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.22579502254708028,
+        "position": [
+          -0.27532115295250487,
+          -0.6418716557789935,
+          0.5862100585423189
+        ],
+        "t_sim": 8.685214958521225,
+        "exit_t_sim": 9.433333333333334,
+        "step_id": "first"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "reverse",
+        "fraction": 0.9862433894987911,
+        "position": [
+          -0.3580494708616773,
+          -0.6008769243542923,
+          0.5448840899260536
+        ],
+        "t_sim": 21.816552028245823,
+        "exit_t_sim": 22.566666666666666,
+        "step_id": "return"
+      },
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.3900541668613038,
+        "position": [
+          -0.32832555305088734,
+          -0.6156061495862262,
+          1.6766860376801735
+        ],
+        "t_sim": 35.944917118057184,
+        "exit_t_sim": 36.7,
+        "step_id": "upper"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      17.180635999466176,
+      24.181478200989662
+    ],
+    "encode_p50_p95_ms": [
+      24.02083299966762,
+      33.83397960042203
+    ],
+    "bytes": 165918377
+  },
+  {
+    "valid": true,
+    "outcome": "success",
+    "frames": 1107,
+    "samples": 8849,
+    "duration_s": 73.73333333333333,
+    "real_time_factor": 2.068204846497474,
+    "crossings": [
+      {
+        "gate": 1,
+        "gate_id": "stacked_01",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.8805607872171655,
+        "position": [
+          -0.2942822514370403,
+          -0.6324757782906558,
+          0.5722690690357112
+        ],
+        "t_sim": 9.92400467322681,
+        "exit_t_sim": 10.758333333333333,
+        "step_id": "pass_1"
+      },
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "upper",
+        "direction": "forward",
+        "fraction": 0.9625311212906474,
+        "position": [
+          -1.092808536629303,
+          1.2558384935072293,
+          1.7127356631712185
+        ],
+        "t_sim": 27.066354426010754,
+        "exit_t_sim": 27.9,
+        "step_id": "pass_2"
+      }
+    ],
+    "capture_p50_p95_ms": [
+      20.741432999784593,
+      37.88454899986391
+    ],
+    "encode_p50_p95_ms": [
+      29.324626999368775,
+      53.11879869877885
+    ],
+    "bytes": 323960851
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "episodes": 11,
+  "simulated_seconds": 462.00000000000006,
+  "frames": 6941,
+  "samples": 55451,
+  "rtf_min_max": [
+    2.057054821969899,
+    3.851754658749031
+  ],
+  "capture_p50_p95_ms": [
+    16.5050470004644,
+    29.628583000885556
+  ],
+  "encode_p50_p95_ms": [
+    22.18284899936407,
+    42.78298999997787
+  ],
+  "megabytes_per_simulated_minute": 256.22847883116884,
+  "total_bytes": 1972959287,
+  "max_rss_mib": 5420.8203125,
+  "sampled_peak_process_gpu_mib": 2427,
+  "queue_peak": 8,
+  "dropped_frames": 0,
+  "gpu_sampling_scope": "1 Hz process memory samples during reverse/revisit and sustained/resume runs; excludes first forward batch; not an allocation-level peak",
+  "rtf_scope": "capture loop and writer drain; excludes Kit startup, scene composition, warmup and integrity inspection",
+  "qualification_wall_seconds": 390.14
+}

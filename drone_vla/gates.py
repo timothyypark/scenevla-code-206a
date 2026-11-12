@@ -75,6 +75,7 @@ class Gate:
     position: tuple[float, float, float]
     yaw_deg: float
     enabled: bool
+    number: int = 0
 
     @property
     def matrix(self) -> np.ndarray:
@@ -122,9 +123,9 @@ class Layout:
             f"{path}: unknown layout field (scale/reconstruction transforms are forbidden)"
         )
         assert (
-            data["schema"] == "pvc_gate_layout_v1"
+            data["schema"] == "pvc_gate_layout_v2"
             and data["scene_id"] == "nighttime_net"
-        ), f"{path}: expected pvc_gate_layout_v1 for nighttime_net"
+        ), f"{path}: expected pvc_gate_layout_v2 for nighttime_net"
         assert isinstance(data["asset_root"], str)
         assert (path.parent / data["asset_root"]).resolve() == ASSET_ROOT.resolve(), (
             f"{path}: asset_root must resolve to repository-owned {ASSET_ROOT}"
@@ -136,13 +137,15 @@ class Layout:
         for item in data["gates"]:
             assert isinstance(item, dict) and set(item) == {
                 "id",
+                "number",
                 "type",
                 "position_m",
                 "yaw_deg",
                 "enabled",
             }, (
-                f"{path}: each gate needs only id/type/position_m/yaw_deg/enabled; no scale"
+                f"{path}: each gate needs only id/number/type/position_m/yaw_deg/enabled; no scale"
             )
+            assert type(item["number"]) is int and item["number"] > 0
             identity = item["id"]
             assert isinstance(identity, str) and re.fullmatch(
                 r"[A-Za-z_][A-Za-z0-9_]*", identity
@@ -160,9 +163,14 @@ class Layout:
                 f"{identity}: this layout supports floor-standing gates only (z=0)"
             )
             yaw = (number(item["yaw_deg"], identity) + 180) % 360 - 180
-            gates.append(Gate(identity, (x, y, z), yaw, item["enabled"]))
+            gates.append(
+                Gate(identity, (x, y, z), yaw, item["enabled"], item["number"])
+            )
         assert len({gate.id for gate in gates}) == len(gates), (
             f"{path}: duplicate gate id"
+        )
+        assert len({gate.number for gate in gates}) == len(gates), (
+            "duplicate gate number"
         )
         return cls(path.resolve(), data, digest, tuple(gates))
 
@@ -501,6 +509,7 @@ def validate_stage(
         records.append(
             {
                 "id": gate.id,
+                "number": gate.number,
                 "type": GATE_TYPE,
                 "prim_path": gate.prim_path,
                 "position_m": list(gate.position),
@@ -601,7 +610,7 @@ def main() -> None:
             "Use a nonnegative count and a NEW layout filename"
         )
         data = {
-            "schema": "pvc_gate_layout_v1",
+            "schema": "pvc_gate_layout_v2",
             "scene_id": scene.settings["scene_id"],
             "asset_root": os.path.relpath(ASSET_ROOT, args.layout.resolve().parent),
             **MARGINS,
@@ -622,6 +631,7 @@ def main() -> None:
             data["gates"].append(
                 {
                     "id": identity,
+                    "number": len(data["gates"]) + 1,
                     "type": GATE_TYPE,
                     "position_m": [
                         round(float(rng.uniform(-size[0] / 2, size[0] / 2)), 4),

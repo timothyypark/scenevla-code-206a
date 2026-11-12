@@ -1,0 +1,9 @@
+{
+  "schema": "synthetic_annotations_v1",
+  "episode_uuid": "replace-with-manifest-episode-uuid",
+  "annotator": "your-name",
+  "revision": 1,
+  "segments": [
+    {"start_tick": 0, "end_tick": 120, "instruction": "Approach the lower opening of gate 1."}
+  ]
+}

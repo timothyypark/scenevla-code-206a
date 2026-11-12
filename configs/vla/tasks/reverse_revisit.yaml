@@ -1,0 +1,58 @@
+schema: synthetic_task_v1
+task_id: reverse_revisit
+scene: ../nighttime_net.json
+gate_layout: ../gate_layouts/nighttime_pvc_practice.yaml
+start:
+  position_m:
+  - 0.0
+  - 0.0
+  - 0.45
+  yaw_deg: 0.0
+steps:
+- id: first
+  type: gate
+  gate: 1
+  opening: lower
+  direction: forward
+- id: return
+  type: gate
+  gate: 1
+  opening: lower
+  direction: reverse
+- id: upper
+  type: gate
+  gate: 1
+  opening: upper
+  direction: forward
+- id: finish
+  type: hold
+  duration_s: 1.0
+motion:
+  clearance_radius_m: 0.1
+  obstacle_margin_m: 0.05
+  max_speed_m_s: 0.8
+  max_acceleration_m_s2: 1.0
+  max_jerk_m_s3: 3.0
+  max_angular_speed_deg_s: 45.0
+  max_angular_acceleration_deg_s2: 90.0
+  approach_distance_m: 0.6
+  exit_distance_m: 0.6
+camera:
+  resolution:
+  - 640
+  - 360
+  hfov_deg: 90.0
+  capture_hz: 15
+  state_hz: 120
+  orientation_mode: look_through_next_gate
+variation:
+  base_seed: 42
+  episodes: 5
+  start_xy_radius_m: 0.1
+  crossing_offset_max_m: 0.12
+  connector_offset_max_m: 0.15
+  speed_scale_range:
+  - 0.8
+  - 1.0
+  gaze_offset_max_deg: 5.0
+  max_attempts_per_episode: 50

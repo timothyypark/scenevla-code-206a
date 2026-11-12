@@ -1,0 +1,14 @@
+[
+  {
+    "task": "lower_then_upper",
+    "accepted": 50,
+    "rejections": [],
+    "mean_position_std_m": 0.05156283392289251
+  },
+  {
+    "task": "reverse_revisit",
+    "accepted": 50,
+    "rejections": [],
+    "mean_position_std_m": 0.0662149461468996
+  }
+]

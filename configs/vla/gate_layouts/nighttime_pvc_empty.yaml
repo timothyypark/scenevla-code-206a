@@ -1,4 +1,5 @@
-schema: pvc_gate_layout_v1
+# Static poses and numbers: change this file explicitly to change the layout.
+schema: pvc_gate_layout_v2
 scene_id: nighttime_net
 asset_root: ../../../assets/gates/pvc
 net_wall_margin_m: 0.15

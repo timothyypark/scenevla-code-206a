@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="97.221" timestamp="2026-11-12T02:53:33.976670-08:00" hostname="legion16"><testcase classname="tests.vla.test_synthetic_qualification" name="test_collection_exit_status_and_stale_completion" time="96.899" /></testsuite></testsuites>

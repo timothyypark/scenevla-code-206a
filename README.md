@@ -45,10 +45,14 @@ See the [PVC gate workflow](docs/vla/pvc_gates.md) for verified Isaac/PhysX pass
 impacts, rendered collision overlays, firmware resets and performance results. Omitting the option
 retains the original scene; no splat rebuild is required.
 
-The [synthetic collection implementation plan](docs/vla/synthetic_collection_plan.md)
-specifies numbered gates, varied scripted camera trajectories, visual previews,
-and synchronized RGB/full-state datasets. This is a proposed workflow, not yet
-an implemented collector; it does not require perception, localization or ROS.
+The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
+gate sequences with seeded trajectory variations, an offline interactive preview,
+and synchronized RGB/full-state recordings. Generate a batch from
+`configs/vla/tasks/lower_then_upper.yaml`, review its `preview.html`, then render
+with `scripts/run_vla_synthetic.sh collect --batch <batch> --headless`.
+It runs without perception, localization, ROS, firmware or a drone actor.
+See the [implementation plan](docs/vla/synthetic_collection_plan.md) and
+[verification evidence](docs/vla/synthetic_verification.md) for scope and checks.
 
 The active dog and dinosaur use the reconstruction project's **50k-capped**
 models (45,398 and 47,603 Gaussians after cleanup). The combined scene has

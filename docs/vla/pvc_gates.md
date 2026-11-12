@@ -47,12 +47,15 @@ Yaw 0 points the passage toward world +Y; yaw −90 points it toward world +X.
 Every gate's feet must remain at Z = 0. Scale, pitch/roll, floating gates and other
 gate types are deliberately unsupported in this version.
 
-The YAML requires schema `pvc_gate_layout_v1`, scene `nighttime_net`, the relative
+The YAML requires schema `pvc_gate_layout_v2`, scene `nighttime_net`, the relative
 repository-owned `asset_root`, the five clearance settings, and a `gates` list.
-Every entry has a unique safe USD identifier, type `stacked_single_gate`, three
+Every entry has a unique safe USD identifier, a stable positive integer `number`,
+type `stacked_single_gate`, three
 finite numeric position values, finite yaw and a strict boolean `enabled`.
 Unknown fields, scale injections, duplicate IDs and asset-root escapes are rejected.
-Disabled entries are retained as provenance and omitted from the stage.
+Disabled entries are retained as provenance and omitted from the stage. Numbers
+must be unique even across disabled entries. Reordering the list does not renumber
+gates. Numbers appear in the synthetic route preview, not in recorded RGB.
 
 ## CPU checks available now
 

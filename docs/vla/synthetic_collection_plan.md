@@ -1,6 +1,10 @@
 # Synthetic RGB and state collection implementation plan
 
-Status: proposed implementation, not an available collection workflow.
+Status: implemented camera-only baseline; see [runbook](synthetic_collection.md) and
+[qualification evidence](synthetic_verification.md). The sections below preserve
+the approved design. Implemented choices: exact straight quintic C2 segments, a
+co-located camera mount, and a separate `synthetic_recording.py` recorder module.
+Optional dynamics and additional gate placements remain future work.
 Baseline: `feature/vla-configurable-pvc-gates`, commit `1e94348`.
 Prepared: 2026-11-12.
 
