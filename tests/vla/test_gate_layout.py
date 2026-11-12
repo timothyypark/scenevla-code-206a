@@ -71,25 +71,32 @@ def test_two_gate_composition_and_recording_provenance(tmp_path: Path) -> None:
     scene.compose_geometry(stage)
     report = scene.gate_report
     assert scene.gates is not None
-    light = UsdLux.DomeLight(stage.GetPrimAtPath(GATE_LIGHT_PATH))
-    assert light and light.GetIntensityAttr().Get() > 0
-    assert not light.GetPrim().GetAttribute("visibleInPrimaryRay").Get()
-    api = UsdLux.LightAPI(light.GetPrim())
-    for collection in (
-        api.GetLightLinkCollectionAPI(),
-        api.GetShadowLinkCollectionAPI(),
-    ):
-        query = collection.ComputeMembershipQuery()
-        for path in (
-            "/World/Environment",
-            "/World/Objects/christmas_dog",
-            "/World/Objects/christmas_dino",
-            "/World/Drone/body",
-            "/World/Net/Floor",
+    lights = stage.GetPrimAtPath(GATE_LIGHT_PATH).GetChildren()
+    assert len(lights) == 3
+    for light in lights:
+        api = UsdLux.LightAPI(light)
+        assert api.GetIntensityAttr().Get() > 0
+        assert not light.GetAttribute("visibleInPrimaryRay").Get()
+        assert UsdLux.ShadowAPI(light).GetShadowEnableAttr().Get() == (
+            light.GetTypeName() == "RectLight"
+        )
+        for collection in (
+            api.GetLightLinkCollectionAPI(),
+            api.GetShadowLinkCollectionAPI(),
         ):
-            assert not query.IsPathIncluded(path)
-        for gate in scene.gates.gates:
-            assert query.IsPathIncluded(gate.prim_path + "/Visuals")
+            query = collection.ComputeMembershipQuery()
+            for path in (
+                "/World/Environment",
+                "/World/Objects/christmas_dog",
+                "/World/Objects/christmas_dino",
+                "/World/Drone/body",
+                "/World/Net/Floor",
+            ):
+                assert not query.IsPathIncluded(path)
+            for gate in scene.gates.gates:
+                assert query.IsPathIncluded(gate.prim_path + "/Visuals") == (
+                    light.GetName() in ("Fill", gate.id)
+                )
     assert len(report["instances"]) == 2
     assert report["layout_sha256"] == sha256(PRACTICE.read_bytes()).hexdigest()
     for gate in report["instances"]:
@@ -101,6 +108,22 @@ def test_two_gate_composition_and_recording_provenance(tmp_path: Path) -> None:
         )
         material, _ = UsdShade.MaterialBindingAPI(mesh).ComputeBoundMaterial()
         assert str(material.GetPath()) == gate["prim_path"] + "/Looks/WhitePVC"
+        connector = next(
+            p
+            for p in usd.PrimRange(prim.GetChild("Visuals").GetChild("Connectors"))
+            if p.IsA(geometry.Mesh)
+        )
+        connector_material, _ = UsdShade.MaterialBindingAPI(
+            connector
+        ).ComputeBoundMaterial()
+        assert (
+            str(connector_material.GetPath())
+            == gate["prim_path"] + "/Looks/ConnectorPVC"
+        )
+        assert (
+            gate["materials"]["ConnectorPVC"]["roughness"]
+            > gate["materials"]["WhitePVC"]["roughness"]
+        )
         assert len(gate["passages"]) == 2
         assert gate["clearance_lower_bounds_m"]["spawn"] >= 0.3
         assert min(gate["clearance_lower_bounds_m"].values()) >= 0.1

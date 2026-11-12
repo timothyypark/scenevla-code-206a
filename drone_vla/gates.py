@@ -174,6 +174,7 @@ class Layout:
             placement = geometry.Xform.Define(stage, gate.prim_path)
             placement.GetPrim().GetReferences().AddReference(str(asset_path()))
             placement.MakeMatrixXform().Set(gf.Matrix4d(gate.matrix.T.tolist()))
+            apply_pvc_materials(stage, gate)
             if debug:
                 for prim in usd.PrimRange(placement.GetPrim()):
                     if prim.HasAPI(physics.CollisionAPI):
@@ -184,20 +185,68 @@ class Layout:
         if targets:
             lighting: Any = importlib.import_module("pxr.UsdLux")
             sdf: Any = importlib.import_module("pxr.Sdf")
-            light = lighting.DomeLight.Define(stage, GATE_LIGHT_PATH)
-            light.CreateColorAttr(gf.Vec3f(1, 1, 1))
-            light.CreateIntensityAttr(3000.0)
-            light.GetPrim().CreateAttribute(
-                "visibleInPrimaryRay", sdf.ValueTypeNames.Bool
-            ).Set(False)
-            api = lighting.LightAPI(light.GetPrim())
-            for collection in (
-                api.GetLightLinkCollectionAPI(),
-                api.GetShadowLinkCollectionAPI(),
-            ):
-                collection.CreateIncludeRootAttr(False)
-                collection.CreateExpansionRuleAttr(usd.Tokens.expandPrims)
-                collection.CreateIncludesRel().SetTargets(targets)
+            geometry.Xform.Define(stage, GATE_LIGHT_PATH)
+            fill = lighting.DomeLight.Define(stage, GATE_LIGHT_PATH + "/Fill")
+            fill.CreateIntensityAttr(850.0)
+            lights = [(fill, targets)]
+            for gate in self.gates:
+                if not gate.enabled:
+                    continue
+                key = lighting.RectLight.Define(stage, GATE_LIGHT_PATH + "/" + gate.id)
+                key.CreateIntensityAttr(8000.0)
+                key.CreateWidthAttr(1.5)
+                key.CreateHeightAttr(1.5)
+                # A ceiling panel aimed down (-Z). All gates share the same
+                # world-space lighting direction, with isolated shadow casters.
+                geometry.Xformable(key).MakeMatrixXform().Set(
+                    gf.Matrix4d().SetTranslate(
+                        gf.Vec3d(gate.position[0] + 0.8, gate.position[1] - 0.8, 3.15)
+                    )
+                )
+                lights.append((key, [gate.prim_path]))
+            for light, paths in lights:
+                lighting.ShadowAPI.Apply(light.GetPrim()).CreateShadowEnableAttr(
+                    light != fill
+                )
+                light.CreateColorAttr(gf.Vec3f(1.0, 0.99, 0.97))
+                light.GetPrim().CreateAttribute(
+                    "visibleInPrimaryRay", sdf.ValueTypeNames.Bool
+                ).Set(False)
+                api = lighting.LightAPI(light.GetPrim())
+                for collection in (
+                    api.GetLightLinkCollectionAPI(),
+                    api.GetShadowLinkCollectionAPI(),
+                ):
+                    collection.CreateIncludeRootAttr(False)
+                    collection.CreateExpansionRuleAttr(usd.Tokens.expandPrims)
+                    collection.CreateIncludesRel().SetTargets(paths)
+
+
+def apply_pvc_materials(stage: Any, gate: Gate) -> None:
+    """Scene-layer PVC finishes; the team-authored asset stays byte-identical."""
+    _, _, _, gf = usd_modules()
+    shade: Any = importlib.import_module("pxr.UsdShade")
+    sdf: Any = importlib.import_module("pxr.Sdf")
+    for name, color, roughness in (
+        ("WhitePVC", (0.86, 0.865, 0.84), 0.45),
+        ("ConnectorPVC", (0.80, 0.805, 0.78), 0.58),
+    ):
+        material = shade.Material.Define(stage, gate.prim_path + "/Looks/" + name)
+        shader = shade.Shader.Define(stage, str(material.GetPath()) + "/PreviewSurface")
+        shader.CreateIdAttr("UsdPreviewSurface")
+        shader.CreateInput("diffuseColor", sdf.ValueTypeNames.Color3f).Set(
+            gf.Vec3f(*color)
+        )
+        shader.CreateInput("roughness", sdf.ValueTypeNames.Float).Set(roughness)
+        shader.CreateInput("metallic", sdf.ValueTypeNames.Float).Set(0.0)
+        shader.CreateInput("ior", sdf.ValueTypeNames.Float).Set(1.54)
+        material.CreateSurfaceOutput().ConnectToSource(
+            shader.ConnectableAPI(), "surface"
+        )
+        if name == "ConnectorPVC":
+            shade.MaterialBindingAPI.Apply(
+                stage.GetPrimAtPath(gate.prim_path + "/Visuals/Connectors")
+            ).Bind(material, bindingStrength=shade.Tokens.strongerThanDescendants)
 
 
 def asset_path() -> Path:
@@ -460,31 +509,61 @@ def validate_stage(
                 "world_bounds_m": [lo.tolist(), hi.tolist()],
                 "clearance_lower_bounds_m": measured,
                 "passages": passages,
+                "materials": {
+                    name: {
+                        "diffuse_color": list(
+                            stage.GetPrimAtPath(
+                                gate.prim_path + "/Looks/" + name + "/PreviewSurface"
+                            )
+                            .GetAttribute("inputs:diffuseColor")
+                            .Get()
+                        ),
+                        "roughness": stage.GetPrimAtPath(
+                            gate.prim_path + "/Looks/" + name + "/PreviewSurface"
+                        )
+                        .GetAttribute("inputs:roughness")
+                        .Get(),
+                    }
+                    for name in ("WhitePVC", "ConnectorPVC")
+                },
             }
         )
-    light = stage.GetPrimAtPath(GATE_LIGHT_PATH)
+    light_root = stage.GetPrimAtPath(GATE_LIGHT_PATH)
     lighting = (
-        {
-            "prim_path": GATE_LIGHT_PATH,
-            "type": light.GetTypeName(),
-            "intensity": light.GetAttribute("inputs:intensity").Get(),
-            "color": list(light.GetAttribute("inputs:color").Get()),
-            "visible_in_primary_ray": light.GetAttribute("visibleInPrimaryRay").Get(),
-            "illuminated_paths": [
-                str(path)
-                for path in light.GetRelationship(
-                    "collection:lightLink:includes"
-                ).GetTargets()
-            ],
-            "shadow_casting_paths": [
-                str(path)
-                for path in light.GetRelationship(
-                    "collection:shadowLink:includes"
-                ).GetTargets()
-            ],
-        }
-        if light
-        else {}
+        [
+            {
+                "prim_path": str(light.GetPath()),
+                "type": light.GetTypeName(),
+                "intensity": light.GetAttribute("inputs:intensity").Get(),
+                "color": list(light.GetAttribute("inputs:color").Get()),
+                "shadows_enabled": light.GetAttribute("inputs:shadow:enable").Get(),
+                "width_m": light.GetAttribute("inputs:width").Get(),
+                "height_m": light.GetAttribute("inputs:height").Get(),
+                "world_from_light": np.asarray(
+                    geometry.Xformable(light).ComputeLocalToWorldTransform(
+                        usd.TimeCode.Default()
+                    )
+                ).T.tolist(),
+                "visible_in_primary_ray": light.GetAttribute(
+                    "visibleInPrimaryRay"
+                ).Get(),
+                "illuminated_paths": [
+                    str(path)
+                    for path in light.GetRelationship(
+                        "collection:lightLink:includes"
+                    ).GetTargets()
+                ],
+                "shadow_casting_paths": [
+                    str(path)
+                    for path in light.GetRelationship(
+                        "collection:shadowLink:includes"
+                    ).GetTargets()
+                ],
+            }
+            for light in light_root.GetChildren()
+        ]
+        if light_root
+        else []
     )
     return {
         "schema": "pvc_gate_layout_evidence_v1",

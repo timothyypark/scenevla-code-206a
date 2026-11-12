@@ -182,6 +182,21 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
         light.SetActive(True)
         for _ in range(8):
             plant.sim.render()
+        lighting: Any = importlib.import_module("pxr.UsdLux")
+        keys = [
+            lighting.ShadowAPI(prim)
+            for prim in light.GetChildren()
+            if prim.GetTypeName() == "RectLight"
+        ]
+        for key in keys:
+            key.GetShadowEnableAttr().Set(False)
+        for _ in range(8):
+            plant.sim.render()
+        no_shadows = cameras.capture_rgb(plant.sim.render).copy()
+        for key in keys:
+            key.GetShadowEnableAttr().Set(True)
+        for _ in range(8):
+            plant.sim.render()
         optical = cameras.optical_pose()
         body = np.eye(4)
         body[:3, :3], body[:3, 3] = plant.rotation.as_matrix(), plant.p
@@ -215,8 +230,9 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
             ("", rgb),
             ("_colliders", overlay),
             ("_without_gates", without),
-            ("_dome_off", unlit),
-            ("_background_dome_off", background_unlit),
+            ("_lights_off", unlit),
+            ("_background_lights_off", background_unlit),
+            ("_shadows_off", no_shadows),
         ):
             assert cv2.imwrite(
                 str(folder / f"inspection_{gate.id}{suffix}.png"),
@@ -249,7 +265,24 @@ def capture_views(plant: Any, cameras: Any, folder: Path, scene: Scene) -> None:
                 np.percentile(light_difference[outside], 99)
             ),
             "gate_median_rgb": np.median(rgb[inside], axis=0).tolist(),
-            "gate_dome_off_median_rgb": np.median(unlit[inside], axis=0).tolist(),
+            "gate_lights_off_median_rgb": np.median(unlit[inside], axis=0).tolist(),
+            "gate_rgb_p10": np.percentile(rgb[inside], 10, axis=0).tolist(),
+            "gate_rgb_p90": np.percentile(rgb[inside], 90, axis=0).tolist(),
+            "gate_shadow_difference_mean": float(
+                np.abs(rgb.astype(float) - no_shadows.astype(float))[inside].mean()
+            ),
         }
+        # A closer fixed view makes the pipe curvature and molded joints
+        # reviewable at the actual 640x360 sensor resolution.
+        position = transform(np.array([[0, -1.15, 0.95]]), gate.matrix)[0]
+        place_body(plant, position, np.deg2rad(gate.yaw_deg + 90), np.zeros(3))
+        plant.step(np.zeros(4))
+        for _ in range(8):
+            cameras.render_view(plant.sim.render)
+        detail = cameras.read_rgb().copy()
+        assert cv2.imwrite(
+            str(folder / f"inspection_{gate.id}_detail.png"),
+            cv2.cvtColor(detail, cv2.COLOR_RGB2BGR),
+        )
     plant.reset_fixture()
     (folder / "gate_views.json").write_text(json.dumps(evidence, indent=2))

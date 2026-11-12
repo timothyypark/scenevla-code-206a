@@ -67,12 +67,17 @@ def test_gate_passage_impacts_and_rendering(tmp_path: Path, debug: bool) -> None
             assert lighting["background_light_difference_p99"] <= 2
             assert lighting["outside_gate_light_difference_mean"] < 1
             assert lighting["outside_gate_light_difference_p99"] <= 8
-            assert min(lighting["gate_median_rgb"]) >= 205
-            assert max(lighting["gate_median_rgb"]) < 250
+            assert min(lighting["gate_median_rgb"]) >= 150
+            assert max(lighting["gate_rgb_p90"]) < 245
+            assert (
+                np.mean(lighting["gate_rgb_p90"]) - np.mean(lighting["gate_rgb_p10"])
+            ) > 20
+            assert lighting["gate_shadow_difference_mean"] > 1
             assert (
                 np.mean(lighting["gate_median_rgb"])
-                > np.mean(lighting["gate_dome_off_median_rgb"]) + 40
+                > np.mean(lighting["gate_lights_off_median_rgb"]) + 40
             )
+            assert (tmp_path / f"inspection_{name}_detail.png").is_file()
 
 
 def test_firmware_gate_contact_disarm_and_reset(tmp_path: Path) -> None:

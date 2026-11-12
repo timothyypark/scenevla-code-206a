@@ -162,7 +162,7 @@ poses must match the physical mount within 1 mm/matrix tolerance. This verifies
 visibility and pose labeling, not photometric calibration or survey-grade alignment
 with the photographed net. The original images below predate the gate-only dome
 light and show gray PVC. The source material, exposure and splats remain unchanged;
-the new light supplies the white fill described below.
+the current lighting and composed material finishes are described below.
 
 ![First stacked gate with projected collision geometry](evidence/pvc/stacked_01_colliders.png)
 ![Second stacked gate with projected collision geometry](evidence/pvc/stacked_02_colliders.png)
@@ -171,44 +171,62 @@ the new light supplies the white fill described below.
 does not assert that a runtime test was run for that particular session. The explicit
 `physics_checks.json`, `gate_views.json` and test reports hold the runtime evidence.
 
-## Gate-only dome light
+## Gate lighting and PVC finishes
 
-Enabled gates receive a uniform white `UsdLux.DomeLight` at
-`/World/PVCGateLight`, with USD intensity 3000 and default exposure 0. No dome is
-created for a no-gate, empty or entirely disabled layout. There is no material
-emission override, source-asset edit, HDR texture or global exposure change.
+The scene uses a weak dome fill (USD intensity 850) and one 1.5 × 1.5 m
+ceiling panel (`UsdLux.RectLight`, intensity 8000) per enabled gate, grouped at
+`/World/PVCGateLight`. Panels sit at world Z=3.15 m with world XY offsets
+(+0.8, -0.8) m from their gate. All lights have color (1, 0.99, 0.97), default
+exposure 0, and `visibleInPrimaryRay=false`. These are artistic scene settings,
+not measured luminaire output. The room's global exposure is unchanged.
 
-Both its `lightLink` and `shadowLink` collections set `includeRoot=false` and
-include only enabled gate roots with `expandPrims`. This lights the PVC while
-retaining its self-shadowing. The room splats, dog/dinosaur, drone and net proxies
-are excluded. The roof is deliberately excluded from this light's shadow casters,
-so the fill reaches the gates without depending on light transmission through the
-splats. `visibleInPrimaryRay=false` keeps the dome out of camera backgrounds.
-These are [USD light/shadow linking collections](https://openusd.org/release/user_guides/schemas/usdLux/LightAPI.html),
-verified in the installed Isaac renderer rather than inferred from USD alone.
+The dome is linked to the gates and has shadows disabled, providing ambient
+fill. Each panel's `lightLink` and `shadowLink` collections include only its own
+gate, with `includeRoot=false` and `expandPrims`. Pipes and connectors therefore
+cast shadows on their own gate, without lighting or casting new shadows on the
+room, decorations, drone, net, or other gates. The splatted roof does not block
+these isolated panel lights.
 
-The diagnostic captures each fixed view with the dome on/off, then repeats with
-the gates hidden. It also compares pixels outside projected collider bounds with
-a four-pixel border. This separates gate brightening from changes elsewhere.
-Normal-mode integration checks require background mean difference <0.5 RGB levels
-and p99 ≤2; outside-gate mean difference <1 and p99 ≤8; and gate median channels
-between 205 and 249, at least 40 levels brighter than with the dome off.
-These are 8-bit render regression tolerances, not physical luminance calibration.
-Small temporal/filtering differences are allowed; pixel-identical output is not
-claimed. The selected light settings are stored in the gate layout evidence and
-episode manifests.
+The composed scene overrides the source WhitePVC shader with diffuse color
+(0.86, 0.865, 0.84) and roughness 0.45. Connectors bind a separate ConnectorPVC
+material with color (0.80, 0.805, 0.78) and roughness 0.58. Both retain nonmetallic
+PVC with IOR 1.54 and no emission. Colors are linear shader inputs, not 8-bit
+image values. These modest, deterministic finish differences stay fixed across
+runs. No texture downloads, random noise, or splat rebuild are needed. The
+team-authored USD and its LFS checksum remain unchanged.
 
-On 2026-11-09, 24 CPU/OpenUSD cases and both normal/debug Isaac cases passed.
-Gate median RGB was 216/217/214 in both views. Outside-gate mean difference was
-0.431/0.436 levels (p99 4); with gates hidden, background mean difference was
-0.207/0.204 levels (p99 1). Ruff formatting/checks and ty passed.
+Layout evidence and episode manifests include the actual composed light
+transforms, dimensions, links, shadow settings and material colors/roughness.
+No lights or material overrides are created without enabled gates.
 
-![White PVC under the gate-linked dome](evidence/gate_light/stacked_01.png)
-![Second gate under the same dome](evidence/gate_light/stacked_02.png)
+The inspection diagnostic captures lights on/off, panel shadows on/off, and
+lights on/off with all gates hidden. It records gate brightness distribution
+and shadow differences, plus changes outside projected gate bounds. Normal-mode
+integration checks bound background changes, reject clipped/flat gate shading,
+and exercise actual PhysX passage and impacts. Small temporal/filtering changes
+are allowed; pixel-identical output is not claimed.
 
-The [render measurements](evidence/gate_light/views.json) and CPU/GPU JUnit reports
-in that directory record the current lighting checks. No-layout/empty/disabled USD
-composition equivalence and existing gate physics checks remain covered.
+The earlier uniform 3000-intensity dome made both gates nearly uniform white
+(median RGB 216/217/214). Its images and verification remain in
+`evidence/gate_light/` as historical evidence. The softer lighting and material
+comparison is recorded separately in `evidence/gate_shading/`.
+
+The 2026-11-12 normal-mode renders have median RGB 183/184/180 and 185/185/181.
+Their gate p10-to-p90 channel-averaged ranges are 38 and 51 levels, respectively;
+turning panel shadows off changes gate pixels by 3.68 and 3.33 levels on average.
+With gates hidden, light-on/off background differences average 0.172/0.156 levels
+(p99 1). Outside projected gate bounds they average 0.422/0.437 (p99 4/5).
+All 24 CPU/OpenUSD cases and both normal/debug Isaac integration cases passed.
+Ruff formatting/checks and ty passed on the changed code. Source USD SHA-256
+remains `4116d802921f2beff562c14d287838cf3c29bd5e82b40e3dc21d6363a3af0260`.
+These are fixed-view render checks, not a new flight-throughput benchmark.
+
+![Softly shaded PVC gate](evidence/gate_shading/stacked_01.png)
+![Pipe and connector finish detail](evidence/gate_shading/stacked_01_detail.png)
+
+[Second gate](evidence/gate_shading/stacked_02.png) ·
+[Panel shadows disabled for comparison](evidence/gate_shading/stacked_01_shadows_off.png) ·
+[Measurements](evidence/gate_shading/views.json)
 
 Use the normal Isaac Python via `uv run` for GPU benchmarks. Compare real-time factor,
 render/physics p95, `contact_s` (contact polling plus net-envelope check), input/motor
