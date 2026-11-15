@@ -1,0 +1,342 @@
+[
+  {
+    "batch": "batch_00_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111400,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_00_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_01_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111401,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_01_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_02_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111402,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_02_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_03_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111403,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_03_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_04_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111404,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_04_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_05_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111405,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_05_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_06_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111406,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_06_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_07_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111407,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_07_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_08_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111408,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_08_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_09_lower_then_upper",
+    "task": "lower_then_upper",
+    "seed": 2026111409,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_09_lower_then_upper.yaml"
+  },
+  {
+    "batch": "batch_10_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111410,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_10_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_11_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111411,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_11_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_12_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111412,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_12_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_13_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111413,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_13_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_14_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111414,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_14_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_15_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111415,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_15_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_16_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111416,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_16_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_17_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111417,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_17_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_18_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111418,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_18_reverse_revisit.yaml"
+  },
+  {
+    "batch": "batch_19_reverse_revisit",
+    "task": "reverse_revisit",
+    "seed": 2026111419,
+    "episodes": 50,
+    "camera": {
+      "resolution": [
+        640,
+        360
+      ],
+      "hfov_deg": 90.0,
+      "capture_hz": 15,
+      "state_hz": 120,
+      "orientation_mode": "look_through_next_gate"
+    },
+    "task_file": "batch_19_reverse_revisit.yaml"
+  }
+]

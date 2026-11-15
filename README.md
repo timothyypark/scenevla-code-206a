@@ -53,6 +53,10 @@ with `scripts/run_vla_synthetic.sh collect --batch <batch> --headless`.
 It runs without perception, localization, ROS, firmware or a drone actor.
 See the [implementation plan](docs/vla/synthetic_collection_plan.md) and
 [verification evidence](docs/vla/synthetic_verification.md) for scope and checks.
+The [1,000-episode dataset](docs/vla/synthetic_collection.md#1000-episode-dataset--2026-11-14)
+contains 500 lower-then-upper and 500 reverse/revisit recordings, with independently
+verified RGB/state payloads and an MP4 for every episode. Its local browser index is
+`outputs/synthetic/dataset_1000_20261114/index.html`.
 
 The active dog and dinosaur use the reconstruction project's **50k-capped**
 models (45,398 and 47,603 Gaussians after cleanup). The combined scene has

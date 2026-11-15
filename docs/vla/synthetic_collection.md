@@ -181,3 +181,37 @@ The opt-in GPU test keeps one Isaac process per batch, renders five forward and
 five reverse/revisit episodes, then one recording longer than 60 simulated
 seconds. It exercises partial quarantine and completed resume. Evidence and
 measured performance are in [synthetic verification](synthetic_verification.md).
+
+## 1,000-episode dataset — 2026-11-14
+
+The completed dataset is at `outputs/synthetic/dataset_1000_20261114/`. Open
+`index.html` there to browse its 20 batches of 50 episodes and their trajectory/RGB
+previews. Every episode also has an MP4 in its batch's `videos/` directory.
+
+The dataset contains 500 lower-then-upper and 500 reverse/revisit trajectories,
+with **1,000 distinct geometric paths**, 565,877 PNG images, 4,520,016 full-state
+samples and 2,500 ordered gate passages. It covers 10.46 simulated hours at
+640×360 RGB/15 Hz and state/120 Hz. Gates, scene assets, lighting and camera
+settings stayed fixed; only seeded motion varied. Manual annotations are pending.
+
+All episodes passed collection validation and a separate complete inspection of
+raw payload hashes, decoded images, state/calibration linkage, motion constraints
+and gate order. Each MP4's resolution, frame rate and frame count were checked
+against its episode, and its checksum was saved. There were zero dropped frames
+and zero rejected trajectory-generation attempts. Both collection and audit
+processes exited successfully and the Isaac GPU process shut down.
+
+The roughly **162.9 GB** dataset remains local, outside Git. The repository tracks
+its [summary](evidence/dataset_1000_20261114/summary.json),
+[generation recipe](evidence/dataset_1000_20261114/recipe.json) and
+[1,000-row episode index](evidence/dataset_1000_20261114/episodes.csv), including
+trajectory, geometry, integrity-inventory and video hashes. Episode/video paths
+in the index are relative to the dataset directory. Full per-episode audit
+receipts are in its `audits/` directory; `audit_complete.json` confirms the total.
+
+The recipe uses the existing task examples with 50 episodes per batch and base
+seeds 2026111400–2026111419. Collection used source commit `8ea49b6` throughout,
+one GPU collector, and bounded CPU video encoding alongside subsequent batches.
+No simulator code or asset changes were needed for this run. All generated task
+YAMLs, compiled trajectories, generation-attempt logs and collection logs are
+retained with the local dataset for reproduction.

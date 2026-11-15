@@ -1,0 +1,47 @@
+{
+  "dataset": "synthetic_1000_20261114",
+  "valid": true,
+  "episodes": 1000,
+  "unique_trajectory_artifacts": 1000,
+  "unique_geometric_paths": 1000,
+  "family_counts": {
+    "lower_then_upper": 500,
+    "reverse_revisit": 500
+  },
+  "batches": 20,
+  "episodes_per_batch": 50,
+  "frames": 565877,
+  "states": 4520016,
+  "review_videos": 1000,
+  "ordered_passages": 2500,
+  "dropped_frames": 0,
+  "generation_rejected_attempts": 0,
+  "simulated_seconds": 37658.466666666674,
+  "simulated_hours": 10.460685185185188,
+  "resolution": [
+    640,
+    360
+  ],
+  "capture_hz": 15,
+  "state_hz": 120,
+  "raw_inventory_bytes": 160124201771,
+  "review_video_bytes": 2485960773,
+  "wall_seconds_including_generation_and_coordinator_restart": 9038.795650482178,
+  "source_commit": "8ea49b69776a41c33defcac87ca10b4603b54f6f",
+  "execution_source_variants": 1,
+  "scene_and_layout_variants": 1,
+  "composite_sha256": "ceeeadba4e59155677b0f4f1a448a44d922cef13ab2c4ad85889610ee28ceda8",
+  "layout_sha256": "b806730d6ea701939b91b5e3d95321372cdb7b59ee47070d9adb45ce994aea68",
+  "independent_audit": {
+    "valid": true,
+    "episodes": 1000,
+    "frames": 565877,
+    "states": 4520016,
+    "raw_payload_hashes_verified": true,
+    "video_counts_verified": true
+  },
+  "local_dataset": "outputs/synthetic/dataset_1000_20261114",
+  "recordings_in_git": false,
+  "camera_motion": "seeded kinematic floating camera; fixed scene and gates",
+  "labels": "not yet manually annotated"
+}
