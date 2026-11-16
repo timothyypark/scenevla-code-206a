@@ -1,0 +1,311 @@
+schema: flight_missions_v1
+scene: ../nighttime_net.json
+gate_layout: ../gate_layouts/nighttime_pvc_practice.yaml
+hardware: ../../../hardware/archer_b2.yaml
+start:
+  position_m:
+  - 0
+  - 0
+  - 0.8
+  yaw_deg: 0
+rates:
+  physics_hz: 480
+  state_hz: 120
+  capture_hz: 15
+camera:
+  resolution:
+  - 640
+  - 360
+  hfov_deg: 90
+  pitch_deg: 0
+objects:
+  christmas_dog:
+    front_yaw_world_deg: 315
+    front_confirmed: true
+  christmas_dino:
+    front_yaw_world_deg: 270
+    front_confirmed: true
+reference:
+  speed_m_s: 0.25
+  acceleration_m_s2: 0.2
+  jerk_m_s3: 0.5
+  yaw_rate_deg_s: 12
+  yaw_acceleration_deg_s2: 15
+  gate_standoff_m: 0.85
+  retreat_m: 0.35
+limits:
+  speed_m_s: 0.5
+  gate_speed_m_s: 0.3
+  acceleration_m_s2: 0.8
+  jerk_m_s3: 8.0
+  tilt_deg: 10
+  body_rate_deg_s: 25
+  angular_acceleration_deg_s2: 100
+  motor_fraction_max: 0.7
+  motor_fraction_min: 0.05
+  tracking_m: 0.04
+  clearance_m: 0.04
+  terminal_speed_m_s: 0.03
+  terminal_body_rate_deg_s: 2
+  terminal_position_m: 0.04
+attention:
+  center_margin_fraction: 0.1
+  minimum_landmark_fraction: 0.4
+  minimum_visible_fraction: 0.9
+  minimum_dwell_s: 1.0
+  view_tolerance_deg: 15
+variation:
+  start_xy_m: 0.01
+  view_jitter_deg: 2
+  speed_scale:
+  - 0.85
+  - 1.0
+trials:
+- name: nominal
+  mass_scale: 1.0
+  authority_scale: 1.0
+  initial_offset_m:
+  - 0
+  - 0
+  - 0
+- name: heavier_offset
+  mass_scale: 1.04
+  authority_scale: 1.0
+  initial_offset_m:
+  - 0.01
+  - -0.01
+  - 0
+- name: reduced_authority
+  mass_scale: 1.0
+  authority_scale: 0.95
+  initial_offset_m:
+  - -0.01
+  - 0.01
+  - 0
+missions:
+- id: approach_dog
+  level: 1
+  steps:
+  - id: approach
+    type: approach
+    target: christmas_dog
+    distance_m: 1.1
+- id: orbit_dino
+  level: 1
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -65
+  steps:
+  - id: orbit
+    type: orbit
+    target: christmas_dino
+    distance_m: 0.95
+    elevation_deg: 69
+    arc_deg: 360
+- id: gate_pass
+  level: 1
+  steps:
+  - id: gate
+    type: gate
+    gate: 1
+    opening: lower
+    direction: forward
+- id: approach_front
+  level: 2
+  steps:
+  - id: front
+    type: approach
+    target: christmas_dog
+    view: front
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40
+- id: approach_behind
+  level: 2
+  steps:
+  - id: behind
+    type: approach
+    target: christmas_dog
+    view: behind
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40
+- id: observe_side
+  level: 2
+  steps:
+  - id: side
+    type: observe
+    target: christmas_dog
+    view: side
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40
+- id: observe_above
+  level: 2
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -30
+  steps:
+  - id: above
+    type: observe
+    target: christmas_dog
+    view: above
+    elevation_deg: 35
+    distance_m: 1.1
+- id: find_dog
+  level: 2
+  steps:
+  - id: find
+    type: find
+    target: christmas_dog
+    duration_s: 3
+- id: visit_dog_then_dino
+  level: 3
+  steps:
+  - id: dog
+    type: approach
+    target: christmas_dog
+    distance_m: 1.1
+  - id: dino
+    type: approach
+    target: christmas_dino
+    distance_m: 1.0
+- id: visit_gate_stop
+  level: 3
+  steps:
+  - id: dog
+    type: approach
+    target: christmas_dog
+    distance_m: 1.1
+  - id: gate
+    type: gate
+    gate: 1
+    opening: upper
+    direction: forward
+  - id: stop
+    type: stop
+    position_m:
+    - 0
+    - 0
+    - 0.8
+    duration_s: 3
+- id: inspect_then_side
+  level: 3
+  steps:
+  - id: inspect
+    type: observe
+    target: christmas_dog
+    distance_m: 1.1
+    elevation_deg: 43
+  - id: side
+    type: observe
+    target: christmas_dog
+    view: side
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40
+- id: gate_sequence
+  level: 3
+  steps:
+  - id: lower
+    type: gate
+    gate: 1
+    opening: lower
+    direction: forward
+  - id: upper
+    type: gate
+    gate: 2
+    opening: upper
+    direction: forward
+- id: leave_and_return
+  level: 4
+  steps:
+  - id: observe
+    type: observe
+    target: christmas_dog
+    distance_m: 1.1
+  - id: return
+    type: leave_return
+    target: christmas_dog
+    away_position_m:
+    - 0
+    - 0
+    - 1.3
+- id: abort_and_realign
+  level: 4
+  steps:
+  - id: recovery
+    type: abort_gate
+    gate: 1
+    opening: lower
+    direction: forward
+- id: ignore_distractor
+  level: 4
+  start:
+    position_m:
+    - -2.2
+    - -2.0
+    - 0.8
+    yaw_deg: 30
+  steps:
+  - id: dog
+    type: approach
+    target: christmas_dog
+    distance_m: 3.7
+    distractor: christmas_dino
+- id: approach_side
+  level: 2
+  steps:
+  - id: side
+    type: approach
+    target: christmas_dog
+    view: side
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40
+- id: observe_behind
+  level: 2
+  steps:
+  - id: behind
+    type: observe
+    target: christmas_dog
+    view: behind
+    distance_m: 1.1
+    elevation_deg: 43
+  camera:
+    resolution:
+    - 640
+    - 360
+    hfov_deg: 90
+    pitch_deg: -40

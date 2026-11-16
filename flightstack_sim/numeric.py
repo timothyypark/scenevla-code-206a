@@ -1,13 +1,16 @@
 """Numerical rigid body and shared motor model. No ROS, Isaac or rate servo."""
 
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import yaml
-from control.state import StateVector
 from scipy.spatial.transform import Rotation
 
 from flightstack_sim.scoring import Array
+
+if TYPE_CHECKING:
+    from control.state import StateVector
 
 
 class Motors:
@@ -21,6 +24,7 @@ class Motors:
         self.minimum = float(raw["thrust_min"])
         self.inertia = np.diag(raw["inertia"]).copy()
         self.inertia[:2] *= np.array([0.1413, 0.1095]) / float(raw["arm_length"])
+        self.tau_up, self.tau_down = 0.006, 0.011
         self.allocation = np.array(
             [
                 [-0.1413, -0.1413, 0.1413, 0.1413],
@@ -43,7 +47,7 @@ class Motors:
         target[commands <= 0] = 0
         # These loaded-response values are applied to force in this reduced
         # model. It is not the separately identified command->RPM plant.
-        tau = np.where(target > self.forces, 0.006, 0.011)
+        tau = np.where(target > self.forces, self.tau_up, self.tau_down)
         self.forces += (target - self.forces) * (1 - np.exp(-dt / tau))
         return float(self.forces.sum()), self.allocation @ self.forces
 
@@ -58,12 +62,22 @@ class NumericPlant:
         self.rotation = Rotation.from_euler("z", yaw)
         self.specific_force = np.array([0.0, 0.0, self.model.gravity])
 
-    def state(self) -> StateVector:
-        return StateVector(self.p.copy(), self.v.copy(), np.roll(self.rotation.as_quat(), 1), self.w.copy(), self.t)
+    def state(self) -> "StateVector":
+        from control.state import StateVector
+
+        return StateVector(
+            self.p.copy(),
+            self.v.copy(),
+            np.roll(self.rotation.as_quat(), 1),
+            self.w.copy(),
+            self.t,
+        )
 
     def wrench(self, commands: Array) -> tuple[Array, Array]:
         thrust, torque = self.model.step(commands, self.dt)
-        force = np.array([0.0, 0.0, thrust]) - self.rotation.inv().apply(self.model.mass * self.model.drag * self.v)
+        force = np.array([0.0, 0.0, thrust]) - self.rotation.inv().apply(
+            self.model.mass * self.model.drag * self.v
+        )
         return force, torque
 
     def step(self, commands: Array) -> None:
@@ -74,7 +88,11 @@ class NumericPlant:
         assert isinstance(rotation, Rotation)
         self.rotation = rotation
         self.specific_force = force / self.model.mass
-        acceleration = self.rotation.apply(self.specific_force) - [0.0, 0.0, self.model.gravity]
+        acceleration = self.rotation.apply(self.specific_force) - [
+            0.0,
+            0.0,
+            self.model.gravity,
+        ]
         self.v += acceleration * self.dt
         self.p += self.v * self.dt
         self.t += self.dt

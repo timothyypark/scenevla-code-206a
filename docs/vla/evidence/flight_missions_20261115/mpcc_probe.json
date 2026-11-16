@@ -1,0 +1,1451 @@
+{
+  "source_commit": "cbb6a31f285ec80ec27d9a456265d173662aca01",
+  "source": {
+    "commit": "aba91afa2a6dfb905159ec7965ae50cf074e4554",
+    "implementation_sha256": {
+      "drone_vla/__init__.py": "1a619009d8c21a15c5d01935ec0a62d92f1926c5f6da14d775e417dbaf16f0f7",
+      "drone_vla/assets.py": "611510c02858c210efb23b01b0468d806c52e75e32488305470a1af87bc5eabc",
+      "drone_vla/benchmark.py": "0cfd77e9553114d7cc470ddd98ed78ad5bf515761b137db3641913675168d471",
+      "drone_vla/flight_audit.py": "3aa0b4ce7d795d5204151f720af775c3edc7e42f2be79ebd43d1cc81f7001c20",
+      "drone_vla/flight_collection.py": "e41922f62c372aa85967b4dcf76518e48e245cda2a70a591afc15166ddbbb0a2",
+      "drone_vla/flight_render.py": "93d9fda5e209d9a7725e8e4d9636cf237dad215636e0b71cefa1a386a802432a",
+      "drone_vla/flight_validation.py": "8e9c3cf42c1f1d0a776010b35fb788a35b023cc9b6d2e932cca3d0d61be16966",
+      "drone_vla/gate_validation.py": "880150bbba9befbe3082447412b862e93a92b764f3ae8bb583ec0d2742caa2bf",
+      "drone_vla/gates.py": "b2a495a5a309ec7fc1cbecbf44d81aface1e899a39aa79edfd47fd0267e47e2f",
+      "drone_vla/hid_calibration.py": "d790cc4204ba204515fa60d8eaa7a35089c78fae480f5d3e2961ce5698e7a977",
+      "drone_vla/hid_device.py": "633371786538068350de0920286a24da1a95546df45f109a9e3d3ae063f89a1f",
+      "drone_vla/hid_teleop.py": "18c0690a53ef432ee412430fb016ab7b7ac2348b76d6c27df570f66930da4c78",
+      "drone_vla/inspect.py": "17718807bb8147199e910c6c1250892a0814fba38936a286993a686e9126f6b4",
+      "drone_vla/mission_preview.py": "1eaaa5b6aea1190ca01e094717f10ebbbdecd3be2e78f4cf7e0a86c7bd132236",
+      "drone_vla/missions.py": "f3f2d135562a6a3ca2cd16658af2325f1474d5897d27ee58d1409e8bc49b8f49",
+      "drone_vla/mpcc_probe.py": "600c8e0695790f439b86965287e0a011a8b062bdf0d1c823555ada50909ae341",
+      "drone_vla/prepare.py": "221b6ad63f62ebfb1dd3198dbcb8e16f4b8ba1914d92dccfaa9abdf29b5b7b39",
+      "drone_vla/rate_comparison.py": "212e38a85c5b11a4a5b2bba6958054ae0e9f34cdc0be9806758623bf0906d48d",
+      "drone_vla/rates.py": "30f87b59ed52750c653636ea314316577fc2f1e84bc719289bcf7a04c5b4eb9d",
+      "drone_vla/recording.py": "57215027f723c0783c65732680b2710c463ced51c6d8e44fa56865dcc1c1b8f6",
+      "drone_vla/scene.py": "24127efc27e5e7109210a818250cc0b1699593878999279a673665389e29091b",
+      "drone_vla/semantic_visibility.py": "32a9b3fe0219ab438a492b49c921c03d1bf9a99be9c1fc25124fdddb994a54db",
+      "drone_vla/session.py": "ee41ce25f6a29a8c0c807ffea40236a4c5aff6d6efa8e94fc35b7a6499fbda4e",
+      "drone_vla/sim.py": "47085d70c6f92d6bb35c7c7f1b7c77a97186b35219795fef8f1fbf8e6c84049e",
+      "drone_vla/synthetic.py": "4034fcc25032ee55401113b45b2da253fd4a4c13bf3ed7c3595cacd36bf90ce4",
+      "drone_vla/synthetic_recording.py": "f644070fd92a2aa2ef36c733f32f8796fb743e35014dfcc0edf01db0ae771c07",
+      "drone_vla/teleop.py": "7d78834b8f37c84b68ae674005818b7d6e5cae09414a65242bfdf71d7d4e1580",
+      "drone_vla/timing.py": "78a8e8c0745bb80efad17935e749fb27cfb9514d636a9eb35cedf07b9f49c7a6",
+      "drone_vla/trajectory.py": "c190b547c51372270a3e5d6d756465c82882ca72503cb81674a23431baa5603f",
+      "drone_vla/trajectory_preview.py": "c4268a944ce3d45db877a00bab857a97f7566cfc9c6261b4c9667606a14e6001",
+      "drone_vla/trajectory_validation.py": "ffa23cd7cf1c0e6bbebba1c116c3c40178afd2d0743f0062980b04a6ddd31195",
+      "drone_vla/transport.py": "266a9033c34dd2719e763944c309a1a4a89e5e2d4a68437e98c8cc2cbf3a177b",
+      "drone_vla/validation.py": "c3c5e0ff1a556e252a801e9a1c0f4621749e6e37000b70016429401f976ce4a3",
+      "drone_vla/viewer.py": "835c96c33ebb55bea9c9007d8d5fe0288c1ed445a929c052951a9f968d270ba6",
+      "flightstack_sim/__init__.py": "3a377e7166c1a59f8e0de6a618418fdb276d60eb61653c8025f20052cf0dea0d",
+      "flightstack_sim/__main__.py": "63ce9b92ed1c39b038474615aec45478c906b937422a00bcb82b642a1a019158",
+      "flightstack_sim/approximate.py": "799bc51ee6c659ab313706a53313baa01622a99b2bc14e0eca986f04f0e38ff3",
+      "flightstack_sim/assets.py": "45902559c36c3b335194c17c8905dc831c851515a4b667b23fa89ed5ede4d16a",
+      "flightstack_sim/calibration.py": "042b10cdf9df47bd9db74edbe8734d8c8443b46dafbde52728916839da13ff8a",
+      "flightstack_sim/camera.py": "84d7a9261dd9caa4f3c72458b8e0bbbb22965f5d6d27efadd137a6eac8eef3e2",
+      "flightstack_sim/camera_rig.py": "145e1c68ae0479aaf1448463ad37bea6ccf8d118df76496d830ba76f95f88e45",
+      "flightstack_sim/firmware.py": "d339ae3111aa77833e28f3f242275eda464c162d9c74c893cb4444f91fae646a",
+      "flightstack_sim/flight.py": "fa06dd7be6c660d2c786aba4a5ccb9b482649f166a5b97b27981562bc23bb1c0",
+      "flightstack_sim/isaac.py": "1d651907bdc65d55a1423a80c76f66c4da14a921563b0d3a234435723aa23728",
+      "flightstack_sim/numeric.py": "08f2ec49f6317246f957bc83f77bd35c263101428c0b2f051898b6990c38cd7d",
+      "flightstack_sim/physx.py": "88187103bcb61096dc2c09aaadc2258fe2515dfd0f0cc2c27fc957578271ea82",
+      "flightstack_sim/report.py": "1242b61d670da3fbd20657fe282700f1b6a23e04f07cd5d8a2f57b19bb76ad03",
+      "flightstack_sim/runner.py": "6c99c9df03cba9144afe689218a01da622b69a5e7985de8ab1bcf6e9b44e74b5",
+      "flightstack_sim/scoring.py": "d16e13966211c7706fc5dafde19c4be0ecca82e3c525ef13336ac4da365525e1",
+      "flightstack_sim/start_pose.py": "c38a2b88965195bd1d8b0db150d5fb28c784eb03680f6123180c4c8caf4070ab",
+      "flightstack_sim/transformer.py": "0fa86d4002d36e8042fbe27d200b0d5d6dc400f2203c207ef20a65ff75cda312",
+      "flightstack_sim/visual_dataset.py": "2be892418818b113d7dd463448b31e64d30f8e53f334d7125a1306e3bd22db73",
+      "flightstack_sim/world.py": "daa9f644c6bc98341b7949cca04e93ab8b40da44ce0cd2ed9a0263f259a1a170"
+    }
+  },
+  "suite_sha256": "f9f974d47479ad19a3b83c3208ede8a7c63a0cb2debbca23d0bfa46a951fb385",
+  "collection_admitted": false,
+  "source_hashes": {
+    "mpcc_sim/__init__.py": "a2ac3184f58d69422ea3fbada83fa788c814d272d49b3cc2af9e688b277e9b0e",
+    "mpcc_sim/aim.py": "b1d67363f26a9ca4ec03164755d1a5e789c7bd9a3b8611bcff1f99d0c7396595",
+    "mpcc_sim/analyse.py": "b3962b0b14e3cf4c947f469aac9f8fc4fd5c5902bafc00d4feab5c969512b8da",
+    "mpcc_sim/bf_consistency.py": "713dae2505d9dd1d614e2032c83d2f2ca3452321da6f8bab9b4b5fa42e67bf1b",
+    "mpcc_sim/driftnoise.py": "9f13af09661db0ff1d4f8bcfa73af115147a08fea1f07b5f0aaf691b5b5e8887",
+    "mpcc_sim/episodes.py": "c4eccd4919a811f3996b462cf2599f26f52ac0569fa6c9e7a78f512d3af49360",
+    "mpcc_sim/estimator.py": "4df801a850f28fb66483f5c615bceb8f6e45687f61a6fe60294a0155a0f0a65b",
+    "mpcc_sim/external.py": "779c767142393d3cc304568cd43a603b9eb1303a3c57e67982460e60089fc539",
+    "mpcc_sim/ezen_adapter.py": "dfd1f05dfb0298aa887648f18ae50b3ccc2383fa2bb36d6f7ad90a1f9f760056",
+    "mpcc_sim/ezen_numeric.py": "40907d5079d6bd872ac330c13d06541b422ba3260a970f22aa929667c25ed28c",
+    "mpcc_sim/fly.py": "a8a37e693b90b8f0acd16024e4988d4da9b6a025d6dee0eda672a0e9b270b5f8",
+    "mpcc_sim/fly_ezen.py": "11bbca7946d2bf82c81ce23641cddc834ed476ecf95a364235dc0cf345ac4660",
+    "mpcc_sim/fly_turncap.py": "e434e9cfda43e4af48884e0b7125280d94ec2fce5f389d0d4bd9d98fe32c49be",
+    "mpcc_sim/metrics.py": "41cdcc1357b3bf49d2fd99e5091930e18697074b6e12dcde01fe353cdd388ac8",
+    "mpcc_sim/plant_overlay.py": "92a3293a88771c5c9175afdbd8d7fe12fe06838846d0059aef29f826452ab215",
+    "mpcc_sim/replay.py": "d9f9e13e23c3021b533eccb3ef5c308b026e0f813a3364a497f25505b57ad3b7",
+    "mpcc_sim/stepnoise.py": "53a278f30b85559768b7edd3d46fd2c3b1e7681ee70396c629909b101e02cb16",
+    "mpcc_sim/velepisodes.py": "985e62d6ef19ef56dd52cfe9f3eaee2f862649bf1d939511bbfc8c699679e036",
+    "mpcc_sim/vendor/__init__.py": "534f38df4b80285e1b83c6076e757ad141161e8d1badcf83311bd790fd54a1b6",
+    "mpcc_sim/vendor/_compat.py": "377ca194fa1d0bac3ae936ecb2b79b2d4e9a513a0367cb742a83d21980813847",
+    "mpcc_sim/vendor/controller_abc.py": "6853efbdd3951f56b3d6169b472b6fdf3643e70af3af55efb3487156eabb909d",
+    "mpcc_sim/vendor/mpcc.py": "e5bec14386cf8887a38434b02679a91c7d93c4d4adf50593fcec665b375d8cd6",
+    "mpcc_sim/vendor/quadrotor_params.py": "a68aa5c0df873c314d4777c13dc52f053f1a1b69e8796e2c3a86836ad729f19c",
+    "mpcc_sim/video.py": "fbb30531dd355b9b9249d7d98bdd175a155d88e173c25f3ecfdcb68f2edee766",
+    "setup.py": "7ec42466833b04a3a76587d1805f914ea7506a41c80ad139714f3fb2a7a55da9",
+    "test/test_bf_consistency.py": "12d3b883c419931e2a73a9e44a2206cb769575d6c616d1c400b36807e947d52f",
+    "test/test_external.py": "14d9f780c175d88433d5e66cc5e09abfa13cedc8d8005098e8f6c2ecb693e669",
+    "test/test_mpcc_aim.py": "5d7604397a61fb86aa0d88e5b43b1e006dd6a97a9088d0f8b60f44f2b101c88c",
+    "test/test_replay.py": "abfd07c01b331f4fd4803df7f9d4f1a0f2fa8394ee0d83ba5b9f5779158aebe6",
+    "test/test_seam.py": "f7be73b979f7f2952e61987bfc15f1551eb98b87f8e30aeb6efb058595fd1a94",
+    "test/test_velepisodes.py": "e4e1e95ad4e29a64a42022c1afc08aa655130c48ece90595e92f41899ede5b65",
+    "test/test_vendor_compat.py": "4a997950cfb8ad2ab1d68464328d195eb46590ff93ff778d2af49e395aa4605a",
+    "test/test_vendor_drift.py": "ff2a82e5a0cdce0dc2dcd849e558e6e5d39245617e5625f08e9b16b914fda5cf"
+  },
+  "scope": "CPU experiment; MPCC path progress, geometric stops; not collection admission",
+  "upstream_aim_caveat": "Upstream count objective retains its cruise-pitch prior; actual rendered attention must be checked independently.",
+  "results": [
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.15577889447236182,
+      "trace_sha256": "ef63e8bea1de356fda0655bc8334210ca9fe0eca112096ff00230e7a2f672f35",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.13533669498006934,
+          "acceleration_m_s2": 0.32649683430719706,
+          "jerk_m_s3": 2.0601114316206544,
+          "body_rate_deg_s": 9.288726415966462,
+          "angular_acceleration_deg_s2": 59.94737945110674,
+          "tilt_deg": 1.9710419628887905,
+          "tracking_m": 0.0028989523759999545,
+          "motor_fraction_max": 0.28319131437881073
+        },
+        "minimum_motor_fraction": 0.2688337444607312,
+        "minimum_clearance_lower_bound_m": 0.2773326139249769,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.12256936858204064,
+      "trace_sha256": "7eb98ef47b7290c5fab1408f1035b2b48e1b74e320c9006643e83f0ac6f3575e",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "tracking_m: 0.0577193 > 0.04"
+        ],
+        "metrics": {
+          "speed_m_s": 0.21257416302779092,
+          "acceleration_m_s2": 0.47809697365544723,
+          "jerk_m_s3": 1.9033047976776043,
+          "body_rate_deg_s": 8.73262366681233,
+          "angular_acceleration_deg_s2": 71.13444308868493,
+          "tilt_deg": 1.8497054261050012,
+          "tracking_m": 0.05771932666783061,
+          "motor_fraction_max": 0.3027546800147791
+        },
+        "minimum_motor_fraction": 0.27403532410497755,
+        "minimum_clearance_lower_bound_m": 0.2653112809991265,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.15752676425606293,
+      "trace_sha256": "afea4666d2a00a88a52110aa2446b19ab01387bccfa869c4ce9fe0ad9f9753ef",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.15296835279390283,
+          "acceleration_m_s2": 0.37624659268440036,
+          "jerk_m_s3": 2.1005253919434943,
+          "body_rate_deg_s": 10.866407643136153,
+          "angular_acceleration_deg_s2": 64.33046735559151,
+          "tilt_deg": 2.297443109235217,
+          "tracking_m": 0.01414213562373095,
+          "motor_fraction_max": 0.2832586785072091
+        },
+        "minimum_motor_fraction": 0.26931625396140907,
+        "minimum_clearance_lower_bound_m": 0.27729588091557966,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.1295608477168451,
+      "trace_sha256": "c90e49ff4c3d41a5444fe5536ad2f0322545f56eb4633bc260d64605ec2d0975",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.17887909525043733,
+          "acceleration_m_s2": 0.41152575587715456,
+          "jerk_m_s3": 2.5554111591714426,
+          "body_rate_deg_s": 12.49857408220619,
+          "angular_acceleration_deg_s2": 89.2782490700286,
+          "tilt_deg": 2.447143651571104,
+          "tracking_m": 0.0033250053713428786,
+          "motor_fraction_max": 0.2832541022981213
+        },
+        "minimum_motor_fraction": 0.2656363709676831,
+        "minimum_clearance_lower_bound_m": 0.27472046842727893,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.10946034520428229,
+      "trace_sha256": "caa14bf4b3d77c5258a3381e2ed02d61e45aad942a59d8eab94445ee871d62a5",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "tracking_m: 0.0614708 > 0.04"
+        ],
+        "metrics": {
+          "speed_m_s": 0.25222494343614577,
+          "acceleration_m_s2": 0.575646858455063,
+          "jerk_m_s3": 2.346121961493284,
+          "body_rate_deg_s": 11.834010994466603,
+          "angular_acceleration_deg_s2": 94.74862667223081,
+          "tilt_deg": 2.290915250318909,
+          "tracking_m": 0.06147081497382701,
+          "motor_fraction_max": 0.30531063263834096
+        },
+        "minimum_motor_fraction": 0.271052491353184,
+        "minimum_clearance_lower_bound_m": 0.25217374696588973,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.13218265239239677,
+      "trace_sha256": "cb04a2124a6f455062fc149000fb3b0784525871368def93a072c255abcd1280",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.17970502250547932,
+          "acceleration_m_s2": 0.45263395031318593,
+          "jerk_m_s3": 2.580253020649735,
+          "body_rate_deg_s": 13.151747539536025,
+          "angular_acceleration_deg_s2": 91.6989287936776,
+          "tilt_deg": 2.7289643673826705,
+          "tracking_m": 0.01414213562373095,
+          "motor_fraction_max": 0.28445881583632276
+        },
+        "minimum_motor_fraction": 0.26580109185430595,
+        "minimum_clearance_lower_bound_m": 0.2746466303905786,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.15927463403976405,
+      "trace_sha256": "6af833157c814b3a1dbc657fb4bc46884fe581990ade974a6d1a01c66dfd6821",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.13420172359476604,
+          "acceleration_m_s2": 0.2998408747323855,
+          "jerk_m_s3": 2.0879206082553874,
+          "body_rate_deg_s": 10.249422286553035,
+          "angular_acceleration_deg_s2": 87.64140350499127,
+          "tilt_deg": 1.7612326946039816,
+          "tracking_m": 0.0020809042442438935,
+          "motor_fraction_max": 0.2841652541817478
+        },
+        "minimum_motor_fraction": 0.2668733056171548,
+        "minimum_clearance_lower_bound_m": 0.27733497845537625,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.12256936858204064,
+      "trace_sha256": "543a0ac616746d05a0472e1a7200c0aa4e0c1193924180f79bb8e7e7c799a4b6",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "tracking_m: 0.0636456 > 0.04"
+        ],
+        "metrics": {
+          "speed_m_s": 0.2134809591485707,
+          "acceleration_m_s2": 0.49200434766081647,
+          "jerk_m_s3": 2.1334778537330554,
+          "body_rate_deg_s": 9.779324152335084,
+          "angular_acceleration_deg_s2": 93.26616384039123,
+          "tilt_deg": 1.7142209882551378,
+          "tracking_m": 0.06364555948137575,
+          "motor_fraction_max": 0.30317295202873673
+        },
+        "minimum_motor_fraction": 0.27383910991257776,
+        "minimum_clearance_lower_bound_m": 0.26116304586095096,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "approach_dog",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.16451824339086737,
+      "trace_sha256": "4bea3ba60ff8c713a9ffe1790a6001e0618d584659cec445b17d4f608c20b5fd",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.13422638428959643,
+          "acceleration_m_s2": 0.33661998360392337,
+          "jerk_m_s3": 2.4444606238327258,
+          "body_rate_deg_s": 10.988940436076225,
+          "angular_acceleration_deg_s2": 89.65318472385324,
+          "tilt_deg": 2.0114859162696934,
+          "tracking_m": 0.01414213562373095,
+          "motor_fraction_max": 0.2853076125372858
+        },
+        "minimum_motor_fraction": 0.2669481280492228,
+        "minimum_clearance_lower_bound_m": 0.2773349266688328,
+        "events": [],
+        "phases": [
+          {
+            "id": "approach:0",
+            "kind": "approach",
+            "failures": []
+          },
+          {
+            "id": "approach:1",
+            "kind": "observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.066666666666667
+          },
+          {
+            "id": "terminal_hover:2",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.334405317039181,
+      "trace_sha256": "bcad7fc935d5daa74b3bd3196f8c71226ae76156b1819bd46ddc47f98f930caa",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.1384810978516866,
+          "acceleration_m_s2": 0.3568353962935065,
+          "jerk_m_s3": 2.209184697283635,
+          "body_rate_deg_s": 19.058925401990884,
+          "angular_acceleration_deg_s2": 94.77738622238675,
+          "tilt_deg": 2.2074555404931697,
+          "tracking_m": 0.03346370588967801,
+          "motor_fraction_max": 0.29609401815785513
+        },
+        "minimum_motor_fraction": 0.245511627690754,
+        "minimum_clearance_lower_bound_m": 0.2351391178778784,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.5342839799684592,
+            "position": [
+              -0.2792999999999995,
+              -0.6399000000000002,
+              0.6098702685798335
+            ],
+            "t_sim": 29.509446424958266,
+            "exit_t_sim": 34.59583333333333,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [
+        "gate:0",
+        "gate:1",
+        "gate:2",
+        "terminal_hover:3"
+      ],
+      "mpcc_fraction": 0.36227689339122043,
+      "trace_sha256": "af8df96ad81615248ba137731c2eae9e346e6e664b55d376e92a1e8eac693f53",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "speed_m_s: 5.41588 > 0.5",
+          "acceleration_m_s2: 4.01787 > 0.8",
+          "tracking_m: 17.6051 > 0.04",
+          "clearance_violation at interval 3750",
+          "terminal_speed: 3.10674 > 0.03",
+          "terminal_rates: 18.75 > 2",
+          "terminal_position: 14.4721 > 0.04",
+          "gate:1: attention visible failed",
+          "gate:2: gate speed limit"
+        ],
+        "metrics": {
+          "speed_m_s": 5.415877985649529,
+          "acceleration_m_s2": 4.017870547371191,
+          "jerk_m_s3": 4.129902537139875,
+          "body_rate_deg_s": 19.410044582687235,
+          "angular_acceleration_deg_s2": 84.96793388509803,
+          "tilt_deg": 9.101969095819248,
+          "tracking_m": 17.60508638684125,
+          "motor_fraction_max": 0.40013975137149277
+        },
+        "minimum_motor_fraction": 0.2053241760774216,
+        "minimum_clearance_lower_bound_m": -15.186970949654281,
+        "events": [],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [
+              "attention visible failed"
+            ],
+            "attention_fraction": 0.06666666666666667,
+            "continuous_dwell_s": 0.13333333333333333
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": [
+              "gate speed limit"
+            ]
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.1,
+        "lookahead": 0.02,
+        "acceleration": 0.5,
+        "control_hz": 60,
+        "command_slew_deg_s2": 60
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.334405317039181,
+      "trace_sha256": "1e552ed973fd754fac715161399501b5083a73b08701a556d194edc64c1d8539",
+      "validation": {
+        "passed": true,
+        "failures": [],
+        "metrics": {
+          "speed_m_s": 0.1397663503831276,
+          "acceleration_m_s2": 0.3597306327841652,
+          "jerk_m_s3": 2.2529442586823345,
+          "body_rate_deg_s": 19.502654774926576,
+          "angular_acceleration_deg_s2": 93.80814709764383,
+          "tilt_deg": 2.226500910063873,
+          "tracking_m": 0.03345529847520947,
+          "motor_fraction_max": 0.2980525348110721
+        },
+        "minimum_motor_fraction": 0.24601078700086731,
+        "minimum_clearance_lower_bound_m": 0.23513708518114423,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.5094317456710723,
+            "position": [
+              -0.2792999999999989,
+              -0.6399000000000006,
+              0.6098696366887948
+            ],
+            "t_sim": 29.50939464947015,
+            "exit_t_sim": 34.59583333333333,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": true
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.25631130406817815,
+      "trace_sha256": "723d79a5833327b37613e91141807e1509d74665cb4d880f09b6b3f77105168f",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "angular_acceleration_deg_s2: 139.863 > 100"
+        ],
+        "metrics": {
+          "speed_m_s": 0.17849919907026546,
+          "acceleration_m_s2": 0.4536143790160792,
+          "jerk_m_s3": 2.302907850412611,
+          "body_rate_deg_s": 19.250982462437644,
+          "angular_acceleration_deg_s2": 139.86272881838133,
+          "tilt_deg": 2.7944009798766585,
+          "tracking_m": 0.009980968961666729,
+          "motor_fraction_max": 0.3066499786272794
+        },
+        "minimum_motor_fraction": 0.23229184240596337,
+        "minimum_clearance_lower_bound_m": 0.23498972054630107,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.16064643670142637,
+            "position": [
+              -0.2792999999997104,
+              -0.6399000000001436,
+              0.6099366481147758
+            ],
+            "t_sim": 27.917001346743127,
+            "exit_t_sim": 31.725,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [
+        "gate:0",
+        "gate:1",
+        "gate:2",
+        "terminal_hover:3"
+      ],
+      "mpcc_fraction": 0.36056171946186416,
+      "trace_sha256": "f56c87bfbc907d0e53bf635436366262f7aea2d7be657bc4200a03b679c26a51",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "speed_m_s: 5.06104 > 0.5",
+          "acceleration_m_s2: 3.69782 > 0.8",
+          "angular_acceleration_deg_s2: 132.492 > 100",
+          "tracking_m: 60.5337 > 0.04",
+          "clearance_violation at interval 1910",
+          "terminal_speed: 2.41978 > 0.03",
+          "terminal_rates: 18.75 > 2",
+          "terminal_position: 60.5337 > 0.04",
+          "gate:1: attention visible failed",
+          "gate:2: gate speed limit"
+        ],
+        "metrics": {
+          "speed_m_s": 5.0610371691909695,
+          "acceleration_m_s2": 3.69781698777299,
+          "jerk_m_s3": 4.616549932093058,
+          "body_rate_deg_s": 19.73478354835716,
+          "angular_acceleration_deg_s2": 132.49223053296245,
+          "tilt_deg": 8.139604921228809,
+          "tracking_m": 60.53372063673324,
+          "motor_fraction_max": 0.3897716899613206
+        },
+        "minimum_motor_fraction": 0.19229043525047146,
+        "minimum_clearance_lower_bound_m": -60.27090075189733,
+        "events": [],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [
+              "attention visible failed"
+            ],
+            "attention_fraction": 0.1,
+            "continuous_dwell_s": 0.2
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": [
+              "gate speed limit"
+            ]
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.2,
+        "lag": 0.1,
+        "lookahead": 0.04,
+        "acceleration": 0.5,
+        "control_hz": 120,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.2565257008093477,
+      "trace_sha256": "c136f9ed4367f0b8fac49256146254e559b2f05fcd23e9dc8e469e5e5d16893e",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "angular_acceleration_deg_s2: 140.112 > 100"
+        ],
+        "metrics": {
+          "speed_m_s": 0.178415037739465,
+          "acceleration_m_s2": 0.45695786813385303,
+          "jerk_m_s3": 2.240247509600291,
+          "body_rate_deg_s": 19.44866684027181,
+          "angular_acceleration_deg_s2": 140.11156371124864,
+          "tilt_deg": 2.816321165755789,
+          "tracking_m": 0.01409663036717802,
+          "motor_fraction_max": 0.30875878017390257
+        },
+        "minimum_motor_fraction": 0.23244188874812033,
+        "minimum_clearance_lower_bound_m": 0.23499055276298397,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.042875751824862605,
+            "position": [
+              -0.2792999999989667,
+              -0.6399000000005121,
+              0.6099360021013027
+            ],
+            "t_sim": 27.916755991149635,
+            "exit_t_sim": 31.725,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "nominal",
+        "mass_scale": 1.0,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0,
+          0,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.33579889585678296,
+      "trace_sha256": "7ef5ba67540ca495fc346238330005dd58e5fb8e805a3d938eff7fe539f1a8d4",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "angular_acceleration_deg_s2: 131.784 > 100"
+        ],
+        "metrics": {
+          "speed_m_s": 0.13582509876155785,
+          "acceleration_m_s2": 0.32683117972794,
+          "jerk_m_s3": 2.8287987736261995,
+          "body_rate_deg_s": 19.108129607235607,
+          "angular_acceleration_deg_s2": 131.78433324744398,
+          "tilt_deg": 1.9985883694740123,
+          "tracking_m": 0.03663890988429816,
+          "motor_fraction_max": 0.30605255784980817
+        },
+        "minimum_motor_fraction": 0.23325956071788884,
+        "minimum_clearance_lower_bound_m": 0.23508506361626078,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.917252182227305,
+            "position": [
+              -0.2793000000000008,
+              -0.6398999999999996,
+              0.6099292887715996
+            ],
+            "t_sim": 29.54774427537964,
+            "exit_t_sim": 34.635416666666664,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "heavier_offset",
+        "mass_scale": 1.04,
+        "authority_scale": 1.0,
+        "initial_offset_m": [
+          0.01,
+          -0.01,
+          0
+        ]
+      },
+      "deadline_failures": [
+        "gate:0",
+        "gate:1",
+        "gate:2",
+        "terminal_hover:3"
+      ],
+      "mpcc_fraction": 0.36270568687355953,
+      "trace_sha256": "4a6f739606218d2153effc97dd1cc5a8aef0e2de82685fe011e709a73b258340",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "speed_m_s: 6.19558 > 0.5",
+          "acceleration_m_s2: 4.22069 > 0.8",
+          "angular_acceleration_deg_s2: 123.028 > 100",
+          "tracking_m: 17.5726 > 0.04",
+          "clearance_violation at interval 4279",
+          "terminal_speed: 3.09734 > 0.03",
+          "terminal_rates: 18.75 > 2",
+          "terminal_position: 17.5726 > 0.04",
+          "gate:1: attention visible failed",
+          "gate:2: gate speed limit"
+        ],
+        "metrics": {
+          "speed_m_s": 6.195577398882039,
+          "acceleration_m_s2": 4.220693979755224,
+          "jerk_m_s3": 4.221313667885298,
+          "body_rate_deg_s": 19.38214193417952,
+          "angular_acceleration_deg_s2": 123.02846227750233,
+          "tilt_deg": 8.1367494229015,
+          "tracking_m": 17.572582738738515,
+          "motor_fraction_max": 0.41368670526361095
+        },
+        "minimum_motor_fraction": 0.20077439232147387,
+        "minimum_clearance_lower_bound_m": -17.305577359905396,
+        "events": [],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [
+              "attention visible failed"
+            ],
+            "attention_fraction": 0.0,
+            "continuous_dwell_s": 0.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": [
+              "gate speed limit"
+            ]
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    },
+    {
+      "mission": "gate_pass",
+      "tuning": {
+        "speed": 0.15,
+        "lag": 0.15,
+        "lookahead": 0.08,
+        "acceleration": 0.8,
+        "control_hz": 60,
+        "command_slew_deg_s2": 90
+      },
+      "trial": {
+        "name": "reduced_authority",
+        "mass_scale": 1.0,
+        "authority_scale": 0.95,
+        "initial_offset_m": [
+          -0.01,
+          0.01,
+          0
+        ]
+      },
+      "deadline_failures": [],
+      "mpcc_fraction": 0.33622768933912206,
+      "trace_sha256": "556922b01dd62d45c8d31f8021076708b6e6ff099831977988135396a99ea92c",
+      "validation": {
+        "passed": false,
+        "failures": [
+          "angular_acceleration_deg_s2: 127.203 > 100"
+        ],
+        "metrics": {
+          "speed_m_s": 0.1357160733939109,
+          "acceleration_m_s2": 0.3282610823716703,
+          "jerk_m_s3": 2.7168553006801055,
+          "body_rate_deg_s": 19.24723875423507,
+          "angular_acceleration_deg_s2": 127.20317202050262,
+          "tilt_deg": 2.008108357138842,
+          "tracking_m": 0.038061671686286595,
+          "motor_fraction_max": 0.3090256711962244
+        },
+        "minimum_motor_fraction": 0.23311952814185877,
+        "minimum_clearance_lower_bound_m": 0.2350864216695131,
+        "events": [
+          {
+            "gate": 1,
+            "gate_id": "stacked_01",
+            "opening": "lower",
+            "direction": "forward",
+            "fraction": 0.8377611078207898,
+            "position": [
+              -0.2792999999999994,
+              -0.6399000000000004,
+              0.6099281882719254
+            ],
+            "t_sim": 29.564245335641296,
+            "exit_t_sim": 34.65208333333333,
+            "step_id": "gate:2"
+          }
+        ],
+        "phases": [
+          {
+            "id": "gate:0",
+            "kind": "gate_align",
+            "failures": []
+          },
+          {
+            "id": "gate:1",
+            "kind": "gate_observe",
+            "failures": [],
+            "attention_fraction": 1.0,
+            "continuous_dwell_s": 2.0
+          },
+          {
+            "id": "gate:2",
+            "kind": "gate_cross",
+            "failures": []
+          },
+          {
+            "id": "terminal_hover:3",
+            "kind": "terminal_hover",
+            "failures": []
+          }
+        ],
+        "visibility_scope": "7 projected proxy landmarks and proxy occlusion; rendered splat visibility NOT verified",
+        "safety_scope": "configured simulated envelope and modeled geometry only; not physical flight certification"
+      },
+      "passed": false
+    }
+  ],
+  "cpu_candidate_tunings": []
+}

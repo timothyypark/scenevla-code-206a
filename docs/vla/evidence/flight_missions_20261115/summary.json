@@ -1,0 +1,50 @@
+{
+  "scope": "Configured synthetic simulator; geometric collection controller; no physical-transfer claim",
+  "qualified_episodes": 17,
+  "cpu_trials": 51,
+  "rgb_frames": 12387,
+  "state_samples": 98977,
+  "physics_steps": 395840,
+  "max_cpu_metrics": {
+    "speed_m_s": 0.2500450562584293,
+    "acceleration_m_s2": 0.383907732762838,
+    "jerk_m_s3": 1.3100601079948582,
+    "body_rate_deg_s": 11.88805681810797,
+    "angular_acceleration_deg_s2": 34.36670305136525,
+    "tilt_deg": 1.2078184423661886,
+    "tracking_m": 0.019544869740855893,
+    "motor_fraction_max": 0.30050747563037755
+  },
+  "minimum_cpu_swept_clearance_m": 0.09692019699725532,
+  "batches": [
+    {
+      "path": "outputs/synthetic/dynamic_curriculum_20261115_v5",
+      "qualification_sha256": "cc02ea3cc873aab5670eb5327ca2554f12603b76c2c907747e9b4de1c4be8fd5",
+      "batch_sha256": "96629627ce02968735d932797ccbb1c60bba1b9eb7b44c62998dcdd5d6e913b5",
+      "qualified": 11
+    },
+    {
+      "path": "outputs/synthetic/dynamic_directional_20261115_v2",
+      "qualification_sha256": "6e3e153ef5e9eb61a0d58b6145ceefcb84470febeeaee03d75cefcaeb8570dde",
+      "batch_sha256": "f38219946dd61ad6f2e339ab5dbb5c44c249ab2046eca753611d28e26d79ebdf",
+      "qualified": 6
+    }
+  ],
+  "mpcc": {
+    "source_commit": "cbb6a31f285ec80ec27d9a456265d173662aca01",
+    "trials": 18,
+    "passed": 8,
+    "cpu_candidate_tunings": [],
+    "collection_admitted": false,
+    "report_sha256": "a269d33e5496dec8ac5b04600641f65e5645645a4bccbd11bc7f367ccd17c468"
+  },
+  "tests": {
+    "integration": "24 passed, 1 opt-in skipped",
+    "original_recording_audit": "1 passed; also rejects corrupt mask",
+    "directional_recording_audit": "1 passed; also rejects corrupt mask",
+    "ruff": "passed",
+    "ty": "passed"
+  },
+  "old_dataset": "outputs/synthetic/dataset_1000_20261114 unchanged; kinematic only",
+  "replacement_1000": "Not generated: MPCC admission failed; stopped at qualification"
+}

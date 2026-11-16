@@ -1,0 +1,198 @@
+{
+  "schema": "flight_mission_qualification_v1",
+  "episodes": [
+    {
+      "folder": "episode_000000",
+      "mission": "approach_front",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000000",
+        "frames": 639,
+        "states": 5105,
+        "physics_steps": 20416,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 639
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.23319474709067448,
+        "acceleration_m_s2": 0.2407214959840479,
+        "jerk_m_s3": 1.2676800815951639,
+        "body_rate_deg_s": 11.08937496615513,
+        "angular_acceleration_deg_s2": 33.27766351495734,
+        "tilt_deg": 1.0727010620386932,
+        "tracking_m": 0.01708049193145628,
+        "motor_fraction_max": 0.2962964334777502
+      },
+      "minimum_cpu_clearance_m": 0.1545903272888391
+    },
+    {
+      "folder": "episode_000001",
+      "mission": "approach_behind",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000001",
+        "frames": 319,
+        "states": 2545,
+        "physics_steps": 10176,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 319
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.2463903126038777,
+        "acceleration_m_s2": 0.2066525328151864,
+        "jerk_m_s3": 1.2796575426082808,
+        "body_rate_deg_s": 8.720717585178749,
+        "angular_acceleration_deg_s2": 33.948902014185435,
+        "tilt_deg": 1.207778856553897,
+        "tracking_m": 0.016752533849442253,
+        "motor_fraction_max": 0.2945544400054093
+      },
+      "minimum_cpu_clearance_m": 0.2773123752884453
+    },
+    {
+      "folder": "episode_000002",
+      "mission": "observe_side",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000002",
+        "frames": 555,
+        "states": 4433,
+        "physics_steps": 17728,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 555
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.2267082222723491,
+        "acceleration_m_s2": 0.23539087070305637,
+        "jerk_m_s3": 1.268169706776943,
+        "body_rate_deg_s": 10.784331299138461,
+        "angular_acceleration_deg_s2": 33.29602108227157,
+        "tilt_deg": 0.4577699114462654,
+        "tracking_m": 0.017048951374979252,
+        "motor_fraction_max": 0.29614079975784074
+      },
+      "minimum_cpu_clearance_m": 0.17900009389598204
+    },
+    {
+      "folder": "episode_000003",
+      "mission": "inspect_then_side",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000003",
+        "frames": 595,
+        "states": 4753,
+        "physics_steps": 19008,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 595
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.22584280621400638,
+        "acceleration_m_s2": 0.274251634098111,
+        "jerk_m_s3": 1.2695082079594198,
+        "body_rate_deg_s": 10.772260811116485,
+        "angular_acceleration_deg_s2": 33.41518808107544,
+        "tilt_deg": 0.4129784832670902,
+        "tracking_m": 0.017745802876318016,
+        "motor_fraction_max": 0.29734740330663734
+      },
+      "minimum_cpu_clearance_m": 0.19068470351711408
+    },
+    {
+      "folder": "episode_000004",
+      "mission": "approach_side",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000004",
+        "frames": 655,
+        "states": 5233,
+        "physics_steps": 20928,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 655
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.22182926445952214,
+        "acceleration_m_s2": 0.22597873234574845,
+        "jerk_m_s3": 1.2685869524858675,
+        "body_rate_deg_s": 10.555984436914732,
+        "angular_acceleration_deg_s2": 33.29476648740318,
+        "tilt_deg": 0.9641637183854835,
+        "tracking_m": 0.01691193032324345,
+        "motor_fraction_max": 0.2958467872023956
+      },
+      "minimum_cpu_clearance_m": 0.15610094875174274
+    },
+    {
+      "folder": "episode_000005",
+      "mission": "observe_behind",
+      "qualified": true,
+      "cpu_trials": 3,
+      "physics": {
+        "folder": "episode_000005",
+        "frames": 254,
+        "states": 2025,
+        "physics_steps": 8096,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "rendered_attention": {
+        "passed": true,
+        "failures": [],
+        "frames": 254
+      },
+      "worst_cpu_metrics": {
+        "speed_m_s": 0.2500450562584293,
+        "acceleration_m_s2": 0.20461782333972003,
+        "jerk_m_s3": 1.2783384250181418,
+        "body_rate_deg_s": 8.774379585681041,
+        "angular_acceleration_deg_s2": 33.53949581484354,
+        "tilt_deg": 0.8613357712577426,
+        "tracking_m": 0.016919004651667922,
+        "motor_fraction_max": 0.2951415043881146
+      },
+      "minimum_cpu_clearance_m": 0.24901824091176597
+    }
+  ],
+  "requested": 6,
+  "qualified": 6,
+  "generation_failures": [],
+  "controller": "pinned_geometric_with_simulated_rate_servo",
+  "batch_manifest_sha256": "f38219946dd61ad6f2e339ab5dbb5c44c249ab2046eca753611d28e26d79ebdf",
+  "visibility_volume_sha256": "da3749cad2a9e0ea71b246992664b703df78382178a62ba5b9ef63c3dc1b41af",
+  "scope": "Simulation envelope and configured stress cases; geometric controller baseline; no physical flight or learned perception claim"
+}

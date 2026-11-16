@@ -1,0 +1,121 @@
+[
+  {
+    "mission": "approach_dog",
+    "video": "review_videos/approach_dog.mp4",
+    "sha256": "d7b8db418629b217cc4e980868577d3dcedfbd91b01a971d0b8f1442cce5288b",
+    "frames": 151,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000000"
+  },
+  {
+    "mission": "orbit_dino",
+    "video": "review_videos/orbit_dino.mp4",
+    "sha256": "452f133aa9947b89119e6571a838294f333f7041ccd664c5efa637cb294a1583",
+    "frames": 2015,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000001"
+  },
+  {
+    "mission": "gate_pass",
+    "video": "review_videos/gate_pass.mp4",
+    "sha256": "a2670b39acdd21e4d8f1e79e1ac68a0f2ac1282feb2171eb38bae2924be46d3f",
+    "frames": 633,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000002"
+  },
+  {
+    "mission": "observe_above",
+    "video": "review_videos/observe_above.mp4",
+    "sha256": "0bb5eabfd014bd426048fd4f99c339a562f08a916731163c029acf60152df6f3",
+    "frames": 168,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000003"
+  },
+  {
+    "mission": "find_dog",
+    "video": "review_videos/find_dog.mp4",
+    "sha256": "c0b0bafdf6c8686465b8d2b3fb24e59cf7e6b06af6b7ac837f7b7c78e040e9e1",
+    "frames": 599,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000004"
+  },
+  {
+    "mission": "visit_dog_then_dino",
+    "video": "review_videos/visit_dog_then_dino.mp4",
+    "sha256": "8c46e1a148fc08a5e853e8af5c9cbc6f881fa1a18af034797d5cba1d9ba6076d",
+    "frames": 610,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000005"
+  },
+  {
+    "mission": "visit_gate_stop",
+    "video": "review_videos/visit_gate_stop.mp4",
+    "sha256": "704c5da32430606b0b35714adc16e143328d87e72a6d882f9a939701bbf7cdba",
+    "frames": 1368,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000006"
+  },
+  {
+    "mission": "gate_sequence",
+    "video": "review_videos/gate_sequence.mp4",
+    "sha256": "56019bf89f908d3e820efd37dd75adca8124522789f6fbdcdfaa8b9eb5e66972",
+    "frames": 1644,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000007"
+  },
+  {
+    "mission": "leave_and_return",
+    "video": "review_videos/leave_and_return.mp4",
+    "sha256": "fe2192a9de1afba78a19ab65f5710139abdcb253beb6e63c929475be2552d833",
+    "frames": 1265,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000008"
+  },
+  {
+    "mission": "abort_and_realign",
+    "video": "review_videos/abort_and_realign.mp4",
+    "sha256": "8380645a898890a9c69df2d6a520858c3a494745abef1342e7bd1550b209dd2b",
+    "frames": 751,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000009"
+  },
+  {
+    "mission": "ignore_distractor",
+    "video": "review_videos/ignore_distractor.mp4",
+    "sha256": "d7d7510fe5a8bf5ee179e3a9db2710a86a1b4fd86db508ced82232447b40837a",
+    "frames": 166,
+    "source_episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000010"
+  },
+  {
+    "mission": "approach_front",
+    "video": "review_videos/approach_front.mp4",
+    "sha256": "d96aa5f821b8d18d7b57987930379f2f29e661cdaf41f071ac38780db7c565b4",
+    "frames": 639,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000000"
+  },
+  {
+    "mission": "approach_behind",
+    "video": "review_videos/approach_behind.mp4",
+    "sha256": "b8d01609f201aa8ad7a1595f32f08a8bd27550aa0a4a5acbfd745b09dcaa59de",
+    "frames": 319,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000001"
+  },
+  {
+    "mission": "observe_side",
+    "video": "review_videos/observe_side.mp4",
+    "sha256": "26eb3e380f3e76e3a50fd888a5f0be6e5d0d4e4fb381b7b957f51962d45c4571",
+    "frames": 555,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000002"
+  },
+  {
+    "mission": "inspect_then_side",
+    "video": "review_videos/inspect_then_side.mp4",
+    "sha256": "102b07e3f2e5db1f78a96a65616e67d5855349d1c4460514643fe95a9778bedd",
+    "frames": 595,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000003"
+  },
+  {
+    "mission": "approach_side",
+    "video": "review_videos/approach_side.mp4",
+    "sha256": "e6c4a3256bf921f1c57b9e4f72ee3cfdbc0bd87423cfd7aa417c561e103a44fc",
+    "frames": 655,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000004"
+  },
+  {
+    "mission": "observe_behind",
+    "video": "review_videos/observe_behind.mp4",
+    "sha256": "10f478255cfa8170e1a56b3151f4453a7240c264f7cc7950a3689f1047c3fa3e",
+    "frames": 254,
+    "source_episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000005"
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "objects": [
+    {
+      "image": "christmas_dog_315.png",
+      "view_bearing_world_deg": 315,
+      "camera_position": [
+        2.2702808332383015,
+        -0.9261371722139727,
+        0.7761691420283808
+      ],
+      "look_at": [
+        1.3510420176957898,
+        -0.00689835667146077,
+        0.6561691420283808
+      ],
+      "review_image": "dog_face_front.png",
+      "sha256": "28327da3349c7f62fe19774255fc58f5cd1cb2d4dbdcb67fb549736b2a0d4885",
+      "front_yaw_world_deg": 315,
+      "method": "Eight rendered bearings reviewed; outward face direction, not torso direction",
+      "gates_hidden_for_annotation_only": true
+    },
+    {
+      "image": "christmas_dino_270.png",
+      "view_bearing_world_deg": 270,
+      "camera_position": [
+        -1.3511781263811429,
+        -1.3060942110789995,
+        0.6659365543383906
+      ],
+      "look_at": [
+        -1.3511781263811427,
+        -0.006094211078999323,
+        0.5459365543383906
+      ],
+      "review_image": "dino_face_front.png",
+      "sha256": "364592bd058aa7362a56d93b19d8bc0f5d213849a8815f5311cafb233f53e42c",
+      "front_yaw_world_deg": 270,
+      "method": "Eight rendered bearings reviewed; outward face direction, not torso direction",
+      "gates_hidden_for_annotation_only": true
+    }
+  ],
+  "scene_sha256": "3b33d9d3b8fe2ee153dfc479d83d50368c4e6b0d056071962920db17b670d378"
+}

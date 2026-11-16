@@ -45,6 +45,16 @@ See the [PVC gate workflow](docs/vla/pvc_gates.md) for verified Isaac/PhysX pass
 impacts, rendered collision overlays, firmware resets and performance results. Omitting the option
 retains the original scene; no splat rebuild is required.
 
+The [motor-driven mission workflow](docs/vla/flight_missions.md) adds object
+approach/orbit/observation/search tasks, ordered gate and object combinations,
+scripted abort/recovery, and distractor/return examples. It qualifies every
+candidate against an Archer motor-driven plant and bounded stress trials before
+Isaac/PhysX recording, with separate camera-attention and visibility checks.
+Configure the 17 task families in `configs/vla/missions/curriculum_faces.yaml`.
+Object fronts follow the rendered faces. The newer perception-aware MPCC has a
+separate bounded qualification probe; it must pass before replacing the tested
+geometric collection controller.
+
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
 and synchronized RGB/full-state recordings. Generate a batch from
