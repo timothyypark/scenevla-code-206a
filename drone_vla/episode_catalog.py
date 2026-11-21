@@ -128,7 +128,9 @@ def label_record(
                 }
             )
         intended = meta["mission"]["steps"]
-        video = folder.parent / "review_videos" / f"{entry['mission']}.mp4"
+        video = folder / "review.mp4"
+        if not video.exists():
+            video = folder.parent / "review_videos" / f"{entry['mission']}.mp4"
         kind = "physx_motor_driven"
         status = "physics_passed" if validation["passed"] else "physics_failed"
         visibility = folder / "visibility/validation.json"
@@ -290,7 +292,7 @@ def write_catalog(output: Path, records: list[dict[str, Any]]) -> dict[str, Any]
             for key in sorted({r["reference_screen"]["status"] for r in records})
         },
         "episodes_sha256": digest(output / "episodes.jsonl"),
-        "language_labels": "Manual and unreviewed; factual events are separate from requested instructions",
+        "language_labels": "Draft/manual labels remain separate from factual events; review status is explicit per episode",
         "scope": "Reference screen of all listed trajectories; existing execution evidence retained; not new controller certification",
     }
     dump_json(output / "summary.json", summary)

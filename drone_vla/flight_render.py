@@ -65,6 +65,16 @@ def collect_in_app(batch: Path, limit: int, app: Any) -> None:
     assert digest(suite) == batch_info["suite_sha256"], "Suite changed; regenerate"
     entries = batch_info["episodes"][: limit or None]
     assert entries, "No CPU-qualified episodes"
+    completed = {}
+    for entry in entries:
+        folder = batch / entry["folder"]
+        if (folder / "physx/flight_complete.json").exists():
+            checked = inspect_physics_episode(folder)
+            assert checked["physics_passed"], f"Existing rejected flight: {folder}"
+            completed[entry["folder"]] = checked
+    if len(completed) == len(entries):
+        dump_json(batch / "physics_collection.json", list(completed.values()))
+        return
     first = entries[0]
     mission = Mission.read(suite, first["mission"])
     tr = Trajectory.read(batch / first["folder"] / "reference.npz")
@@ -108,6 +118,9 @@ def collect_in_app(batch: Path, limit: int, app: Any) -> None:
     sensor.initialize()
     reports = []
     for entry in entries:
+        if entry["folder"] in completed:
+            reports.append(completed[entry["folder"]])
+            continue
         folder = batch / entry["folder"]
         destination = folder / "physx"
         assert not destination.exists(), f"Refusing to overwrite {destination}"
@@ -254,9 +267,9 @@ def collect_in_app(batch: Path, limit: int, app: Any) -> None:
 
 
 def inspect_physics_episode(folder: Path) -> dict[str, Any]:
-    import cv2
     import yaml
 
+    from drone_vla.flight_media import recorded_images
     from drone_vla.scene import Scene
     from drone_vla.synthetic_recording import states
     from drone_vla.trajectory_validation import Geometry
@@ -310,7 +323,9 @@ def inspect_physics_episode(folder: Path) -> dict[str, Any]:
     assert [f["tick"] for f in frames] == list(
         range(0, count, rates["physics_hz"] // rates["capture_hz"])
     )
-    for i, frame in enumerate(frames):
+    for i, (frame, pixels) in enumerate(
+        zip(frames, recorded_images(destination, frames), strict=True)
+    ):
         assert frame["frame_id"] == i and frame["image"] == f"images/{i:08d}.png"
         np.testing.assert_allclose(
             frame["T_world_camera_optical"],
@@ -318,11 +333,7 @@ def inspect_physics_episode(folder: Path) -> dict[str, Any]:
             atol=1e-3,
             rtol=0,
         )
-        pixels = cv2.imread(str(destination / frame["image"]))
-        assert (
-            pixels is not None
-            and list(pixels.shape[:2][::-1]) == manifest["camera"]["resolution"]
-        )
+        assert list(pixels.shape[:2][::-1]) == manifest["camera"]["resolution"]
     reference = Trajectory.read(folder / "reference.npz").sample(trace["t_sim"])
     np.testing.assert_allclose(
         trace["reference_position"], reference["position"], atol=1e-10, rtol=0

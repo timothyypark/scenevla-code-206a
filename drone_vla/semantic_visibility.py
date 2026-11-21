@@ -180,6 +180,19 @@ def audit_in_app(batch: Path, volume: Path, limit: int, app: Any) -> None:
     reports = []
     for entry in entries:
         folder = batch / entry["folder"]
+        if (folder / "visibility/validation.json").exists():
+            from drone_vla.flight_audit import inspect_visibility
+
+            current = Mission.read(Path(info["suite"]), entry["mission"])
+            checked = inspect_visibility(folder, current, volume)
+            assert checked["passed"], f"Existing rejected visibility: {folder}"
+            reports.append(
+                {
+                    "folder": entry["folder"],
+                    **json.loads((folder / "visibility/validation.json").read_text()),
+                }
+            )
+            continue
         flight = inspect_physics_episode(folder)
         assert flight["physics_passed"]
         mission = Mission.read(Path(info["suite"]), entry["mission"])

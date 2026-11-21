@@ -66,6 +66,14 @@ labels, exported separately from immutable execution evidence. The original
 1,000 camera-only trajectories require replanning or retiming before physical
 controller qualification; they have not been relabeled as feasible flights.
 
+The [1,000-flight replacement workflow](docs/vla/controller_dataset.md) uses the
+qualified geometric controller and explicit camera-attention checks across 20
+task families. Each accepted episode must pass all CPU stress trials, an actual
+PhysX flight, recording integrity and rendered target visibility. Lossless RGB
+video reduces storage without changing pixels, resolution or capture rate.
+Timestamped preliminary language descriptions and contact sheets accompany each
+accepted recording; automatic drafts remain marked unreviewed.
+
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
 and synchronized RGB/full-state recordings. Generate a batch from

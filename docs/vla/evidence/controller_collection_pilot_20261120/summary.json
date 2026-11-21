@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-20",
+  "qualified_pilot_episodes": 3,
+  "cpu_stress_trials": 9,
+  "controller": "pinned_geometric_with_simulated_rate_servo",
+  "controller_sha256": "b49c5731ea8a82a9cafaedf1a644405f80281325938e2c3d25713383fa9c42fd",
+  "original_png_bytes": 1215346017,
+  "lossless_rgb_bytes": 600036919,
+  "exact_decoded_pixels_verified": true,
+  "sampled_rgb_reviewed": 3,
+  "full_videos_reviewed": 0,
+  "language_status": "preliminary_unreviewed",
+  "tests": "12 passed, 1 optional collected-curriculum test skipped; actual new pilot independently audited; browser test passed",
+  "campaign": "outputs/synthetic/controller_feasible_1000_20261120",
+  "campaign_requested": 1000,
+  "campaign_complete_claimed": false,
+  "scope": "Three new task types passed the full pipeline. The separate 1,000-flight campaign is in progress, not certified by this pilot.",
+  "artifact_sha256": {
+    "episodes.jsonl": "60a819b7752d894215d6b7fa3cc2f39283aa90b851e39272fd24625a340d1179",
+    "qualification.json": "233ac00c1a824ca4ef3b944aab4bad6c183b01837d4809b0cd77972b643d67d6",
+    "review_videos/approach_dino.mp4": "74c85c28482ab4b18aeac978089e8d6fc0633e1c56c7e0a417009a380acbd97a",
+    "review_videos/gate_two_then_one.mp4": "71c2449a97cd019229334b3095d8264215e1801a553267187c72ec9a0add3c07",
+    "review_videos/gate_two_then_dog.mp4": "23ac00ec8f44e7db1bc0baa88beb033d48ca050a13e04c828fdf3bbd2b36ed32",
+    "contact_sheets/approach_dino.jpg": "c4d7d946f5837e7ceccd9ff83f420102380dddf097649092dceb19bcf19d2051",
+    "contact_sheets/gate_two_then_one.jpg": "dc47fbbe06afd40f448b002e4eb3e889c509336f9e54a207bf3b1b9983185001",
+    "contact_sheets/gate_two_then_dog.jpg": "3f145cbc2b08aa1f69ce9fb61e8dcb27ba0f7be5ea2a3c9f27439bec24c83e97"
+  }
+}
