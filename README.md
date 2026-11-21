@@ -53,7 +53,18 @@ Isaac/PhysX recording, with separate camera-attention and visibility checks.
 Configure the 17 task families in `configs/vla/missions/curriculum_faces.yaml`.
 Object fronts follow the rendered faces. The newer perception-aware MPCC has a
 separate bounded qualification probe; it must pass before replacing the tested
-geometric collection controller.
+geometric collection controller. The latest located implementation is the acados
+v7 controller at flightstack commit `01db15d`; its November 20 qualification
+passed 10/18 CPU trials, with no tuning passing every stress case. Collection
+with that controller remains blocked.
+
+The [trajectory audit and language-labeling workflow](docs/vla/flight_language_review.md)
+indexes all 1,017 recorded episodes with intended tasks, executed events,
+simulation timestamps, feasibility results and evidence hashes. Its local video
+review page supports instructions, outcome descriptions, paraphrases and segment
+labels, exported separately from immutable execution evidence. The original
+1,000 camera-only trajectories require replanning or retiming before physical
+controller qualification; they have not been relabeled as feasible flights.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

@@ -14,6 +14,7 @@ from pathlib import Path
 kit = Path(sys.prefix) / f"lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages/isaacsim"
 usd = next((kit / "extscache").glob("omni.usd.libs-*"))
 libraries = [usd / "bin", kit / "kit/kernel/bin", kit / "kit/lib", Path(sys.base_prefix) / "lib"]
+libraries.extend(Path(p) for p in os.environ.get("VLA_EXTRA_LIBRARY_PATH", "").split(os.pathsep) if p)
 environment = {
     **os.environ,
     "PYTHONPATH": os.pathsep.join([str(Path.cwd()), str(usd)]),

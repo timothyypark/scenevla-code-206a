@@ -1,0 +1,60 @@
+{
+  "date": "2026-11-20",
+  "catalog": {
+    "episodes": 1017,
+    "original_camera_episodes": 1000,
+    "qualification_counts": {
+      "kinematic_only": 1000,
+      "simulation_qualified": 17
+    },
+    "screen_counts": {
+      "controller_test_required": 17,
+      "replan_required": 598,
+      "retime_required": 402
+    },
+    "episodes_sha256": "bc6bf6ee4467aade0862687ef564a37012a35967490d61da0dcbffae7f99c644",
+    "language_labels": "Manual and unreviewed; factual events are separate from requested instructions",
+    "scope": "Reference screen of all listed trajectories; existing execution evidence retained; not new controller certification"
+  },
+  "trials": {
+    "unique_retained_traces": 179,
+    "source_trace_entries": 239,
+    "passed_dynamics_and_task_checks": 103,
+    "rejected_traces": 76,
+    "missing_evidence_entries": 124,
+    "missing_evidence_categories": {
+      "no_retained_stress_trace": 123,
+      "build_or_execution_did_not_complete": 1
+    },
+    "scope": "All retained dynamic_*, mpcc_probe* and acados_* synthetic trials at this checkpoint. CPU passes do not establish rendered visibility."
+  },
+  "latest_controller": {
+    "branch": "ben/frozen-eskf-acados-20260922",
+    "commit": "01db15d5b78bff8ffee093cb4a55f9f74ca994b8",
+    "tested": 18,
+    "passed": 10,
+    "candidate_tunings": [],
+    "collection_admitted": false
+  },
+  "recording_reaudit_passed": 17,
+  "video_time_audit_passed": 1017,
+  "tests": {
+    "pytest": "10 passed, 1 optional collected-curriculum test skipped; retained recordings independently audited",
+    "ruff": "format and check passed",
+    "ty": "passed",
+    "shell_syntax": "passed",
+    "browser": "local selection, timeline seek, saving, segment removal, download/import passed"
+  },
+  "new_gpu_execution": false,
+  "regenerated_1000": false,
+  "stop_reason": "No latest-controller tuning passed all required CPU stress trials. Stop before mass regeneration and GPU admission.",
+  "artifact_paths": "Relative paths resolve from repository root. Raw outputs remain local; evidence indices are committed.",
+  "files_sha256": {
+    "episodes.jsonl": "137e47e917bed9d8261265c1343b26649bc70c1d1ec2365119ee114ae5942d3d",
+    "missing_evidence.json": "8b10fd5c7f3074003085106999d2cf5a37d2b628979e51f9ff54e03cd3f4698b",
+    "video_time_audit.json": "31500f8fe5faa4f2753dd20395c4531c3bbb1eba62a6904c6d2c652b8895347e",
+    "recording_reaudit.json": "07c588907e99de6f985558c106b579c5d3a7bb2c9d1b23d72ddca92e48dc6c70",
+    "trials.jsonl": "b5442a23e614c0532b34a0e6dc58a80e187fe21765d3ed47074edd9618d832ec",
+    "acados_qualification.json": "07ce9ea6603757837e2d80e1e4f4203a9f003bc24060562859603bc08f78ddc1"
+  }
+}

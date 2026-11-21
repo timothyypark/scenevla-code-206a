@@ -1,0 +1,61 @@
+--- a/src/mpcc_control/mpcc_control/acados_v7/_ocp_v7.py
++++ b/src/mpcc_control/mpcc_control/acados_v7/_ocp_v7.py
+@@ -196,6 +196,9 @@
+         _, v_star = time_to_go(pts, float(s_grid[1] - s_grid[0]), a_max, _w_eff)
+         if mcfg.vstar_floor > 0.0:
+             v_star = np.maximum(v_star, float(mcfg.vstar_floor))
++        # Collection adaptation: the desired speed must obey the same progress
++        # bound as the OCP, rather than rewarding remaining at a slow path point.
++        v_star = np.minimum(v_star, float(mcfg.v_theta_max))
+         f_vstar = ca.interpolant("vstar", "bspline", [grid], v_star.tolist())
+         cost_vref = mcfg.w_vref * (v_theta - f_vstar(theta)) ** 2
+ 
+--- a/src/mpcc_control/mpcc_control/acados_controller.py
++++ b/src/mpcc_control/mpcc_control/acados_controller.py
+@@ -229,7 +229,7 @@
+         """MPCCV7._build with the aim points supplied (the vendored aim_xyz hook)."""
+         from acados_template import AcadosOcpSolver
+ 
+-        s_grid, pts, L = resample_by_arclength(positions, self.mcfg.path_ds, pad=self.mcfg.path_pad)
++        s_grid, pts, L = resample_by_arclength(positions, self.mcfg.path_ds, pad=self.mcfg.path_pad, closed=False)
+         aim_xyz = self._aim_xyz(pts, float(s_grid[1] - s_grid[0])) if self.aim_on else None
+         ocp = _ocp_v7.build_ocp_v7(self.params, self.mcfg, s_grid, pts, aim_xyz=aim_xyz)
+         tag = _config_tag(self.mcfg, self.params)
+--- a/src/mpcc_control/mpcc_control/acados_v7/_symbolics.py
++++ b/src/mpcc_control/mpcc_control/acados_v7/_symbolics.py
+@@ -222,6 +222,13 @@
+         )
+         s_raw = np.concatenate([s_raw, s_extra])
+         P = np.vstack([P, P_extra])
++
++    elif pad > 0.0:
++        # Collection open-path lookahead; never wrap to the start of a phase.
++        tangent = (P[-1] - P[-2]) / np.linalg.norm(P[-1] - P[-2])
++        extra = np.arange(1, int(np.ceil(pad / ds)) + 1) * ds
++        s_raw = np.r_[s_raw, L + extra]
++        P = np.vstack([P, P[-1] + extra[:, None] * tangent])
+ 
+     s_grid = np.arange(0.0, s_raw[-1], ds)
+     pts = np.array([_interp_path(P, s_raw, s) for s in s_grid])
+--- a/src/mpcc_control/mpcc_control/acados_v7/v7.py
++++ b/src/mpcc_control/mpcc_control/acados_v7/v7.py
+@@ -237,8 +237,8 @@
+             self._theta = self._initial_theta(p)   # VENDORED HOOK (mpcc_control)
+             for k in range(self.mcfg.N + 1):
+                 xs = self._x0(p, v, q)
+-                xs[I_THETA] = min(self._theta + k * self.mcfg.dt * 2.0, self._s_grid[-1])
+-                xs[I_VTHETA] = 2.0
++                xs[I_THETA] = min(self._theta + k * self.mcfg.dt * self.mcfg.v_theta_max, self._s_grid[-1])
++                xs[I_VTHETA] = self.mcfg.v_theta_max
+                 self._solver.set(k, "x", xs)
+ 
+         # theta_0 measured by monotonic projection onto the path
+@@ -262,7 +262,7 @@
+             for k in range(self.mcfg.N + 1):
+                 xs = x0.copy()
+                 xs[0:3] = p + v * (k * self.mcfg.dt)
+-                xs[I_THETA] = min(self._theta + k * self.mcfg.dt * max(self._v_theta, 1.0),
++                xs[I_THETA] = min(self._theta + k * self.mcfg.dt * max(self._v_theta, min(1.0, self.mcfg.v_theta_max)),
+                                   self._s_grid[-1])
+                 self._solver.set(k, "x", xs)
+                 if k < self.mcfg.N:

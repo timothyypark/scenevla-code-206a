@@ -50,7 +50,6 @@ class HybridProbe:
         tuning: dict[str, float],
     ) -> None:
         from control.geometric import GeometricController
-        from mpcc_sim.aim import FlightConfig, build_controller
 
         self.hold: GeometricController = GeometricController(config)
         self.dt: float = config.dt
@@ -69,11 +68,6 @@ class HybridProbe:
         self.records: list[dict[str, Any]] = []
         self.trajectory: Trajectory = trajectory
         self.end_times: np.ndarray = np.array([p["end_s"] for p in meta["phases"]])
-        width, height = mission.data["camera"]["resolution"]
-        hfov = mission.data["camera"]["hfov_deg"]
-        vfov = math.degrees(
-            2 * math.atan(math.tan(math.radians(hfov) / 2) * height / width)
-        )
         for index, phase in enumerate(meta["phases"]):
             segments = np.flatnonzero(trajectory.steps == index)
             path = trajectory.points[np.r_[segments, segments[-1] + 1]]
@@ -81,47 +75,67 @@ class HybridProbe:
                 np.r_[True, np.linalg.norm(np.diff(path, axis=0), axis=1) > 1e-8]
             ]
             self.paths.append(path)
-            target = phase["target"]
-            cfg = FlightConfig(
-                cam_uptilt_deg=mission.data["camera"]["pitch_deg"],
-                mass_kg=mission.hardware["mass"],
-                gravity=9.81,
-                control_rate_hz=tuning["control_hz"],
-                speed_m_s=tuning["speed"],
-                thrust_twr_cap=1.15,
-                rate_max_deg_s=18.75,
-                tilt_max_deg=8,
-                margin_m=mission.data["limits"]["tracking_m"],
-                k_att=7,
-                k_yaw=2,
-                tau_actuator_design=tuning["lag"],
-                lookahead_min=tuning["lookahead"],
-                lookahead_gain=0.1,
-                aim_gates=np.array([target["center"]]) if target else None,
-                cam_hfov_deg=hfov,
-                cam_vfov_deg=vfov,
-                aim_rate_max_deg_s=12,
+            self.controllers.append(
+                self.path_controller(mission, phase, path, tuning)
+                if len(path) > 1
+                else self.hold
             )
-            ctrl = build_controller(cfg)
-            ctrl.cfg["v_start"] = 0
-            ctrl.a_max_xy = tuning["acceleration"]
-            ctrl.a_max_z = tuning["acceleration"]
-            if len(path) > 1:
-                dense = np.concatenate(
-                    [
-                        np.linspace(
-                            a,
-                            b,
-                            max(4, math.ceil(np.linalg.norm(b - a) / 0.02)),
-                            endpoint=False,
-                        )
-                        for a, b in pairwise(path)
-                    ]
-                    + [path[-1:]]
-                )
-                ctrl.set_path(dense)
-                ctrl.reset()
-            self.controllers.append(ctrl)
+
+    def path_controller(
+        self,
+        mission: Mission,
+        phase: dict[str, Any],
+        path: np.ndarray,
+        tuning: dict[str, float],
+    ) -> Any:
+        from mpcc_sim.aim import FlightConfig, build_controller
+
+        width, height = mission.data["camera"]["resolution"]
+        hfov = mission.data["camera"]["hfov_deg"]
+        vfov = math.degrees(
+            2 * math.atan(math.tan(math.radians(hfov) / 2) * height / width)
+        )
+        target = phase["target"]
+        cfg = FlightConfig(
+            cam_uptilt_deg=mission.data["camera"]["pitch_deg"],
+            mass_kg=mission.hardware["mass"],
+            gravity=9.81,
+            control_rate_hz=tuning["control_hz"],
+            speed_m_s=tuning["speed"],
+            thrust_twr_cap=1.15,
+            rate_max_deg_s=18.75,
+            tilt_max_deg=8,
+            margin_m=mission.data["limits"]["tracking_m"],
+            k_att=7,
+            k_yaw=2,
+            tau_actuator_design=tuning["lag"],
+            lookahead_min=tuning["lookahead"],
+            lookahead_gain=0.1,
+            aim_gates=np.array([target["center"]]) if target else None,
+            cam_hfov_deg=hfov,
+            cam_vfov_deg=vfov,
+            aim_rate_max_deg_s=12,
+        )
+        ctrl = build_controller(cfg)
+        ctrl.cfg["v_start"] = 0
+        ctrl.a_max_xy = tuning["acceleration"]
+        ctrl.a_max_z = tuning["acceleration"]
+        if len(path) > 1:
+            dense = np.concatenate(
+                [
+                    np.linspace(
+                        a,
+                        b,
+                        max(4, math.ceil(np.linalg.norm(b - a) / 0.02)),
+                        endpoint=False,
+                    )
+                    for a, b in pairwise(path)
+                ]
+                + [path[-1:]]
+            )
+            ctrl.set_path(dense)
+            ctrl.reset()
+        return ctrl
 
     def compute_command(self, state: Any, reference: Any) -> Any:
         from control.geometric import Setpoint
@@ -140,7 +154,8 @@ class HybridProbe:
         if (
             not stationary
             and not self.braking
-            and controller.theta > 0.5 * controller.L
+            and controller.get_diagnostics().get("theta", 0)
+            > 0.5 * float(np.linalg.norm(np.diff(path, axis=0), axis=1).sum())
             and endpoint_error < 0.20
         ):
             self.braking = True

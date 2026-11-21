@@ -1,0 +1,1729 @@
+[
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v4/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000008/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v1/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000003/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000004/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000005/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000006/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000007/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000009/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000010/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000011/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000011/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000011/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000012/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000012/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000012/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000013/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000013/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000013/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000014/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000014/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v2/episode_000014/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000000/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000001/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "nominal",
+      "mass_scale": 1.0,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0,
+        0,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "heavier_offset",
+      "mass_scale": 1.04,
+      "authority_scale": 1.0,
+      "initial_offset_m": [
+        0.01,
+        -0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/dynamic_pilot_20261115_v3/episode_000002/cpu_validation.json",
+    "trial": {
+      "name": "reduced_authority",
+      "mass_scale": 1.0,
+      "authority_scale": 0.95,
+      "initial_offset_m": [
+        -0.01,
+        0.01,
+        0
+      ]
+    },
+    "status": "no_retained_stress_trace"
+  },
+  {
+    "report": "outputs/synthetic/acados_smoke_20261120_v2/approach_dog_0_nominal/report.json",
+    "status": "build_or_execution_did_not_complete",
+    "error": "RuntimeError: Error in Function::call for 'p_x' [BSplineInterpolant] at .../casadi/core/function.cpp:370:\n.../casadi/core/function_internal.cpp:2024: 'eval_sx' not defined for BSplineInterpolant"
+  }
+]

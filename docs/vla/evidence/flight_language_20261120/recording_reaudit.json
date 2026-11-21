@@ -1,0 +1,294 @@
+{
+  "episodes": [
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000000",
+      "physics": {
+        "folder": "episode_000000",
+        "frames": 151,
+        "states": 1201,
+        "physics_steps": 4800,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 151
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000001",
+      "physics": {
+        "folder": "episode_000001",
+        "frames": 2015,
+        "states": 16113,
+        "physics_steps": 64448,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 2015
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000002",
+      "physics": {
+        "folder": "episode_000002",
+        "frames": 633,
+        "states": 5057,
+        "physics_steps": 20224,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 633
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000003",
+      "physics": {
+        "folder": "episode_000003",
+        "frames": 168,
+        "states": 1337,
+        "physics_steps": 5344,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 168
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000004",
+      "physics": {
+        "folder": "episode_000004",
+        "frames": 599,
+        "states": 4785,
+        "physics_steps": 19136,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 599
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000005",
+      "physics": {
+        "folder": "episode_000005",
+        "frames": 610,
+        "states": 4873,
+        "physics_steps": 19488,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 610
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000006",
+      "physics": {
+        "folder": "episode_000006",
+        "frames": 1368,
+        "states": 10937,
+        "physics_steps": 43744,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 1368
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000007",
+      "physics": {
+        "folder": "episode_000007",
+        "frames": 1644,
+        "states": 13145,
+        "physics_steps": 52576,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 1644
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000008",
+      "physics": {
+        "folder": "episode_000008",
+        "frames": 1265,
+        "states": 10113,
+        "physics_steps": 40448,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 1265
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000009",
+      "physics": {
+        "folder": "episode_000009",
+        "frames": 751,
+        "states": 6001,
+        "physics_steps": 24000,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 751
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_curriculum_20261115_v5/episode_000010",
+      "physics": {
+        "folder": "episode_000010",
+        "frames": 166,
+        "states": 1321,
+        "physics_steps": 5280,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 166
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000000",
+      "physics": {
+        "folder": "episode_000000",
+        "frames": 639,
+        "states": 5105,
+        "physics_steps": 20416,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 639
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000001",
+      "physics": {
+        "folder": "episode_000001",
+        "frames": 319,
+        "states": 2545,
+        "physics_steps": 10176,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 319
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000002",
+      "physics": {
+        "folder": "episode_000002",
+        "frames": 555,
+        "states": 4433,
+        "physics_steps": 17728,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 555
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000003",
+      "physics": {
+        "folder": "episode_000003",
+        "frames": 595,
+        "states": 4753,
+        "physics_steps": 19008,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 595
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000004",
+      "physics": {
+        "folder": "episode_000004",
+        "frames": 655,
+        "states": 5233,
+        "physics_steps": 20928,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 655
+      }
+    },
+    {
+      "episode": "outputs/synthetic/dynamic_directional_20261115_v2/episode_000005",
+      "physics": {
+        "folder": "episode_000005",
+        "frames": 254,
+        "states": 2025,
+        "physics_steps": 8096,
+        "physics_passed": true,
+        "recording_valid": true,
+        "training_ready": false
+      },
+      "visibility": {
+        "passed": true,
+        "failures": [],
+        "frames": 254
+      }
+    }
+  ],
+  "passed": 17
+}

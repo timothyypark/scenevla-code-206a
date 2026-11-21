@@ -256,6 +256,12 @@ identity explicit throughout.
 
 ## Verified pilot and local recordings
 
+November 20 update: the controller experiment below is the older solver-free
+MPCC. A later acados v7 implementation was located at `01db15d` and tested
+separately. See the [complete trajectory audit, latest-controller results and
+language-labeling workflow](flight_language_review.md). Neither MPCC version is
+admitted for collection. The geometric pilot evidence below remains valid.
+
 The [evidence summary](evidence/flight_missions_20261115/summary.json) records
 17 accepted mission examples, 51 CPU stress trials, 12,387 RGB frames, 98,977
 state samples, and 395,840 PhysX steps. The separate MPCC sweep passed 8 of 18
