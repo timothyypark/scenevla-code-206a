@@ -6,4 +6,5 @@ source "$REPO_DIR/scripts/isaac_python.sh"
 export PYTHONPATH="$REPO_DIR"
 export UV_CACHE_DIR="${UV_CACHE_DIR:-/tmp/uv-cache}"
 unset LD_LIBRARY_PATH CONDA_PREFIX VIRTUAL_ENV
-exec uv run --no-project --python "$ISAAC_PYTHON" python -m drone_vla.flight_render "$@"
+mkdir -p "$REPO_DIR/outputs/synthetic"
+exec flock "$REPO_DIR/outputs/synthetic/.gpu.lock" uv run --no-project --python "$ISAAC_PYTHON" python -m drone_vla.flight_render "$@"

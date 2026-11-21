@@ -1,0 +1,90 @@
+{
+  "freeform_narration_admitted": false,
+  "rejected_pilots": [
+    {
+      "input": "video_language_images_attempt_001",
+      "collection_admitted": false,
+      "reason": "Freeform narration reversed the gate order and misidentified the final dog as the dinosaur.",
+      "records_sha256": "aeaa8400e60754927001a50a5e98bd9f4cc647ee83b03a114df13d9cf6817886",
+      "descriptions": [
+        "The camera moves forward through a large indoor space, likely a hangar or warehouse, with a stationary inflatable dog in the foreground. The camera approaches a green inflatable dinosaur, which is wearing a Santa hat, and the view shifts to show the dinosaur as it becomes the central focus. The camera continues to move forward, passing by a wooden table and a red fire extinguisher.",
+        "The camera moves forward through a large indoor space, passing through a gate at gate 2. The view is initially from behind a large inflatable dog, which is stationary. The camera then pans and tilts to reveal the surrounding environment, which includes a large net, equipment, and other objects. The camera continues forward, approaching a second inflatable dinosaur, which is also stationary.",
+        "The camera moves forward through a large indoor space, passing through a series of gates. It begins with a view of a festive dog-shaped inflatable in the foreground, then proceeds to pass through gate 1 and gate 2, moving toward a large industrial area with a green dinosaur-shaped inflatable visible in the distance. The camera continues forward, approaching a large white structure and a red fire extinguisher on a pole."
+      ]
+    },
+    {
+      "input": "video_language_video_attempt_002",
+      "collection_admitted": false,
+      "reason": "Timestamped-video narration invented a gate passage in the dinosaur-approach flight and omitted the requested final-object observation.",
+      "records_sha256": "d8115e5bf1c1eea2d76c26fae1c959e437269c79f211bfc604202a36c1f91be0",
+      "descriptions": [
+        "The camera moves forward through a large, industrial-looking warehouse, passing by a tan inflatable dog in a red coat. The camera then turns to the right, revealing a green inflatable dinosaur wearing a Santa hat. The dinosaur is stationary, and the camera continues to move forward, passing by a PVC gate.",
+        "The camera moves through a large indoor space, passing by a stationary inflatable dog in a red coat. The camera then approaches a PVC gate, which is opened lower, and moves forward through it. The scene is filled with industrial equipment and a large net on the floor.",
+        "The camera moves through a large, industrial-style warehouse, passing by various workstations and equipment. It approaches a PVC gate, which is partially open, and then moves forward through it. The camera continues to pan across the space, revealing a large inflatable dog in a red coat and a green inflatable dinosaur, both stationary."
+      ]
+    }
+  ],
+  "accepted_input_format": "independent_rgb_object_checks_v1",
+  "grounded_object_pilot": [
+    {
+      "episode_id": "3380661e23b20f69c56bcec7810e668821fcca2c6fe66a54a205bf7b3fd819e6",
+      "reference_sha256": "fa4005e12aeaa42fab989bbbe009bce4fb7fe0436e28f52302234f69ca5ba2b6",
+      "model": {
+        "repository": "Qwen/Qwen3-VL-2B-Instruct",
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "bytes": 4255140312
+      },
+      "input_format": "independent_rgb_object_checks_v1",
+      "camera_frames_sha256": "053c636fa4ffea4ee2c4ba15d74780fd76b7ae1a3c7cca21aadfae6f7a8b537e",
+      "lossless_rgb_sha256": "2587c2391d488d99a867bec1974bf5f637313f6bd420615d404c9396533c74d6",
+      "visibility_frames_sha256": "d9953bf688c2b6b8ed655d1a51eb46e72b9ab2c4751d4ccff069ddd5ed9492bf",
+      "frames_needing_review": 16,
+      "description": "0.0\u20138.1 s: dog.\n10.1\u201312.1 s: dog, PVC gate.\n14.2\u201318.3 s: no confident object identification.\n20.3\u201338.6 s: dinosaur, PVC gate.",
+      "sampled_frames": 23,
+      "final_confirmed_objects": [
+        "DINOSAUR",
+        "GATE"
+      ]
+    },
+    {
+      "episode_id": "d083368d64ae3261d4582877f763d701c3daf1ea53dcada3a2fd85a171d67a5f",
+      "reference_sha256": "8995ccffdf86a05974253a617fb311fa94ace3293de972c10b5263d3fea83c70",
+      "model": {
+        "repository": "Qwen/Qwen3-VL-2B-Instruct",
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "bytes": 4255140312
+      },
+      "input_format": "independent_rgb_object_checks_v1",
+      "camera_frames_sha256": "e808d041dbd0d5df85d578ca67909105302c75c5ba169804c3351f0946e774e4",
+      "lossless_rgb_sha256": "2d9de0c1dd0c10909f1a311742569b95afa2731371547d4b9f5768e4b06524bc",
+      "visibility_frames_sha256": "3dde9218522e52a84ad93d35952c1192c795b4e4a141aaa3b4c6a951cb8fa08f",
+      "frames_needing_review": 20,
+      "description": "0.0\u201311.8 s: dog.\n14.6\u201314.6 s: no confident object identification.\n17.7\u201335.4 s: PVC gate.\n38.3\u201359.1 s: no confident object identification.\n64.9\u201370.9 s: dog, PVC gate.\n76.4\u201376.8 s: dinosaur, dog, PVC gate.\n82.7\u201388.6 s: dog, PVC gate.\n94.5\u2013112.3 s: dog.",
+      "sampled_frames": 29,
+      "final_confirmed_objects": [
+        "DOG"
+      ]
+    },
+    {
+      "episode_id": "3e4fcb86755ed13f747eefd2148adeaf4be4f9ef1a9bd980462f52724d3425d8",
+      "reference_sha256": "5b0e65888bac57dd644c4c92bc4a4780c2bf350deb19b64fd761f517155fb8a2",
+      "model": {
+        "repository": "Qwen/Qwen3-VL-2B-Instruct",
+        "revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "model_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "bytes": 4255140312
+      },
+      "input_format": "independent_rgb_object_checks_v1",
+      "camera_frames_sha256": "b7371b5ba362f2a37c00cb74e22b4fdc80c7c4f5fa9c184eda953a4e5c9a6faf",
+      "lossless_rgb_sha256": "cac4b0f34e4a8c33cc892bf4327311aecb9d78ea8d2c640a589bf996fae6941f",
+      "visibility_frames_sha256": "89ed85d5f80adc9c07d33d8ab15399f43952bbfd78692120bb32e0f8765c0076",
+      "frames_needing_review": 25,
+      "description": "0.0\u20136.1 s: dog.\n12.3\u201318.4 s: no confident object identification.\n24.5\u201330.7 s: PVC gate.\n35.4\u201355.2 s: no confident object identification.\n61.4\u201361.4 s: PVC gate.\n67.5\u201379.8 s: dog, PVC gate.\n85.9\u201385.9 s: PVC gate.\n92.1\u201398.7 s: dinosaur, PVC gate.\n104.3\u2013116.7 s: no confident object identification.",
+      "sampled_frames": 31,
+      "final_confirmed_objects": []
+    }
+  ],
+  "scope": "Object observations are supported jointly by sampled RGB inference and rendered semantic evidence. Model disagreements remain flagged for manual review. Motion/gate-order language comes from verified execution, never generated narration. Full videos have not been manually reviewed."
+}

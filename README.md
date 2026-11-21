@@ -73,6 +73,10 @@ PhysX flight, recording integrity and rendered target visibility. Lossless RGB
 video reduces storage without changing pixels, resolution or capture rate.
 Timestamped preliminary language descriptions and contact sheets accompany each
 accepted recording; automatic drafts remain marked unreviewed.
+An optional local RGB pass identifies objects in sampled recorded frames and
+checks those identifications against rendered semantic evidence. The review page
+shows these observations and any disagreements alongside verified motion/gate
+events, with timestamps and model provenance for manual correction.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

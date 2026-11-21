@@ -53,6 +53,9 @@ use half-open intervals `[start_s, end_s)` to select frames at task boundaries.
 
 The [three qualified new task examples](evidence/controller_collection_pilot_20261120/README.md)
 include review videos, sampled camera frames and preliminary descriptions.
+The [1,000-trajectory CPU report](evidence/controller_1000_cpu_20261120.json)
+records 3,000 passed stress trials and the associated report hashes. It covers
+CPU qualification only; final recording qualification is tracked separately.
 
 Preliminary instructions and outcome summaries use accepted executed phases,
 actual gate crossings and rendered target evidence. A “turn around” phrase is
@@ -66,6 +69,36 @@ video**. `label_provenance` distinguishes the evidence-based draft, sampled-RGB
 review and full-video review. Labels start `unreviewed`; manually reviewed frame
 samples must be recorded separately, and do not imply full-video review. This
 lets a reviewer correct the words without changing the flight evidence.
+
+A separate local RGB object-check pass uses
+[Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct), pinned at
+`89644892e4d85e24eaac8bacfd4f463576704203` with Apache-2.0 model licensing.
+It reads 20 chronological RGB samples plus phase midpoints and gate-crossing
+anchors from each actual recording. Images stay local. The model identifies
+the dog, dinosaur and PVC gates independently in each frame, without receiving
+the task script or desired action sequence. Positive object observations must
+also agree with the rendered semantic-contribution evidence. Unsupported model
+predictions and missed objects are retained and flagged for review; they do not
+become claims in the displayed observation timeline.
+
+Freeform narration was rejected after the pilot invented a crossing, reversed
+a gate sequence and misidentified an end target. The model therefore makes no
+motion or gate-order claims. Those parts of the preliminary language labels
+come from validated execution, including numbered gate crossings and measured
+yaw changes. RGB results are saved separately as `visual_caption`, with raw
+per-frame responses, confirmed observations, disagreements, input frame
+IDs/times, source hashes, model revision and prompt.
+
+The [RGB pilot report](evidence/controller_caption_qualification_20261120.json)
+records the rejected narration and the grounded replacement. The final dog and
+dinosaur identifications were correct, but 61 of 83 sampled frames had at least
+one model/render disagreement. Those frames remain flagged; the model's raw
+predictions are not training-label truth.
+
+Visual descriptions do not affect flight acceptance or overwrite factual event
+records. The labeling page shows the object-observation timeline separately and
+lets the user copy it into the editable outcome description. Observations remain
+unreviewed; sampled-frame inference is not full-video review.
 
 ## Run and resume
 
@@ -89,6 +122,42 @@ the parent uses the CPU wrapper. It preserves the existing runtime and never
 operates aircraft. It stops before starting another batch if disk free space
 falls below 20 GiB. Solver-free CPU qualification and GPU recording may overlap;
 GPU workloads are serialized.
+
+For the separate local video-label stage:
+
+```bash
+scripts/setup_vla_captions.sh
+# Test on the three qualified examples first.
+CUDA_VISIBLE_DEVICES=0 scripts/run_vla_captions.sh batch \
+  --root outputs/synthetic/collection_pilot_20261120
+# Then wait for each qualified collection batch and describe its videos.
+scripts/run_vla_captions.sh campaign \
+  --root outputs/synthetic/controller_feasible_1000_20261120 --gpu 0
+```
+
+The public model download uses bounded byte ranges and checks the complete
+SHA-256 before loading. Caption dependencies live under `external/caption_python`;
+the shared Isaac packages remain unchanged. Captioning uses the same GPU lock
+as the two Isaac stages. Each batch releases its model/GPU allocation on exit.
+The captioned review page is `video_language/index.html` at batch or campaign
+level. `video_labels_complete.json` is written only when all requested
+controller-qualified episodes also have preliminary visual descriptions.
+
+After both stages finish, export the compact evidence for version control:
+
+```bash
+scripts/run_vla_cpu.sh -m drone_vla.campaign_report \
+  --root outputs/synthetic/controller_feasible_1000_20261120 \
+  --output docs/vla/evidence/controller_feasible_1000_20261120
+```
+
+This command requires the final CPU, flight and video-label markers, verifies
+each batch's report and label hashes, checks unique references, and verifies
+each caption's RGB/state evidence before writing the index. Its summary includes
+task counts, total duration, stress-trial count and worst CPU/PhysX metrics.
+It refuses an unfinished campaign; it never upgrades partial evidence to a
+completed dataset. The exported records retain local video paths and label
+provenance, while the large recordings remain in the collection directory.
 
 The campaign plan freezes the suite hash, requested count, batch size and seed.
 Completed CPU batches and completed collection batches are checkpointed and

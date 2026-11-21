@@ -1,0 +1,168 @@
+[
+  {
+    "episode_id": "af081f48be227c38561ec93d0a9116ca28d5e1f3e43dcc0ec19bb843146be4e6",
+    "source_episode": "/home/tpark/Desktop/a2rl/isaac_drone_vla/outputs/synthetic/controller_feasible_1000_20261120/batch_000/episode_000012",
+    "reference_sha256": "3a9066ca1a6f299c7fdac85833938f1d44bb76eb966dc88ae8bb39b09bca784c",
+    "rgb_sha256": "e7523a73f43f5ec31918ce2acdfc01e3b46dfc7b8b6f7d274114e1e53cc46025",
+    "reviewer": "Codex",
+    "review_basis": "sampled recorded RGB",
+    "reviewed_view": "task-step contact sheet",
+    "note": "The sampled views begin behind the dog, show the camera looking away with the dog absent, then show the dog again. A suitable preliminary description is: Look at the dog, move away until it leaves view, then return to look at it again.",
+    "full_video_reviewed": false,
+    "language_review_status": "preliminary",
+    "sampled_frames": [
+      {
+        "frame_id": 0,
+        "t_sim": 0.0
+      },
+      {
+        "frame_id": 50,
+        "t_sim": 3.3333333333333335
+      },
+      {
+        "frame_id": 101,
+        "t_sim": 6.733333333333333
+      },
+      {
+        "frame_id": 608,
+        "t_sim": 40.53333333333333
+      },
+      {
+        "frame_id": 1115,
+        "t_sim": 74.33333333333333
+      }
+    ]
+  },
+  {
+    "episode_id": "a616b84af600d770e46b6ca6ec1ff9ee73ce472a5a2c09954391a289abbbb0f9",
+    "source_episode": "/home/tpark/Desktop/a2rl/isaac_drone_vla/outputs/synthetic/controller_feasible_1000_20261120/batch_000/episode_000013",
+    "reference_sha256": "f9e6ddba46b8e7ca12361bf6519b8830f1c3d52728f691c0add8d2b65507dc4e",
+    "rgb_sha256": "b6d10daa5a6853033c32f594020dfd8dcbff0536a77f40fc39d1add1a9774f7e",
+    "reviewer": "Codex",
+    "review_basis": "sampled recorded RGB",
+    "reviewed_view": "expanded chronological grid",
+    "note": "The expanded chronological samples show a turn toward the PVC gate, a small change in approach distance, lateral realignment and passage through the opening. The brief backing-away action is subtle in the images; its exact timing and gate 1 identity come from the recorded state events, not readable numbers in the pixels.",
+    "full_video_reviewed": false,
+    "language_review_status": "preliminary",
+    "sampled_frames": [
+      {
+        "frame_id": 0,
+        "t_sim": 0.0
+      },
+      {
+        "frame_id": 39,
+        "t_sim": 2.6
+      },
+      {
+        "frame_id": 79,
+        "t_sim": 5.266666666666667
+      },
+      {
+        "frame_id": 118,
+        "t_sim": 7.866666666666666
+      },
+      {
+        "frame_id": 158,
+        "t_sim": 10.533333333333333
+      },
+      {
+        "frame_id": 197,
+        "t_sim": 13.133333333333333
+      },
+      {
+        "frame_id": 237,
+        "t_sim": 15.8
+      },
+      {
+        "frame_id": 276,
+        "t_sim": 18.4
+      },
+      {
+        "frame_id": 316,
+        "t_sim": 21.066666666666666
+      },
+      {
+        "frame_id": 355,
+        "t_sim": 23.666666666666668
+      },
+      {
+        "frame_id": 395,
+        "t_sim": 26.333333333333332
+      },
+      {
+        "frame_id": 434,
+        "t_sim": 28.933333333333334
+      },
+      {
+        "frame_id": 474,
+        "t_sim": 31.6
+      },
+      {
+        "frame_id": 513,
+        "t_sim": 34.2
+      },
+      {
+        "frame_id": 553,
+        "t_sim": 36.86666666666667
+      },
+      {
+        "frame_id": 590,
+        "t_sim": 39.333333333333336
+      },
+      {
+        "frame_id": 592,
+        "t_sim": 39.46666666666667
+      },
+      {
+        "frame_id": 597,
+        "t_sim": 39.8
+      },
+      {
+        "frame_id": 632,
+        "t_sim": 42.13333333333333
+      },
+      {
+        "frame_id": 650,
+        "t_sim": 43.333333333333336
+      },
+      {
+        "frame_id": 671,
+        "t_sim": 44.733333333333334
+      },
+      {
+        "frame_id": 711,
+        "t_sim": 47.4
+      },
+      {
+        "frame_id": 751,
+        "t_sim": 50.06666666666667
+      }
+    ]
+  },
+  {
+    "episode_id": "a93c51930f90aaabd5afdd84e686e5062ed71ff31d235bf5f9d904d1ea1c66db",
+    "source_episode": "/home/tpark/Desktop/a2rl/isaac_drone_vla/outputs/synthetic/controller_feasible_1000_20261120/batch_000/episode_000014",
+    "reference_sha256": "6df0a27d5434d27b252b89d03cfc5e2548e7b60fe80df7fe7e5116db0ffcc649",
+    "rgb_sha256": "143d5f68c76bdf971a64ff79136de832857e1a0f239a19ab5e6ea42e2fd3d44f",
+    "reviewer": "Codex",
+    "review_basis": "sampled recorded RGB",
+    "reviewed_view": "task-step contact sheet",
+    "note": "The dog stays near the center of the view while the green dinosaur is prominent on the left. A suitable preliminary description is: Approach and look at the dog with the dinosaur still visible on the left. Ignoring the dinosaur describes the task intent, not a directly observable internal decision.",
+    "full_video_reviewed": false,
+    "language_review_status": "preliminary",
+    "sampled_frames": [
+      {
+        "frame_id": 0,
+        "t_sim": 0.0
+      },
+      {
+        "frame_id": 54,
+        "t_sim": 3.6
+      },
+      {
+        "frame_id": 108,
+        "t_sim": 7.2
+      }
+    ]
+  }
+]

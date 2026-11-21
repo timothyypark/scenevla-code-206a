@@ -246,6 +246,17 @@ def campaign_status(root: Path) -> dict[str, Any]:
             for p in root.glob("batch_*/collection_complete.json")
         ),
         "complete": (root / "collection_complete.json").exists(),
+        "visual_descriptions_completed": sum(
+            read_json(p)["episodes"]
+            for p in root.glob("batch_*/video_language/complete.json")
+        ),
+        "video_label_stage_complete": (root / "video_labels_complete.json").exists(),
+        "collection_failure": read_json(root / "collection_failure.json")
+        if (root / "collection_failure.json").exists()
+        else {},
+        "video_caption_failure": read_json(root / "video_caption_failure.json")
+        if (root / "video_caption_failure.json").exists()
+        else {},
         "cpu_failure": read_json(root / "cpu_failure.json")
         if (root / "cpu_failure.json").exists()
         else {},
@@ -285,7 +296,11 @@ def main() -> int:
             dump_json(root / "cpu_failure.json", {"error": str(exc)})
             raise
     elif args.command == "collect":
-        collect_campaign(root, args.volume.resolve(), args.gpu)
+        try:
+            collect_campaign(root, args.volume.resolve(), args.gpu)
+        except (AssertionError, OSError) as exc:
+            dump_json(root / "collection_failure.json", {"error": str(exc)})
+            raise
     elif args.command == "status":
         print(campaign_status(root))
     else:

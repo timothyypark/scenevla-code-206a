@@ -1,0 +1,4351 @@
+{
+  "captured_at": "2026-11-21T05:13:02.868271+00:00",
+  "scope": "CPU controller qualification only. PhysX recording, saved-RGB integrity and rendered-attention qualification are separate stages; this report does not certify their completion.",
+  "controller": "pinned_geometric_with_simulated_rate_servo",
+  "unique_qualified_references": 1000,
+  "passed_cpu_stress_trials": 3000,
+  "task_counts": {
+    "approach_dog": 50,
+    "orbit_dino": 50,
+    "gate_pass": 50,
+    "approach_front": 50,
+    "approach_behind": 50,
+    "observe_side": 50,
+    "observe_above": 50,
+    "find_dog": 50,
+    "visit_dog_then_dino": 50,
+    "visit_gate_stop": 50,
+    "inspect_then_side": 50,
+    "gate_sequence": 50,
+    "leave_and_return": 50,
+    "abort_and_realign": 50,
+    "ignore_distractor": 50,
+    "approach_side": 50,
+    "observe_behind": 50,
+    "approach_dino": 50,
+    "gate_two_then_dog": 50,
+    "gate_two_then_one": 50
+  },
+  "worst_metrics": {
+    "speed_m_s": 0.25712125812781167,
+    "acceleration_m_s2": 0.46508565317467787,
+    "jerk_m_s3": 1.3181254785562164,
+    "body_rate_deg_s": 11.972859709687711,
+    "angular_acceleration_deg_s2": 34.47684085051534,
+    "tilt_deg": 1.5186853159420957,
+    "tracking_m": 0.02148897815384296,
+    "motor_fraction_max": 0.302863936346208
+  },
+  "minimum_clearance_m": 0.09683905101511654,
+  "minimum_motor_fraction": 0.2727316532849865,
+  "campaign": {
+    "suite": "/home/tpark/Desktop/a2rl/isaac_drone_vla/configs/vla/missions/collection_1000.yaml",
+    "suite_sha256": "63e0f21443e81632f745495b9a8cb6c42f6e03f2781ea8f687685676b75d67bf",
+    "requested": 1000,
+    "batch_size": 20,
+    "seed": 20261120,
+    "unique_qualified_references": 1000
+  },
+  "batches": [
+    {
+      "batch": "batch_000",
+      "batch_sha256": "01bbaaec362d77d24d62e8042ed4f3a2e2a12cfcb4d4329bd25a98eb663e3b8f",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "f2b53e066c5e3e4f54b46098ebd3a9590d947a15736806c94a1d910b5ed9f0e7"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "518f64b98e367bb6598ee7c45defc517da762b548f51b4e4102c43ee7dfc8619"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "db7e8586701c33af6b9cda972efb64b217ae5286f24388918778dd4b485cf5a9"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "c12beee3b0a6b56502ef9154932f07157a1ee679e6ea75c2aeb1e1c44bc1c47b"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "96a7b8ca75a85eea1360ab6621d52cb4f41f8645d96f311245ec81182dc10d21"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "aed0ae077c6004789e7c93bb8e70060a1d4a0a35103ea5fef990f34b290b5bec"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "c713c330664ab3e38ff0f85ec4f1a7ecbe7750791de775ed33903f6db64f9d76"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "8cf23ad30032a321f6d8c73589940f54cda0ad7cc4de84fd4827be198b4ae67e"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "990fcb2e908b2a3ff8787fdb6f6b416026f2129f48d7d301493e4c34213fee8d"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "c1e92121b7cfedfd3487f628a33db7a22f2707283e34c907be170f3c6406c264"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "5e227e7a9cab0dfed77b929d417023e8939799e42396595ce5d28ba37b11fd32"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "76a260a33071a1c3ff2ca64a5e6fb2ba64e924f6f7d4d6008a23582c9e1a2ad6"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "c67cc5ec030dd213333897bf99e01b5ef48d489084258f88ccf6fca543e97619"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "fdeb65d0446f6476abb9d0f0ff7464af9791a335e2d19d33a518c3b8b4454a4a"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "6b8c3a6d510440ac0c8a9de8aa76fa73ffb5ebe518c1eb4057b872f738f4b647"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "5eabd390a85c0522bc618a8d44a3ecfd3b136f23929399620b8f321bf7a0eef1"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "713a57a823d39101ffd3d99fae75419d3cbe44e0d8ff742f94f3c9f104416dd6"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "d2bd4ffaaf6d0022282d0d83427ab98c63f3f00e41dfdc8d2e909b90b19a8159"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "3875d37a2a644169bf93e2f72cab511362da53a9419ceb93a8fe57c90d8df36e"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "a16543dff3cc39302cf21accba821fa50cf48a957d39be947466334e6d1e7bc8"
+        }
+      ]
+    },
+    {
+      "batch": "batch_001",
+      "batch_sha256": "934d4a5d780c39184075d588edf0a53209198f1a6bec18f3f7e8262fc2576704",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "16a2bbf52ad142acda2f460e6c71d0d3749363ea3b6f2f53712ad0dc5a564c91"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "9d6569080fece0eb2f40477b7384c697c6f26185690c2042dfcd0153ed011bcc"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "48557bafee9d4291be0547a4c421f664ce35c528235e6081f705c66e5280073b"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "cf6670a26afcf4bcd4cd0b7aab5828d0c328d2224b43b03d0d44ee81fbb81eda"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "7cfc3441feab06c2566baef020dac0b2e98cc62f7e99a86e519d9102460bb6dc"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "3759e4aa79adb86dac1f5016e676fa5581d057004bf7a9fc7118df84e3e631dd"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "b76b1f4246e3b56379fff1c3d69383f3d402bc664c290a63c4d3df5e2178e8e9"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "08920d01d9f99550839910da9592b9e4b9bb8ed813c5fa314a1d4c8b2e57cff0"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "afde3b86e499b3ca6d8d5b044408f52d5f2cce490d318bc4c8501c3ea807318b"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "878eeaa7927c3ebae163837d52355c45cf62ebebfbe9f32e4027b39bc927c14d"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "344e7fee684cc03dba4b470c5786222f80213ed5a0f3d180ac9b2d0f6178a780"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "33810bded9e57a33ee41fa02ca5da481a79fca8e80dd2d611f14f5b97dbb5f75"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "1d74eb8267d2ab395b5227f3e6427f9ad521f2e9e4180293372e309e1795caff"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "c5a6b625b30d411334391408a633961132c85bf0f65aa035f438dbf5de4a5474"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "3d80500a394c1669cd2d39966f4a7d68af180bf1708ebb60b4c7213e59ae2f3c"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "fae36cd7fa1a8a8092f3253e79964d5c1f578bad57d9297fa462ff6fbc6ae55c"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "7ca6395796bc6839a89b1884172bd6f212ae6dfd7ab0839e804e1e592292f850"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "417232ec4e891dcb37b70ee075e8402d23fb1f8646a688816c29a6a832c51e0f"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "92f7d37d0e9a32d93c4a26ff856560c8dc97e06fed6d00dde7d53590ccc1d7b3"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "c6286adba9a8a3f87a2e741eebe1d96c545365ab65d3770410bc0cd354574f8f"
+        }
+      ]
+    },
+    {
+      "batch": "batch_002",
+      "batch_sha256": "811cab8943a16223948ac7499af42993945273b21c74a28e83b695e725f3d2b0",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "8886a8a0f847065d0bec771d744d25a7bad545ad613353eba6ae2660448a3e00"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "585e826ce3a127e6dab854aafd547943ee3c339df06d7143b5d89a94abc2f375"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "a663285d5c8524351503ca557f8f0f0526cfefca905912acb9e27cdf8b846638"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "934d53ab27e881ccbccf3a63cc80caf51d7876ca28722fb653b8417ce8d1dfa0"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "e1f83177cad2ec41364c73acf0578bc9b6f56a3ee9dffaeb2d79036a6b558bc5"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "582a91dff190f93e2879199a312198177b319bb6774c7ad9bae16416eb5a9457"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "cc08c3bc41843ec46f217ee1dcf51cb4a96985eab1d19058c970830a9f3a89f5"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "542fe1593e8aa90126ffed9602cdc67b2e779ba23f499fc3d37b0fc082825aa3"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "7473888f55c9fba3760c5961a55989fbbe052cee1e060e74f8a25f28ce518bac"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "93f1b594ceb8eed1f84e7f2585dbab2dd986bb6675983cc117cf0cc17212c211"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "30e07b61019e37af8e4f1f8ec03438acacce546513f3ac3682da4d2b011b14f3"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "0c415bb377397d3a2025e6aa170bf98975b2cd87b83aaafacca124895a44c5fa"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "d4d4a6d4752ae539cdbf54d7b75566bb61f2ef1324a5874b08db4ddf6e00c44e"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "f9e94ca62f58600130fff3f6b66c6a5ad38560dd05ae0256cb800b959be932ea"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "55b2866097dc9ac151850368d7aaf292ed3ce2a77ba96d7a149fc05d991715ef"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "34dfc6e580b69db2e5118771e4c927c2269d96aee5d4f0e814317f2e3c851a8f"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "61f6680261bc1778b7972a045d2343c075900250862f6850aaf27ba4e0455f3e"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "7044945178cc1aac204ca644d7e6002a1290c652feb498377b6bef1d04bf1dfa"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "6e886d9ebd5d07426d75cb3af256631aeaf7746024044a49aee39835ae53ed45"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "889472d8a03f8491eda6d5d465f05980029619d48f7b9609a73821ef043cd2ff"
+        }
+      ]
+    },
+    {
+      "batch": "batch_003",
+      "batch_sha256": "298e375a254084003b21f15d449010838edc1494f25a46fe6e70ef16c2186a2e",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ffa13c6aaf73d1c83b79cb95b91c27677d21cd5b019a1c241ae78d957610d244"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "b6ae9b7b02f636d5ceffbbf6a75cdc5a0f8b4451c3af4ba869fa1c0cb32adfc4"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "a934dd2476ceb1a6df234fae954e574c9b72d72ecc3e58466183337da37f928d"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "e8d937c9b6b817b31ced98bb64615e973d55c275e595734cb8381d6d1c5601c9"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "df8b7a4d21190dd6809be63725bf6ab1dd34be417fab89a54a83f00b2800fad5"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "1d280d05a9bf0d28eadc7fc39d23e796d448eb15d7dd851a442f7869c7389464"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "6b4637c890652a08f7eca13382c0709e27f0903993ce32cda1fd37d9e3850730"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "741b4daa53252b29989100c100f1ea527effb618146cb501a3f457ec606e5ec8"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "3f21c9ee3b85c1624181f1a068bf62aaf5c04d16d9785c074ea965bbaeec9568"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "822c9774859453e79a6c146a731a1c0a224ef329bd41e44ea1134f62df13421a"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "fcc203c6906965905da0ace79e192def81ea60a00a804a271fd80a594cc940ed"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "6e4e3789f2f91ca1dac097e5f6f74d5a4f3855e8ef7edce908339d66578d07e1"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "8bee70c584fd1a860fab88f1643e0f6f29088dde03688e5325eb800eaf7e5405"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "dc1a5b5b21062763690a995c669029c1b47412593803c7c37693f1d44ee26006"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "7491614a6547f3f31fa9485f1721ad4c5553cb5a589c40463bd6e6017017967e"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "a639a7c13b1366a41ed9dd3002141f949f42eac3b6a12d1198e84fbc4dd73ff9"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "51c0ca53e3f3b65af9a2a529fa62d21045e2e1a311ca52e7dabe42977f815541"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "4e7a1d1c5e9bcb9e05dbb1aa617fe074ce5e9b6eb4541bdef5996e82b3f60ca0"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "4f9e881ad45a5153cb3218fc7f70c4b40dfe471e07abce591ce9ff8a1d555906"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "c50d23a570b96c0e0c13f31a860183b6c4fb76a94d9ecff4096152e255b0a3f1"
+        }
+      ]
+    },
+    {
+      "batch": "batch_004",
+      "batch_sha256": "3483b4b2419f898bc309be6afd21c8a107511dcaaa50a639cc7c980d96c293c2",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "a17cedf26f029c660c107143741313774f81d7d5c611ba41704a6ae43b2e5ccd"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "6be1198e6c9973ce8c02dde460eb99569c6fe1d08ff4a808a223908c72a2e3db"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "66acf5fa341d6765662ea4bd31681acf7ebf80e47d565483ec35148c313c7b87"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "cb5856904e308705fd802b04064d8b9eddbaa047beabb27ac4ee5832ec8be9f2"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "6b19e55e41c9fa94c6b1a8692b0e290796d48f9679dd451a864161305340b711"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "54847f9818ef16b2f927cc43808d0ec25cacdb687e94121b8ba4d0cb3537327b"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "9912fe4c02c0939af5f0f7cadac3f3dfb265d6ee2a941eb497a35e50901e2635"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "f86acb6fcd43a45ce9bd700a22a75236f1052af241e301fe2b9db44f0a51ff4b"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "827abf8a48e2189b5e1438ab2c83a0e82454e36c537572a1b52ab0a6d8c8fa91"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "d736bc0938907682ba23093a0eaf3a775efa6101813c34c6820ceff4d1aae83a"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "965ad1f6c4810b61ee06b427131b37bad61a0a734ffea40765307253c59d99e1"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "86f9cb860cb4f9b26e053589eb9866965e2b041ec0e1365e28fd700c9b077aca"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "97975052797d411aba14863621c20948093ea605a48f36a0a4f36bf09c67df87"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "c3ae33a27f2aebcfbd05f5c91cd80b58f8c680403abe0ede634d367a765cd0f2"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "0a7c5823de34b25db90426d16611949bbbbe2cf61927fb61d4f3e22e444d9330"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "30c352823af9b80dbd1e77d27fa45bef8c00a3df071165c383d40aee08a56d20"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "59ad6a54990fa2223cf7889b9a3ea704bc3978abf0c8b1dab4baafcec7474f15"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "86d50a60a3579683191cbd6d6e78afd7a97b7434e660215ab609dc3e5a811318"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "01d6742b115baab262ad2304c548621dee335a9c1a899d5a484013dd4128c3a3"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "010270aef3f05d73b887e4a752c3ad7ddfb40900f8fc7fb60e7300835e74ca8a"
+        }
+      ]
+    },
+    {
+      "batch": "batch_005",
+      "batch_sha256": "28ca7c82a917a4d35b46063b4b2504b27a819c2167436cae620f7cd1120440f0",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "90a6e7ae6573607d7246e3c545273b28568eb8fb0afb6316ad2c165e9ed51745"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "d4e031628299b6ce546d198b76d67a106024af90d5b3c93417b9e9a5b6d8c7aa"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "d6d2c227de69b79751d53f839c0903f30bc21ea358ba083288e7496398a4b9ed"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "085ca023038030d1b179c3861f1da86c46a3f2fd380864c574e5d5d520b0bf1c"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "8ea5642debe80880383b22b5679a4b241dbc3db0626bb720f41ab8fe3b11d1ad"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "f4d0bbfa12bde05b490ed7dfb9a6a43d7fb3e3f9c96bf9914c050c90d6e23b8a"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "9adff57c65f4ddf64077c47093d003edf52ac523a921cb41032e69ed01c4c4fc"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "7358390cba3066d8a7bdf9e8db16e99766c5437efc4419011038cbbe0dd4b0b4"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "022dd70ca637401556df2ffaefcd47791aee6ff7612afd21e79e6b550eb4d9f5"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "7c91d9d5ca386765fc8afb4d299322e2cff4364ca8e3531f8b6588c50579de91"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "60a20ad838f9dbb7186fa9ba1df2528f43229a6c67b22dc67a8e2f404a5fb6d0"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "029eb65d94cc9016aa5e6fceda6939d5472b41ad7e2399b9741aaef3b540ccbc"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "a0212a44cf16b5683b59ff7cf17ebca9f62b8b3eafe172d7c24d7c5d925e923e"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "352c8b1f8f03892c9af4821f5d42bda36f9c28c4c922d2774b13201bb98e88b1"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "b06c8dd189e57872ad63c401a21d4edde99c51c5cf56bcf04065563fdd05a1e7"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "3d45baa6703429d7d5661dc4f1b89ecad9d90a8d527851f9de7b27b1957dbdf3"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "049f3c52123cc28afd7e48034600994122582af4f40590e76b1a34e28b06fc80"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "0288b36636b1f33cfd24b83b441c9ebf80439eedd2ce61c5b14e9cc5d030091c"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c1a825bdc47a1fae56b3320a5337b0b6b59f7726e7556f2d4940147302830dea"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "ab6dbd979176bb41494f5bafe464b7f7503eaa0f5870826b6eec8334132c998f"
+        }
+      ]
+    },
+    {
+      "batch": "batch_006",
+      "batch_sha256": "4d94318b0610970b7bb4313434ed2df94764ca80e5d1b67fc3506acb3036144a",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "92af99972b8fac0dd21f527206cf57aa4ebb10b6220d9c1ab51221a2593d0705"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "26e6290f63bfc6bb04edf53e5902f6dd65e14d021a36a38950a2ff776918545f"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "277a2a2ce85230e85ace730649b6281ba237340c3f4035a52c2a217c8b55e2b6"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "6bc84f18021b37b664abd19be9a12e2f42e8fccf211f0d8d3a18bb3c351fa889"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "71974c38489e37c537a6a86b755cf48a9c94e88ee670ea0d26f36adb04646b4d"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "1bc1f060d0ff52d30cb45b95b0815207abf2cf3990a10b433784be11b4730c8a"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "a3490f35cef92bec3cb37a74eb25b88367ff5d88f6fdc47485a59b9d867329ec"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "28e2b8937c9ec7ae70aed92e3f91a5adeaa37f15b8f515c05daadff32777f26c"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "96cd41433c6e000099d94fc8f2169a90d3f6b92b5518ac2e53a1efeafca83310"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "f625a1ce692a47e80d2fe394d6d22c04580ae4cae3d2e886023f3fdb93d58d7c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "bd77aa8b9fa6969803dc8f21cbc4dd9c6811d9aad0a754618f102c63bc97fae6"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "d6bbe11502daed0682950d5ee810deafeef34e84e1a4030b718398d64b24f2a2"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "b57e32dd2c4741f9b5283e368a10bb34af1abee47af517d6dfe8459cdc5bd316"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "08cfb11f7b05a52c0f44bef723b8a087b85305a056cd3793ef155cb7ee37af93"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "fcdff6058177fa5f5f2ede138ee320fb62efe9f4b1170843c7092dced255ec64"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "c74ef51d08f5d57ce1a6ae00e9e5cf403752839788338df1345ece04f9512015"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "0fad0579c9093cd141c14d2ac6b577fa63f853a900f4eb68d3d5b9b74d468ac8"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "755d392f795c54a2914076ea6620db9c9805019266f494f4fdd6d18c7ac9a151"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "a60d92bdaddda997f8b7d60477c2d6a692e72864a55d93423677e0b75c9d4383"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "3bb72fd54c84a510b5d784437b93260b29ce72cb7e9697ca4762be56e653fa05"
+        }
+      ]
+    },
+    {
+      "batch": "batch_007",
+      "batch_sha256": "5a3f92e418512226d91dfc1aec2b4e9cd3e821a831a01125742de208d766f3af",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "9814fd12ea5616d00032800f88ce5f6d5e554e640dac4cabbde47749c9ceb240"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "d50d9475f58ab7cd797c01d9ae521977962dd3811de641f8c18c618ae2e0b711"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "c98453ac38ab910ab4be08b886919c9b6f0b524ef9ffbfcdc8a70e245509469e"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "25a3fc4238e24c8ee4f941803c3d717a62295f4b40ccdb5d6244e28d6b7efe24"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "c1295202dd2864c5c2a9e1eff9f927d7dcd47cd139239b3e52ff9529cdabab71"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "d36135cc308e6b907fd242d89365259d3e664d0ea9facb9e342189869e7e057b"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "badb1d69891f320de69832d2471a4adf5533a9d1d999d5056718342a136c2212"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "af6af1c93d325a9eddf32a76e5a3c73ec6bcf68fb79850d651585f761822485a"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "4374a19e9850a4f447e1fc28b88445f02b29d03582381f58ba202b0a87d07ee4"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "7890ea62fbd4433a7265a0c50fdf73e368622640d0abd16c94d317e887af5c92"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "7d0c1c4e27bb38840bf81f29d8ea1a2e4a0d478bc3dd9032050792f7de778a51"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "00c2508f755d1959eaed52af2140679bd22333c8bde319cc3a2a55b9bf3538dc"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "c0a0b938d33af63e1fef9d13775484e58117b37614a2501830fc57705307ac58"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "855291f47dbdb51cdfc566feee574adb229d6479010cc1a214b59ba24b588652"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "9cbaada80f477c996e56b7f29c2a16d581b293faacf11708705f55568236b7b7"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "760265f9781b92363b674d7cdc4c1e36caff6c660155c59c294c8a5613339c57"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "5c779fb90bd28b8ae91dfd55d27e142cfaac5d84695814c1a185e8527af8d49f"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "60e029c152af960e19c411436f936c69cf729ec6a76a66be55482d6513a27c2c"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "163f6ed327b80f16fc79c03328fda5fb0556a6f89fe542730c6fd3b193b3dd2b"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "25e1df732b463b7d0eabdb0e0ed17555070144b3e8c03123452c790986e29753"
+        }
+      ]
+    },
+    {
+      "batch": "batch_008",
+      "batch_sha256": "9932ba6af1c1009db930e5ac176ec1ba45a42ef65c54a78a982d1bef21d12707",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "848e44682756d28630befc94e0ef8bcd792c53cb1db99edb46d581ca66a42602"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "bac16e0a81dde973aaf772a1a4026a259596bc06d71e87ec66b0e31d809aef59"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "c92c8e1a68a13e510f3a592258dc96c619d213afcf0b8e0ce4a1483cc75a370b"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "8c3ef27a1bd8c08ba64a650f4ea257ac0b6bc0de4f7ba2ec3625b2a9cdf3299f"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "67ac73a8f61f30064b844cff378f4eb3cba75f0d63be0b88b7824966abc68075"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "aafbdda9a97595ebaf7439da75a79938c1af6a6ae7ebbae4e5112a212d4268ea"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "18c2768e16487efd0e10dbf6cf8510bb1471f984499674971529b055d5fb7a99"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "5ddd4a9383c876364b67b7aa6db33afe2c0962dfd39a099dc989ce537e3317ae"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "6d9f22c7e381306b8c7d55f9b3d44abfdb8d2a2725e81904eda1453b30446ba2"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "ebdd1755bfc9ac0c3a7bb04fafa126688cbd5a1788403796121b6b08015ec8b4"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "bd67c381ea5e12ddd591e1133b860212c36b2d6d63708aa325065a60f753e376"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "df91c9cb9db8514f9ba969bbefea56cd9aa0884d236e13d54a093797fdf65ab0"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "34bfa5182e36b3ad8f707a73f5872ba61e249cd767a4084a38dcdcb0c0eeaa2e"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "fdec54fa05b104f337637e5c236661d2a96833a412ff28623e2027619a443a70"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "0e6fbe4fc0344b3c3a33937d7fb16d9943c81afa11922278344efd0276a18790"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "fdb630ccf02260a59d182414ea566c41c6f57ca25b2db28441aedfbbf8d91fd8"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "ce6200f2b46e052087881e1ce2106ecd14fd36d9d411f26026b1aa8245f1ec34"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "71e03a7b90289fc0a403c2ca7f246ca81647f38f385fbf944e5aff24ed31d41e"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "24da275311c1cb2e64da3e76ef98fdfedcd1486f3d05145d3375ab88c54d38f0"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "5ef38766f9ab754bcdbda3f6a32baf4652ebe5de82ed5fbc4900bfd8856c16fc"
+        }
+      ]
+    },
+    {
+      "batch": "batch_009",
+      "batch_sha256": "694257db058a890a1bf0e86d08dfef9805d44ba10f08be79e57822d9d0aac810",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "3527078d566198b605ed5e70ff9e5a94d7c61ff746c57c7a0e6206acb686a933"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "b1a2bae754ca5af79f33bf4468aa27f8c75dfd8897e67d2f8020307c15063419"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "ab3e610c053a425e134469db4e2a0dcdfdc15bc0d843847d6d00b99f9bb8d0a4"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "c678f49de6f9afcb79e23e58a823f341d6f124cdaf085d278e5e6510f2922184"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "783553e364e9cf088ea94fcc72257734d49e828c033cd28841c6e0f3619c1220"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "12654b3172c3d7c8aa17d5b7e086b7552775b272e48f9a7dad5bd275e7352909"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "942e52eca85c29f15d5c4eeb9e5a4282337f0c0332357e72c5e9ebed8988d6a2"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "633b3ccaf1c2b99785765f501c0ab1db45948d115536842d82df3ec25942e7cd"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "a3a8dec159fd9bf1150dccb252c7dd3ed4314fef97511497d7a15f924deca2f0"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "20820c9dad2da6c09154e84c531e102f8923ef5c8412abb66a670a022342d3b6"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "f1e65fd463020638804711baccc9f2c1699b27ba6220858471c38f9c271aa01f"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "e903dadc654f71a1503700253279eef54935c84876d351370791d853168da110"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "d062b60b1ffa916b9d326feb032be63f3be122e9066ba8cc2223d4dedef3c166"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "4b37cc43e4f3303af80fc35a0516564c155c021f5ed612245a7bef4cdb96f844"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "9190fa03f1254e52e97d1b740686d3ee9a732fb96ae28a5342b8d862e61fb048"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "6846eae37a761d0a4f35b76e049828c18254bcd54b8f621ae20dba3772811b38"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "0c799f49ede0ad0ab61654b45aa7f557a735c13eab3e70688597c355ba3a6592"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "887c3ee996c17fee9ee7faa6475854d0f2b2357d0d548642314932faf96c01ae"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c55b30ce296245db49e878da06bf436c4115da7214ae251ac8bd5a6b61e399ab"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "1a019575131cbdd1788608267d6560df902c2983080b590329fbaec991085e88"
+        }
+      ]
+    },
+    {
+      "batch": "batch_010",
+      "batch_sha256": "3d8bfc7c5c2b9f3a0fba99a3a5b31160508f3258122ac6fe222cc69ebba36622",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "58e123859f3914f559a3b7024852c24b2aa5b4ad9e7b03a8d17468fc7b8b59ee"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "9e8492c92c4104bdfa8df2637b8f1a0f5eef28ea7f4d3dcf09f47df0430297d7"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "97cbb4120969416f26fb259e6305ec889d0db02c5018aa5c88eb7ec26392b12b"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "e75dede38a63a7f532a309f9cd8c98e04ddfbab7345561c8649925c3fb27b051"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "2532c9be56ce15ce6cefe0327c746dcba0df8c51f7a467ee836146857a8e9be9"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "ee5954af155ef59dfd72e41100331d909d387f5d70b06f1b743cc0340d1dd1db"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "a965776268d925a1057449ed797525dad97d4fa544b5f1fe5cc591cb5e0e8f96"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "b30f173b35fbd28605a14c8dbcaf910f1f6b682bf0f8825ca507deba44ad1fe8"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "626b591e65751e064357ca4fb2e2e6eab5f5b48b9159fe75be79975f97139b7a"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "967be732a8ecbf60fccf9e60c11373129b9e7bde0c9d3c29e4472d348105790c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "af610583a9b4f005ad860b84894f862af202c0dc231422101380ef91216428e0"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "895eb334da4393e2c61786196321a86ad7df307e4e95f82640d974e1851dc607"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "8f3069bc87c3e7202c37329db86986bf9ba2390f468ed786f80ad8c51c3f17bc"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "d5d72884a5072c2fe9107a155cba64baa93fbcc52c8df039fb9ce609e1718d22"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "e0564c126f6256c6642285412773a120d171dced9e8438592b52b8260194ae79"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "7ba564864fdfe72ef274c4266b41dad36fd110bf627a60a17647faebb8b8d7d5"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "6a7e66dda9d7820eddfae9560e281f7f786a595a8d92c50acafc50991bfac87a"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "ee1baa7646b9e68f2ce996dbee5f68b54257901dea386620fcde76881a0fe05a"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c83332aa89dff7e6c5d64bb6921a190af565bdf64d605346ed9f4ecdbc140e9d"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "f08a283a08ec289e216e8a63447a8635b660fe98db31bbf7c35b607ff0cbc331"
+        }
+      ]
+    },
+    {
+      "batch": "batch_011",
+      "batch_sha256": "c4c353dbf331fc12659e76cad17b047d40c78e4acb66eec5d07c1e0bce9d7e6e",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "85b787827162c481399d0bca88c18258c76668c9d44e3b86bf86641ff97fb192"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "b0bbd169d8a156d8eb6ea46d793b18f25ba54ba61eff98b1d9441d48df3ae95b"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "f20971e0cc737f485ef947965169b9154c798fe9487f82f779dc35666e065bd7"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "f3d2aa606c050666ebfe67ace7a6cfb1df854cb1f7f958f1c9797484fc917e05"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "89e2170653b99fa1b7f36baf79e7ae807a2d6aa41a687f8be7e792357f61d237"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "68d3c839bb19fb34df41b1c040752d1c0307f7d6d6aa55b8c3fd628e659e69eb"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "75e3bc9a814f11084924fbada11d0b7246dace4e27ece56292a2bb19d2b77999"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "66186859b6b110f0bcdeca6c65faac97d706db93e455deda46b944152a63a8b2"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "8a98f7289ecf319ff96028ef99664758f89aa63f07fe4d8f0d6c1db37c6e9354"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "b5e065c5f3c091c79d29699e2fad1d174e31d320365167daf4046e2f0eb0d7e7"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "fdf28c0dfc98e6c39a9ec1d36507c70e098f96d87d3be997f0a249bc1be06804"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "976dd5f79b344a1b3ed1f083285a5b933c8ce7eefce53ed8941f937ef9240dbe"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "a10af45739a9ecdf010358adb74e44981ab1f3c01acbacfe003327b3d3897514"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "446e0c5ce13897c2283e41350e4d936f9551f4c6dbc25317ffe58728fe83a7d0"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "0c46d85f453be20279489dba18cbcdbc6bb0b841d8c022a7c53fa7a516f83f72"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "af83296c60c87e4b6390fd959b8e37ff4b0da2e7fe3e94daa8848452c8545d85"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "6518d6f07df74de657bea87f3405b268c10e26a8d7280d2642422e6d6cf1a359"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "32afa74f75cf9dab32976db366aad6824f28c0a1995ae59674b150c928a1a1df"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "2a07a35eea173ee20d6330edcdee30f4ac7567d7a413e1ec84534d30c390840c"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "cfcf60ee199e67c198fc21e2b158be3b2a631e7cb9813d3e6351f53762262764"
+        }
+      ]
+    },
+    {
+      "batch": "batch_012",
+      "batch_sha256": "a36c0a34258b5483567d2f83c42caf8b765cc6ca83ca938689995c662daf3f6c",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "b7d04b700c303c1973b9b10e942d10b6570bf4770c417be570edacd0c34d75ce"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "210db3dc5797e1da673263c5d42276ec54601218d1fb893adcabc1102af88e8f"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "0d1844a4ab377b85b660ddce9c6a8d0fb7f882ec11dec44267eb5e72f6218633"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "817611587b2f155991af30395ff0a5dfd5823c48cee6495329c22109caa36163"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "bd66a5f123af7a676ddbc60d923193ee6aeb3db319898718979f9d989dc5f57d"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "a1868fe79ad97800c031b3f9fb6390439b42dbcd81d7dd3816cd287c205e21a8"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "99fe06b777ec2f06aa31796a158ef918cd84567523702f145f9e074ca6befc79"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "2d95f1c0329af9dfd988b261801f1c604d1e65b0ff14220f37646be288c25c3b"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "6ce7d380c48c6b97389e194c96185f49b9d5f0be865ecffd27de9bf2a6a8b511"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "b34de21680fa9af24b9e0e89f540b39ac4d4f18bc7184864d2c3c33cc3cb95de"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "20364917b6f3c333dec4e29e1b96457b48ba6bed9eb3f4757087e8373490f078"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "08e6827bf2bddf92bbcaf9afe034338f1b7d0a45c9af2a0784d4a5275c92c8ec"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "4a4edb0418e6f3122c4956cdba1c30e7720d9b45815a7b2733ee20e3276743d0"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "808beef4903dd2351ea30a63c2fade58e88774c8b2e1ae05cee81ded4c8bcedb"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "2e66fa64f460cac335bd1a4771458f87f93e87256d02e98d4e1a2c1b83b0c053"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "034a2499451fcf41fe80975fc2a949a21e4009802d7d91f5ef0ef6bc361fb4fc"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "5f64edb2f77002286dc1e69a2a62485a1798b229cb1f855e32222113985ac63c"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "b876a533f3c9d936633b28dc90dd7dd3734ccb7b4e783b8e6c3854720e663007"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "295cdcaca530fb432f098e49e160aa0414dae3ddf3fac963a4706854e62f721e"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "ff1dce120bb7820edd9407f49cd965e7783b29eb607a2c1c1f4a4b112e32c129"
+        }
+      ]
+    },
+    {
+      "batch": "batch_013",
+      "batch_sha256": "c28eb4c99b19207d26a530933e6dd5973e45ef2a2b43ed355fc2f911559e21a8",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "54b7b36c374f1a61080e28fd4d823fe15e203088dbc270d16d0f185a5bafb16c"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "22d8bfabd27b56f5acf306a9cc24f50cd51261a57d9f6d8417b03cde9fcc386e"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "c3bbdffebaf768b486aad5fb1444daf1f6dfa54109eb4e7539b3ca96ba0db34d"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "0b06738794ad5a36489d54c940c031965b9d8cad42b839a1485d4c144f907e1a"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "a6baa8cca98cd3c906ac953efb93c9a461982b31c776d5c560af3a6d2350a43b"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "90436b48623ef24b16e67154c87daff1dc33aed20c1ee89ff86df36d57621d71"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "192966b237976249a4f6bfcaa50526ad50b3277542c401cb3e12913f55cb8161"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "012a50b18d57f9e9f1a0a7ca3075eb25ff50e5d79e8c64a079f19cd5fa93d498"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "ed87213f81901b25bd09a3f603881e2096eaad0e09c44cc4cfeb877dd7f7b1e2"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "bb2a362bee06a2e9f49c38485a8a7c58e01d1eb3cfaa27593baaa185004e6353"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "8e657a5e5dcc05ef4209ea5fcb999f983a48a3f2a3187cb26506c29735aef3cd"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "a66e1d17038ce81d9b939ace86b94ca7e5a752b88816427a4e027afe28eba68c"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "2463061d98feec615bea0a19955c68c30938a8d11e9ecefbbc32edb392c4f849"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "d0a8fdd10aacb3bafaab3e99d6d8685c5d2b3dc90b943d23a38759a520008e82"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "86740823f7cfa5587724dae6cf6ad5207782cff81916ab7f97454875e30ea14a"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "c95a39d8ecff025d6988426d330eecccf36705aa07c18b5b21e730d182696fbf"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "0b2b02ec6d80f46941934b8f508abdbffe84f56a757db2a30b5393bec9019baf"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "452e88cda86ceb503d3d430f58f0a16ce2203a0a776234caa4e79cbde1256398"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "bde7301f18830f9d78f4f2d83bcc5f39de0f23fe826cc7e8fd31426c7041597e"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "2970a80bacee9d07270394143a2d96dbcf2a5488a9c785ecf0bf3110b1ede6c2"
+        }
+      ]
+    },
+    {
+      "batch": "batch_014",
+      "batch_sha256": "6adfb7e0fdaed24dd259b0e4e25e6c460af3aca70fac9bc5a7d379e40276528d",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "02e2ce67dce015a73b0f063c8a52201ffea38258045cad49820ba9c2c4204cea"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "3e5d2922de62f59e6f65008ca32ab47da89e94ba67dd34653980c0641b48e268"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "892b773118490779b475724fe1e1844282a5c34e9731834ae63bbeab446298c0"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "79f3b90f5cb3eb0f29150534a2290ea8c435949cbbf7dfe03e6005617c9e5e1e"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "8221297f2b88064203bb89c3dd77f3b30769168010e43f10ca0ef7ab68118a35"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "15c5d7cbc004e58f72a7fb304400c0ca41affa05e01478b4d24c4a24d23c46e5"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "ac1293d6e358d65f8197daf32afb7d43fe01612fc04cb141f91b1c2972acb140"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "65b4dc8b46295fdcf76d09e60aecffe03260dc3ac8f42f0346d6e496613e17bd"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "91d4ebf483cce0e454fa6d5fc3b66b103b9c943ab3eb3b60b656081085eb386d"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "484322016f470797814c089b4a840fc66999fd19a164ff168f5919eb6d6c024d"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "28ce3b90b13a8e77451584e073442bd5cb1fb002b3f5cd2749ae631905616b2d"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "77e7490ed5f7bc83c1fdf1f68344e3eb52ba601ced393358cb3301bcf9488411"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "f11a311a7e4de1f56feeabf99868e4181fcee49d52fa4b89d7a2318858de86dd"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "f9d115a0d10f3cc6b179d1285ab2c59da66f0e64939fe2da9cc15c7fc41e146b"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "927033444b89cbaab3d38adb0fbcd8429ce67f28c3fbd25c14b19e38c4492323"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "46032ac7c46867dae2da65aa8b277bcdf7910fb1d732945af1713d3dcbcf1bbb"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "61798e6b0e569379b5de7c80003c063f6bbaf3bd68cc741a0b3b6723d6d8e6fc"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "c76902681d9e143dfa32e8c47a0a7417899139d06abee7645a7737b829202fd4"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "0a1af40612d21141b91a9d812cf827a2229543305f6f5cd2f5068aeff1e322f9"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "24cc68b5d9c6e372819a7f4e154034c70dd35b0961461cf4cac14b2ccae9e883"
+        }
+      ]
+    },
+    {
+      "batch": "batch_015",
+      "batch_sha256": "8df89ecd76daf165929895ffb4d9bf3deec83648459e9dc277acf028f8cd1b71",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "1ed1e67c2dd54a102634db1abf6643bebb69b76087281c71fbd11ee91e392492"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "6b8c9385f2ce58bee0447db32bc509f77363ba366bfa45d397318946f4761591"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "a491435985aa90ed42ccc8640268efe834d7e2125f90678e458bf90ed8df8504"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "bf250bd87acf12a527c615c10c4453ab51aa29352f570e62ee4227abe752798b"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "366374f6da899dae0bb05ab09d44941e57fd089439f088adfd53499b5e3484b8"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "52da49d2ba5ad70a3ca56b2d9f7f9b4311ead2028adf1a626687f56c197eb828"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "2909e8a2d6f25438d828fe3f3955440c56d591d7753f60678704f34d3f57267d"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "5ba6acf48d094aae90231590edb041190ebe2dce1f813d40360945744289c6a9"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "c6ccba6ee0c799b7cf6273632b90be2565c8c33b692c0915147b0bff82cd92e5"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "018953810afc763f6b3cdfbfd5448df45dd7b4c5d9903d9e2ec0c51620d36118"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "699a3a4e36947182b8aaaeb4c869da4b24408311fb0c756dc43651615c8ea2c7"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "53bd2f9d6802b611c02d5144b737f366dce315f8c1e6460b2f4cc2c14adbd62e"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "3ca56821648a949546431fea4cb2a14cd4d7bf4f9d2ab9784e0860d0526a3e6d"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "789590c38a6d8acdf91c652a5764462331952174dd1520081d6c96240a6ceb24"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "1d582fa4b2af4d46bf52668cec5210aa06f8f4fecd4895fb99f4669031aefee9"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "a6bbbb3e2623272df572c96d265b1e31a769283c87e57399077f0f40593ca76e"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "ed791af78f2e773061fcd0e58a19ff469b5a9b217a9d511f4fd389572d3871ea"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "7584a5b501a45821394b9e8c1a3d11e58ec24529fc24af258720c5adfe39b125"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "242694c3787f5c738b038f0d4c6f343df32e56154cd3d2b1c5ab32b48f01bd40"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "fff9bce210d9c168454313433fcca3f0916d869a4c5f3c0588d819a0ee1ee14e"
+        }
+      ]
+    },
+    {
+      "batch": "batch_016",
+      "batch_sha256": "075c625d9aa8cd7e3ed264a9ce1d55f356c83b5b9ac228956a0d46557bba1730",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "059090b78b284350b0e25ac71fe7977a81ec8d3097e83b1aab3b36c83a01da83"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "a8be0c274153e7534f6f4acae2c5179227362935fcc413f9967df743d8f580be"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "ed4227d85fffc624b090e1702151608e651e42ba89e412ff8a16404cd9df944e"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "29692d61bef980b18bb7d33be27485e2776ccafde486272f72b18f93bb3ac191"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "18f8eae9b045561f20ac9af0d377d968994c95162f8de00573d900389b2ed422"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "2935a56cc15c533ee3bfce40ed481bb3621f4a4fe1b6270166a9ab4301b5a1a8"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "bf92b40125f9196408529c1c54e40e7ce2a004525342894c1643db6501ee3020"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "5d7c317c2def245aec962efb6c33a4556feab1e3eafba3b45b1cf1d2b692930e"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "d926601d480bc5d4fccc2adc3ab42c1546190753885f9d6ca5d1dd9d140e28ec"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "aba392146202c83df610eef7e075d97a1eaf4dada14e80f3852fc6c77169c52d"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "69bd9d754d4824c0f2d51612a249d885f42feb256faf9031d129b7518f0f02b1"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "d0ca74f7c4689621f4b2ed0a2a55b161131ae285362f62ebe71fa5ecc03c8b3e"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "47a89e9608746cdab67ec67e11d52062b048392a4721692c29e204ac2a8509cf"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "592687a2bc4e03a75abc568a25a498bb47a72a524b1b9487fe1e0da3f95799cb"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "ec1d5cb7a5d33323f7022149f24c685912060acf62b7e687db19503791d646bc"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "489f06681614b3fc7ed27d52b886fe587579dafc0a72d94b74c9992ea5a5ae55"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "243a97a4ef6dced44c127b15d0d039830e9f0e43344755fc28aaa8a3cbe06585"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "ae9cf9e798522a1132385bae1ece47e5023e1d56917bd5e5f61a0d7aced36ddc"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "2815add819009eb91e4da7b364eee14cddc19ba9c6a81638b7718ce222d04533"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "0f4d48b76320d0e14b4dbb431840c6d0010a949264da01fe93f17aa478a76036"
+        }
+      ]
+    },
+    {
+      "batch": "batch_017",
+      "batch_sha256": "c3536f8e627c5c77d07762c43cb92027fbcf0b0abc7b233834129e46876f5b20",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "8195f51ca8c51166011ba57e45fdf8df5b5e355d893c1a428b0881cee6a22489"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "683dbb8e65b81184b363610a49bf92ca839d66922dcd75a7357c7e563bd11985"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "2b666b1817ff51a67006093eed6702e14ef229af66cd6e34fc088b46307a0b9a"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "18a5c19165206c20689dcf6270e3a4e8e437e18dc84f19c228311dd421dc7744"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "b4aa5dfb3d21d2a16a77b263c8ca9b5029e0189462b831ee9d970842fc9580b9"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "5f5be589aa0a085bd1db01582599a3f239160e6cff6d25a52d33e9011c69009c"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "8e73ec9446d60ad9d2069c71504648fc7ba042eab430387d5bd69bc2a9dffd79"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "80cc8ca4612ce24d52d0b312dafb34e8fdadd3e3356e43e15841d3d81db37a75"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "8b5b6a3408f454e446d79853d618f6ffed06d58c030212e046b0f54c82326eec"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "0c659a9dca31ef82a27da25644bc36a939a30e2249a6709ac84e682351b68c9c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "9bbfe6b9e3d37d4379540b9b56d9ca4a4286ef0e4e3d6140a22aef3ad39a5725"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "d03abfc9634fba37bc78ca922f1e95aebb8a9d7ec45b10d6ea67a6b1acfa06b9"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "de6f57a2e5bf21668fa5ae79879dea0c4c1dfbe06f16df433c2c2ce2c6864745"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "6f00e19e9748f61411748a734577f94e1f96494441ff182a5dc058ad564b6d72"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "187814d980a406734cee0fdc53a7e54e2624dc1e4f4045dd303124042f8545e4"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "a42d26af05079ebbc68def2d197df143c31d0a134bb6aea174f014d4e1a32e25"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "0399d9d1c5cdc8bfe79831c695fe533c405e2d29251bc5e615132cbf2d93a644"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "31f80cb78aa2a1e0cfb79048c0616a0b798631234cc82e712faa8358127ca023"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "35a427a432aea2d71f2de9ecd43e949b0a0b8b1b819f1fe43e1a375f51f5e07d"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "696f7297cef86c2d264cbea10f26267a78cde2e106d0bca4f001cf235934882e"
+        }
+      ]
+    },
+    {
+      "batch": "batch_018",
+      "batch_sha256": "bb40e058ead13aaafd6a96f901448120d78bc332594945e61e4120ea2d9c9032",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "2b44020ac8827f7f542525a026d9628c04f60001c9efb82bdde7781aa71d9445"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "3bf3ae272b7eb1b94df8931a28ef4016d57c6394f6c32c7bb658a63ad125b46d"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "0cfa51ee62043fabb3e5f92eff9bbcd6f4f45dc80399466be7cefe2b958d0757"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "92608fedcf1ed000bf73d890764ffd4679885287021558fa03ed7cee118ea654"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "c00de82b7039581a3a97452664f93f4cadd66f22268955d071c947732edb617c"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "282a96d61c43f4d081dea81fee1ba2e7299a0599a74766163229775b68d249fb"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "1529b3d9a50cbd76efd08d16b079f537b8608a8b9d433768462502e44c47ef0a"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "aea8b07b129777e28fd254be693e3a746b3216ec69cd7f08d6473e2a4388693c"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "f09b6c45578c9fc536687fad921976804c3cecfaef16d73a50b61e172de58e92"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "a1e0a2dd54049f66f597204b1bdea558a7cf2b4f9d3d2c6506e26d907e754c2c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "2b6c9eea78a8d3d25d1d258764e786d2b37350322a872fbd9f094490d7d8e1dd"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "be75f61c965627ec8d4e9d752e6927608e74f9cfd32c907bf67c6ed90c373bfd"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "d4bd2ff6bb9ae00778b9c990040fd34c1752e0fb63d46caec42a876f170b8cfb"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "8311711503211bb4329f6e0a80fa3d6fb21a04fb73cd021d29c8a0da0ef04393"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "4fd7b16afc606bb178472a2553925976d9aadbe2d987f6c10ccd572d93f55a22"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "d2b3e70db0d0364c25b77ebc6050d4834769185d24be3717109d848dc93c408b"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "db5a2cb9185f83e83b5bbe33de46f5a6d7eb3849d2ebfe1df48e0467e21dae2d"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "7d9cffe615860a44106aa790c0f0c79210cc1472c54793b44906f407386aab9f"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "d571a6c3d1987d6cda6b346867186a374da7d261f8b1b990014d50d289369458"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "e493f0291686d8466ba1c0ac43fdb19d01543b6e29ce1f05af9ea8873c6ba2de"
+        }
+      ]
+    },
+    {
+      "batch": "batch_019",
+      "batch_sha256": "6a6f77c045a4a7c864b31ef815585fdde925b7c8b2f77b23179b9eeda9c0753b",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "129af0318058a99e4f24ea3c63fc86eb218e1595bbe650ef1718e1bd0d22f79f"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "cbad43dfee4cfb88fba72a2cbb544ec6166f9d2be178f7a69d31ac542c6abeea"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "cc004c3a29e105a04cc0f73df4095cd75778c92fabd378bab9fad1396249d258"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "bcafe3e11d571a193b2ee3025fc7403d2fdc77175ac6adb04bf6cf0a477f00da"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "be64605ffb507fd65a90450953952ec61213da3e5fe20ef256a36c3eb517913d"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "99f8b78306a6b7925cdaa78cc4877e6f85ab38237d3f86bdd3b112416ec4c359"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "b0805466c4faad37af8027de60d17fdc6d5e4a223d879eadb9f0452a9e614fc7"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "a13d24a90082c3e626461cc4ea444ef3f0407665485df1d0a932c25d988c5518"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "ce1b4757e695b771eeae17c997ae7f36359b4578d27e97ead4995e7bb69f6acc"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "18ea23f02434b82af92b095e187af76e310c134829a6e7a1db4850cee6d07c0f"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "4cee15a89c538ac518de40e7944c1202b5fea2d51711f0bc6f3e0a65eacfc14f"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "c049e74c88c24a16526b1bf81785120c194cd0cfacdc924e4699d22401d556e3"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "41f56ece4b456892219d1384f0ca70daad2a4b714519947af345b36e9a3de1a0"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "e41347312e0730dcbcb60191068f2a6908482cb65c115829a5db24395e3179b1"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "81ac67fc517caa9b7625e875431958d52807eb81a7f9f56e4b3ba14ab5d237ab"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "c489d79eaec0baaab3e4b6ff505fa462c825f9f7ee62b0fbba23f9069deb4fe2"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "60542984cfa9857991724cb9a9e7b4165e85d10bd5df1bb840d14ca2c71a248f"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "74c27a543e0ee28ddd7b4f644e1cdaa905b1069e7065acab235b3b4c5f797560"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "bfa6622ac25ea61de1f876552f624d3e2aeb9c843248f22301bac545af2bd169"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "6c7c203b6751a3e2b6ffd4c9e4b736c149bcc610506007a1da2a3832b21fbf70"
+        }
+      ]
+    },
+    {
+      "batch": "batch_020",
+      "batch_sha256": "a1e9cac60e37cb3184c6952a27833ac798e577d793fc12bb977dfb8225383260",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "b9434343ec48b042b9fa8077cd79bcbb7f5574cd6d0259983e0331879fa29d83"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "ace8e633a60c9d5e96690f0547685269428f77c55de236997b694ed14f212af6"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "3f0b820bda4f76fc783b9cefe56b911f1d403ad2f3e5c639fafb6a6b1d3265c3"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "13f059528d1941f1342ab89c8dcad61cb97e59c8c5214be5e8641d5c31951e00"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "9da4e814362527a8adf92b9d74fdf40d4bb2efbdf307d29892e190fe932d4482"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "3075e7c30e089ec71b16630fe9d1f84d73c298ac2dd447d3549a21da63bdac71"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "9fe9a3ad89628e8ce13bcfc35b8877b4dbbd52279bb836a37ad5d04f72eea806"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "87e5ba0f04ad1d5e896aec7f10663c6dc00d6f0d72887af6f46631e286c3987c"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "cb26cd549561edaa8b12ed3500d766e3fe0e9a206d4eb078f302c1e39eae6d72"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "95e635288443826f2cc28f818454dbff360a7a1b2e7c9386faaa58c6ad87dda6"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "27a6ced269ae7e0131107a0f43120c50fb5f569b2258af9a85c03196bfd941ca"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "458f9b42b6c4a9cda3020487c088cf7c171b29ff33a0f1e0cea287eb932af60e"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "adcea19b89ab97964bad48941fb025e07a6537861bf9bb1e5565a9b51f16b707"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "cd470511554cbd8fb8126f6c1a3a675805f1365a1e89b6f24689442cc8698c16"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "a1d4ffc7c731ace9c5cf11debf35f6ae572c76d26bd6640b2251635b5d7311de"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "59b8a70553d2820bf99d4ed9adb2e694d4b04db5b52ecb87cf34887038aa9f5f"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "be03ff1635a14d0fac3864a89975444f160d7d4faa1a1c98e5b0a3c8b5899cfd"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "ac5f7017abded54481477a9e76825f4becf369529ffdef057519f1a33e4ebd5b"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "eaa9ca30e5d33cbdef907a7e154f496546cad8653c21d29917c5ee74e3d1fe38"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "dc269702614bcb8e057126d4f247a3fff517c24428b390a4341ed37fde18884e"
+        }
+      ]
+    },
+    {
+      "batch": "batch_021",
+      "batch_sha256": "e20f18c946ce16f6fa3a600e04cd02aacc66b7aac02daea564ebe45cf52a9a7b",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "12c7a47a674177a8d1e8f798f473c8066e4cfa38cc4341529f1d55828bad5348"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "d0fe2142b6b1751b1a470d771e4e43885e2353cf8c4003d59463def42ab22185"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "02e1ec949effef12416d8dcbfb47baf5ea88a82fb9d90df077f507df9aa8d621"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "7bfd3b7c2862e4a1547b93e777466a6e65bdba24e450bd6f967f08a5e0481fa2"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "d8975f0d6aebe075543723e1c0004de199c8a933734fee6ac2b0b261918db965"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "bb84bff66ee0bdf73bfc305b5b920ccf1321e8633391fcab99c3cf496837b690"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "fcf63ebba077bc25545e0948df5766d29af138318c757ec9206e5b4c1c527e32"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "03a20b19edbfc5cd7b7d20efacbde7611f81af1252fb9613443cfd65ec899f54"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "2037c33716cfe7dcb72031772e872254212751ceb0ba01b3452c4f781cdc0ee4"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "368159b6d9b3943f0a3b25ebc01a0c453b961dd4f315bd26eb4702ae4747cfa8"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "8a253d10d56bdb338e105987f9c9d7fe55168c865539968fc7f53dcccf48dc93"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "5a417032c108a27a0f230e0f92fcab15254e064dd940ff59fdd76740968bfd11"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "195db6bfded311c958811d45251e901230575db1c56e1e0232703f43f7ffaf43"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "38e995bf5a30090fb064599d0536280434667faa609d3e72cd4fcfe3cc211532"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "f09fe23060fb33b630fa84b822e71a4ae1ac23603078185f398eadd2f4c57ad0"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "b31c626a00bfcbdd90e3d31526360e215e3cefada7711c3b70161e93d2ab05a5"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "782883780d1988e1f1c3164627a1e7bba2b5f92ec43d89cdec48a89102d48655"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "e0f4c1ff007e873ad495e8b5e96b8fff6c6472f29706aa2b8da9817c7a670df1"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "bf3ba68780d7885c2974170e7779b108f323959255bdd417e363486c82a688e9"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "b7f68cb5c7e5e97afc94690255ac74c5948a49908bb4c49dfe2b6fca48cd3f4a"
+        }
+      ]
+    },
+    {
+      "batch": "batch_022",
+      "batch_sha256": "c6d34ee8027998133e7ca1d04f5ec5e076d17b000fb78057ee8cc0afb9b3fa60",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "6aa61104ed07551a428a5d9f2ad1e24763bc4f5a7d646c63e16c742ad5baf7a2"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "a000ada054a36c9dfb92b56385195e6e4c32deffa0cfb6a81dc4f7d807f7a452"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "9eec0add13672c25f46dc5d65c474029cb82f2b1466cfd5ba8e904d93f9b2b3d"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "59dc1906a1ea5348518e61fe2cf1b5dfcc319ceb9b9216165a8275d4cf3a0bea"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "0e41d919e8ad053eedafb7f645f9ef61b945d7897ad3118f0414ac2236683c1a"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "e4dda6fa61de085965839ffac52d254a1b34b514d75d1d797d06db676b2213f2"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "8613b860a3bb44eaca16487041d83e17e7ef27697c7d3b337c76a62b9454f954"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "c30f8bfeaaef7f693baf82796abf5600e3bcd8da314bc07d2e505f3c62b08452"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "4346cb957bb6ee60e764d3ed2b3beef84a07c63fbdb6351daebfaa1363be9488"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "5e6361b6db362fd28e7182b30e68650847d85975ee0b0d058b64412ad22f9965"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "a6e765ced7745b9137f5cd7e230c89175f1ba14bcfd1a50fa808e558953bad44"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "2bc36219f9f082e49972735cf5e823ab0298938915f14770aa0eb8f4fe592951"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "f396973e8c88d0aea3a4808475bda8fa3108f9f283df59f079565b45efcc60a5"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "9f6a0bf5e8783f86d9053cbd048c11e1881c24637f668cc2ac3d1b88db44beed"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "c6ba3adc46d2d11639940a6dfeb6fc3b00268f786d0ea4b7a6ad06cbddab8281"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "300c9dc22d0ff7a9e33e60004fbf70557be76102bceb15291b7a99c01e395735"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "7db472edcd6115f105f241799d37d25be728b47aefde407a32bf94631a23d971"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "5d243115bad2a9edd8b18838876dab210ff86da59357bcece08ce8ff8908e9a2"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "65c59c525a90199afbc4990ccdd875ce78dbd4436eb3f801f936aa94676d1594"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "50e6ecb40eefdb2a214492d17ab23f5d1c35333f8a10c8bec4b51228fa2d49b7"
+        }
+      ]
+    },
+    {
+      "batch": "batch_023",
+      "batch_sha256": "ca0a70cc0196c9e53737c40e34c026b90d7d12eac635387b0c857a30a4706337",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "d6df40f5b7bf35af56e0f581cf4b2db008010ebe7eb65b6d85b67cf292eabc59"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "9c643429f9bfe58701bd6c1175e2e4dc35ed7598ded3e2bb30330a5ba03c189c"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "d163ebd2d19cf6b12dee4621c07a56f8401d86ea6e16966bfe4dc3996f97b766"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "92567f96f45b29f937f29b0b6973298f682f7e26e714f7a509fc7ddbd7227fae"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "5b7534ba59394b56fd43c0cae5d0d684479d4e76efab33e1e352a63fda30f054"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "5ca0d14ecd8a405175e0bdeabaff64b19225d0bf3e75d3992c3a1aac9181103f"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "75decbde3283f1ae8107c0e2141b7a71939fa76e4b145f4985d39f408a8b0060"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "3475870c52b22380e89db85f5815d3bd6fe31eddf1b3a3ccadac2ba11020ad8e"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "09fa877bee30afe1e7409d112cf56dfe86476172bc8374c5ec0bbe1cfb16ee45"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "9563a22462601531f050be666899bd2a13d818363b83d80a53a9a0f30a2128a7"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "59124fbd7dac0b856acd39b06da82bfbee1019aa4ce69faa96a49857d2df19e3"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "9cf1ec560bbc35d6262c86f67bc7c50ff06fd4c899e03c7433d7bdd4699731a7"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "3fed4b4fd34a93408bd03c8359e31d732dd9c3a5960dbff42802239b23e3de52"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "757315224e0754478a1960a3b529ea8b9c12ee88fa45258272cc7ed78f0a726d"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "7eebe184b2d4aff75905b331b75f724c9eee1fbb00e37eef0f11449e0cb23aed"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "c1e8ecffd0c02c7d440931a5455412d5d53c9347a694a033d3fa63198c77f1a9"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "1b4c06fc8ce9e2c83cf1289d34d4262202b1365e800f32a5369b51a5858b9312"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "94201c68841094e4c160301045faf3c971ab295ce7a6804b5032399b860b7352"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "1c28628eab66df578ae9e85977fcad74b4ef2d4ec8ba83389bbb8cb7f14bcb52"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "841b7ad54923a47c175f46832eea237b12c8c175975cb863c7e19bf2bcc53724"
+        }
+      ]
+    },
+    {
+      "batch": "batch_024",
+      "batch_sha256": "8fd5462e96b6610e2db8b330778f34f63e3d79f7e71a768fd345ea2d4aa1c931",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ae2bfb7b13a3ca86b98100749019c176bd5feeb25de95a74487d6ca53fa99c05"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "3ae15126db6defaa88cf4401ca9ffe903e776cf52a6c9f2c928e15aeb9c6a3e5"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "754b6b4fc965a724cd565d7cf9d704896d973c03c8224eb905d7e6dfb1679d7f"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "a600af64dad46c26546d3fc185185133272753dac7e2562294e1ea28104d2707"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "5aa692cd06fbb4efcacc967939bca1420742b84b8b390245bb70ab4492f92447"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "aeea35a564b340d34dc63116e6b4eb543f9ac4ed7b0520d127652640b2769088"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "a25c03772522ce05468ab76edf4427ed84876f42a54ec0745eb205b61b6cbba0"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "ff06fa238d900fcf9afda4988811f9dba3ab45676459f987b343e3aded20850d"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "27a3bad8399a3b46231d82cb93be82994d14ee0832998f6ec35af4d4ea80a41a"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "65111c4222646cc9b23d447ef7a52422718c3817af75d34bbe71c2a8dd1c5b75"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "944123f272a1aa890e2f8404eab2d1a84d962d29f93318a79467b8ca565a8f91"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "6deb247dc0e7a756afb3e77030c432387bec37ff3b9f5ed6aa1f875f7acc8192"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "62911495932f6491d480c0c563ba4fe188f25659a71dc745a4cc35acb2a2fdfe"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "52da87de7058f65556efbb4f69765d9bc372559ded9d417e54883aee6c7bc228"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "75d57ae94f350b192a4a0458a735991be18ff0c971233db4959b81301baa105b"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "e45373b7e5c687d81cd29e6be2e100fe645e82254370f6e129e06f637b12b71e"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "155b6f91c41d69aa2297b760e8534fa69c7a287c2bf7364a9b4042224d23e733"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "ed6c3797e9c79b272fb19e7718f45d2bda575238907cb4b40d27a47513a9a231"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "be0c5e8430bbaebea4747aca3f3c6a7aad86f0c2ce2e5e9125ff807dc1482148"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "cee83d91800fbb96f2d270b96700f3ee49830012b140edd53c98f4ec6d1b22f0"
+        }
+      ]
+    },
+    {
+      "batch": "batch_025",
+      "batch_sha256": "a08d07d6791add0b117646fdad63d2fef3a1fcc63551e956e300d29a188f7edb",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "515dc5a26b2ac18e736e428a6ace264830730be66c412d7adb0bb8620622d258"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "ce5225a85ff07b6500904e65559d2a0aa554f9a3d63a35d04b53a07b6bf3bd3e"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "4f6c7311d9148efda8b72aef59c35773043d21f1e3fcb8be46bda028892aaeb9"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "f9a6d94abf9b0459ac43770d6d2c5ae21fad9e88de58da7b482fe647c610c734"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "f3d8c872f8ac1a8aeff75bf5a1bb5c888df4bd3f016e6d3eceab80a15110166f"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "9cc236db0cd8575601cf670db88b0b70bbf4affaf18bd4f368c4b2e5f87fbf23"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "bc9f3a565138a7c42f55fce65c5a1bb4a592c0b2ba41f35ce47c14df4fc8f6f3"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "fd26a27d4f3b717b98aa5a9cc9885d1bef09b8c62897721929a5a065e8776517"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "9eb41ff12d38ad3957886e44b8b8e0352d35400227ecb0893694be1d8d1b07b4"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "2030e85934e153dc06ac2adb7e2d3cb400ec5eab4565e9752b8f5a5ea30e45e6"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "12b08cd7b8f89dd8f27c34411038b7f409beafac3363b3a29eca158d52e62f56"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "1fcd9ab4df7bfd1b324a637cb9dc6aeb9c6028bf4dcc6b89c3ac4a9ec01081aa"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "93791a390ec0a627781ed996640456c0c4910355bcabde6854f569025c99d9b5"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "821a38e8c9278596695d9405182d352f32d222fb68b1df63242b0f3612fe6a27"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "de08980a201860bec4a919e86fa604fffc7001723a80c8163a7d081d7fd93a62"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "8053888d8fc3105cb9ee6578aacbd0fa2739917131f257b553c372aef9dd4ca0"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "46889edc12bd6a79713601af2eb4f9f4d539b24eb364a0c9173ff6dacc9cd661"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "5d66a0bb0f6904a682f49279afc0bdd5ce246f6a38bc4d2e51aa2210ca5f245d"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "ffa50def38247da5617cdd43944cd8a447c974d346ca6a8650333eea30c6ad12"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "0befd2448265d993657d86812a0eaae9bf31ab9baf1cfaa603f107e46be53211"
+        }
+      ]
+    },
+    {
+      "batch": "batch_026",
+      "batch_sha256": "64fefc2daeefda2ebc2e4e3f540b64be8a0e7c4fb5b7c6eebdf9f255f78dbd88",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "fc1af079469625b368a92e6c53f7c0eda3a11b6cc927576c1fa32098ea74a722"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "64f57d246120203cd40277e230086eae4f7f36fdc243b1bc6acd42d8c82198fc"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "a53aa19caf54ca423a9d4a5d0e4c37e37babc3b6512780bd9d797290693413ab"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "576bdd273efd94d461fe16318c5e1413080b18e5dbb1d382ce9fe5a30935236e"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "c1296ebcf5040d32cb3f7cafb39e6077cad5b0c888a6ba71935a6fd871929679"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "add57f89e44ddb73a16bd2b4610bab25191a9c79b639da2e25dcc189a0d327e3"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "b65784252f6ce81a671b8748982421763c819d85ca3146de761c62c940edb1ff"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "9fad448df7d5ec6a692730f4473eb56c91f64b3b6dc8717cc8f8183997f3e21b"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "d201a0489e4bf5c9b25da0800f557e117bc7b1980bc9e5a606e39ec595791602"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "57ab8f383468ef02e66af94883f8428ad3e1a5f2e798b5e9bc6726e497ab7fb0"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "d7ba49ddbac54b5267c51e9aa98712d4d07e789566e728e54b3aa60b0ebf6dc0"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "134bf64e650d4da0ee268b0c3553ffdf8248666e69eed5d1d6016a89e19d8de7"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "276841e18e759ecda14e7b9b84cfa7453588ce909eadaa7fca970ee5540649e2"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "ae73159f2eb4b8c4570237c186f75d0fd7115385c3e8b14dd72d9209b36fec79"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "258586d816d6018c7fdc72a1153f177a52748d13597cacda899b8d2dbbb7f952"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "622ca0713d9ffd5d70b44393640fe29ef623ab138dcd47b4c5b1fe60ef56e42a"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "ff9b45433606eef1acf39d4bcfab0595c47e9eb211a084a6236fa979c7f0589e"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "616f456eca69ec612c11490b01b09e4fdb2889dab6896312c28372394792b115"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "d605ac60649f0ff493cfa2a67f8a026adaca7ffd9d86df41e05da085fc5143d0"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "53122bdb07ad86352d20a0265a90361f6ae2b87e2907ccb7e2cdf8835b8f7eba"
+        }
+      ]
+    },
+    {
+      "batch": "batch_027",
+      "batch_sha256": "01b8e291ada650e036827faf76298b928ba77a3886d246a1c9ae95293e0b5037",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "2090238e80e8a321dacd9215f9250e362704f9ade79461bd8d91569135903344"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "7d5da32fb7016263efc6efea0e754da70004ac3dae0337d17c6529d78102a3ce"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "f6ae5d571798a196449007a99d9fc72c5d23a39a046a0bb28ff609d677424232"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "ccacbbaa2af477cbfdd969a6fdc07fd91a91229eb975e4d7fcf38aa219b331c7"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "bec11141daa60695f7fc412b37199cd115486aed0b908a04666eda4fa186edde"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "2bb1d7a1fa333e3b1a61fa4515f312b26d05c030882ddedb3344063ead6fe42f"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "50e960157be4435e2f6d71a171568d4a68c4b5c14b7f49e746c08f3474ba3780"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "afd18384bb43c43690c8d378cc1260e413ad02827b94122f8ac68fb88610eea0"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "cb43834e6d0cd523ba6eccc743a4a1cbd836cc8ef28fd5674477c66ca2ddbdd4"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "bd03a54af0951b231d2c2c338669bc23bcbdbdd91de1d022dbfd504faa48197f"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "311c8437d8d7d2da18fa5a0bc9a1a2825f2525dc9b2d894e3675a8d2d71d55e5"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "4dc4a4b045b565a0baf0a6744ab1e711640ceef6ce2a59ab76f505719d6faa84"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "431d44ede3ea73368cb1b4d3c123539fa86bc2c7c5b82e558723ef7541537ec5"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "f450d50cdc027493df2cb32a082904abe0d72745f6835b3150669fe38f39f8e3"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "b1136ff3ac0446cae20b71238dc5833689f309a3e0e2cd9cf6f5aa7e83ffadb0"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "93f5cdced0f87c62cdc8d7ce1f6e51b3005c22f4c6c52af60c98de0b681d4230"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "548a0a3c653662e2b7785e49030c6ce0155159f8bccb6d791ee43d69c0e815a6"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "5f6a298de3f513961af92f0b1608e0901eeef4cc5fa91b0b6ef580a7337af9b0"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "15755c5f3a1212e3d9cf838455911a5d86704e33396b310e57ab4cdb856a3f82"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "45fd4b7a27cedce57c9b9b69c852781ab88b1f684ec6f74673069256a01f058b"
+        }
+      ]
+    },
+    {
+      "batch": "batch_028",
+      "batch_sha256": "05f8df2af61d92ca8d50174591047bbb7852eb01b8e5a93763b144cde9807df7",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ab67c1ac63b8fb026571dc0d37adc0049ab27270a6d6b2e7fc503372f0e66b4d"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "4c8cc24f1d0ec862c835af1e9ba294e3314fb514a1ba31ca6ceeea0eebe53fc5"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "2f8ba6f7e32726129ef46b859c2850d48b555d1a9a37128d9efa9659ec813f38"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "e28cca9101dbee017c93071cc6be2d0c1674a08f53192ffa691256d2108878b2"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "d692dd93d7750472dbf8c8fc580ad563a73c1dcc5461474a72f718dbbd761550"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "70aa19790175571c04632762106d64220ea41a02f6ee4749a27c1bb4bad93d03"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "88a7f831a664831565b2ac0aa18a37e9da6098769c7744eb5e488698e90b6eef"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "1a564436f105b7a42d5a4e3c3f74edc44343c27f1374e1649181dc84d4fb4b04"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "05967dafb54c52353e1d6600222e74967b51d5602e49fbcfee0ad124595bfcc6"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "539745c7acc75f156fb2902a04a76b82a3e5e7ca360933496690d13b6b6eca64"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "91b65198808b3b1bd6503e7ed1d16b457f027ccc2ce6fbd9fb3ffbcbe603ab0d"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "06e2f99f03db3ec7b3a8a6e59fe3de8f2c166fb5f45fcdafe07e0b22eeb93cd6"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "109f99f0702f0311cb8d80028f853c0f0a25b87e5515834d50829c2d1fdc504b"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "ca1e7d168a5ac8f385b109d95884ad36ae29b9d689189c6b1f9a62e5c7ef7e32"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "9452fdc24a7329519eeb4507cf32bf03dd10cb723224507c628f56a54c76ba34"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "12600d2532f9141ff0ad453075717406d1e02af05daae63cd612502330643755"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "ba9ed48c6e0fe37f5b8c02fd7942e86e650d69cb47a3725592e0967da10661ad"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "76c841aca7f9e93d509d95613af1086c7c508c54bbb5ea0cff5b2565d012c175"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "9de17bc2cf24d4355011e8340681073b3592b11c7319280fc1d5f8cc8e8c4547"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "256c1651350242562d1dfb1c43ad99b580f3c2cb805751cbab995b271793a896"
+        }
+      ]
+    },
+    {
+      "batch": "batch_029",
+      "batch_sha256": "af2778a876e59af7be67063304f2d12abb7213a63967951e56eaa9d7f91386bb",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "964a2fa66649ac349f47ce380a82141510bdb7790519e55a09f89f460fb18a57"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "1c519625e23e1ab1547a976169d2c06f16d95d3428e5b401b426606eb70cee18"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "993785400d8c7d3b6e60a6ed56e276f8d3936df3fd0787936316c6a088665459"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "a91f6343c407ee7d58f70acfa07cfd33debb79a53606854be8645525b6afd3fa"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "fbfcd9978e13ab4c8c3fbd19a1fb94aab724b8f32b4e596b309bbc00ecde9be5"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "8045669d9949034f76000079327620cbf780054aa4a6f820cd9038b33c2ab0a2"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "1f22ba814ccc9d71bb1d6946298b3f2f55782aea8672d5bebc5ee1c014768056"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "06edea1bb3d5cebf2601635b0bd40a42e001713ffd31f5a67e59e9af7646abd8"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "137ad4e45025c2741f1bef1e5c708288c9444d4238ecb5aedcb6d9cbbd496f51"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "c567de647650db83ae277593c16c4a18b4bc795c0e39597abb9db4e9257abf81"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "2c4a62605581431e206564f99aa78b13e294a8d5b4b1144371dc6facf9106512"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "3397e00a86c338b2a1346e2f9eb6e79f23dffd7626e080ebe736c63ee45c1583"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "2c02d3138f7f20849dbccb5ce9932411a54ba601752cb3d12ea662148099d570"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "d221cbc9cf58af46b52cb9add323c025d538a2dec24222450b4cf93093bcc19a"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "1e3b694367ffda9d07ff131a28c9160193acc586fdddfecb964c83d62686b1c6"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "8d1596faee98e90b978ed9b31f6d2c5bcccb623ff2c9e8a5ef04c70e907c8bcf"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "2b50972f628d49f436ba42090218b452ad8979f3115569c7ac569671b5e25570"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "917ee09795025e77bc64c46c3abde21f9cc22625686975ae553bb74654143162"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "417faaf20ea40bf4d99f96f743fe1893e62814eb57f524ef78109c326a5c59f8"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "5fdffdb6ad6b4b6ab5fe47257cf83b2657e44fdf96643a44dd03de5a1274ea9a"
+        }
+      ]
+    },
+    {
+      "batch": "batch_030",
+      "batch_sha256": "28068415e213d4291b62f1ca3ec0d7a30cb89b4f999080ee662fb5b974da60cf",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "5b2d3e897d2c740117271997c491ce054e78190a5ea599266388d921a6d27d2d"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "ea5376ac0e1a893e9ae0ff846d3cb4d69d70a8364abe0a8bab52162799d1bd19"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "015e9066450224dc68044fc31e5daccba72e87c4088da3f54be5eedc95cdeacd"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "c7d83abbaea1da234e4bd9f4decc95b5ff3d495906fc8583a4b6594429092af5"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "109c727f90c06380d7ba519b0135125167f5cce126d189ccf10b90c48916a12c"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "893f4cd744075c3cc69a95620754c56ac3c54f4c667b5455fb865bdaee237f79"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "8cf7045c829f4cc0b2cd7e2baa8a634e73b22cf37bc13821f2f34a09a9871ed0"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "985afb0d79c9323e512747347dcbe9bdc898ca17a2cfa28ad986a9594a5e5adf"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "48a04389e2ca71df1215518a144cec388ed3929c90da245e2f52fce22b0f69b2"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "5b69ae48aae2553b1cf6136f2aa8cc4ac8e858a3639fe880d8e33ef809760234"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "0c6b47f713a2a820234faa838c3f89bd6d68ca31a48ed923c8d317c9e6423106"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "076629ada42c5605747451b6f4e730b986b352761ad6483b2d9ee4c3fcec16ea"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "7a7ef0b3cedb317fb7d422e51bfcd8a91a4a73563720778ab5f11f23002649d7"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "00d5b8658b1482e941d9f70658b2b102f05f95b461ce5aa5bff56d7372ee02ca"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "0d08fede32c2a49dad83af879b7f7ccc334f7dad2d20e01c55446c58422b80c4"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "73e849668e26cd93e0cd0fe4ef4a56945c8661dda7f17d90ab36b0f4f660a7fa"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "00b5be5b86682c3c5945bba95cafa0b23912b52b17532b51b369f47c0a53c563"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "c97dd11de058ce616f879ad2032b5cdb25d4578341479ea06013df51608e9ecb"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "be24104a4419bfdd3d48d7a76decfc1e814085c8629d5ad8d757a434bed03fbe"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "debe32b2eac875ca62ea2761eef6f64a2ac106e4264daf2270da0ab460aa8099"
+        }
+      ]
+    },
+    {
+      "batch": "batch_031",
+      "batch_sha256": "96b97d292bf0cd9091ceb731e7540f8f5339df4fd194bfaa24bbf967ebed5029",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "73cb16bf80736c646d265350c6dead62a280c3354908fb4ee8fd2a46005a73e8"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "6593bcd9684a9d26581b52d23e973a33511ee35d337d94b461c5ac3af1105c3a"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "8ccbfaf44e82108a4c6d27d3ba9d5aabf7013b22bd5452224637d1d00e97c4bc"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "10c01afb83d4644e73ef0c8a40825be64721d483f4efa32482b3b83a91b32551"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "daa22750f161f19a3c1368072c31146654e2e3a5886ba1c4d4241643e8237b91"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "347ecc4dcc90c60545b1eb26465422842fb7a7ac8f27ca08a94fe99abf7f2cbb"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "7469018e4775ec1f6d829e41541fa34cb6583f2ffd1d7bad4d3fe79eb6c3f378"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "6345527fa4fb7573d609abfe85535561d658773bf5672d14f1ab22347ef9a598"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "99fbbb21750a7ccb7526f0a34fb91dfb14368d140de511b5478b5144a66c800c"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "8a3581821eb2afab6e6c68759cb2f1610c3fe6b35fbbef3a611a3e72f39f1a2b"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "fc155d8bbd2f72d6558ae54cd832ea6019fed9db7bc514148871972849c87522"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "66c5e5d446fdc69069b6ec94cf8db83ac985c36023248eadb65ccbbf6955595d"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "24c1bcd19f7bb2c3618871102acd352ea6bbaaf0a027c7d248b6ec0d007e73d5"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "6c38f401c2681c754086ac41f6d5a7d7ea7b0233885fc2a1c122a6ad9feec247"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "d52150301e40adb0cbccb2bf3e57c35a330fc20ac13498ff5ff2d831d0f46057"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "5dad2147b138fc9ae3cc3a2e9d6b12d70b0cd784d0b3253acb0b686ed3855f20"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "1f71b572e2f60965a18eb6d1571de25c138b205b8e483e10b9dcf3702f0af281"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "d76f45ffa2546dc667164b55ac5e4a2edc1486d04e3d274fa762f41c9f24ad27"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "7f128f6b6b1f322de8857c4851a94facfe59953cfb57b585ac8dd5dc5d895ea0"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "7e046183e4f791086ca7288329ae41d025621dfa1cd9c9baec46c06bc17c7786"
+        }
+      ]
+    },
+    {
+      "batch": "batch_032",
+      "batch_sha256": "a21a13511b8ec5b55080404a3dd6e417a3c2196759d630d3c532b1acb5597067",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "3d93fbce9ab0420441dd4d3b770836150ebea4a6c87bf1a815e9beec4687ceba"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "ddda904c2583bb3719327c081cc5bd5b9e7241bc36ce728a70be57dcb931cf05"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "e645639efafd5c0eac5ae8b2cfa5eb20c99b2c3145c95bdd15251fb4ed064c7d"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "1cdd9c9358ee410c0f4ea30c316236a74f971ffdc7dc732c35d47f9857d0aeda"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "79f0db513fae9ed3d681b4414ae127ac14cc13b969d111ad50fbfae23dc16b7c"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "2b7d1c8d7c74f4ce0c818761d6d12ededcc2eabcda70510430bda7c724ea2c80"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "6a104478fd1b67418ab6d534ab533cebccc25ef62de334ecced8fbe014272cc2"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "0a274c04a6c1f2257f88ced218ee478a16739744b25b0588dd406eeff9e2d8cc"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "cd1a3038ef4c3b311f361aefbfb08cf69b761affea11c191b158f742a0d2dad3"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "b5ad8b206d4a60d6f61c320d19a785996230810704499103b9e26c2805e18d95"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "fcee81aae76a34cd0215e166def74d320677f5d9c2e099839330262c2520eab6"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "711453e4143912c51bd569dd57ea36831fcf7af8bb45192b6a8b2b1a0389bede"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "e56fc36492e87a25c42803d6ef6cc7a5806c4971b7e5e5d1ce4e84baf3514b8b"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "95622c004298a553ce1ca5160675e2ae2c1002c3bc0f9d2fdc03fbb459bcdccb"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "44475c93b53f4a416d15ddfecbdc1c3278423e0838e68871b2d475874fd21ab3"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "2dd69956d68d5297645386cf3d2c97ed794d5c568a6db72b2113fd2b10dab1ce"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "1d304f8cbfede80c03f2ba7b236a62d6809eb20bd4a0eb5e074d4a1c9d48408f"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "ca58ba32164ccfee18ad67cf66cbbd1cf2d6085bf68dac8536c2b25734e48c44"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "7a61f3b7f6e2b04023083ff05dcaeb32ce88a690ec3dc9c386190d5727299085"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "81e27ed5b8218eef618568edb596d4575158c80e215257ab3cfc88e26724e667"
+        }
+      ]
+    },
+    {
+      "batch": "batch_033",
+      "batch_sha256": "e1a4df9676ecb1accebf0c3ec767f658724a5ae1c55969d787af0c04634ea112",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "1a9b10a94bc8a723fea1f4b4cd6a9ca03dcb09d0a48e69d82c1676f7a5741a10"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "2857cdd4f1f24483a4f7f171967f91302c493d12e945e45b2a1494da323d599f"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "6987803987b24b22d7add581e44ddc85a2a8b41a68bad09baa6ae195c04ed376"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "5f6b9e29319524dd9d6364000b2935c7cb5f42c8ea8c9acdf6f323f5fa8fe48d"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "05ace6fca9d5b741e527015e68b44c980fadcde868201ff5aa028073308b46ee"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "32625497b2d8f7b940b303b4ae5bc59978cdccbe30d252bb0dc40a7a6f291497"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "e4f3b52009663475159701c92101deb1d3c4ff390a3e389a4aeece6fd0b2b2dd"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "52e7a9216812e272eb0c2eb478e988b4ea8b2008d5a5cbc38621b447fd5436a1"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "fb086fc58e741a284cbe6ae4e58d926b55efc55bfac326da4312d872f94220cc"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "496718b11a0166f952a4000377ba5e9b97ecef017ac291cd05eda66340e75ea6"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "52bd85eb6257c29709c222c76649b663791fe4f183013f8b92c710cd4b205c56"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "ba7a615b8c3128b0984dbbb1eac210542713c5ff2b220bd78e333ccb11efa2d9"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "2441a05c8b754acadbdf57c3a60d2f6cf2b36449f52cd6468ba2c52a3b67f25d"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "8c893332f1bfcac84b0d7645b2e449ff1edb3186f62e0f67469f51423ede4764"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "f18a9c702f30b05646332c5a15e3f9542d9c093e780fd59fe575724d1f80b11c"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "51eb01e9ccb3903d548ce3c70906539d1e4132bbb2a46c4a057e2ae6e1a994b9"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "9b6e30b55521c9ff187168683626f596686066bc85d292b081c3b1d71b3ba393"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "87daa6b0ac92d7d00dd81679df55b1b67397ae26299c706e7cdba0e0142dbfc6"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "296f2ee9b4a68916753b7504eda743be0c9b5bef14fdf4106b4f7e02bc43aabf"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "611a839c10ef9b5094f92ffa49aa72b71b64c41770c7eb4fe0c7fa27bd19c4f2"
+        }
+      ]
+    },
+    {
+      "batch": "batch_034",
+      "batch_sha256": "8b98c6efc1a3070229a03924bb9d5a8367cef28ea979b484f810bf8b42f3a343",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "dfc00d48ad9bfaf20be975ee71ab7807abed5161c442ac8d312ad8de085eee53"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "cbe05af945cd386ea00038e8c8231b52cf7e66a5ed7b7b0c9e28bd826750e8c9"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "4715380cc155fe0a959fa51a501601c922c9d8a396783829bdda7d5afaea82cf"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "9bb3fd4ea61a1b0196fde2c38607cba27dae2c4eca6606b5916bea086ef7405d"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "0a54638d17b0e521d053eeb4d8798a6e763166f313b2761a647d5a001ed0edc0"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "2fbf2542012a6cc13c03910d1d0f10eca90c1853b314d817381e6cc6b92056d4"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "b8f3092c543d3d832befe79b77a4eaf496e5e3ebcecddfc1da170ab5701e2a68"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "9154ab676a8b84297091de23efc0e23f26b9153c9707b469578476af7255a5c4"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "7f74f0cb183deb710d9686d5a8164c877030c5febbcd96c0b8879d01c3284c5a"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "0df5bb674666aa6a19918fcd5e4e0375568ac1dde56e5db80317e9c13957f11c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "f18e1f36ccfa881c9547d59ccb65edec58ad7a7c768490b1bfb6bb713a265969"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "bf697d898f6ff4c29b764923e0bb3271ad60e44860b63fa6baab8bd292160022"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "c7114466096e905bb6784967b2c224e83b64080c4b82871ffc703a76aaf08559"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "1e8db0cbe44a8525ffcc44ad3f640f76d1be774c80e009068e56edc0dd16e5fb"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "c62f66efad4e35351115192edfb4b843b2152d9e156de75ed836b2470adba381"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "1b70980fe0553b8d4b1d1fc07df9949e32c9ca23cf92f88d52fe270bdd29c9b4"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "b2fcb47d4e6d17935945defdc8e9cd80a9948795b8949ab294a033e05986cc35"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "e1b7ddc89971ff66ae9f0a9116d7602b236067aac14d04c296ded5afd43eaaf3"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "b52c2f84c9221ce968d088d3028ae2f2f5a232c3860588bef208e8c16f95b250"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "c3b0c856dafa88b34ca07eb6843f4ee950b8088ab2669ec6e8abe4ac69b26e94"
+        }
+      ]
+    },
+    {
+      "batch": "batch_035",
+      "batch_sha256": "c5b8045a43698d88c331577fca6950d05d64d2b3fd7adcf38b650209581074e3",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ef84e900e36f0d6dc7e516470a413ea7613980a31d065df9fe8d693edba5597e"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "c2caee007e00b868ecec6fb49c8347d2c31351a2960f6484952000139cbcc3dc"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "0bbfc247f399633cf92ddfaaa3d40cd3c63d8d1765a29990ae42904c441d7f96"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "d9c8bcc1c27faef4e28fd220017171a916f944b002846a23f5d6995e20283f21"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "ff47fcf3d55ecdf81826425f128f524e7aec1a2d7d96f55f49d0704a76ded276"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "814de583214b9aa549e5d6727c5bbde44b52fb6803478d178b4e9e1ece14428f"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "2aa3c27bf399e934160da0250f6a852085841b67eb3ea5f6d7c39fdb6f4611fd"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "2c8020910a4d22084b55925b702bced3e9bc28c9e4eeec366a0df9ecd0b79ed0"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "ddeea9e1d8bf772b7aa1901e584fb6f81bc8d82dd320df848e5a5c9cf7b5a6dc"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "1422e605b0ac02a7f6e0d7d62978c96c6e615368b457ce77565bae78f097d81a"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "fd11b396afc999ec8ed1d11ffd8be1b6defa8e5a290a99094e6d010358821eb1"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "9caca42e7ac8eba45dbcf9ed30e01f6e34d352980b1664b965832c7aa4879814"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "5f5659a7e274c9b4d5439371be6de15951e18647bf9e63afc9cf43fb4e211058"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "60810c078dc776421fa143a856aeb76e8d91a734345708f599c5946523348d7c"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "56a7d7561b76578397998b514b648823d5f51a1cdd3963343e9873779a2df3a8"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "3e029a78d4beccbd2d22ae1750e78e467afd33406ad1fa9af7d92994ff92dff9"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "fe299268b2b4cbcab2a66108f4962812b8297f6374682758c3199234adaa1755"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "9112426003d198092be1252abfb28664e58f75221de93b30e3303793d5b3e5ee"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "ae2cddb7a54383caaf2e4b63f77489ee972e46a9072e81e671881aa03fb27a7b"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "f6f1bfb029c7584daa8b52d9b2cd0fda5115d0c6a749c46e9321bed377d80214"
+        }
+      ]
+    },
+    {
+      "batch": "batch_036",
+      "batch_sha256": "edb7b9b89f9c1d30ac8696364b4a7eb9d3ee9cfccdb621df39aa1494834f7ef9",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "0eb37d64bfd102e91f63fbdad861d834669c75c943ddfe66320944e1b7396921"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "19a2c80284b9b21d7c2d548e45f7c4a61fbceda0084833b546c566697599a46b"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "da5d567ef89a029dffef37b1d2bec621cb0fa7c6fccb9f136b0da12d3618ccbd"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "4894405b0e3d66507b3bd3add043542ee3493df54bc42c742e6cf1a56517a671"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "6a8a696376be511f2a03f7085af6472e805253fc8dd150600b9a5e4cad31e4ec"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "53d0ed1c4c06557d431146c24dfb69315cd41be53136c46bf63604d16f5f5bfa"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "bde165b84bd035909760428ca6c8ed1701c1b5b1aec9b0922b5efae95f7ebd85"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "88d07dd00ef30f12fb25d91a46d5a0315fadee2ce2306f01e6e27aa0a20b56b1"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "28f92c23ff0088586884f24c6b8d58ea3d6653a5bd71b307903167ad6899f223"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "e967bdb054d17ddc1a0fffd28315f9fd91786825271d79cd1e40a0d6494437b5"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "c491f7c51756abf4a208547e5d508e3ca91d0611df11dccd8f2f140444d6284f"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "abcd8fa40b89599d569d52a4aab44f8ac097ad230f788c1429248d31844d4d50"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "8d6f9e38f3a967010bfadb945565e0833ab96f08696cfb307ec8055a5525676e"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "f29fceaa128008f828509ac52d1cd5a9019dd8e3c07ccfc718916f1f0638c700"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "1ad842d7d1c2d3ae1bf26d1beb42d2f360d4055c840f06176380f3a232a82c7b"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "97291ede18f46daa937c4eac7c52103f131bed879d52b4b9001a0a1369745d34"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "0b1d17f311d856cee3fce3c91c31ac98bbd6e55ab6826dd8a736022633e7442e"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "9faf525e2bdc27f80a4454f0c32e8195a4ca1cf86a1359602ca052af019aa1d8"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "6d32f13255882284ba93f2d0b856ab7c433810a5e967e3630ed02ff1caecaf33"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "b88168e4fb8b8c1503e43c82f333d38142803004e79f89cf9cf5e059b399ae87"
+        }
+      ]
+    },
+    {
+      "batch": "batch_037",
+      "batch_sha256": "d6bc4a19412a7aa49e267c83778c0bc82f6222f631da6e1a48a44790117bff25",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ca95e9f9192096a8a127e296a6aa9a44912ed4c88e97c0164b88ca0e03e6e5b9"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "abd85da48e19aeb59b5e36f92d519f34b836f9d85e14944e88b1ab8314dff84d"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "74d28cb143fb3199aa67cbec3553304530c7322a48568e72242a00ff19c00862"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "921ac76915d01305455576f4ef86f9108692cdb006a57494455b3c965c88961b"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "8d5fb8026250d57d14e905546b39b09647f6d988859181d47fecfc0edec570dd"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "42a08934d23c9d4e43377b15d15fe7ffe46389ff46a1bbf458f024470e19f047"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "94af39cf024ace00fad3eb264611494c8cf1e6e96d92b05af0158c5637a43345"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "ada7465dd65f7fed5bf289db2c5cfc49f5d1c68e0458fc0e587e24b325ab6233"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "fc660d7167834b5230f9015b538d072a8fac713ec122684d9fd0d30174163e8f"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "d974b4944ed96e11a731bafb4927bfa584cb090a90e044a51cc2c775e85f4a9d"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "bba6f533cce69d25e673afa638639e5ca7bf8c26886e88a0239ce2640d9d948c"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "817b97677641c18d1bc0aa3790b7da7503b8c5536636898dc19c1eb54c6c53d4"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "fd4cd2a08fc6032f454b2121c35105fe9cc4b53904ed6d59b82b83bbe1a18cef"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "e7330b8faf024c5de1f764a33cb04fc9cfa3c59250cc83f6193f472165d6ec7b"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "cee0c5aa4262799d3f43709d075c6240bafd5a95ea40d3ef252fc4fdca2da061"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "416a56cad321f66f6a721be46f1e13bf1b0fd20ce3fab67292beeb308cee2d63"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "a0283019114c7e913a7c349b03241d0e230686e5d620f4bd9cbdb7114b7cf497"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "18454c68fb00531440918ce5f1213fc006e24af6aab61404fedc638397217823"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "735019a6b3008e4a2552edbabcd11ed8636285b0279563f5d1e8f2e2839fa01b"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "0a03e58cb75e29efe4b08518c2b655a91b210e019d6912717f32a4b69b20fa31"
+        }
+      ]
+    },
+    {
+      "batch": "batch_038",
+      "batch_sha256": "5b66b5c80ae7572948238ded257481f92e6299b6cdc6d3ca5d5b09a4d3518562",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "57e8a55973761778b05a59c5b7a95b223d6d61c09824955d5a3990f2f85ff217"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "cd6fed9ecacd4a9e09eff5ed68c9f4f8678a4897f01821580da8f20e7a3270e5"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "d12373e01de66c274480ecb4f63fe0c33675a864bd2dbf549512005c06572564"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "2dd6d9a2d9e6d6167f9c9b9f0d3ce894a84447e0e1214c8fd2809ea481d09509"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "effb4e3acddec63d6c28de3285ac6d5c9171521c4df657af7c685ef1f904c415"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "5a08fa863244d352e30c1d1cb258aca366429128b827af57aae6ab27a3875b02"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "c9f46ac2f48e5ddf65da861f6b44b5e647c55673395bc6015fea956e700f55bf"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "2e02897a24e58ead28dae74f764cbe021d65c50b6c666bcbc155cbe41fcf3c2f"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "631bf28ec57f70b6bdf822430d4c23e66329da4b21cc3037589915d2ef76e04d"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "e851f7ba78391b3668bfebc119b53a7ecfc80b00f02b6a15afec3aecfd2687c8"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "eaa66d6a8da56af472e28c7c1f0cd37fff01c2715555a26d74ee116877cb53f2"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "c6b2c13a0678bfb5e92517b92c68ae52504cfa7e3717c7e14a3a27348d95d991"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "c88f06f722b0242ab0488d576f3c3fe4b74ad71689bccbad6c75bb8244167918"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "70fb172eaa4003e5cc8ecf33f564d05d10bf6367482e1cc7b6eca8fa8cc14a60"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "b0646a2d65f3815cfe0061a80528fb2db747410132ebe1632498a38e6b17ede2"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "841cb13dd965ae6f25b423faf387b15ce500534c9164985facbc3f66a0c430f6"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "6a0c1d50109dc38d024ccabd2bbfd82b70d01c2e1d390289aee38227179039e7"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "688b9344ef719f1ffb72f545fc1d1fa6d645e32c1cedc3730681aac381d8a4bc"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c5f3e147920e476c401c4f03e3516edfaa47d065b69cb7c5075d77af022e307b"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "5c127455ca84c27301da8c19b43e609e39ea64c9e8bee942f4477c2cc4255265"
+        }
+      ]
+    },
+    {
+      "batch": "batch_039",
+      "batch_sha256": "8b2b08144a0e7e4f2983112af4973ea6056323f304d4f084417ce6b7258ddcbe",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "77365d671f1c146e6391659a46f96dccca68fb68295b62015040efdf4b808ebf"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "b035d2c40bff8cf84634dac4bbfbcb906b1f4272925167d394e00bfd98447352"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "7779ea5a34b02f946b9478efa5565f3d77f5bd7ba07235df38a8ce59411bbc0a"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "481475d879c2705c3b1c472174f14192f0a5f731cd6dfab6f4e6ccf5d7b1d99f"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "7bec943578f77f81071597e4794f74076c3af7cfebcd5884372dd5cc8cc034e4"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "e30baff2fb42dabcaaf68682da592c8513d0099507e8747b1556fa86d9890234"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "38e97efde4ad2914d9ff971f207e71a19016e5952cf015bb7e0c6bc21206c6cd"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "8a164de6eea1e5891bb81dcf388c2950e563fcfdcdfdcd4818bfe09e564fdbee"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "b174561c5404636972c05f6c72a7d7096ec18740f5cde07c4adc740db87e0bfd"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "1c85d1a2ede4be0b0ff6b04fd2a34349cc2c416b92faaab4b5c24b4de53d8a9f"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "27c09c81f1c441fab36ba0d4022f840927529076dc37add82574d5cb9f70afe0"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "513a41825766b8202458f84b94b640d98b2dca1587b8c54fe18f78f4f2b7a6ce"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "4a4e01f142a3d25345d45ed6bdd131adbcd00d48777623eda13085be8078e4c9"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "5fac4d8a552885feaa5244dd37694c67c27e94b02a2c4a9b78c6c079afd6ad40"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "2ccff9659197be01573a90d9300ead50ef3c2259d515de8024325d90df2be631"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "360d0d76e85759afc5b8c72db0bb0229789dec3c3a5093f82d803006a51ce16e"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "d76c11e7182f5479a60ae1052f4558585fe0fabce6183f7cd6f28f6c6bb9d3f9"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "3b4964921840960349dc160e1601272239b8289d776db91e0e0e7d557bd39390"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c142ace23c753bc55f5fbb31e9e005be88680bf7095d7787079890687f21a9cd"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "953814007644c4612742f2223176346d041450454a9138b7a12d936e881d4264"
+        }
+      ]
+    },
+    {
+      "batch": "batch_040",
+      "batch_sha256": "d34721375dc47253c0e5817932b8fed31368ccd8e4b260166d23ee38bfe570d0",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "0856357ded2f168ae1e79885bf76ceee396cf9521a957dec98fbfa75d19d57d2"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "ab2ca59019906e8118ab5b66182cc68a3001037d66ad91997887bac2d1bd18c1"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "3dfd1f925d9c7f5c5bc743f5987beabb4481ffc09a897c7d2ad25ade9318456c"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "df075be1f791dbe8a20fb281b1ad8d7c48f21b0770870d8d139233b0b8ddeef8"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "72cdb5cf06db81978947a7181a27ae0505520ca88bd82c9b33270a7e94dee1a9"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "434fa8eeed97dd1fdb4ccffb8bf11a3af49751e990238d3541ac4aaf0c0d2c66"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "35728742eb81ab732eef204c780c3a932a8e542ebb2c9d2e1b28f59386c59d94"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "d55846fc932758833e97ccbb9f56a9028bee51b72d8ab7802b100313ddb6e72d"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "5e764793f8e33a2b651787d24c9d6a25399955ca0e0902e303fe433dd941e6dc"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "126d97207c112d7487fdf6ff6c1cf7502dffa21318707f8faddc43178411e04c"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "6fdf4612b220577715f5d370fce84aaa13a5de27fd37a0629c669ac4f1f3c277"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "9d90ab1158192026d2a6b1afb2ce9d6ee213d0bab136d93708b6d00c7610e373"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "9a623a7e28a13308ee0432397c988b2887c2575fa6676a9e63cab5a47ddce474"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "ce514f8e1a0c1b05c2ead4fd2e48072c14f0efae1b1088a8f3f678d0d2710382"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "afe77c54c0ba43307809a19bd63e858e2a19deee33c7c4aa2ae1c4af9955cb38"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "83c9d4f6a87138a6325e6a9147ea4641dc2b418685a3daa8a667a542aade2ef2"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "85c9075937afb5ed3413769e4f11b29978a9ff96b4a51eb8eb59ddc467542b92"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "97a96052e44db84be3fa526ed179f274d3ed2e443e99cb4bced2adb988c0a49e"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "43c22515ace5dc75260b12e65b363f92c30a3125c007467db818da6cc821b47e"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "d9f7e888e2456a7f95ba8348a89f57f94f40033263abd6fad7230a27f849cd9d"
+        }
+      ]
+    },
+    {
+      "batch": "batch_041",
+      "batch_sha256": "b98a5c305cc33b668824a5a8719395819f4a437ed169a9bb06f000dbd7f649db",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "58852734ed62ad90685a2ba8a96f192e703494abe1d04b5d0b2930e3e17c81c0"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "a143047855f66bb3a814c4688bb8872abb778770f54c5604d5fb588fc1359ecd"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "39dd9cc64b90ea94c011f7af39d748a843628ec8902215cfd7d60d4bdd31f3e3"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "df0b992cb355adbb15d6240dcba1307f7095a143009fa75c37f0f22d7ff4f6ca"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "c2f7f32040f8cd7bb4a66be4eb61aeea00066d446442865cdd911144b91c29f2"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "a14fe7975556bbda70a79f225a7f38eaf54ab140313248c1ae4d2f2765c83325"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "06f18ed3725ed0b889b63f001b35de3cd8acd5f6d9a0012867f58c6c4c79ea32"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "055e459b32b5d3c2876548d54e7c8df527e8cd3f783b9e9ab9b442a409866d26"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "3e35b394d8e201278fbb3da390c402ef77bf189911bb5649a3611c05025daa18"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "d6168629762c28e285be5ed60e6832bdf3ca4f8811bb999b626ddc3add0e6be5"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "91269849160cc9dbafcf7cd5af5134c6af5cd85275082c98b9bb250532ed1a40"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "168408fb7ac489ba64279aa7030bfa73b69b5579c1e6f6883d8bf105eaf06730"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "a0ed3b5a911c45b0c8d0c107d71e5c248b7c5463732a812e37df478109fa3d1b"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "f7a6b5c4d8b21a66106d2501b71cb8ebf4906fc685860e233ba1856d5dcd8540"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "077b1decbe04872d4b5c939d07c4f3f003fb50d63774dd0560445cd19a03882b"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "4fb4d45ffca23395087419f1ec2dbb6baea398d4e4d23b0fc957085434149864"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "72f5ef912b0d991da1caebc6e796874fc09857e79b66ceb2bbdf7b577487a4ed"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "fe681cbb00d5e952c82ce533d9579b27f0fbdff84ec64d8054426ae5ad855d90"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "92133a3a4c2810a93f29f89c176d065e17124d2a2199c3002a5e138be0e2aaf9"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "dba910b3d47249aa9e3b033ac5dbd11448afce03918e75c1ca52b73b0d6cc44a"
+        }
+      ]
+    },
+    {
+      "batch": "batch_042",
+      "batch_sha256": "9d56918f4ab829d1ae066e9767d33bd9c45deca31cec6f718630737f8e72b2bb",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "5f387c980df70cce452cf33253002a80b20ed0a14a1af7b59e521bf361bceb7a"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "6b6c9003acfb8d8bd81affa336e5484e5d2b3d86f263906e277a1c74f6d0b423"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "b55afda719ff6546a901b40ba7ab32f8d857147061c53d9aefd184423c0115ac"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "640ffae1a7ea62f573527213ff55c891d3ceb9331fa80e51033ad5aa7e5e3433"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "7fe96eff9566a9ca095220b0e1c7113a9b429bdc89b8c3d21788dbf0719a2f26"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "0eb7d24790b146d21e19f10bbecbfcef18044b83bc918e916522f02e4902e753"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "3f0d763938884bf4ec80909a23ffed62dcaf75ad922181e1741e24eb09e65bf7"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "13a3cf9b0245049b5bfc0879a87bdee55cfed65bab294d3c79a84c8579066f58"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "507ef64c506a00b8ad0d73dff18fc96e2fb1de6a39e3ecf40cdc8de24afb94bf"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "1058ba4fe67e6b8aade36924b6841ff1c7528793a3172fc468af08e0b6ae9be4"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "3c49a8b2af52dd0eb7f458827b79f16236d4441cb4a9712ad7c5226c63c253d1"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "59d6b1b7449164890a32b222cd3e72c18f4bf122ed84839479faf839cae98778"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "c02c0b82c50712f634dfe6dbeed4ed15f1e49c939fcd9b523adb5b4604c0f391"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "05dfeaee20fc2a11191a2cbbd3cf9d65d0665eb2638a9b1e52ac420b2f9adbf7"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "576505a541b2bc4ba83b7f6fdbf08e3f0877297090529f0a4b90a1c78b4516ed"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "85fedc99ee419e1b714f4f30e929315e0a60b525d3840a758a9d99f8e041a418"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "e4a90ec7c54fe9d798fe1c1fcfabc1b6d3d8bb355807e759320e9751540e53e9"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "87a383e452d37368967807b41bddd599561c14be7df5440bb98f34021c1b11aa"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "09a137d6182af5309d356bb8a77f6ba16e263337855736c9f70ae10d2f0cce73"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "e91b8861d26d9595bc90b0b26e292b624bdb277dbe37d95fd629172e5bce0906"
+        }
+      ]
+    },
+    {
+      "batch": "batch_043",
+      "batch_sha256": "062b0ce9d0b75a995df01d65743967538847495fc10d0df4c5ca44f580d8ade2",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "3848079c8a062778343c2308d1925003c3db0df14c592c87d6d0a302e4a70e3f"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "79cd465d23d4f5fafc5c99fc76db2b963bd2c2afd4e5484e8638157b5b7fe7fe"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "9fcf61945b98940f6194a1a6b2337afec12eeac861d6cd742d8a7c1824d5f021"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "866e3033923ae198eaad9d55ec6bce553a8f9f2940dfe7fb1fdaf11b07e74983"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "202701dc36b678a527fcc019ec5e2f943f0e087e660306c96ceee29d6f11a639"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "44ecfd07bc0570cb4c2328eadaf7e74c61d592306447029ac6c7e61a58afcb84"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "f42ddf4fa1eb65460eebb6ac1bcd175f2a85172c9948ee2ebbed5f87a1516c6c"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "1986884a2825ea182627e80515a7d85cb16aef84b9b6de37c7624a05ec87aac5"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "bd377521080743fcf24dd1e5e7412bedc3328ec6dd20bc40b768191a5c0def24"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "dcc853f9db2d4028ebc5c5648863211cbc8874fa4adabdf8630f9eab35a8a188"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "88126a5c4b9c18145e6d387db07a135a8ca37b4e07e115b04eadc6ad68da45f3"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "45ae52735a6d5289bed27e752c9dff6d9c379cca36d4ced5c721dd99f15f48c8"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "a2f358dd7c8290930e4a06be82d9d13b325b1b61ee7edf3c41ee1d5ba654eb42"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "88bbb0e89abd0c8ba82f4b9f82a4e6630b466d0d28b1abffc184de8194684253"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "ce89325e0c97368460307cdf4276de5254500575555f8ccd3ca7a8507a79c98c"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "0fae06f03c24c7241a30795751ca317d2352e71b1cef28e685fcdade29bc0baf"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "b188d1f21638a0c5c1cb1c5ac200b315768240eab998afc749e85a44ac37672c"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "01ed2cc002d4a5911d835f2a6ffa397f0726ad339d3aa774057b5828d9f15a5b"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "c623b41311813c23cf81ed4c69a9c9dfdbfb8d7fabe57830cb247c07cedc1a68"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "a2f90fdc596b8eebc32c1c8c362cb75b30c2da14a9391864cd0137ba5ed89aa3"
+        }
+      ]
+    },
+    {
+      "batch": "batch_044",
+      "batch_sha256": "0c35931acebabad06b7a495c615da5e036b4f69bf67b75d51453bba8e5314350",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "9cb83657123bd5a6abfac2407320b1c38142dc4f2d11982256766fb6fa4c469a"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "9b6c825ea55d6c71b72aa2db589b3d2263b5f2b19a842da22bb91d4fe84578e6"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "8f5c0a4d0e98c64f16aadb838afd822f1c2134fbd2a46ff28de9fe193fdb5ef9"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "2fec8885f281952aa53c0d02a5463e49fda0e377db32ff0861f1b6de9efc2671"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "68f832b258d1e328674842e4a07cd4fe7a2ff7a230076cf2784efd36deb808aa"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "79765ec0d897e1cca3d9f2323d44184826b1dd54ed52baef5f77427d037028f1"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "03bf8d79402be0a4aeaa4558f5f852786a5a20c9d5e2912f9eea56bb6b19a487"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "f679d096cba826e589883b8e45a6896888ea3c43c8bb84b6597139e642b475ef"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "1b264c9e5e7ef9fad2e09dfbba44939b08cf665483ba7c952f24f8a4401e69ad"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "42a97a5420a2ece1bc11faf88054fbccc9efc7f318be9165625689fd4cfa60f4"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "f618a673536114d78d23b087286ed4a860599d71463fb95dafd4e935170b35cc"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "5d55bc2523470c50d450a8456493f8dfffcbd49faf0886ca86208adbfb80b788"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "2893406f4fe17032a28eb595c90ac20c5529ea88e128459cace6d3d7de21989b"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "72d0fde996dbeccca1a99b94addc79f16cb78785d69f191a3715d17253fb71eb"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "bcf075288006d96790be595ffb6bc8a31539be96bbeb8baf442c96bd18c09443"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "ddc2ef54dd9fe485e88fa5a7c6dfe670d62521a9f94d1ffc4792b65780a289ff"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "6ce8bb0ff0d20717bba193972e333f732eefee28232438fb5e36e23c206cbd71"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "f65d974f924c51a69e3d83bc278e2b9297e4d9f3eaa896b3df0a508186315c69"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "6ae3f615aedb73027e4a5f12ab8ac70c297252f0330dfdc1634c348a3044f692"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "9e235670e12b45909bfd0fade455acedaa899dbe49620a32394a3cbddfbf5225"
+        }
+      ]
+    },
+    {
+      "batch": "batch_045",
+      "batch_sha256": "ae9dfb93eaf8e7ec45e56aaa8fcbe45a44b7810ad6f8f7efbad3bd140a598a3a",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "9872c7564136fac3d71850d9209999fe940fe2034747354de4a5f73bc46ba392"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "e7136166424e843b905bd0e413296bf5db13947c847b2d6da6be2462540ca02f"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "52dfca733a60eb7c57a59ed061eed7993769ee28a86ce1bdb012b747b4f3c8b8"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "3c9533a65457e522f050a0b9b370bf4a64f16d6721caa39addbf8b70da803e50"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "89d11584d8d0fe09ae8d4085d52eaecbc6f618a08bddb27c909e26bb8d07b3ce"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "04b5a6b1ee74f716042fbd4fa3614a36746b1b1f36fee489dc28f4a62cbea764"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "1dbc6b605fcac53ec287bf520a8aad99528f6d04bc68a8580e5405fc681a5e7e"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "047525d78fc4c5e5741703769a8597f327afb3ab48e92ee4a1ab83eef274e26a"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "faa8e0e55530d91bee540aa7c6e1e02a1e04e39f3bcd2ca5df9ba0b6499e387e"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "2b264deeff473ff6c0171ac65442628a560f95b6fcd9ed504f8fcb23d05062f9"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "8269e2ea92b51a5c39d7996809e51824959caf07a0bb9773d44e7e3288a0d6d0"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "0721a7fcd792fc1a762c8acdbeeaf9416c238dc94ae62661eb76bb04ab6e1848"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "2e7429c1432d45612a7f7f75491c0c15e24451d23cec9ad2ea8c50dc0f938f32"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "ef1ed499391a0c817067c70fd58e6929ef3e200bbc20f10e0b1f63b0b23345c7"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "9f1f233850003e3d233ef2db57a731b0b1fcfd1317a94aadbf0ac290e3222748"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "87c313716de8260e527dfd1ca004959afc23e5b3c58010e448fab41d926e7815"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "a02a987aca449cb57e3560083a0a80a24323609e2154436facab4866dc5a49ad"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "198b724b8c3147fd1508f4c65d53f674c88449b100a0bf754487469b06ecd90e"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "745d3396641223d4178c9d139bb264669de5d33a098193818b975c4db7dcfb63"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "bb82ac97958179069ea023692a37a251cd1c48fdba9f01c9b89cfa0a474f579e"
+        }
+      ]
+    },
+    {
+      "batch": "batch_046",
+      "batch_sha256": "c05cf8d699994b4b022617876e283133ffb46de3ebdb9e423521a3fae3e85c98",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "be54e9592b160780c434e4d7139aa9a2a2527015622c7cc8aad00e8e657eeeb9"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "df25555ad84c293ac45a2ff86a5f19682ae0198599c190b7c38c71c404349fcf"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "ae7687ffd4c32acb59dd147392cff88f91b940968fedd1b71e04866c07e2c50e"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "7bf9f240f279dfaaf971399f7cef7a48a40d65a05d19e480ddb8f3987272e8ac"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "0b75f07ea2e6f1c15ff725847d57b5fd9302bbaefc348fddb903f320de43abc5"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "7ae4a1f843e0286bc8bff53d74f7bc9331953d223f02bc67950008a13097731b"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "c0f96beaf20ca7fcc411da8c5996ce1a90828f84552ecc4d96199962a77c19fe"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "3853d38a874ae55dc1beee32f1659257130f72622ae2deb13c76fab3f2944c00"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "34a1be92aff9141b8fc2cf0d213c236f72307704c898ddd186271e1d7c94e859"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "a9d8a71fbbca9498ff1c393cab22982280114cf203d1d3e8591244a226dd9385"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "53bc48f159ed112f60fcf518415e41228f8a1f16a9ad6c2778129762c7737a17"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "4a82df9c53f89bff0d282ba93dbe2696df20dc42bed34a73b9b163016a9d8124"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "571cf09bb8e498c9c482cf2c5072d3e741eb22a1eba5ffbd65b682c3f6cfa391"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "c19475fbda3fd09cf1bcf306d9e799e086c28d76e8a83ae513371d8abb2a4512"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "103dca19e5c63e70483ab21a18398d47bfe05d7462879b50ccf582854261408b"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "2efd9bd36c53cf6b42d619435dcc171328ba35a3a2fb6d2283141a4e17854a6e"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "4c58af3244fd4ac28bd8ede4c549f31b331a1525aee4b0b3709323ea7be50e44"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "239882d57abf29c3bda535a560ea0d2345351aad05fb228377337b106f0130e3"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "a841d5616dcb94f44482db3276cbfd3f92aa8ec8d09bbdfa3e2575b0b7eb8efb"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "1c873e0a22f42afac9f674cbe17f797288f336e15ecaff82ceda2f5004b3df6f"
+        }
+      ]
+    },
+    {
+      "batch": "batch_047",
+      "batch_sha256": "d5284c4f0a2e359d61dbc2518f13738f0187499d9bda240e098bd2cb9bbbce22",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "ec02250268d1f9c67f392f3a500e8d371932bfb073d4e263673128e8d6da43b8"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "65189f4eb73e82765d794e6d892607049f6c11c88eb40c6bfdafadabfc5e39d1"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "66c38cd79d6483312aa6fe45ab03a5d311811285ce0a9f6dc148818e98d3eb4d"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "94b8a6bb38c77e6f8c3a392010ba91da554e0866aa218159d83a174f44efd4d2"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "8335811c1cbef1ecba08bcecc3e7c0bbdc727f83d2bd986a6bf21bd3d927d833"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "5024d8bd4cc41b5efb149c9cc5c74e14c76406cb51eaf037c226a672b0f11bfa"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "2897a1dce44502cce89f91def67b0107d0237ff8f9fd9216e06d01e8aac6499f"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "be2e88231dde9f83df3b15e71cbef368eabbbf49f461ea105486aba0d006047b"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "424e414f699cbc210d60aa76f44544e0c40263bee51389ac9b29a0cc5e18eaee"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "46eeba9d2d3631cadce16fc0e440d9a0e407c98934bcf758b38353de6cc7d538"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "da66bafb3198e7a3d85104f28e9ae4222175a45979277c4f6975ab1c5094a739"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "087e2d882f94ff24f49b0a162bf7ff775b3111fefaaec46d4ddeee0bdc41bcb4"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "69b48d0f0be069d7919e28bce655eff5b52726462f1642b86e02e4827b6634a6"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "39b65241d9741a77efe589d09a04edcc939008fd81ef23d590b9f2ab10b781e2"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "1ac3b0b0078532076691174a684f698f0c7945131ee76fefa5a3847e21052a6b"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "a1320d9bb927344b81f55d7eeb10eb874dfc372e3f2bb205a489f7edf22c6438"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "dcadbb04363e26b059f2f2c708f34eeb1214f54cda5ff2269e8241559b986845"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "7497aa13441f8d2b7d91986a37d8fc7fbab56ee600f13c9f7001c512c3f3749a"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "a2f744dcef618b25815a0bb3aab10521cebea823286a17d8c7c8b86e041b05a1"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "995cb59f75d80c2b32c6e07a973104d1619a5eeb6d6cd6d71d86247e0f8f108a"
+        }
+      ]
+    },
+    {
+      "batch": "batch_048",
+      "batch_sha256": "6e29e757c0bedb0a808fbe734f5fbc31958b0883ba73f4e2c3480a825323b7ba",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "d8df2f3df8be0bdaa2fb17836c05f5c5c5a264041350309a7445f4ceedc4d182"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "15b550c45b64e9ccd042c4e418fe0a10434b00d338d3fe1f37e9fd83a01aee78"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "a955860ba44b167f4f0fa090207ef040c44a49a75e2dd50902f7807be0f0398c"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "01f803ef4ba87b9141e0529481827376af0bc60864ce76f78e7de3ee7d3a44ae"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "d1f6c41c8152f7a44506a09e67184964c9d41a8667bdb3d190e3a2bf16622cd5"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "c5f684882c73b800373e92d8c9a206ecf2af389247ed5516e8d4041215e9605d"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "a370752086c2c17b2abaacec7d5aaef658abbeff022ac23ff55335e929927296"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "f45a8f901e8ba191a2f6ddf859180552564d4367c35f68e39197b3870c0a5fdd"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "ac4a1de463d0aac2a43f171c7dcd4b8cd048e476bed23a7711c5c6fb54434a00"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "51234ee04c8df1071ee45ca9cebc70f345585be927299937ff249409807cf98e"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "74ed8670ee91ed0a53be6eeaf5f28a88dc0e87cbee017f35f2d3eb2a668775d9"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "017571bbb0d3eefeb6a3c4845cf1c24857fcc40ab3977801742bc4fcad1666a1"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "22c2c9e8f1e65d2fc861c9bcd98838bdd5749cd4d57751391328dadc51fa239b"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "4e62568875cb1d58b5757bb41df9f13fcfb0b756d16fe41b983a900a86106c48"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "61126ab122c4d78a04a6106576eb5a640affe15b463b5586a965bdcc5115dbad"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "4bf5aab0d937831d20d67b55b5174dd623d25fc7a72f29c7995528648323db99"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "f197c66c2528da8e24eabb2e68912c61700686e74aaf9bc2c9adaf00adc445e9"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "cb29bebe7dd50d2699ca56299894fe0e3a15536cd1850a39a7c76aa176b48deb"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "efbdad213ece0f026948dd0514c2fc7632a114cf146759be9459c419ef44cf1a"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "4e2e5d6ad62c0e2f7bde69303f9e5553a7bfc14870fb87b36af7ea298f3443f5"
+        }
+      ]
+    },
+    {
+      "batch": "batch_049",
+      "batch_sha256": "13c1a703888602daa18ca8962beeacfd679c3a6ba92ed9ccd6050fbf23230cf2",
+      "cpu_reports": [
+        {
+          "episode": "episode_000000",
+          "cpu_validation_sha256": "60924727357d0c1775229736c1b38cb47764b8b17370934e0a4946766f480ae1"
+        },
+        {
+          "episode": "episode_000001",
+          "cpu_validation_sha256": "c16679229d0c225a527d3d8226cafbb67928d94b22e9f506be9b37b4e4774f21"
+        },
+        {
+          "episode": "episode_000002",
+          "cpu_validation_sha256": "2709c450c4a043de6a7403be21fc28b1dfb17945041270032414f36788ba9a55"
+        },
+        {
+          "episode": "episode_000003",
+          "cpu_validation_sha256": "f6b68f6c6e180ad50d9ad87b3dc08f699879b403a459090e6071d8bc3e531d2d"
+        },
+        {
+          "episode": "episode_000004",
+          "cpu_validation_sha256": "af1f01b8bd21685c20c5ecc86939d9e9cccf52c21cc806896fd1fb5b47da9fb7"
+        },
+        {
+          "episode": "episode_000005",
+          "cpu_validation_sha256": "85066be430cf7a3d1cbe816f6278f592996583c39fe3e11748c568b621ba6213"
+        },
+        {
+          "episode": "episode_000006",
+          "cpu_validation_sha256": "7ef06bddee87d857d6ade7c136c2c25ad28d0534aa2e18f841ac3dd74000f74f"
+        },
+        {
+          "episode": "episode_000007",
+          "cpu_validation_sha256": "cae2b96ab953e7ed518f0fade6f7f73f5c48b35a31b4c4c8f384d39523d02b69"
+        },
+        {
+          "episode": "episode_000008",
+          "cpu_validation_sha256": "5758521e82ddc86ec46a5d8790800ca7b9f973689e2a033ee111421b4776724d"
+        },
+        {
+          "episode": "episode_000009",
+          "cpu_validation_sha256": "66b6d832ae3f52120f49a0c8de6420e637677cc3cd40cac8e4eea746b9a91eec"
+        },
+        {
+          "episode": "episode_000010",
+          "cpu_validation_sha256": "4440353c9c8ebe83a0014adee6a3b5318c1167e72158f56a83ceb3f4da6ec357"
+        },
+        {
+          "episode": "episode_000011",
+          "cpu_validation_sha256": "4713ad77204a74f0f77d14e524e0d0a21df395e33dfc57b02e0faecddc5968af"
+        },
+        {
+          "episode": "episode_000012",
+          "cpu_validation_sha256": "f87cf1ab75036c1741c445f92e2a4dde085f8a6c4ec1a8cb02d516a5941f3963"
+        },
+        {
+          "episode": "episode_000013",
+          "cpu_validation_sha256": "40f7c2cad20fdf1410c42ffa88e0ba69053ce0eb72709668b2866b3b6eeeea37"
+        },
+        {
+          "episode": "episode_000014",
+          "cpu_validation_sha256": "b698f7f9025b93b2327f36d12268c2a89ac82e933f010408d2e3af1aa1cd806e"
+        },
+        {
+          "episode": "episode_000015",
+          "cpu_validation_sha256": "10fd9c461a7d112fe6783b9fbd4c7c576444398846e4759ed3c54ba7a3d9cdc3"
+        },
+        {
+          "episode": "episode_000016",
+          "cpu_validation_sha256": "199845ea1d72caefdab6434d21e9677dd14c1b6db1885ae5695e31e45bcd1d16"
+        },
+        {
+          "episode": "episode_000017",
+          "cpu_validation_sha256": "b8a7afbfd5a2dfa4077da5443485e3bf9d126969c8fe444223da52abc6391d93"
+        },
+        {
+          "episode": "episode_000018",
+          "cpu_validation_sha256": "575d37d59b3aa85359a2913778cf365c0747e3c43bf5b15d1d1208a59710805c"
+        },
+        {
+          "episode": "episode_000019",
+          "cpu_validation_sha256": "504fb83d94682a00e7502632df0b337ebd8776f8a1ea9c4b3595b5df6d1d0627"
+        }
+      ]
+    }
+  ]
+}
