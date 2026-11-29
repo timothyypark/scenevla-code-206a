@@ -1,0 +1,130 @@
+diff --git a/prismatic/conf/vla.py b/prismatic/conf/vla.py
+index 99ff851..893926a 100644
+--- a/prismatic/conf/vla.py
++++ b/prismatic/conf/vla.py
+@@ -145,6 +145,18 @@ class Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup(Exp_SigLIP_224px_Bridge):
+     per_device_batch_size: int = 32
+ 
+ 
++@dataclass
++class Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone(Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup):
++    vla_id: str = "prism-qwen25-dinosiglip-224px+0_5b+mx-drone-waypoint"
++    data_mix: str = "drone_waypoint"
++    expected_world_size: int = 1
++    global_batch_size: int = 2
++    per_device_batch_size: int = 2
++    shuffle_buffer_size: int = 512
++    freeze_vision_backbone: bool = True
++    max_steps: Optional[int] = 1000
++
++
+ @dataclass
+ class Exp_Qwen25_DinoSigLIP_224px_0_5B_LIBERO_90(Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup):
+     vla_id: str = "prism-qwen25-dinosiglip-224px+0_5b+mx-libero-90"
+@@ -292,6 +304,7 @@ class VLARegistry(Enum):
+ 
+     # [OpenVLA 0.5B] Qwen backbones
+     QWEN25_DINOSIGLIP_224PX_0_5B_MX_OXE_MAGIC_SOUP = Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup
++    QWEN25_DINOSIGLIP_224PX_0_5B_DRONE = Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone
+     QWEN25_DINOSIGLIP_224PX_0_5B_LIBERO_90 = Exp_Qwen25_DinoSigLIP_224px_0_5B_LIBERO_90
+     QWEN25_DINOSIGLIP_224PX_T2_0_5B_LIBERO_90 = Exp_Qwen25_DinoSigLIP_224px_T2_0_5B_LIBERO_90
+     QWEN25_DINOSIGLIP_224PX_WRIST_0_5B_LIBERO_90 = Exp_Qwen25_DinoSigLIP_224px_wrist_0_5B_LIBERO_90
+diff --git a/prismatic/vla/datasets/rlds/dataset.py b/prismatic/vla/datasets/rlds/dataset.py
+index e9bcd93..3d554a8 100644
+--- a/prismatic/vla/datasets/rlds/dataset.py
++++ b/prismatic/vla/datasets/rlds/dataset.py
+@@ -231,7 +231,9 @@ def make_dataset_from_rlds(
+         dataset_statistics["action"]["mask"] = np.array(action_normalization_mask)
+ 
+     # construct the dataset
+-    if "val" not in builder.info.splits:
++    if name == "drone_waypoint":
++        split = "train" if train else "val"
++    elif "val" not in builder.info.splits:
+         split = "train[:95%]" if train else "train[95%:]"
+     else:
+         split = "train" if train else "val"
+@@ -545,11 +547,10 @@ def make_interleaved_dataset(
+             else {}
+         )
+         dataset, _ = make_dataset_from_rlds(
+-            **dataset_kwargs,
++            **{**dataset_kwargs, "dataset_statistics": all_dataset_statistics[dataset_kwargs["name"]]},
+             train=train,
+             num_parallel_calls=threads,
+             num_parallel_reads=reads,
+-            dataset_statistics=all_dataset_statistics[dataset_kwargs["name"]],
+         )
+         dataset = apply_trajectory_transforms(
+             dataset.repeat(),
+diff --git a/prismatic/vla/datasets/rlds/oxe/configs.py b/prismatic/vla/datasets/rlds/oxe/configs.py
+index 06ab5d9..247f213 100644
+--- a/prismatic/vla/datasets/rlds/oxe/configs.py
++++ b/prismatic/vla/datasets/rlds/oxe/configs.py
+@@ -46,12 +46,20 @@ class ActionEncoding(IntEnum):
+     EEF_POS = 1             # EEF Delta XYZ (3) + Roll-Pitch-Yaw (3) + Gripper Open/Close (1)
+     JOINT_POS = 2           # Joint Delta Position (7) + Gripper Open/Close (1)
+     JOINT_POS_BIMANUAL = 3  # Joint Delta Position (2 x [ Joint Delta Position (6) + Gripper Open/Close (1) ])
++    DRONE_WAYPOINT = 5     # Forward/left/up meters and signed heading change in radians
+     EEF_R6 = 4              # EEF Delta XYZ (3) + R6 (6) + Gripper Open/Close (1)
+     # fmt: on
+ 
+ 
+ # === Individual Dataset Configs ===
+ OXE_DATASET_CONFIGS = {
++    "drone_waypoint": {
++        "image_obs_keys": {"primary": "image"},
++        "depth_obs_keys": {},
++        "state_obs_keys": [],
++        "state_encoding": StateEncoding.NONE,
++        "action_encoding": ActionEncoding.DRONE_WAYPOINT,
++    },
+     "fractal20220817_data": {
+         "image_obs_keys": {"primary": "image", "secondary": None, "wrist": None},
+         "depth_obs_keys": {"primary": None, "secondary": None, "wrist": None},
+diff --git a/prismatic/vla/datasets/rlds/oxe/materialize.py b/prismatic/vla/datasets/rlds/oxe/materialize.py
+index 56d0d38..de6287e 100644
+--- a/prismatic/vla/datasets/rlds/oxe/materialize.py
++++ b/prismatic/vla/datasets/rlds/oxe/materialize.py
+@@ -29,9 +29,6 @@ def make_oxe_dataset_kwargs(
+ ) -> Dict[str, Any]:
+     """Generates config (kwargs) for given dataset from Open-X Embodiment."""
+     dataset_kwargs = deepcopy(OXE_DATASET_CONFIGS[dataset_name])
+-    if dataset_kwargs["action_encoding"] not in [ActionEncoding.EEF_POS, ActionEncoding.EEF_R6]:
+-        raise ValueError(f"Cannot load `{dataset_name}`; only EEF_POS & EEF_R6 actions supported!")
+-
+     # [Contract] For EEF_POS & EEF_R6 actions, only the last action dimension (gripper) is absolute!
+     # Normalize all action dimensions *except* the gripper
+     if dataset_kwargs["action_encoding"] is ActionEncoding.EEF_POS:
+@@ -40,6 +37,12 @@ def make_oxe_dataset_kwargs(
+     elif dataset_kwargs["action_encoding"] is ActionEncoding.EEF_R6:
+         dataset_kwargs["absolute_action_mask"] = [False] * 9 + [True]
+         dataset_kwargs["action_normalization_mask"] = [True] * 9 + [False]
++    elif dataset_kwargs["action_encoding"] is ActionEncoding.DRONE_WAYPOINT:
++        dataset_kwargs["absolute_action_mask"] = [False] * 4
++        dataset_kwargs["action_normalization_mask"] = [True] * 4
++        dataset_kwargs["dataset_statistics"] = str(data_root_dir / "train_statistics.json")
++    else:
++        raise ValueError(f"Unsupported action encoding for {dataset_name}: {dataset_kwargs['action_encoding']}")
+     dataset_kwargs["action_proprio_normalization_type"] = action_proprio_normalization_type
+ 
+     # Adjust Loaded Camera Views
+diff --git a/prismatic/vla/datasets/rlds/oxe/transforms.py b/prismatic/vla/datasets/rlds/oxe/transforms.py
+index 70f84c1..874c37f 100644
+--- a/prismatic/vla/datasets/rlds/oxe/transforms.py
++++ b/prismatic/vla/datasets/rlds/oxe/transforms.py
+@@ -841,8 +841,14 @@ def libero_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
+     return trajectory
+ 
+ 
++def drone_waypoint_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, Any]:
++    # RLDS ends with the actual final observation, which has no future waypoint.
++    return tf.nest.map_structure(lambda value: value[:-1], trajectory)
++
++
+ # === Registry ===
+ OXE_STANDARDIZATION_TRANSFORMS = {
++    "drone_waypoint": drone_waypoint_dataset_transform,
+     "bridge_oxe": bridge_oxe_dataset_transform,
+     "bridge_orig": bridge_orig_dataset_transform,
+     "bridge_dataset": bridge_orig_dataset_transform,

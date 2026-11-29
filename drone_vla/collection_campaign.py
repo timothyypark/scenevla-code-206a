@@ -11,7 +11,7 @@ from typing import Any
 
 from drone_vla.episode_catalog import read_json, read_lines, write_catalog
 from drone_vla.flight_audit import inspect_batch
-from drone_vla.flight_media import pack_episode
+from drone_vla.flight_media import make_review, pack_episode
 from drone_vla.language_drafts import draft_batch
 from drone_vla.missions import ROOT
 from drone_vla.synthetic_recording import digest
@@ -49,7 +49,7 @@ def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
     assert not info["failures"] and len(info["episodes"]) == info["requested"]
     if not (batch / "physics_collection_complete.json").exists():
         run(
-            ["scripts/run_vla_flight.sh", "--batch", str(batch)],
+            ["scripts/run_vla_flight.sh", "--batch", str(batch), "--lossless"],
             batch / "physx.log",
             gpu,
         )
@@ -57,7 +57,7 @@ def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
         folder = batch / entry["folder"]
         if not (folder / "physx/media.json").exists():
             pack_episode(folder)
-        assert (folder / "review.mp4").exists()
+        make_review(folder)
     if not (batch / "visibility_complete.json").exists():
         run(
             [

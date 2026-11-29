@@ -5,12 +5,13 @@ import subprocess
 from collections.abc import Iterator
 from hashlib import sha256
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import cv2
 import numpy as np
 
-from drone_vla.synthetic_recording import digest
+from drone_vla.synthetic_recording import Recording, digest
 from drone_vla.trajectory import dump_json
 
 
@@ -47,56 +48,169 @@ def recorded_images(folder: Path, rows: list[dict[str, Any]]) -> Iterator[np.nda
             yield pixels
 
 
+def archive_command(path: Path, source: list[str]) -> list[str]:
+    return [
+        "ffmpeg",
+        "-v",
+        "error",
+        "-n",
+        *source,
+        "-c:v",
+        "libx264rgb",
+        "-crf",
+        "0",
+        "-preset",
+        "veryfast",
+        "-threads",
+        "2",
+        str(path),
+    ]
+
+
+def make_review(episode: Path) -> None:
+    target = episode / "review.mp4"
+    if target.is_file():
+        return
+    with TemporaryDirectory(dir=episode) as temporary:
+        review = Path(temporary) / target.name
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-n",
+                "-i",
+                str(episode / "physx/rgb.mkv"),
+                "-c:v",
+                "libx264",
+                "-crf",
+                "18",
+                "-preset",
+                "veryfast",
+                "-pix_fmt",
+                "yuv420p",
+                "-threads",
+                "2",
+                "-movflags",
+                "+faststart",
+                str(review),
+            ],
+            check=True,
+        )
+        review.rename(target)
+
+
+class ArchiveRecording(Recording):
+    """Write native camera samples to the first-generation lossless RGB archive."""
+
+    def __init__(self, folder: Path, manifest: dict[str, Any]) -> None:
+        self.fps = manifest["mission"]["rates"]["capture_hz"]
+        width, height = manifest["camera"]["resolution"]
+        self.path = folder / "rgb.mkv"
+        self.records: list[dict[str, Any]] = []
+        self.encoder = subprocess.Popen(
+            archive_command(
+                self.path,
+                [
+                    "-f",
+                    "rawvideo",
+                    "-pix_fmt",
+                    "bgr24",
+                    "-video_size",
+                    f"{width}x{height}",
+                    "-framerate",
+                    str(self.fps),
+                    "-i",
+                    "pipe:0",
+                ],
+            ),
+            stdin=subprocess.PIPE,
+        )
+        super().__init__(folder, manifest)
+
+    def write_frame(self, rgb: np.ndarray, metadata: dict[str, Any]) -> None:
+        assert self.encoder.stdin is not None
+        pixels = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        assert pixels.dtype == np.uint8
+        bgr_bytes = pixels.tobytes()
+        self.encoder.stdin.write(bgr_bytes)
+        self.records.append(
+            {
+                "frame_id": metadata["frame_id"],
+                "bgr_sha256": sha256(bgr_bytes).hexdigest(),
+            }
+        )
+
+    def finish_images(self) -> None:
+        super().finish_images()
+        assert self.encoder.stdin is not None
+        if self.encoder.stdin.closed:
+            return
+        self.encoder.stdin.close()
+        assert self.encoder.wait() == 0 and not self.error
+        for record, decoded in zip(self.records, video_frames(self.path), strict=True):
+            assert record["bgr_sha256"] == sha256(decoded.tobytes()).hexdigest()
+        assert self.records
+        dump_json(
+            self.folder / "media.json",
+            {
+                "schema": "lossless_flight_rgb_v1",
+                "path": self.path.name,
+                "sha256": digest(self.path),
+                "codec": "libx264rgb_crf0",
+                "fps": self.fps,
+                "source": "captured_rgb",
+                "frames": self.records,
+                "archive_bytes": self.path.stat().st_size,
+                "exact_decoded_pixels_verified": True,
+            },
+        )
+
+
 def pack_episode(episode: Path) -> dict[str, Any]:
-    """Convert a newly collected episode; remove PNGs only after exact comparison."""
+    """Add a verified archive and review video alongside the original PNGs and receipts."""
     folder = episode / "physx"
     rows = [
         json.loads(line) for line in (folder / "frames.jsonl").read_text().splitlines()
     ]
-    manifest = json.loads((folder / "manifest.json").read_text())
-    fps = manifest["mission"]["rates"]["capture_hz"]
-    complete = json.loads((folder / "flight_complete.json").read_text())
+    fps = json.loads((folder / "manifest.json").read_text())["mission"]["rates"][
+        "capture_hz"
+    ]
     original_hash = digest(folder / "integrity.json")
-    assert complete["integrity_sha256"] == original_hash
+    assert (
+        json.loads((folder / "flight_complete.json").read_text())["integrity_sha256"]
+        == original_hash
+    )
     inventory = json.loads((folder / "integrity.json").read_text())
     assert not (folder / "media.json").exists()
     target = folder / "rgb.mkv"
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-n",
-            "-framerate",
-            str(fps),
-            "-i",
-            str(folder / "images/%08d.png"),
-            "-c:v",
-            "libx264rgb",
-            "-crf",
-            "0",
-            "-preset",
-            "veryfast",
-            "-threads",
-            "2",
-            str(target),
-        ],
-        check=True,
-    )
-    records = []
-    for row, decoded in zip(rows, video_frames(target), strict=True):
-        path = folder / row["image"]
-        assert path.parent == folder / "images"
-        assert digest(path) == inventory[row["image"]]["sha256"]
-        original = cv2.imread(str(path))
-        assert original is not None and np.array_equal(original, decoded)
-        records.append(
-            {
-                "frame_id": row["frame_id"],
-                "bgr_sha256": sha256(decoded.tobytes()).hexdigest(),
-                "source_png_sha256": inventory[row["image"]]["sha256"],
-            }
-        )
+    with TemporaryDirectory(dir=folder) as temporary:
+        # An interrupted previous attempt may have left a complete archive to verify.
+        archive = target if target.exists() else Path(temporary) / target.name
+        if not archive.exists():
+            subprocess.run(
+                archive_command(
+                    archive,
+                    ["-framerate", str(fps), "-i", str(folder / "images/%08d.png")],
+                ),
+                check=True,
+            )
+        records = []
+        for row, decoded in zip(rows, video_frames(archive), strict=True):
+            path = folder / row["image"]
+            assert path.parent == folder / "images"
+            assert digest(path) == inventory[row["image"]]["sha256"]
+            original = cv2.imread(str(path))
+            assert original is not None and np.array_equal(original, decoded)
+            records.append(
+                {
+                    "frame_id": row["frame_id"],
+                    "bgr_sha256": sha256(decoded.tobytes()).hexdigest(),
+                    "source_png_sha256": inventory[row["image"]]["sha256"],
+                }
+            )
+        if archive != target:
+            archive.rename(target)
     media = {
         "schema": "lossless_flight_rgb_v1",
         "path": target.name,
@@ -110,38 +224,5 @@ def pack_episode(episode: Path) -> dict[str, Any]:
         "exact_decoded_pixels_verified": True,
     }
     dump_json(folder / "media.json", media)
-    # All original pixel arrays and the encoded archive were checked above.
-    for row in rows:
-        (folder / row["image"]).unlink()
-        inventory.pop(row["image"])
-    (folder / "images").rmdir()
-    for path in (target, folder / "media.json"):
-        inventory[path.name] = {"sha256": digest(path), "bytes": path.stat().st_size}
-    dump_json(folder / "integrity.json", inventory)
-    complete["integrity_sha256"] = digest(folder / "integrity.json")
-    dump_json(folder / "flight_complete.json", complete)
-    subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-n",
-            "-i",
-            str(target),
-            "-c:v",
-            "libx264",
-            "-crf",
-            "18",
-            "-preset",
-            "veryfast",
-            "-pix_fmt",
-            "yuv420p",
-            "-threads",
-            "2",
-            "-movflags",
-            "+faststart",
-            str(episode / "review.mp4"),
-        ],
-        check=True,
-    )
+    make_review(episode)
     return media

@@ -1,0 +1,14 @@
+diff --git a/prismatic/vla/datasets/rlds/dataset.py b/prismatic/vla/datasets/rlds/dataset.py
+index 3d554a8..823bfc2 100644
+--- a/prismatic/vla/datasets/rlds/dataset.py
++++ b/prismatic/vla/datasets/rlds/dataset.py
+@@ -233,6 +233,9 @@ def make_dataset_from_rlds(
+     # construct the dataset
+     if name == "drone_waypoint":
+         split = "train" if train else "val"
++        if train and overwatch.world_size() > 1:
++            # Partition whole episodes before file shuffling and trajectory repetition.
++            split = tfds.even_splits(split, n=overwatch.world_size())[overwatch.rank()]
+     elif "val" not in builder.info.splits:
+         split = "train[:95%]" if train else "train[95%:]"
+     else:

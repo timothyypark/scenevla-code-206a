@@ -37,12 +37,12 @@ def configure_rendering() -> dict[str, Any]:
     return {"antialiasing": "FXAA", "motion_blur": False}
 
 
-def collect(batch: Path, limit: int, token: str) -> None:
+def collect(batch: Path, limit: int, token: str, lossless: bool) -> None:
     from isaaclab.app import AppLauncher
 
     app = AppLauncher(headless=True, enable_cameras=True, device="cpu").app
     try:
-        collect_in_app(batch, limit, app)
+        collect_in_app(batch, limit, app, lossless)
         dump_json(batch / "physics_collection_complete.json", {"token": token})
     except BaseException:
         traceback.print_exc()
@@ -51,11 +51,12 @@ def collect(batch: Path, limit: int, token: str) -> None:
         app.close(wait_for_replicator=False, skip_cleanup=True)
 
 
-def collect_in_app(batch: Path, limit: int, app: Any) -> None:
+def collect_in_app(batch: Path, limit: int, app: Any, lossless: bool) -> None:
     import omni.usd
     import torch
     from pxr import Gf, UsdGeom
 
+    from drone_vla.flight_media import ArchiveRecording
     from flightstack_sim.camera import RGBCamera
     from flightstack_sim.physx import PhysxPlant
 
@@ -191,7 +192,7 @@ def collect_in_app(batch: Path, limit: int, app: Any) -> None:
             "rendered_visibility_verified": False,
             "body_visuals_hidden": True,
         }
-        recorder = Recording(destination, manifest)
+        recorder = (ArchiveRecording if lossless else Recording)(destination, manifest)
         physics_hz = mission.data["rates"]["physics_hz"]
         image_stride = physics_hz // mission.data["rates"]["capture_hz"]
         state_stride = physics_hz // mission.data["rates"]["state_hz"]
@@ -357,11 +358,16 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--batch", type=Path, required=True)
     parser.add_argument("--limit", type=int, default=0)
+    parser.add_argument(
+        "--lossless",
+        action="store_true",
+        help="Record directly to pixel-verified rgb.mkv",
+    )
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--token", default="")
     args = parser.parse_args()
     if args.worker:
-        collect(args.batch, args.limit, args.token)
+        collect(args.batch, args.limit, args.token, args.lossless)
         return 0
     token = str(uuid4())
     process = subprocess.Popen(

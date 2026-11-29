@@ -70,13 +70,23 @@ The [1,000-flight replacement workflow](docs/vla/controller_dataset.md) uses the
 qualified geometric controller and explicit camera-attention checks across 20
 task families. Each accepted episode must pass all CPU stress trials, an actual
 PhysX flight, recording integrity and rendered target visibility. Lossless RGB
-video reduces storage without changing pixels, resolution or capture rate.
+video is verified against every captured frame. The campaign records new flights
+directly to video and retains existing source PNGs when adding a video to an older flight.
 Timestamped preliminary language descriptions and contact sheets accompany each
 accepted recording; automatic drafts remain marked unreviewed.
 An optional local RGB pass identifies objects in sampled recorded frames and
 checks those identifications against rendered semantic evidence. The review page
 shows these observations and any disagreements alongside verified motion/gate
 events, with timestamps and model provenance for manual correction.
+
+The verified Stanford OpenVLA-Mini dataset is in
+`outputs/datasets/controller_waypoints_1000_v1/` and contains 162,154 supervised
+examples from 1,000 flights.
+The release pairs camera frames and task instructions with measured 0.5-second
+waypoints, and keeps complete flights together in TFDS train, validation and test
+splits. See the [export and training-loader check](docs/vla/controller_dataset.md#export-completed-flights-for-stanford-openvla-mini).
+The [two-A100 launch instructions](docs/vla/controller_dataset.md#train-on-two-a100-80-gb-gpus-on-one-node)
+cover per-GPU flight assignments, base checkpoint setup and step budgets.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

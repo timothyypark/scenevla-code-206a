@@ -13,7 +13,7 @@ import numpy as np
 
 
 class ImageWriter:
-    """Shared bounded PNG writer; synthetic callers wait, manual callers may drop."""
+    """Shared bounded frame writer; synthetic callers wait, manual callers may drop."""
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
@@ -49,9 +49,14 @@ class ImageWriter:
                 continue
         self.worker.join()
 
-    def write_images(self) -> None:
+    def write_frame(self, rgb: np.ndarray, metadata: dict[str, Any]) -> None:
         import cv2
 
+        assert cv2.imwrite(
+            str(self.folder / metadata["image"]), cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
+        )
+
+    def write_images(self) -> None:
         try:
             with (self.folder / "frames.jsonl").open("w") as frames:
                 while True:
@@ -60,10 +65,7 @@ class ImageWriter:
                         return
                     rgb, metadata = item
                     started = time.monotonic()
-                    assert cv2.imwrite(
-                        str(self.folder / metadata["image"]),
-                        cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR),
-                    )
+                    self.write_frame(rgb, metadata)
                     metadata["encode_write_s"] = time.monotonic() - started
                     metadata["written_wall"] = time.monotonic()
                     frames.write(json.dumps(metadata) + "\n")
