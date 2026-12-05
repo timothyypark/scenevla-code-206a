@@ -93,6 +93,12 @@ adds same-tick world pose and a shared drone-vln scene graph to the RGB and
 instruction inputs. Each observation predicts measured waypoints at 0.5, 1.0
 and 1.5 seconds. The handoff includes the trainer adapter and validation commands.
 
+Fly these waypoints in Isaac with the upstream AIGP ROS controller, Betaflight
+SITL and a disturbed PhysX body. The runner accepts GPT vision replies, a
+scene-finetuned OpenVLA-Mini checkpoint or a keyless recorded gate passage.
+Inference can run during hover, with the simulation paused, or while following
+the previous path. See the [waypoint inference runbook](docs/vla/waypoint_inference.md).
+
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
 and synchronized RGB/full-state recordings. Generate a batch from
