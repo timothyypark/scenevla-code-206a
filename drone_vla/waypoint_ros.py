@@ -13,6 +13,7 @@ import rclpy
 from autonomy_msgs.msg import DroneState, VehicleState
 from builtin_interfaces.msg import Time
 from control.node import GeometricControlNode
+from diagnostic_msgs.msg import DiagnosticArray
 from geometry_msgs.msg import Point, Quaternion, Vector3
 from mavros_msgs.msg import OverrideRCIn, State
 from rclpy.executors import SingleThreadedExecutor
@@ -49,6 +50,13 @@ class SimTopics(Node):
         )
         self.battery = self.create_publisher(BatteryState, "/battery", 10)
         self.rc: list[int] = []
+        self.flight_state = ""
+        self.create_subscription(
+            DiagnosticArray,
+            "/geometric_control_node/diagnostics",
+            self.on_diagnostics,
+            10,
+        )
         self.external_pose: list[float] | None = None
         if external:
             self.create_subscription(
@@ -72,6 +80,12 @@ class SimTopics(Node):
 
     def on_ready(self, message: Bool) -> None:
         self.ready = message.data
+
+    def on_diagnostics(self, message: DiagnosticArray) -> None:
+        for status in message.status:
+            for item in status.values:
+                if item.key == "flight_state":
+                    self.flight_state = item.value
 
     def observe_external(self, message: VehicleState) -> None:
         p, q = message.position_inertial, message.orientation
@@ -156,7 +170,10 @@ class SimTopics(Node):
                 self.software_armed = True
         return {
             "rc": self.rc,
-            "released": self.tracking and 1050 < self.rc[2] <= 2000,
+            "released": self.tracking
+            and self.flight_state == "TRACKING"
+            and 1050 < self.rc[2] <= 2000,
+            "flight_state": self.flight_state,
             "estimate": data["pose"] if self.mocap else self.external_pose,
         }
 
