@@ -5,7 +5,7 @@ import shutil
 import socket
 import struct
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Generator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
@@ -23,6 +23,8 @@ ACK = struct.Struct("<d4f")
 
 
 class ClockedFirmware:
+    destination: tuple[str, int]
+
     def __init__(self, link: socket.socket, receiver: Msp, worker: ThreadPoolExecutor):
         self.link, self.receiver, self.worker = link, receiver, worker
         self.ticks = 0
@@ -76,7 +78,7 @@ class ClockedFirmware:
     @contextmanager
     def open(
         cls, binary: Path, directory: Path, offset: int = 4600
-    ) -> Iterator["ClockedFirmware"]:
+    ) -> Generator["ClockedFirmware", None, None]:
         assert binary.is_file(), (
             "Build the clocked SITL with scripts/setup_vla_inference.sh"
         )

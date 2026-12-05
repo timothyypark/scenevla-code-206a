@@ -22,19 +22,33 @@ class Motors:
         self.gravity, self.drag = 9.81, float(raw["drag_coeff"])
         self.maximum = self.mass * self.gravity * float(raw["TWR_max"]) / 4
         self.minimum = float(raw["thrust_min"])
-        self.inertia = np.diag(raw["inertia"]).copy()
-        self.inertia[:2] *= np.array([0.1413, 0.1095]) / float(raw["arm_length"])
-        self.tau_up, self.tau_down = 0.006, 0.011
+        # Archived planner profiles encode l/I using a single arm. The local
+        # Archer profile includes Alex's measured rectangular body directly.
+        if "physical" in raw:
+            measured = raw["physical"]
+            roll, pitch = measured["roll_arm_m"], measured["pitch_arm_m"]
+            self.inertia = np.array(measured["inertia_kg_m2"])
+            self.tau_up = measured["motor_tau_up_s"]
+            self.tau_down = measured["motor_tau_down_s"]
+            authority = measured["hard_step_torque_scale"]
+            self.drag_axes = np.array([self.drag, self.drag, 0.0])
+        else:
+            roll, pitch = 0.1413, 0.1095
+            self.inertia = np.diag(raw["inertia"]).copy()
+            self.inertia[:2] *= np.array([roll, pitch]) / float(raw["arm_length"])
+            self.tau_up, self.tau_down = 0.006, 0.011
+            authority = [0.54, 0.41]
+            self.drag_axes = np.full(3, self.drag)
         self.allocation = np.array(
             [
-                [-0.1413, -0.1413, 0.1413, 0.1413],
-                [0.1095, -0.1095, 0.1095, -0.1095],
+                [-roll, -roll, roll, roll],
+                [pitch, -pitch, pitch, -pitch],
                 np.array([1, -1, -1, 1]) * float(raw["torque_coeff"]),
             ]
         )
         # Alex's hardware evidence supplies the 0.54/0.41 delivered torque
         # factors. The affine PWM/thrust map remains an unfitted approximation.
-        self.allocation[:2] *= np.array([0.54, 0.41])[:, None]
+        self.allocation[:2] *= np.array(authority)[:, None]
         self.forces = np.zeros(4)
 
     def step(self, commands: Array, dt: float) -> tuple[float, Array]:
@@ -58,6 +72,7 @@ class NumericPlant:
     def __init__(self, hardware: Path, position: Array, yaw: float, dt: float) -> None:
         self.model = Motors(hardware)
         self.dt, self.t = dt, 0.0
+        self.disturbance_world = np.zeros(3)  # External acceleration, m/s² in ENU.
         self.p, self.v, self.w = position.copy(), np.zeros(3), np.zeros(3)
         self.rotation = Rotation.from_euler("z", yaw)
         self.specific_force = np.array([0.0, 0.0, self.model.gravity])
@@ -76,7 +91,7 @@ class NumericPlant:
     def wrench(self, commands: Array) -> tuple[Array, Array]:
         thrust, torque = self.model.step(commands, self.dt)
         force = np.array([0.0, 0.0, thrust]) - self.rotation.inv().apply(
-            self.model.mass * self.model.drag * self.v
+            self.model.mass * (self.model.drag_axes * self.v - self.disturbance_world)
         )
         return force, torque
 

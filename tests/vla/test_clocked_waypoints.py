@@ -26,7 +26,7 @@ def test_simulated_hover_survives_wall_clock_pause(tmp_path: Path) -> None:
     ref = Setpoint(start, np.zeros(3), -2.0)
     binary = Path("outputs/waypoint_tools/betaflight/obj/main/betaflight_SITL.elf")
     errors = []
-    with ClockedFirmware.open(binary, tmp_path / "fc") as fc:
+    with ClockedFirmware.open(binary, tmp_path / "fc", offset=5600) as fc:
         fc.prepare(plant)
         for i in range(200):
             if i == 100:
