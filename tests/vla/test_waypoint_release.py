@@ -79,15 +79,22 @@ def test_openvla_training_batch(monkeypatch: pytest.MonkeyPatch) -> None:
     from torch.utils.data import DataLoader
     from transformers import AutoTokenizer, Qwen2TokenizerFast
 
+    manifest = json.loads((release / "release.json").read_text())
+    name = manifest["dataset"]
+    dimensions = len(manifest["action"])
     config = VLAConfig.get_choice_class(
-        "prism-qwen25-dinosiglip-224px+0_5b+mx-drone-waypoint"
+        "prism-qwen25-dinosiglip-224px+0_5b+mx-" + name.replace("_", "-")
     )()
+    assert config.data_mix == name
     assert (
         config.global_batch_size
         == config.per_device_batch_size * config.expected_world_size
     )
     tokenizer = AutoTokenizer.from_pretrained(
-        tokenizer_path, local_files_only=True, padding_side="right"
+        tokenizer_path,
+        local_files_only=True,
+        padding_side="right",
+        model_max_length=2048,
     )
     assert isinstance(tokenizer, Qwen2TokenizerFast)
     assert tokenizer.add_tokens([f"<|extra_{i}|>" for i in range(256)]) == 256
@@ -127,22 +134,22 @@ def test_openvla_training_batch(monkeypatch: pytest.MonkeyPatch) -> None:
     )
     assert training_batch["labels"].shape[0] == 2
     assert set(training_batch["pixel_values"]) == {"dino", "siglip"}
-    assert batch["dataset_names"] == [b"drone_waypoint"] * 2
+    assert batch["dataset_names"] == [name.encode()] * 2
     for image in batch["pixel_values"].values():
         assert image.shape == (2, 3, 224, 224) and torch.isfinite(image).all()
     for step, item, labels in zip(raw, items, batch["labels"], strict=True):
         tokens = labels[labels != -100].numpy()
-        assert len(tokens) == 6
+        assert len(tokens) == dimensions + 2
         np.testing.assert_array_equal(
             tokens[-2:],
             tokenizer.convert_tokens_to_ids(["<|im_end|>", "<|endoftext|>"]),
         )
         assert np.all(
-            (tokens[:4] > codec.action_token_begin_idx)
-            & (tokens[:4] < codec.action_token_end_idx)
+            (tokens[:dimensions] > codec.action_token_begin_idx)
+            & (tokens[:dimensions] < codec.action_token_end_idx)
         )
         np.testing.assert_allclose(
-            codec.decode_token_ids_to_actions(tokens[:4]),
+            codec.decode_token_ids_to_actions(tokens[:dimensions]),
             step["action"][-1],
             atol=1 / 255 + 1e-6,
         )
@@ -150,9 +157,30 @@ def test_openvla_training_batch(monkeypatch: pytest.MonkeyPatch) -> None:
             "language_instruction"
         ].decode().lower() in tokenizer.decode(item["input_ids"])
 
+        if name == "drone_scene_waypoint":
+            from prismatic.vla.scene_waypoints import describe_scene, scene_instruction
+
+            graph = json.loads((release / "scene_graph.json").read_text())
+            pose = step["observation"]["mocap_pose"][-1].copy()
+            instruction = step["task"]["language_instruction"].decode().lower()
+            prompt = tokenizer.decode(item["input_ids"])
+            expected = scene_instruction(instruction, pose, describe_scene(graph))
+            assert (
+                expected in prompt
+                and len(item["input_ids"]) < tokenizer.model_max_length
+            )
+            pose[0] += 1.0
+            assert (
+                scene_instruction(instruction, pose, describe_scene(graph))
+                not in prompt
+            )
+            graph["portals"][0]["center"][2] += 1.0
+            assert describe_scene(graph) not in prompt
+
     if os.getenv("VLA_CHECK_MODEL") == "1":
         from prismatic.models.backbones.llm.qwen25 import QWEN25_MODELS
-        from prismatic.models.materialize import get_llm_backbone_and_tokenizer, get_vlm
+        from prismatic.models.materialize import get_llm_backbone_and_tokenizer
+        from prismatic.models.vlas.openvla import OpenVLA
 
         backbone_id = "qwen25-0_5b-extra"
         monkeypatch.setitem(
@@ -162,7 +190,14 @@ def test_openvla_training_batch(monkeypatch: pytest.MonkeyPatch) -> None:
             backbone_id, inference_mode=True
         )
         assert len(model_tokenizer) == len(tokenizer)
-        model = get_vlm(str(config.base_vlm), "no-align+fused-gelu-mlp", vision, llm)
+        model = OpenVLA(
+            str(config.base_vlm),
+            vision,
+            llm,
+            arch_specifier="no-align+fused-gelu-mlp",
+            norm_stats=dataset.dataset_statistics,
+            action_tokenizer=codec,
+        )
         model.freeze_backbones("vla-train")
         model.to(device="cuda", dtype=torch.bfloat16)
         pixels = batch["pixel_values"]
@@ -187,6 +222,19 @@ def test_openvla_training_batch(monkeypatch: pytest.MonkeyPatch) -> None:
         print(
             f"Two-example model check: loss={output.loss.item():.4f}, no optimizer step"
         )
+        if name == "drone_scene_waypoint":
+            from PIL import Image
+
+            model.zero_grad(set_to_none=True)
+            model.eval()
+            step = raw[0]
+            prediction = model.predict_scene_waypoints(
+                Image.fromarray(step["observation"]["image_primary"][0]),
+                step["task"]["language_instruction"].decode(),
+                step["observation"]["mocap_pose"][0],
+                dataset.batch_transform.scene_description,
+            )
+            assert prediction.shape == (3, 4) and np.isfinite(prediction).all()
 
 
 def test_every_waypoint_against_physics_trace() -> None:

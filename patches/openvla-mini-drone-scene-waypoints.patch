@@ -1,0 +1,231 @@
+diff --git a/prismatic/conf/vla.py b/prismatic/conf/vla.py
+index 893926a..6a83713 100644
+--- a/prismatic/conf/vla.py
++++ b/prismatic/conf/vla.py
+@@ -157,6 +157,12 @@ class Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone(Exp_Qwen25_DinoSigLIP_224px_0_5B_OX
+     max_steps: Optional[int] = 1000
+ 
+ 
++@dataclass
++class Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone_Scene(Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone):
++    vla_id: str = "prism-qwen25-dinosiglip-224px+0_5b+mx-drone-scene-waypoint"
++    data_mix: str = "drone_scene_waypoint"
++
++
+ @dataclass
+ class Exp_Qwen25_DinoSigLIP_224px_0_5B_LIBERO_90(Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup):
+     vla_id: str = "prism-qwen25-dinosiglip-224px+0_5b+mx-libero-90"
+@@ -304,6 +310,7 @@ class VLARegistry(Enum):
+ 
+     # [OpenVLA 0.5B] Qwen backbones
+     QWEN25_DINOSIGLIP_224PX_0_5B_MX_OXE_MAGIC_SOUP = Exp_Qwen25_DinoSigLIP_224px_0_5B_OXE_Magic_Soup
++    QWEN25_DINOSIGLIP_224PX_0_5B_DRONE_SCENE = Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone_Scene
+     QWEN25_DINOSIGLIP_224PX_0_5B_DRONE = Exp_Qwen25_DinoSigLIP_224px_0_5B_Drone
+     QWEN25_DINOSIGLIP_224PX_0_5B_LIBERO_90 = Exp_Qwen25_DinoSigLIP_224px_0_5B_LIBERO_90
+     QWEN25_DINOSIGLIP_224PX_T2_0_5B_LIBERO_90 = Exp_Qwen25_DinoSigLIP_224px_T2_0_5B_LIBERO_90
+diff --git a/prismatic/models/vlas/openvla.py b/prismatic/models/vlas/openvla.py
+index 5de71db..8599fe4 100644
+--- a/prismatic/models/vlas/openvla.py
++++ b/prismatic/models/vlas/openvla.py
+@@ -5,7 +5,7 @@ PyTorch Module defining OpenVLA as a lightweight wrapper around a PrismaticVLM;
+ discretizing actions with the ActionTokenizer.
+ """
+ 
+-from typing import Dict, List, Optional, Union
++from typing import Dict, List, Optional, Sequence, Union
+ 
+ import numpy as np
+ import torch
+@@ -16,6 +16,7 @@ from transformers.models.qwen2.tokenization_qwen2_fast import Qwen2TokenizerFast
+ from prismatic.models.vlms.prismatic import PrismaticVLM
+ from prismatic.overwatch import initialize_overwatch
+ from prismatic.vla.action_tokenizer import ActionTokenizer
++from prismatic.vla.scene_waypoints import scene_instruction
+ 
+ # Initialize Overwatch =>> Wraps `logging.Logger`
+ overwatch = initialize_overwatch(__name__)
+@@ -33,6 +34,21 @@ class OpenVLA(PrismaticVLM):
+         self.norm_stats = norm_stats
+         self.action_tokenizer = action_tokenizer
+ 
++    def predict_scene_waypoints(
++        self, image: Img, instruction: str, mocap_pose: Sequence[float], scene_description: str
++    ) -> np.ndarray:
++        """Decode a 3x4 metric waypoint array at 0.5, 1.0 and 1.5 s from a single observation."""
++        key = "drone_scene_waypoint"
++        assert self.get_action_dim(key) == 12
++        valid_ids = list(range(
++            self.action_tokenizer.action_token_begin_idx + 1, self.action_tokenizer.action_token_end_idx
++        ))
++        actions = self.predict_action(
++            image, scene_instruction(instruction, mocap_pose, scene_description), unnorm_key=key,
++            do_sample=False, prefix_allowed_tokens_fn=lambda batch_id, input_ids: valid_ids,
++        )
++        return actions.reshape(3, 4)
++
+     @torch.inference_mode()
+     def predict_action(
+         self, image: Union[Img, List[Img]], instruction: str, unnorm_key: Optional[str] = None, **kwargs: str
+diff --git a/prismatic/vla/datasets/datasets.py b/prismatic/vla/datasets/datasets.py
+index f865277..b654b5e 100644
+--- a/prismatic/vla/datasets/datasets.py
++++ b/prismatic/vla/datasets/datasets.py
+@@ -23,6 +23,7 @@ from prismatic.vla.action_tokenizer import ActionTokenizer
+ from prismatic.vla.datasets.rlds import make_interleaved_dataset, make_single_dataset
+ from prismatic.vla.datasets.rlds.oxe import OXE_NAMED_MIXTURES, get_oxe_dataset_kwargs_and_weights
+ from prismatic.vla.datasets.rlds.utils.data_utils import NormalizationType
++from prismatic.vla.scene_waypoints import load_scene_description, scene_instruction
+ 
+ # HuggingFace Default / LLaMa-2 IGNORE_INDEX (for labels)
+ IGNORE_INDEX = -100
+@@ -37,12 +38,16 @@ class RLDSBatchTransform:
+     predict_stop_token: bool = True
+     image_window_size: int = 1
+     use_wrist_image: bool = False
++    scene_description: str = ""
+ 
+     def __call__(self, rlds_batch: Dict[str, Any]) -> Dict[str, Any]:
+         """Converts a RLDS batch to the format expected by the OpenVLA collator/models."""
+         dataset_name, action = rlds_batch["dataset_name"], rlds_batch["action"]
+         lang = rlds_batch["task"]["language_instruction"].decode().lower()
+ 
++        if dataset_name == b"drone_scene_waypoint":
++            lang = scene_instruction(lang, rlds_batch["observation"]["mocap_pose"][-1], self.scene_description)
++
+         # either a single or multi image, depending on image_window_size
+         if self.image_window_size == 1:
+             img = Image.fromarray(rlds_batch["observation"]["image_primary"][0])
+@@ -85,6 +90,8 @@ class RLDSBatchTransform:
+ 
+         # Tokenize (w/ `base_tokenizer`)
+         input_ids = self.base_tokenizer(prompt_builder.get_prompt(), add_special_tokens=True).input_ids
++        if dataset_name == b"drone_scene_waypoint":
++            assert len(input_ids) <= self.base_tokenizer.model_max_length, "Scene prompt would truncate waypoint labels"
+         labels = list(input_ids)
+ 
+         # Tensorize =>> Run Image Transform to get `pixel_values` =>> Return
+@@ -121,6 +128,9 @@ class RLDSDataset(IterableDataset):
+         """Lightweight wrapper around RLDS TFDS Pipeline for use with PyTorch/OpenVLA Data Loaders."""
+         self.data_root_dir, self.data_mix, self.batch_transform = data_root_dir, data_mix, batch_transform
+ 
++        if self.data_mix == "drone_scene_waypoint":
++            self.batch_transform.scene_description = load_scene_description(data_root_dir)
++
+         # Configure RLDS Dataset(s)
+         if self.data_mix in OXE_NAMED_MIXTURES:
+             mixture_spec = OXE_NAMED_MIXTURES[self.data_mix]
+diff --git a/prismatic/vla/datasets/rlds/dataset.py b/prismatic/vla/datasets/rlds/dataset.py
+index 823bfc2..0b140b6 100644
+--- a/prismatic/vla/datasets/rlds/dataset.py
++++ b/prismatic/vla/datasets/rlds/dataset.py
+@@ -167,6 +167,9 @@ def make_dataset_from_rlds(
+                 axis=1,
+             )
+ 
++        if name == "drone_scene_waypoint":
++            new_obs["mocap_pose"] = tf.ensure_shape(old_obs["mocap_pose"], [None, 7])
++
+         # add timestep info
+         new_obs["timestep"] = tf.range(traj_len)
+ 
+@@ -231,7 +234,7 @@ def make_dataset_from_rlds(
+         dataset_statistics["action"]["mask"] = np.array(action_normalization_mask)
+ 
+     # construct the dataset
+-    if name == "drone_waypoint":
++    if name in ("drone_waypoint", "drone_scene_waypoint"):
+         split = "train" if train else "val"
+         if train and overwatch.world_size() > 1:
+             # Partition whole episodes before file shuffling and trajectory repetition.
+diff --git a/prismatic/vla/datasets/rlds/oxe/configs.py b/prismatic/vla/datasets/rlds/oxe/configs.py
+index 247f213..549463b 100644
+--- a/prismatic/vla/datasets/rlds/oxe/configs.py
++++ b/prismatic/vla/datasets/rlds/oxe/configs.py
+@@ -686,3 +686,6 @@ OXE_DATASET_CONFIGS = {
+         "action_encoding": ActionEncoding.EEF_POS,
+     },
+ }
++
++# Same sensor keys; the scene-conditioned action contains three FLU waypoints.
++OXE_DATASET_CONFIGS["drone_scene_waypoint"] = OXE_DATASET_CONFIGS["drone_waypoint"]
+diff --git a/prismatic/vla/datasets/rlds/oxe/materialize.py b/prismatic/vla/datasets/rlds/oxe/materialize.py
+index de6287e..bd4d7c2 100644
+--- a/prismatic/vla/datasets/rlds/oxe/materialize.py
++++ b/prismatic/vla/datasets/rlds/oxe/materialize.py
+@@ -38,8 +38,9 @@ def make_oxe_dataset_kwargs(
+         dataset_kwargs["absolute_action_mask"] = [False] * 9 + [True]
+         dataset_kwargs["action_normalization_mask"] = [True] * 9 + [False]
+     elif dataset_kwargs["action_encoding"] is ActionEncoding.DRONE_WAYPOINT:
+-        dataset_kwargs["absolute_action_mask"] = [False] * 4
+-        dataset_kwargs["action_normalization_mask"] = [True] * 4
++        dimensions = 12 if dataset_name == "drone_scene_waypoint" else 4
++        dataset_kwargs["absolute_action_mask"] = [False] * dimensions
++        dataset_kwargs["action_normalization_mask"] = [True] * dimensions
+         dataset_kwargs["dataset_statistics"] = str(data_root_dir / "train_statistics.json")
+     else:
+         raise ValueError(f"Unsupported action encoding for {dataset_name}: {dataset_kwargs['action_encoding']}")
+diff --git a/prismatic/vla/datasets/rlds/oxe/transforms.py b/prismatic/vla/datasets/rlds/oxe/transforms.py
+index 874c37f..b6e2940 100644
+--- a/prismatic/vla/datasets/rlds/oxe/transforms.py
++++ b/prismatic/vla/datasets/rlds/oxe/transforms.py
+@@ -849,6 +849,7 @@ def drone_waypoint_dataset_transform(trajectory: Dict[str, Any]) -> Dict[str, An
+ # === Registry ===
+ OXE_STANDARDIZATION_TRANSFORMS = {
+     "drone_waypoint": drone_waypoint_dataset_transform,
++    "drone_scene_waypoint": drone_waypoint_dataset_transform,
+     "bridge_oxe": bridge_oxe_dataset_transform,
+     "bridge_orig": bridge_orig_dataset_transform,
+     "bridge_dataset": bridge_orig_dataset_transform,
+diff --git a/prismatic/vla/scene_waypoints.py b/prismatic/vla/scene_waypoints.py
+new file mode 100644
+index 0000000..410dfe5
+--- /dev/null
++++ b/prismatic/vla/scene_waypoints.py
+@@ -0,0 +1,47 @@
++"""Shared training and inference prompt for known-map drone navigation."""
++
++import hashlib
++import json
++import math
++from pathlib import Path
++from typing import Sequence
++
++
++def coordinates(values: Sequence[float]) -> str:
++    return " ".join(f"{v:.3f}" for v in values)
++
++
++def describe_scene(graph: dict) -> str:
++    assert graph["schema"] == "object_affordance_graph_v1"
++    rows = ["known map in world meters; object: id, xyz, extent xyz, yaw radians"]
++    for obj in sorted(graph["objects"], key=lambda row: row["id"]):
++        yaw = "unknown" if obj["yaw"] is None else f'{obj["yaw"]:.3f}'
++        rows.append(f'{obj["id"]} {coordinates(obj["position"])} / {coordinates(obj["extent"])} / {yaw}')
++    rows.append("opening: parent, opening id, xyz, normal yaw radians, width height meters")
++    for portal in sorted(graph["portals"], key=lambda row: row["id"]):
++        values = [*portal["center"], portal["yaw"], portal["width_m"], portal["height_m"]]
++        rows.append(f'{portal["object_id"]} {portal["id"]} {coordinates(values)}')
++    for edge in graph["relations"]:
++        rows.append(f'{edge["subject"]} {edge["predicate"]} {edge["object"]} in {edge["frame"]}')
++    return "\n".join(rows)
++
++
++def load_scene_description(release: Path) -> str:
++    manifest = json.loads((release / "release.json").read_text())
++    name = manifest["scene_graph"]
++    content = (release / name).read_bytes()
++    assert hashlib.sha256(content).hexdigest() == manifest["files"][name]
++    assert manifest["world_frame"] == "nighttime_net_world" and manifest["horizons_s"] == [0.5, 1.0, 1.5]
++    return describe_scene(json.loads(content))
++
++
++def scene_instruction(instruction: str, pose: Sequence[float], scene: str) -> str:
++    assert scene and len(pose) == 7 and all(math.isfinite(value) for value in pose)
++    assert math.isclose(math.hypot(*pose[3:]), 1.0, abs_tol=1e-4)
++    # q and -q describe the same orientation. Canonicalize before text encoding.
++    orientation = pose[3:]
++    sign = 1 if next(value for value in orientation if value != 0) > 0 else -1
++    rotation = coordinates([sign * value for value in orientation])
++    return (f"{instruction.strip()}\n{scene}\ncurrent world xyz m: {coordinates(pose[:3])}; "
++            f"world-from-body quaternion wxyz: {rotation}\n"
++            "predict forward left up meters and yaw change radians at 0.5, 1.0, 1.5 seconds")

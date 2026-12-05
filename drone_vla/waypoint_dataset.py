@@ -234,6 +234,25 @@ def encode_flight(flight: Flight) -> tuple[dict, np.ndarray, dict]:
 EncodedFlight = tuple[dict, np.ndarray, dict]
 
 
+def training_statistics(train_actions: list[np.ndarray]) -> dict:
+    values = np.concatenate(train_actions)
+    stats = {
+        "mean": values.mean(0).tolist(),
+        "std": values.std(0).tolist(),
+        "min": values.min(0).tolist(),
+        "max": values.max(0).tolist(),
+        "q01": np.quantile(values, 0.01, axis=0).tolist(),
+        "q99": np.quantile(values, 0.99, axis=0).tolist(),
+    }
+    # The OpenVLA loader reads both keys even when pose is supplied in the prompt.
+    return {
+        "action": stats,
+        "proprio": {key: [] for key in stats},
+        "num_transitions": len(values),
+        "num_trajectories": len(train_actions),
+    }
+
+
 def write_release(
     output: Path,
     splits: list[str],
@@ -286,25 +305,7 @@ def write_release(
         builder.download_and_prepare(
             download_config=tfds.download.DownloadConfig(try_download_gcs=False)
         )
-        values = np.concatenate(train_actions)
-        stats = {
-            "mean": values.mean(0).tolist(),
-            "std": values.std(0).tolist(),
-            "min": values.min(0).tolist(),
-            "max": values.max(0).tolist(),
-            "q01": np.quantile(values, 0.01, axis=0).tolist(),
-            "q99": np.quantile(values, 0.99, axis=0).tolist(),
-        }
-        # Upstream accesses both sets of statistics even when proprio is absent.
-        dump_json(
-            stage / "train_statistics.json",
-            {
-                "action": stats,
-                "proprio": {key: [] for key in stats},
-                "num_transitions": len(values),
-                "num_trajectories": len(train_actions),
-            },
-        )
+        dump_json(stage / "train_statistics.json", training_statistics(train_actions))
         dump_json(
             stage / "release.json",
             {

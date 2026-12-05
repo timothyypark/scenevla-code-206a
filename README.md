@@ -88,6 +88,11 @@ splits. See the [export and training-loader check](docs/vla/controller_dataset.m
 The [two-A100 launch instructions](docs/vla/controller_dataset.md#train-on-two-a100-80-gb-gpus-on-one-node)
 cover per-GPU flight assignments, base checkpoint setup and step budgets.
 
+The [scene-conditioned waypoint release](docs/vla/scene_waypoint_training.md)
+adds same-tick world pose and a shared drone-vln scene graph to the RGB and
+instruction inputs. Each observation predicts measured waypoints at 0.5, 1.0
+and 1.5 seconds. The handoff includes the trainer adapter and validation commands.
+
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
 and synchronized RGB/full-state recordings. Generate a batch from
