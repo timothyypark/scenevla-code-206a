@@ -9,12 +9,14 @@ from drone_vla.waypoint_execution import Executor, Snapshot
 
 def test_executor_splices_timestamped_plans_and_holds() -> None:
     geometry = Geometry(
-        dict(
-            boxes=[dict(center=[0.4, 0.36, 1], rotation=np.eye(3), half=[0.02] * 3)],
-            lower=[-2, -2, 0],
-            upper=[2, 2, 2],
-            apertures=[],
-        )
+        {
+            "boxes": [
+                {"center": [0.4, 0.36, 1], "rotation": np.eye(3), "half": [0.02] * 3}
+            ],
+            "lower": [-2, -2, 0],
+            "upper": [2, 2, 2],
+            "apertures": [],
+        }
     )
     yaw = np.pi / 2
     pose = np.r_[0, 0, 1, np.roll(Rotation.from_euler("z", yaw).as_quat(), 1)]

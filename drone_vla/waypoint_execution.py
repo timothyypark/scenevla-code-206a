@@ -98,7 +98,9 @@ class Executor:
         # the chord error bound a*dt²/8 for a twice differentiable segment.
         grid = np.unique(np.r_[np.arange(0, times[-1], CONTROL_DT), times])
         positions = curve(grid)[:, :3]
-        velocity, acceleration = curve(grid, 1), curve(grid, 2)
+        velocity = curve(grid, 1)
+        # Acceleration is linear inside each cubic and can jump at a knot.
+        acceleration = curve(np.r_[times, np.nextafter(times[1:], -np.inf)], 2)
         if (
             np.linalg.norm(velocity[:, :3], axis=1).max() > 1.25
             or np.linalg.norm(acceleration[:, :3], axis=1).max() > 4.0
@@ -108,6 +110,6 @@ class Executor:
         margin = self.radius + 4 * CONTROL_DT**2 / 8
         if not all(self.geometry.clear(a, b, margin) for a, b in pairwise(positions)):
             return "obstructed reference"
-        self.start, self.end = now, now + times[-1]
+        self.start, self.end = now, float(now + times[-1])
         self.hold, self.curve = values[-1], curve
         return "accepted"

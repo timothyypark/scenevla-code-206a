@@ -3,10 +3,11 @@
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -24,7 +25,9 @@ class PolicyWorker:
 
     @classmethod
     @contextmanager
-    def start(cls, args: argparse.Namespace, folder: Path) -> Iterator["PolicyWorker"]:
+    def start(
+        cls, args: argparse.Namespace, folder: Path
+    ) -> Generator["PolicyWorker", None, None]:
         folder.mkdir()
         env = os.environ.copy()
         interpreter = sys.executable
@@ -33,10 +36,8 @@ class PolicyWorker:
             # Isaac, USD and ROS libraries must not leak into the trainer interpreter.
             env.pop("LD_LIBRARY_PATH", None)
             env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
-        else:
-            # A recorded worker never needs network credentials.
-            if args.backend != "gpt":
-                env.pop("OPENAI_API_KEY", None)
+        if args.backend != "gpt":
+            env.pop("OPENAI_API_KEY", None)
         command = [
             "uv",
             "run",
@@ -79,8 +80,6 @@ class PolicyWorker:
                     time.sleep(0.05)
                 yield cls(folder, process)
             finally:
-                import signal
-
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGTERM)
                     try:

@@ -89,3 +89,42 @@ def test_resident_recorded_worker_writes_matching_episode_and_pixels(
         np.testing.assert_allclose(world, np.array(recording["world_xyz_yaw"])[1:4, :3])
         image = cv2.imread(str(folder / "000000.png"))
         assert image.shape == (224, 224, 3) and image[0, 0].tolist() == [30, 90, 12]
+
+
+def test_pause_timeout_holds_the_last_reference_and_discards_late_reply(
+    tmp_path: Path,
+) -> None:
+    from drone_vla.inference_schedule import InferenceSchedule
+    from drone_vla.trajectory_validation import Geometry
+    from drone_vla.waypoint_execution import Executor
+
+    parser = argparse.ArgumentParser()
+    policy_arguments(parser)
+    args = parser.parse_args(["--delay", "0.08", "--timeout", "0.03"])
+    pose = np.array([0, 0, 1, 1, 0, 0, 0])
+    flight = Executor(
+        np.array([0, 0, 1, 0]),
+        Geometry(
+            {"boxes": [], "lower": [-2, -2, 0], "upper": [2, 2, 2], "apertures": []}
+        ),
+        0.05,
+    )
+
+    def capture() -> np.ndarray:
+        return np.zeros((224, 224, 3), dtype=np.uint8)
+
+    with PolicyWorker.start(args, tmp_path / "worker") as worker:
+        schedule = InferenceSchedule(
+            flight, worker, "timeout", "fly", "pause", args.timeout, 1.5
+        )
+        assert schedule.tick(1.0, pose, 0.0, capture) == ""
+        assert schedule.events[0]["stamp"] == schedule.events[0]["capture"] == 1.0
+        assert schedule.events[0]["status"] == "inference timeout"
+        deadline = time.monotonic() + 5
+        while worker.poll(0) is None:
+            assert time.monotonic() < deadline
+            time.sleep(0.01)
+        assert schedule.tick(1.5, pose, 0.0, capture) == ""
+        assert schedule.tick(2.0, pose, 0.0, capture) == "inference timeout"
+        assert flight.pending is None and schedule.index == 1
+        np.testing.assert_array_equal(flight.sample(2.0).pose, [0, 0, 1, 0])
