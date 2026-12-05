@@ -177,9 +177,11 @@ def predictor(args: argparse.Namespace) -> Callable[[dict, Path], np.ndarray]:
     return local
 
 
-def policy_arguments(parser: argparse.ArgumentParser) -> None:
+def policy_arguments(
+    parser: argparse.ArgumentParser, baseline: str = "recorded"
+) -> None:
     parser.add_argument(
-        "--backend", choices=["recorded", "gpt", "openvla"], default="recorded"
+        "--backend", choices=[baseline, "gpt", "openvla"], default=baseline
     )
     parser.add_argument(
         "--recording",
@@ -225,7 +227,7 @@ def main() -> None:
             rows = run(request, prefix.with_suffix(".png"))
             assert rows.shape == (3, 4) and np.isfinite(rows).all()
             reply["rows"] = rows.tolist()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 -- return provider failures to the flight loop
             reply["error"] = f"{type(exc).__name__}: {exc}"
         atomic_json(prefix.with_suffix(".reply.json"), reply)
         index += 1
