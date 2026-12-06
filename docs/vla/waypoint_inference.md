@@ -84,6 +84,8 @@ scripts/run_vla_inference.sh offline --backend hold --seed 31 --count 4 --output
 # Repeat with --backend codex, --backend gpt or --backend openvla and a fresh output path.
 ```
 
+Use `--one-per-task` in place of `--count` to draw one held-out flight from every task family, then one eligible camera exposure from each selected flight. A matching seed gives both backends the same flight IDs and ticks. The report includes the mission, reference, prediction, returned count and attempted count. Mean errors use the returned predictions. A provider error is retained with the affected sample.
+
 The following individual recorded-policy flights crossed and exited the lower opening, avoided collision and disarmed. All used seed 31 and nominal simulated mocap. RMS measures executed position against the controller reference. It measures the control loop independently of model accuracy.
 
 | Plant and controller | Inference mode | Injected wall delay | Accepted plans | RMS tracking error | Max hover error |

@@ -22,9 +22,16 @@ def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
     campaign = args.campaign / manifest["source_campaign"]
     test = [e for e in manifest["episodes"] if e["split"] == "test"]
     rng = np.random.default_rng(args.seed)
-    errors = []
-    for index, selected in enumerate(rng.choice(len(test), args.count, replace=False)):
-        entry = test[selected]
+    if args.one_per_task:
+        families = sorted({entry["task"] for entry in test})
+        selected = []
+        for family in families:
+            candidates = [entry for entry in test if entry["task"] == family]
+            selected.append(candidates[rng.integers(len(candidates))])
+    else:
+        selected = [test[i] for i in rng.choice(len(test), args.count, replace=False)]
+    samples = []
+    for index, entry in enumerate(selected):
         folder = campaign / entry["source"]
         physx = folder / "physx"
         assert digest(physx / "manifest.json") == entry["id"]
@@ -64,6 +71,13 @@ def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
             ]
         )
         snap = Snapshot(entry["id"], index, row["t_sim"], pose)
+        sample = {
+            "episode": snap.episode,
+            "task": entry["task"],
+            "instruction": label["language"]["instruction"],
+            "tick": tick,
+            "expected": expected.tolist(),
+        }
         prediction = np.zeros((3, 4))
         if worker:
             worker.submit(
@@ -77,33 +91,45 @@ def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
             while reply is None and time.monotonic() < deadline:
                 time.sleep(0.01)
                 reply = worker.poll(index)
-            assert reply and "rows" in reply, reply or "Inference timeout"
+            if reply is None or "error" in reply:
+                samples.append(
+                    {
+                        **sample,
+                        "error": reply["error"] if reply else "Inference timeout",
+                    }
+                )
+                continue
             assert (reply["episode"], reply["index"]) == (snap.episode, index)
             prediction = np.array(reply["rows"])
         delta = prediction - expected
-        errors.append(
+        samples.append(
             {
-                "episode": snap.episode,
-                "tick": tick,
-                "expected": expected.tolist(),
+                **sample,
                 "prediction": prediction.tolist(),
                 "position_error_m": np.linalg.norm(delta[:, :3], axis=1).tolist(),
                 "yaw_error_rad": np.abs(np.angle(np.exp(1j * delta[:, 3]))).tolist(),
             }
         )
+    errors = [row for row in samples if "prediction" in row]
     return {
         "split": "test",
         "seed": args.seed,
         "backend": args.backend if worker else "stationary baseline",
         "model": policy_model(args) or None,
         "horizons_s": HORIZONS.tolist(),
+        "returned": len(errors),
+        "attempted": len(samples),
         "mean_position_error_m": np.mean(
             [r["position_error_m"] for r in errors], axis=0
-        ).tolist(),
+        ).tolist()
+        if errors
+        else None,
         "mean_absolute_yaw_error_rad": np.mean(
             [r["yaw_error_rad"] for r in errors], axis=0
-        ).tolist(),
-        "samples": errors,
+        ).tolist()
+        if errors
+        else None,
+        "samples": samples,
     }
 
 
@@ -113,7 +139,13 @@ def main() -> None:
     parser.add_argument("--campaign", type=Path, default=Path("outputs/synthetic"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=31)
-    parser.add_argument("--count", type=int, default=4)
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--count", type=int, default=4)
+    selection.add_argument(
+        "--one-per-task",
+        action="store_true",
+        help="Sample a held-out flight from every task family",
+    )
     args = parser.parse_args()
     assert args.count > 0
     args.output.mkdir(parents=True, exist_ok=False)
@@ -124,6 +156,10 @@ def main() -> None:
             report = evaluate(args, worker)
     dump_json(args.output / "offline.json", report)
     print(report["backend"], report["mean_position_error_m"])
+    if report["returned"] < report["attempted"]:
+        raise SystemExit(
+            f"Missing predictions: {report['attempted'] - report['returned']}; see offline.json"
+        )
 
 
 if __name__ == "__main__":
