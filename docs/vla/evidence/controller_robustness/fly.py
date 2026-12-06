@@ -10,22 +10,17 @@ from drone_vla.synthetic_recording import digest, states
 from drone_vla.trajectory import dump_json
 from drone_vla.waypoint_execution import heading
 
-TASKS = (
-    "approach_dog",
-    "observe_above",
-    "ignore_distractor",
-    "observe_behind",
-    "gate_pass",
-    "visit_dog_then_dino",
-)
 SEEDS = (43, 79)
 
 
-def protocol(release: Path, campaign: Path) -> list[dict]:
+def protocol(release: Path, campaign: Path, tasks: list[str]) -> list[dict]:
     manifest = json.loads((release / "release.json").read_text())
     root = campaign / manifest["source_campaign"]
     trials = []
-    for task in TASKS:
+    families = {e["task"] for e in manifest["episodes"] if e["split"] == "test"}
+    assert not (set(tasks) - families), f"Unknown families: {set(tasks) - families}"
+    assert len(set(tasks)) == len(tasks), "Duplicate task selection"
+    for task in tasks or sorted(families):
         heldout = sorted(
             (
                 e
@@ -74,10 +69,16 @@ def main() -> None:
         default=Path("outputs/datasets/controller_scene_waypoints_1000_v1"),
     )
     parser.add_argument("--campaign", type=Path, default=Path("outputs/synthetic"))
+    parser.add_argument(
+        "--tasks",
+        nargs="+",
+        default=[],
+        help="Evaluate a subset of the release task families",
+    )
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    trials = protocol(args.release, args.campaign)
+    trials = protocol(args.release, args.campaign, args.tasks)
     protocol_path = args.output / "protocol.json"
     if protocol_path.exists():
         assert trials == json.loads(protocol_path.read_text())

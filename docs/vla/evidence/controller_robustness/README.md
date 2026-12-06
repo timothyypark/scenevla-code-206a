@@ -55,7 +55,7 @@ RUN=outputs/waypoint_validation/controller-repeat
 scripts/run_vla_inference.sh offline --backend openvla --count 100 --frames-per-flight 4 --seed 73 --timeout 60 --output "$RUN/openvla"
 scripts/run_vla_inference.sh offline --backend hold --count 100 --frames-per-flight 4 --seed 73 --output "$RUN/hold"
 scripts/run_vla_cpu.sh "$E/summarize.py" "$RUN/openvla/offline.json" "$RUN/hold/offline.json" "$RUN/summary"
-VLA_CPU_VISIBLE_DEVICES=0 scripts/run_vla_cpu.sh "$E/fly.py" "$RUN/live"
+VLA_CPU_VISIBLE_DEVICES=0 scripts/run_vla_cpu.sh "$E/fly.py" "$RUN/live" --tasks approach_dog observe_above ignore_distractor observe_behind gate_pass visit_dog_then_dino
 scripts/run_vla_cpu.sh "$E/score.py" "$RUN/live"
 VLA_CPU_VISIBLE_DEVICES=0 scripts/run_vla_cpu.sh "$E/start_sensitivity.py" "$RUN/live" "$RUN/swaps" --timeout 60
 ```
