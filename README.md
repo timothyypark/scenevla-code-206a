@@ -104,11 +104,10 @@ on camera exposures from all 20 held-out task families. The inference runbook al
 covers importing the December 5 OpenVLA-Mini checkpoint for local GPU inference.
 The [calm-air comparison and flight videos](docs/vla/evidence/calm_flights/README.md)
 show both models flying the same four missions and quantify camera motion.
-The [original controller mission benchmark](docs/vla/evidence/controller_robustness/all-tasks.md)
-scores OpenVLA on all 20 held-out task families, with two closed-loop flights per family
-and waypoint errors from 400 recorded camera exposures. It reports which viewpoint,
-gate and stop requirements each flight completed. The same protocol and scorer support
-subscription-backed Codex with `--backend codex`.
+The [matched controller mission benchmark](docs/vla/evidence/controller_robustness/matched-models.md)
+compares subscription Codex and local OpenVLA on the same 40 closed-loop starts
+across all 20 task families and the same 400 recorded camera frames. It reports
+mission completion, ordered phases, gate clearance, plan latency and waypoint errors.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

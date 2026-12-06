@@ -1,5 +1,7 @@
 # OpenVLA flight results across all 20 controller task families
 
+The [matched Codex comparison](matched-models.md) scores both policies on these same 40 starts and 400 recorded frames.
+
 OpenVLA-Mini step 11926 completed **12 of 40 held-out flights (30%)** in the original simulated course. It completed both starts in four families, one start in four families, and neither start in twelve families. All 40 original controller demonstrations met the same geometric task criteria. Holding each drone fixed at its starting pose scored 0/40.
 
 | Type of instruction | Families | Completed flights |

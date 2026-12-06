@@ -1,0 +1,2950 @@
+[
+  {
+    "task": "abort_and_realign",
+    "episode": "03dad3366497b9a3088178e2040de1835649d5b34d4be9d96d881f6bff0f369f",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000013",
+    "seed": 43,
+    "instruction": "Begin a misaligned approach, back away, realign, and fly through the lower opening of gate 1.",
+    "start": [
+      -0.0019594875629991293,
+      -0.007648863829672337,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 104,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "recovery:1",
+          "completed_s": 19.1
+        },
+        {
+          "id": "recovery:5",
+          "completed_s": 40.1
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.6276281425038854,
+          "position": [
+            -0.27929985489962694,
+            -0.6399000719022334,
+            0.609595775604248
+          ],
+          "t_sim": 37.130230234520866,
+          "exit_t_sim": 40.09166666666667,
+          "step_id": "recovery:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 6.13163013911833e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing recovery:1 (misaligned_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing recovery:1 (misaligned_approach)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.1994582101773217,
+      "plan_statuses": {
+        "accepted": 33
+      },
+      "requests": 33,
+      "accepted": 33,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 104.01999999994165,
+      "reason": "duration",
+      "rms_tracking_m": 0.02546502617718652
+    }
+  },
+  {
+    "task": "abort_and_realign",
+    "episode": "4c830251c1f98651e261907eaa5e4a4ce94e3ff91e9c4605d29578769a659479",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000013",
+    "seed": 79,
+    "instruction": "Begin a misaligned approach, back away, realign, and fly through the lower opening of gate 1.",
+    "start": [
+      -0.0073951552622020245,
+      0.0029693692922592163,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 108,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "recovery:1",
+          "completed_s": 19.9
+        },
+        {
+          "id": "recovery:5",
+          "completed_s": 41.8
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.6183273198471257,
+          "position": [
+            -0.2792999748992382,
+            -0.6399000124382922,
+            0.6095994114875793
+          ],
+          "t_sim": 38.646819394332056,
+          "exit_t_sim": 41.733333333333334,
+          "step_id": "recovery:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 1.0729860979932692e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing recovery:1 (misaligned_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing recovery:1 (misaligned_approach)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.20490046878176224,
+      "plan_statuses": {
+        "accepted": 34,
+        "obstructed reference": 1
+      },
+      "requests": 35,
+      "accepted": 34,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 108.01999999993801,
+      "reason": "duration",
+      "rms_tracking_m": 0.025905718166041206
+    }
+  },
+  {
+    "task": "approach_behind",
+    "episode": "2899780c90be86e4bc7d3ab9ea48099401a1f9fe5e667d44a3613b898385c6b6",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_007/episode_000004",
+    "seed": 43,
+    "instruction": "Approach the dog from behind at an elevated viewpoint and observe it.",
+    "start": [
+      -0.0024499224964529276,
+      -0.006636029575020075,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 55,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "behind:1",
+          "completed_s": 15.3
+        },
+        {
+          "id": "behind:2",
+          "completed_s": 16.4
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.222578350165638e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (directional_approach)",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.196998254697036,
+      "plan_statuses": {
+        "accepted": 2
+      },
+      "requests": 2,
+      "accepted": 2,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 7.080000000000407,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.025004140679265863
+    }
+  },
+  {
+    "task": "approach_behind",
+    "episode": "7d2dd8496a4a6affaf48d87b897e30365645a10c8170abbf42f00615e466af11",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000004",
+    "seed": 79,
+    "instruction": "Approach the dog from behind at an elevated viewpoint and observe it.",
+    "start": [
+      0.006143820006400347,
+      -0.005954786669462919,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 53,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "behind:1",
+          "completed_s": 14.7
+        },
+        {
+          "id": "behind:2",
+          "completed_s": 15.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.233229097337706e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.09488770465218747,
+      "plan_statuses": {
+        "accepted": 17
+      },
+      "requests": 17,
+      "accepted": 17,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 53.01999999998802,
+      "reason": "duration",
+      "rms_tracking_m": 0.02016946177291527
+    }
+  },
+  {
+    "task": "approach_dino",
+    "episode": "442f0a37e6b75d6d3093f5610aae8a9e53dbdcca84d47ab73685b4a74188f8d4",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000017",
+    "seed": 43,
+    "instruction": "Turn around, then approach the dinosaur and observe it.",
+    "start": [
+      0.0008023346890695393,
+      0.001844550366513431,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 78,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dino:1",
+          "completed_s": 20.4
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.036722823804373e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dino:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "dino:1",
+          "completed_s": 29.00000000000561
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.025215505085985433,
+      "plan_statuses": {
+        "accepted": 14,
+        "obstructed reference": 4
+      },
+      "requests": 18,
+      "accepted": 14,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 44.33999999999592,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.01487904712325627
+    }
+  },
+  {
+    "task": "approach_dino",
+    "episode": "673b1ee798c0a8da5b2c6b2f1318d12208cf8d13fc6d4ae33771b8334c90fbe5",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000017",
+    "seed": 79,
+    "instruction": "Turn around, then approach the dinosaur and observe it.",
+    "start": [
+      -0.0015981514006853104,
+      -0.0009793349308893085,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 80,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dino:1",
+          "completed_s": 21.0
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.0219880644575017e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dino:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "dino:1",
+          "completed_s": 29.00000000000561
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.017437932635599365,
+      "plan_statuses": {
+        "accepted": 20,
+        "obstructed reference": 9
+      },
+      "requests": 29,
+      "accepted": 20,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 64.41999999997766,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.01399940667996441
+    }
+  },
+  {
+    "task": "approach_dog",
+    "episode": "039332c9d879ac1e2c184a6cbe78db92e7a801334725900b0e5b9a5c1f78a8f7",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000000",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it.",
+    "start": [
+      -0.0009247087873518467,
+      0.009526500478386879,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 25,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "approach:1",
+          "completed_s": 2.5
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.1682454514989724e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing approach:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "approach:1",
+          "completed_s": 3.099999999999945
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.005056041854320021,
+      "plan_statuses": {
+        "accepted": 3,
+        "obstructed reference": 52
+      },
+      "requests": 55,
+      "accepted": 3,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 20.840000000001435,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.018233436890945448
+    }
+  },
+  {
+    "task": "approach_dog",
+    "episode": "13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_007/episode_000000",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it.",
+    "start": [
+      -0.0018509408691897988,
+      0.004321902059018612,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 28,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "approach:1",
+          "completed_s": 2.7
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.6983309274982597e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing approach:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "approach:1",
+          "completed_s": 2.999999999999947
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.011798002219880161,
+      "plan_statuses": {
+        "accepted": 3,
+        "obstructed reference": 27
+      },
+      "requests": 30,
+      "accepted": 3,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 15.999999999998959,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.01852894502846611
+    }
+  },
+  {
+    "task": "approach_front",
+    "episode": "09a203322d06487c44ab8349363b1e86ed73bc7f733f756c326a92b2b1fdb8c7",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000003",
+    "seed": 43,
+    "instruction": "Approach the dog from the front at an elevated viewpoint and observe it.",
+    "start": [
+      -0.006925027817487717,
+      -0.00931739341467619,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 102,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "front:1",
+          "completed_s": 37.1
+        },
+        {
+          "id": "front:2",
+          "completed_s": 38.2
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.2394386412412754e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing front:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "front:1",
+          "completed_s": 66.19999999997604
+        },
+        {
+          "id": "front:2",
+          "completed_s": 84.59999999995931
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.15069272853784374,
+      "plan_statuses": {
+        "accepted": 32
+      },
+      "requests": 32,
+      "accepted": 32,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 102.01999999994347,
+      "reason": "duration",
+      "rms_tracking_m": 0.021502274351157282
+    }
+  },
+  {
+    "task": "approach_front",
+    "episode": "2ee2632f47eeba69269efb348cc00d1fc3d81d896949b0bc2dcbc82ad50a7248",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000003",
+    "seed": 79,
+    "instruction": "Approach the dog from the front at an elevated viewpoint and observe it.",
+    "start": [
+      0.008394074626266956,
+      -0.003617342794314027,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 103,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "front:1",
+          "completed_s": 37.4
+        },
+        {
+          "id": "front:2",
+          "completed_s": 38.5
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.2389840168338275e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing front:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "front:1",
+          "completed_s": 91.79999999995276
+        },
+        {
+          "id": "front:2",
+          "completed_s": 92.89999999995176
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.14640269344549905,
+      "plan_statuses": {
+        "accepted": 32
+      },
+      "requests": 32,
+      "accepted": 32,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 103.01999999994256,
+      "reason": "duration",
+      "rms_tracking_m": 0.02181337410492818
+    }
+  },
+  {
+    "task": "approach_side",
+    "episode": "1f637d2cfbb0217fb148ce9220148716b0a05f228f360f0ac8d0ea65f2e06760",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000015",
+    "seed": 43,
+    "instruction": "Approach the dog from the side at an elevated viewpoint and observe it.",
+    "start": [
+      0.0031740237027406693,
+      -0.002990025095641613,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 91,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "side:1",
+          "completed_s": 32.7
+        },
+        {
+          "id": "side:2",
+          "completed_s": 33.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.5192446344324585e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing side:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing side:1 (directional_approach)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.17030742420374853,
+      "plan_statuses": {
+        "accepted": 29,
+        "obstructed reference": 1
+      },
+      "requests": 30,
+      "accepted": 29,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 91.01999999995347,
+      "reason": "duration",
+      "rms_tracking_m": 0.0207606672944775
+    }
+  },
+  {
+    "task": "approach_side",
+    "episode": "6936b5da2a64d4280fdfe14733ef53251e39c14d588459f0eb511bbd7739fa95",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000015",
+    "seed": 79,
+    "instruction": "Approach the dog from the side at an elevated viewpoint and observe it.",
+    "start": [
+      0.003257462754845619,
+      0.0026224730536341667,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 89,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "side:1",
+          "completed_s": 32.0
+        },
+        {
+          "id": "side:2",
+          "completed_s": 33.1
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.611453897241425e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing side:1 (directional_approach)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing side:1 (directional_approach)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.19796720547193125,
+      "plan_statuses": {
+        "accepted": 28,
+        "obstructed reference": 3
+      },
+      "requests": 31,
+      "accepted": 28,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 89.01999999995529,
+      "reason": "duration",
+      "rms_tracking_m": 0.020927559309967876
+    }
+  },
+  {
+    "task": "find_dog",
+    "episode": "0a2680137f15a0fc35c20de2352a9263b8cf15f7f6070a35f5020b6fa64e306e",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000007",
+    "seed": 43,
+    "instruction": "Start facing away, turn to find the dog, and observe it.",
+    "start": [
+      0.004832515958696604,
+      -0.006308094132691622,
+      0.800000011920929,
+      3.1411541908868097
+    ],
+    "pitch": 0,
+    "budget_s": 81,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 1.0
+        },
+        {
+          "id": "find:2",
+          "completed_s": 21.6
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.6766636641395222e-08
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing find:2 (observe)"
+      ],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 1.0
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 0.9999999999999897
+        },
+        {
+          "id": "find:2",
+          "completed_s": 22.600000000002336
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.006106468682408254,
+      "plan_statuses": {
+        "accepted": 26
+      },
+      "requests": 26,
+      "accepted": 26,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 81.01999999996256,
+      "reason": "duration",
+      "rms_tracking_m": 0.013309676688245661
+    }
+  },
+  {
+    "task": "find_dog",
+    "episode": "1155c9711d52a14b4632ac68ec45fe62ca266a3f04bb6bdb46a74317d1563b8f",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000007",
+    "seed": 79,
+    "instruction": "Start facing away, turn to find the dog, and observe it.",
+    "start": [
+      0.0028187106363475323,
+      -0.00426847068592906,
+      0.800000011920929,
+      3.1396420250375723
+    ],
+    "pitch": 0,
+    "budget_s": 82,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 1.0
+        },
+        {
+          "id": "find:2",
+          "completed_s": 21.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.6765414073477254e-08
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing find:2 (observe)"
+      ],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 1.0
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "find:0",
+          "completed_s": 0.9999999999999897
+        },
+        {
+          "id": "find:2",
+          "completed_s": 22.600000000002336
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.025152753568145517,
+      "plan_statuses": {
+        "accepted": 26
+      },
+      "requests": 26,
+      "accepted": 26,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 82.01999999996166,
+      "reason": "duration",
+      "rms_tracking_m": 0.013182501061830904
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "3e050689a6963cdbc381f0aae28a3f3c8caa31174398a73cb55da2aeaa998d35",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000002",
+    "seed": 43,
+    "instruction": "Fly through the lower opening of gate 1.",
+    "start": [
+      0.00018883268057834357,
+      0.0019161805976182222,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 87,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate:2",
+          "completed_s": 32.0
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.3078887521596404,
+          "position": [
+            -0.27929984913352873,
+            -0.6399000747595337,
+            0.6096036434173584
+          ],
+          "t_sim": 29.00256573960133,
+          "exit_t_sim": 31.983333333333334,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 5.57637802644786e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate:2",
+          "completed_s": 23.200000000002643
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.5583353705021625,
+          "position": [
+            -0.2839743426464575,
+            -0.6375837021926527,
+            0.6123734583848298
+          ],
+          "t_sim": 6.231166707410317,
+          "exit_t_sim": 23.1200000000026,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.21066890325006218,
+      "plan_statuses": {
+        "accepted": 27
+      },
+      "requests": 27,
+      "accepted": 27,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 87.01999999995711,
+      "reason": "duration",
+      "rms_tracking_m": 0.026959535729448415
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000002",
+    "seed": 79,
+    "instruction": "Fly through the lower opening of gate 1.",
+    "start": [
+      -0.004269275814294815,
+      -0.001611057436093688,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 90,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate:2",
+          "completed_s": 33.2
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.6156524787506381,
+          "position": [
+            -0.27930002695477124,
+            -0.6398999866429823,
+            0.6096034646034241
+          ],
+          "t_sim": 30.096797103989587,
+          "exit_t_sim": 33.19166666666667,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.82791671351677e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate:2",
+          "completed_s": 10.100000000000133
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.976563671038281,
+          "position": [
+            -0.274978429899432,
+            -0.642041486858228,
+            0.6423280163273531
+          ],
+          "t_sim": 5.999531273421003,
+          "exit_t_sim": 10.040000000000145,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.21132846544951878,
+      "plan_statuses": {
+        "accepted": 28
+      },
+      "requests": 28,
+      "accepted": 28,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 90.01999999995438,
+      "reason": "duration",
+      "rms_tracking_m": 0.027388850608752114
+    }
+  },
+  {
+    "task": "gate_sequence",
+    "episode": "01fad1a928217391b6540b8b2b407a406ca5966020c01d8a3a67da6290164263",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000011",
+    "seed": 43,
+    "instruction": "Fly through the lower opening of gate 1; then fly through the upper opening of gate 2.",
+    "start": [
+      -0.0008507775492034853,
+      -0.004964590538293123,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 224,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "lower:2",
+          "completed_s": 32.8
+        },
+        {
+          "id": "upper:5",
+          "completed_s": 96.1
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.5700497396578006,
+          "position": [
+            -0.2792999973122694,
+            -0.6399000013318631,
+            0.6096034049987793
+          ],
+          "t_sim": 29.746417081163816,
+          "exit_t_sim": 32.8,
+          "step_id": "lower:2"
+        },
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.05005467016552842,
+          "position": [
+            -1.036099813249198,
+            1.3473003011982094,
+            1.7883883714675903
+          ],
+          "t_sim": 92.95041712225138,
+          "exit_t_sim": 96.00833333333334,
+          "step_id": "upper:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 1.6606544902264423e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/2",
+        "missing ordered passage: lower:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing: {'gate': 1, 'gate_id': 'stacked_01', 'opening': 'lower', 'direction': 'reverse', 'fraction': 0.2005164987023375, 'position': [-0.28315478029609586, -0.6379898235702898, 0.6114946369905757]}, expected {'id': 'upper:5', 'gate': 2, 'opening': 'upper', 'direction': 'forward'}",
+        "missing ordered passage: upper:5",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "lower:2",
+          "completed_s": 16.399999999999164
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.8236050484441066,
+          "position": [
+            -0.3117510078450366,
+            -0.623819407710807,
+            0.6505094374819781
+          ],
+          "t_sim": 5.896472100969104,
+          "exit_t_sim": 16.339999999999133,
+          "step_id": "lower:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.20764419841409051,
+      "plan_statuses": {
+        "accepted": 70,
+        "obstructed reference": 1
+      },
+      "requests": 71,
+      "accepted": 70,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 224.01999999983252,
+      "reason": "duration",
+      "rms_tracking_m": 0.026347760933695386
+    }
+  },
+  {
+    "task": "gate_sequence",
+    "episode": "117a8376a59879efd0e2542fd3a9f3dad0f797a53a4feb20ee690e56f34f20d7",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000011",
+    "seed": 79,
+    "instruction": "Fly through the lower opening of gate 1; then fly through the upper opening of gate 2.",
+    "start": [
+      -0.005969191435724497,
+      0.008757710456848145,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 245,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "lower:2",
+          "completed_s": 36.1
+        },
+        {
+          "id": "upper:5",
+          "completed_s": 105.5
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.9537471165859602,
+          "position": [
+            -0.2792998120650074,
+            -0.639900093128263,
+            0.609602689743042
+          ],
+          "t_sim": 32.666281225971545,
+          "exit_t_sim": 36.025,
+          "step_id": "lower:2"
+        },
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.756240068411039,
+          "position": [
+            -1.036099940024699,
+            1.3473000967302577,
+            1.7883851528167725
+          ],
+          "t_sim": 102.06463533390342,
+          "exit_t_sim": 105.425,
+          "step_id": "upper:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 2.2786155546048316e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/2",
+        "missing ordered passage: lower:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing: {'gate': 1, 'gate_id': 'stacked_01', 'opening': 'lower', 'direction': 'reverse', 'fraction': 0.09736073680837787, 'position': [-0.2803281451400913, -0.6393905186646013, 0.6086208265907378]}, expected {'id': 'upper:5', 'gate': 2, 'opening': 'upper', 'direction': 'forward'}",
+        "missing ordered passage: upper:5"
+      ],
+      "completed_phases": [
+        {
+          "id": "lower:2",
+          "completed_s": 16.79999999999937
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.9888591113944233,
+          "position": [
+            -0.28248352998928433,
+            -0.6383224512211589,
+            0.6109281549021492
+          ],
+          "t_sim": 6.459777182228199,
+          "exit_t_sim": 16.759999999999348,
+          "step_id": "lower:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.007044474697604412,
+      "plan_statuses": {
+        "accepted": 77
+      },
+      "requests": 77,
+      "accepted": 77,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 245.01999999981342,
+      "reason": "duration",
+      "rms_tracking_m": 0.025936771910676257
+    }
+  },
+  {
+    "task": "gate_two_then_dog",
+    "episode": "8b41a8afeb2a23473bbf5e73a503e0a0891d3762cf320db6afbbd5ec63c72f9c",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000018",
+    "seed": 43,
+    "instruction": "Fly through the lower opening of gate 2; then turn around, then look at the dog.",
+    "start": [
+      0.0004480692732613534,
+      0.006310711149126291,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 216,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 37.3
+        },
+        {
+          "id": "dog:4",
+          "completed_s": 90.8
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.6945560820116967,
+          "position": [
+            -1.03609982693454,
+            1.347300279126012,
+            0.6096020936965942
+          ],
+          "t_sim": 34.23912130068343,
+          "exit_t_sim": 37.233333333333334,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.097012289631891e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate_two:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "missing dog:4 (observe)"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 23.10000000000259
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.32503688396543134,
+          "position": [
+            -1.0702097601261182,
+            1.292286588745269,
+            0.610223724909615
+          ],
+          "t_sim": 12.686500737678926,
+          "exit_t_sim": 23.10000000000259,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.016971267247931233,
+      "plan_statuses": {
+        "accepted": 68,
+        "obstructed reference": 2
+      },
+      "requests": 70,
+      "accepted": 68,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 216.0199999998398,
+      "reason": "duration",
+      "rms_tracking_m": 0.024775344916864322
+    }
+  },
+  {
+    "task": "gate_two_then_dog",
+    "episode": "a73706639b85b3bec3568117db5cbad23b3c0166df6510fcd71413165dda11ac",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000018",
+    "seed": 79,
+    "instruction": "Fly through the lower opening of gate 2; then turn around, then look at the dog.",
+    "start": [
+      0.007069143000990152,
+      -0.005210866220295429,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 244,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 42.3
+        },
+        {
+          "id": "dog:4",
+          "completed_s": 102.9
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.8496163097335324,
+          "position": [
+            -1.0360995134446542,
+            1.347300784733438,
+            0.6096016764640808
+          ],
+          "t_sim": 38.84874680258111,
+          "exit_t_sim": 42.25,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.489943604121641e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate_two:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "missing dog:4 (observe)",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 16.599999999999266
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.5760350820579062,
+          "position": [
+            -1.0851390838874797,
+            1.268208054484047,
+            0.6116374413552385
+          ],
+          "t_sim": 12.411520701640832,
+          "exit_t_sim": 16.579999999999256,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.20720518462835782,
+      "plan_statuses": {
+        "accepted": 76
+      },
+      "requests": 76,
+      "accepted": 76,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 244.01999999981433,
+      "reason": "duration",
+      "rms_tracking_m": 0.02470314974029814
+    }
+  },
+  {
+    "task": "gate_two_then_one",
+    "episode": "0be95941c603c1285cc8340007dc0f4982fabc9a30d36f1e5d6b5d48161c2759",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000019",
+    "seed": 43,
+    "instruction": "Fly through the upper opening of gate 2; then fly through the lower opening of gate 1.",
+    "start": [
+      0.0005731235141865909,
+      -0.005942458752542734,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 261,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 40.3
+        },
+        {
+          "id": "gate_one:5",
+          "completed_s": 113.0
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.28993429805340337,
+          "position": [
+            -1.0360996237081643,
+            1.3473006068966016,
+            1.788393259048462
+          ],
+          "t_sim": 36.97741611915045,
+          "exit_t_sim": 40.21666666666667,
+          "step_id": "gate_two:2"
+        },
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.36722233304348834,
+          "position": [
+            -0.2793000745381459,
+            -0.6398999630637809,
+            0.6096014976501465
+          ],
+          "t_sim": 109.68639351944203,
+          "exit_t_sim": 112.925,
+          "step_id": "gate_one:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 3.3338161368146846e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/2",
+        "missing ordered passage: gate_two:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing: {'gate': 2, 'gate_id': 'stacked_02', 'opening': 'upper', 'direction': 'reverse', 'fraction': 0.21842579242797772, 'position': [-1.03431015375822, 1.3501867264682517, 1.7803018277806186]}, expected {'id': 'gate_one:5', 'gate': 1, 'opening': 'lower', 'direction': 'forward'}",
+        "missing ordered passage: gate_one:5",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 63.5999999999784
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.8707953581762059,
+          "position": [
+            -1.1038675853296644,
+            1.2380020739021198,
+            1.7849624430137778
+          ],
+          "t_sim": 14.777415907162727,
+          "exit_t_sim": 63.539999999978455,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.2056971392684593,
+      "plan_statuses": {
+        "accepted": 82
+      },
+      "requests": 82,
+      "accepted": 82,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 261.01999999979887,
+      "reason": "duration",
+      "rms_tracking_m": 0.021834084546563083
+    }
+  },
+  {
+    "task": "gate_two_then_one",
+    "episode": "94cd9f1fbca4860ed66e115cb3392a3b9bea816bf54109b1e1f27a9890b80470",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000019",
+    "seed": 79,
+    "instruction": "Fly through the upper opening of gate 2; then fly through the lower opening of gate 1.",
+    "start": [
+      0.008015096187591553,
+      -0.0063411034643650055,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 266,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 41.1
+        },
+        {
+          "id": "gate_one:5",
+          "completed_s": 115.4
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.7437762026982772,
+          "position": [
+            -1.0361001159429157,
+            1.3472998130032199,
+            1.7883936166763306
+          ],
+          "t_sim": 37.78953146835582,
+          "exit_t_sim": 41.1,
+          "step_id": "gate_two:2"
+        },
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.2031736896609058,
+          "position": [
+            -0.27930010207587336,
+            -0.6398999494178884,
+            0.6096015572547913
+          ],
+          "t_sim": 112.09335978074718,
+          "exit_t_sim": 115.4,
+          "step_id": "gate_one:5"
+        }
+      ],
+      "terminal_max_speed_m_s": 5.115541004499437e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/2",
+        "missing ordered passage: gate_two:2"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing: {'gate': 2, 'gate_id': 'stacked_02', 'opening': 'upper', 'direction': 'reverse', 'fraction': 0.8932666162269234, 'position': [-1.0212341549701982, 1.3712761535481268, 1.7948849399266316]}, expected {'id': 'gate_one:5', 'gate': 1, 'opening': 'lower', 'direction': 'forward'}",
+        "missing ordered passage: gate_one:5",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "gate_two:2",
+          "completed_s": 83.3999999999604
+        }
+      ],
+      "passages": [
+        {
+          "gate": 2,
+          "gate_id": "stacked_02",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.4865718749933518,
+          "position": [
+            -1.040185513630477,
+            1.3407107410691481,
+            1.786646264424921
+          ],
+          "t_sim": 14.709731437499082,
+          "exit_t_sim": 83.33999999996045,
+          "step_id": "gate_two:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 0.20405820254826382,
+      "plan_statuses": {
+        "accepted": 36
+      },
+      "requests": 36,
+      "accepted": 36,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 116.11999999993064,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.02513989607364358
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "1336bdcf7f841b8604a27f67c8c0a98b9b06c8547011f558cbd38420ffa3ba7e",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000014",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it while the dinosaur remains visible as a distractor.",
+    "start": [
+      -2.1907999515533447,
+      -1.9952077865600586,
+      0.800000011920929,
+      0.5235987797890388
+    ],
+    "pitch": 0,
+    "budget_s": 28,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 5.748526664586106e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "left final observation pose"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.899999999999928
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0947452540683423,
+      "plan_statuses": {
+        "accepted": 8,
+        "obstructed reference": 10
+      },
+      "requests": 18,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 28.000000000005098,
+      "reason": "duration",
+      "rms_tracking_m": 0.02320327184361975
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "31e4afedcefe436879328c247de8666f1b0e101ad4592384d205cd0121f0a344",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000014",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it while the dinosaur remains visible as a distractor.",
+    "start": [
+      -2.204257011413574,
+      -2.0017120838165283,
+      0.800000011920929,
+      0.5235987797890388
+    ],
+    "pitch": 0,
+    "budget_s": 26,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.1
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 8.73939038723519e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "unexpected_crossing after task complete",
+        "left final observation pose",
+        "terminal speed"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.5999999999999344
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.12597540694018622,
+      "plan_statuses": {
+        "accepted": 8,
+        "obstructed reference": 1
+      },
+      "requests": 9,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 26.000000000004075,
+      "reason": "duration",
+      "rms_tracking_m": 0.02215829702238134
+    }
+  },
+  {
+    "task": "inspect_then_side",
+    "episode": "18f47733d1f58a66bfc23d278290afa455ee2c64ba0174aaa37d4d3cd96b817f",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000010",
+    "seed": 43,
+    "instruction": "Look at the dog; then look at the dog from the side at an elevated viewpoint.",
+    "start": [
+      -0.005551501642912626,
+      -0.005667969584465027,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 85,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "inspect:1",
+          "completed_s": 4.1
+        },
+        {
+          "id": "side:3",
+          "completed_s": 27.2
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.628910220795574e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing inspect:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing inspect:1 (observe)",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.18206085807019237,
+      "plan_statuses": {
+        "accepted": 15,
+        "obstructed reference": 19
+      },
+      "requests": 34,
+      "accepted": 15,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 52.43999999998855,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.02194426355230884
+    }
+  },
+  {
+    "task": "inspect_then_side",
+    "episode": "729bb0a163935cf68fe305bef510253911a65f07a2dca8df3098c1bed0aea815",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000010",
+    "seed": 79,
+    "instruction": "Look at the dog; then look at the dog from the side at an elevated viewpoint.",
+    "start": [
+      -0.00022558005002792925,
+      -0.009648963809013367,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 95,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "inspect:1",
+          "completed_s": 4.4
+        },
+        {
+          "id": "side:3",
+          "completed_s": 30.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.2829870187830827e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing inspect:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing side:3 (observe)",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "inspect:1",
+          "completed_s": 55.99999999998531
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.19301910550710738,
+      "plan_statuses": {
+        "accepted": 16,
+        "obstructed reference": 36
+      },
+      "requests": 52,
+      "accepted": 16,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 59.099999999982494,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.021557666136430467
+    }
+  },
+  {
+    "task": "leave_and_return",
+    "episode": "0e07f872f4fd7a726b77490b1dd82653d4b3f3ce8085cc287ebd7a5a6da942f5",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_007/episode_000012",
+    "seed": 43,
+    "instruction": "Look at the dog; then observe the dog, move until it is out of view, then return and observe it again.",
+    "start": [
+      0.0011447594733908772,
+      0.007117652799934149,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 161,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "observe:1",
+          "completed_s": 2.5
+        },
+        {
+          "id": "return:2",
+          "completed_s": 3.6
+        },
+        {
+          "id": "return:4",
+          "completed_s": 22.7
+        },
+        {
+          "id": "return:6",
+          "completed_s": 60.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 4.621437262394769e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing observe:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing observe:1 (observe)",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.1830808436738821,
+      "plan_statuses": {
+        "accepted": 20
+      },
+      "requests": 20,
+      "accepted": 20,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 64.87999999997724,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.016109179174009752
+    }
+  },
+  {
+    "task": "leave_and_return",
+    "episode": "123616816a80750bf0500bcb962aeff955b55f3b7a37ae63076780336adf7a71",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000012",
+    "seed": 79,
+    "instruction": "Look at the dog; then observe the dog, move until it is out of view, then return and observe it again.",
+    "start": [
+      0.006297518964856863,
+      -0.005235651042312384,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 184,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "observe:1",
+          "completed_s": 2.7
+        },
+        {
+          "id": "return:2",
+          "completed_s": 3.8
+        },
+        {
+          "id": "return:4",
+          "completed_s": 25.7
+        },
+        {
+          "id": "return:6",
+          "completed_s": 68.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 3.4264140864919055e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing observe:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing observe:1 (observe)",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.06447646356468828,
+      "plan_statuses": {
+        "accepted": 54,
+        "obstructed reference": 6
+      },
+      "requests": 60,
+      "accepted": 54,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 174.6799999998774,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.015995300128728247
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "170f7d9336deeeb45da3fe153a9fca556a1395c6b7707ca0a24a7f29a126f810",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000006",
+    "seed": 43,
+    "instruction": "Look at the dog from above.",
+    "start": [
+      0.005273993127048016,
+      0.004919765517115593,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -30,
+    "budget_s": 30,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "above:1",
+          "completed_s": 3.1
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.1571369722135812e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing above:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose"
+      ],
+      "completed_phases": [
+        {
+          "id": "above:1",
+          "completed_s": 3.5999999999999344
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.002916979224648599,
+      "plan_statuses": {
+        "accepted": 10
+      },
+      "requests": 10,
+      "accepted": 10,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 30.00000000000612,
+      "reason": "duration",
+      "rms_tracking_m": 0.018217940628377387
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000006",
+    "seed": 79,
+    "instruction": "Look at the dog from above.",
+    "start": [
+      -0.004888353403657675,
+      -0.005541413091123104,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -30,
+    "budget_s": 26,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "above:1",
+          "completed_s": 2.9
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.0928941836517811e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing above:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose"
+      ],
+      "completed_phases": [
+        {
+          "id": "above:1",
+          "completed_s": 3.999999999999926
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.00952413783433318,
+      "plan_statuses": {
+        "accepted": 8
+      },
+      "requests": 8,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 26.000000000004075,
+      "reason": "duration",
+      "rms_tracking_m": 0.01873390257672288
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "36c9ed09885a1ce540682c42a7043a0294a0378391d3f3cadd776b2e92cf7fd8",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000016",
+    "seed": 43,
+    "instruction": "Look at the dog from behind at an elevated viewpoint.",
+    "start": [
+      -0.0001556370552862063,
+      0.0012175739975646138,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 44,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "behind:1",
+          "completed_s": 7.2
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.815434289645739e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.023331357632030914,
+      "plan_statuses": {
+        "accepted": 14
+      },
+      "requests": 14,
+      "accepted": 14,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 44.01999999999621,
+      "reason": "duration",
+      "rms_tracking_m": 0.016397020165470188
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "6ec1725ac351ae2a8879cdad02f27bccd0472c3a53dcafadf953666e9fe73889",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000016",
+    "seed": 79,
+    "instruction": "Look at the dog from behind at an elevated viewpoint.",
+    "start": [
+      -0.009595983661711216,
+      -0.007115475367754698,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 44,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "behind:1",
+          "completed_s": 7.0
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.8060956875430907e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing behind:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose"
+      ],
+      "completed_phases": [
+        {
+          "id": "behind:1",
+          "completed_s": 15.499999999999059
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.013600707711187592,
+      "plan_statuses": {
+        "accepted": 14
+      },
+      "requests": 14,
+      "accepted": 14,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 44.01999999999621,
+      "reason": "duration",
+      "rms_tracking_m": 0.016455370186310957
+    }
+  },
+  {
+    "task": "observe_side",
+    "episode": "2eed9a38ec4f0b27a3ee0a00d0d215fda2279b6923a70c950101feacfeafb047",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_007/episode_000005",
+    "seed": 43,
+    "instruction": "Look at the dog from the side at an elevated viewpoint.",
+    "start": [
+      -0.0002085197193082422,
+      0.006566817872226238,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 84,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "side:1",
+          "completed_s": 25.8
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.2709519030464732e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing side:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing side:1 (observe)",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.10311717477181195,
+      "plan_statuses": {
+        "accepted": 4,
+        "obstructed reference": 3
+      },
+      "requests": 7,
+      "accepted": 4,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 13.899999999999377,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.023949745066837363
+    }
+  },
+  {
+    "task": "observe_side",
+    "episode": "403840eb0c0acdcad9b4ee5830534a18716cd414e836bc4988f27353bc7d2939",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000005",
+    "seed": 79,
+    "instruction": "Look at the dog from the side at an elevated viewpoint.",
+    "start": [
+      -0.002678720047697425,
+      -0.004682297818362713,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 80,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "side:1",
+          "completed_s": 24.7
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 8.237948214676912e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing side:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "terminal speed",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "side:1",
+          "completed_s": 33.20000000000605
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.14285331907776874,
+      "plan_statuses": {
+        "accepted": 23,
+        "obstructed reference": 12
+      },
+      "requests": 35,
+      "accepted": 23,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 76.59999999996658,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.023114201343353173
+    }
+  },
+  {
+    "task": "orbit_dino",
+    "episode": "66ed03699d5522e5ea8fcfc00a9387677835014549fbbf369063666046a819e0",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000001",
+    "seed": 43,
+    "instruction": "Orbit the dinosaur while keeping it in view.",
+    "start": [
+      -0.004680343437939882,
+      0.008960291743278503,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -65,
+    "budget_s": 292,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "orbit:1",
+          "completed_s": 17.2
+        },
+        {
+          "id": "orbit:2",
+          "completed_s": 130.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.9336714307503942e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing orbit:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing orbit:1 (observe)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.20084817562222876,
+      "plan_statuses": {
+        "accepted": 91
+      },
+      "requests": 91,
+      "accepted": 91,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 292.0199999997707,
+      "reason": "duration",
+      "rms_tracking_m": 0.025529264868060196
+    }
+  },
+  {
+    "task": "orbit_dino",
+    "episode": "991f8499e323254bf4985fef2c6bbd1cc580effdb4045a3107229a85f5908852",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000001",
+    "seed": 79,
+    "instruction": "Orbit the dinosaur while keeping it in view.",
+    "start": [
+      0.006884471047669649,
+      -0.00506692985072732,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -65,
+    "budget_s": 326,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "orbit:1",
+          "completed_s": 19.4
+        },
+        {
+          "id": "orbit:2",
+          "completed_s": 145.7
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.4188617897271387e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing orbit:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing orbit:1 (observe)",
+        "terminal speed"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.18528170455089163,
+      "plan_statuses": {
+        "accepted": 102
+      },
+      "requests": 102,
+      "accepted": 102,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 326.01999999973975,
+      "reason": "duration",
+      "rms_tracking_m": 0.02526308453398929
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "8ed57493cf2fcdd4447bd995bc2e83e642bb25adaf48a55d863ee93a4b5f42b6",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000008",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it; then turn around, then approach the dinosaur and observe it.",
+    "start": [
+      -0.003970266319811344,
+      0.004191454034298658,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 98,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.7
+        },
+        {
+          "id": "dino:3",
+          "completed_s": 28.5
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.7513018329568956e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "missing dino:3 (observe)",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.099999999999945
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.01695599296873169,
+      "plan_statuses": {
+        "accepted": 11,
+        "obstructed reference": 4
+      },
+      "requests": 15,
+      "accepted": 11,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 34.62000000000476,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.01584970400562234
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "a64d960af8a21af29c5596fea26ced5b047b44baf603da1dca2e7eab374b4239",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000008",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it; then turn around, then approach the dinosaur and observe it.",
+    "start": [
+      -0.004142987076193094,
+      -0.007161934394389391,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 104,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.8
+        },
+        {
+          "id": "dino:3",
+          "completed_s": 30.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.1280933595071654e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.8999999999999493
+        },
+        {
+          "id": "dino:3",
+          "completed_s": 46.399999999994044
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.051320880507177126,
+      "plan_statuses": {
+        "accepted": 25,
+        "obstructed reference": 5
+      },
+      "requests": 30,
+      "accepted": 25,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 79.59999999996386,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.014726812692313285
+    }
+  },
+  {
+    "task": "visit_gate_stop",
+    "episode": "116024472d0ab91f9aad9e3eb9bfa789940b530ab718a02fe32db35392b1942a",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000009",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it; then fly through the upper opening of gate 1; then move to the stop location and hover.",
+    "start": [
+      0.009674550034105778,
+      -0.002726227743551135,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 206,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.6
+        },
+        {
+          "id": "gate:4",
+          "completed_s": 40.8
+        },
+        {
+          "id": "stop:5",
+          "completed_s": 88.3
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.7110930509011488,
+          "position": [
+            -0.2792999946643596,
+            -0.6399000026439936,
+            1.7883853912353516
+          ],
+          "t_sim": 37.61425910875751,
+          "exit_t_sim": 40.775,
+          "step_id": "gate:4"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.23006714891729e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate:4",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.999999999999947
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.05359644126886645,
+      "plan_statuses": {
+        "accepted": 28,
+        "obstructed reference": 53
+      },
+      "requests": 81,
+      "accepted": 28,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 100.4399999999449,
+      "reason": "contact or clearance violation",
+      "rms_tracking_m": 0.01842816962593805
+    }
+  },
+  {
+    "task": "visit_gate_stop",
+    "episode": "17ea650f8003cac06f3d5d4770ea32e2ae2ae64fa2de7af76a26191f530b2a71",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000009",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it; then fly through the upper opening of gate 1; then move to the stop location and hover.",
+    "start": [
+      0.008063417859375477,
+      -4.78125803056173e-05,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 223,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.7
+        },
+        {
+          "id": "gate:4",
+          "completed_s": 44.0
+        },
+        {
+          "id": "stop:5",
+          "completed_s": 95.2
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.8412874709218814,
+          "position": [
+            -0.2792999463029867,
+            -0.6399000266087199,
+            1.7883875370025635
+          ],
+          "t_sim": 40.56534406225769,
+          "exit_t_sim": 44.0,
+          "step_id": "gate:4"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.785135388609868e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing dog:1 (observe)"
+      ],
+      "completed_phases": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "codex": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1",
+        "missing ordered passage: gate:4"
+      ],
+      "completed_phases": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.999999999999947
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.07530065333931882,
+      "plan_statuses": {
+        "accepted": 68,
+        "obstructed reference": 27
+      },
+      "requests": 95,
+      "accepted": 68,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 223.01999999983343,
+      "reason": "duration",
+      "rms_tracking_m": 0.019892936238043973
+    }
+  }
+]
