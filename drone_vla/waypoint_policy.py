@@ -284,7 +284,10 @@ def policy_arguments(
     )
     parser.add_argument("--model", default="", help="Model override for GPT or Codex")
     parser.add_argument(
-        "--checkpoint", type=Path, default=os.environ.get("OPENVLA_CHECKPOINT")
+        "--checkpoint",
+        type=Path,
+        default=os.environ.get("OPENVLA_CHECKPOINT")
+        or "outputs/models/vla_12_5/checkpoints/step-011926.pt",
     )
     parser.add_argument("--model-device", default="cuda:0")
     parser.add_argument("--timeout", type=float, default=30)

@@ -1,0 +1,46 @@
+--- a/prismatic/models/backbones/vision/dinosiglip_vit.py
++++ b/prismatic/models/backbones/vision/dinosiglip_vit.py
+@@ -65,12 +65,12 @@
+ 
+         # Initialize both Featurizers (ViTs) by downloading from HF / TIMM Hub if necessary
+         self.dino_featurizer: VisionTransformer = timm.create_model(
+-            self.dino_timm_path_or_url, pretrained=True, num_classes=0, img_size=self.default_image_size
++            self.dino_timm_path_or_url, pretrained=False, num_classes=0, img_size=self.default_image_size
+         )
+         self.dino_featurizer.eval()
+ 
+         self.siglip_featurizer: VisionTransformer = timm.create_model(
+-            self.siglip_timm_path_or_url, pretrained=True, num_classes=0, img_size=self.default_image_size
++            self.siglip_timm_path_or_url, pretrained=False, num_classes=0, img_size=self.default_image_size
+         )
+         self.siglip_featurizer.eval()
+ 
+--- a/prismatic/models/vlms/prismatic.py
++++ b/prismatic/models/vlms/prismatic.py
+@@ -105,15 +105,15 @@
+         )
+ 
+         # Load from Checkpoint (Custom --> should load both *projector* and *llm* weights)
+-        model_state_dict = torch.load(pretrained_checkpoint, map_location="cpu")["model"]
++        model_state_dict = torch.load(pretrained_checkpoint, map_location="cpu", weights_only=True, mmap=True)["model"]
+         assert (
+             "projector" in model_state_dict and "llm_backbone" in model_state_dict
+         ), "PrismaticVLM `from_pretrained` expects checkpoint with keys for `projector` AND `llm_backbone`!"
+ 
+         vlm.projector.load_state_dict(model_state_dict["projector"])
+         vlm.llm_backbone.load_state_dict(model_state_dict["llm_backbone"])
+-        if "vision_backbone" in model_state_dict.keys():
+-            vlm.vision_backbone.load_state_dict(model_state_dict["vision_backbone"])
++        # The isolated inference runtime restores both encoders from this complete checkpoint.
++        vlm.vision_backbone.load_state_dict(model_state_dict["vision_backbone"])
+ 
+         # Freeze Weights
+         if freeze_weights:
+--- a/prismatic/vla/__init__.py
++++ b/prismatic/vla/__init__.py
+@@ -1 +1,4 @@
+-from .materialize import get_vla_dataset_and_collator
++def get_vla_dataset_and_collator(*args, **kwargs):
++    from .materialize import get_vla_dataset_and_collator as factory
++
++    return factory(*args, **kwargs)

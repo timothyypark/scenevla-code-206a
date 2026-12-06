@@ -32,7 +32,16 @@ class PolicyWorker:
         env = os.environ.copy()
         interpreter = sys.executable
         if args.backend == "openvla":
-            interpreter = env["OPENVLA_PYTHON"]
+            runtime = Path("outputs/openvla-runtime").resolve()
+            interpreter = env.get("OPENVLA_PYTHON") or str(runtime / "venv/bin/python")
+            assert Path(interpreter).is_file(), (
+                "Run scripts/setup_openvla_inference.sh or set OPENVLA_PYTHON"
+            )
+            env.setdefault("PRISMATIC_DATA_ROOT", str(args.release.resolve().parent))
+            if Path(interpreter) == runtime / "venv/bin/python":
+                env.setdefault("HF_HUB_CACHE", str(runtime / "hub"))
+                env.setdefault("HF_HUB_OFFLINE", "1")
+                env.setdefault("OMP_NUM_THREADS", "4")
             # Isaac, USD and ROS libraries must not leak into the trainer interpreter.
             env.pop("LD_LIBRARY_PATH", None)
             env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
@@ -67,7 +76,7 @@ class PolicyWorker:
             "--mailbox",
             str(folder),
         ]
-        if args.checkpoint:
+        if args.backend == "openvla" and args.checkpoint:
             command.extend(["--checkpoint", str(args.checkpoint)])
         with (folder / "worker.log").open("w") as log:
             process = subprocess.Popen(

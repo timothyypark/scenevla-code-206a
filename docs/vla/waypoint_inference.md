@@ -68,7 +68,15 @@ set +a
 scripts/run_vla_inference.sh isaac --backend gpt --mode hover --output outputs/waypoint_runs/gpt-01
 ```
 
-**OpenVLA-Mini.** Set `OPENVLA_PYTHON` to the interpreter with the scene-conditioned trainer fork and its model dependencies installed. Set `OPENVLA_CHECKPOINT` to the trained `RUN/checkpoints/*.pt`; the loader reads `RUN/config.json` and `RUN/dataset_statistics.json`. It expects the 12-dimensional `drone_scene_waypoint` normalization statistics. The worker loads the checkpoint once and uses the fork’s metric waypoint decoder. Select the worker GPU with `--model-device`. Allow GPU memory for both Isaac rendering and the resident model. See the [scene-conditioned OpenVLA training handoff](scene_waypoint_training.md).
+**OpenVLA-Mini.** The December 5 archive runs locally with the included worker setup. From the project root, use an existing Python 3.10 CUDA environment with PyTorch 2.5.1, torchvision 0.20.1, NumPy, SciPy, Pillow and the base Transformers dependencies. The setup uses a pinned copy of the scene trainer in `../openvla-mini` (override with `OPENVLA_SOURCE`). It fetches only the public Qwen tokenizer and configuration. Subsequent local flights use the cached files offline.
+
+```bash
+uv run --no-project --python 3.11 python scripts/import_openvla_checkpoint.py ~/Downloads/vla_12_5.zip
+OPENVLA_BASE_PYTHON="$HOME/miniconda3/envs/env_isaaclab/bin/python" scripts/setup_openvla_inference.sh
+scripts/run_vla_inference.sh offline --backend openvla --seed 43 --one-per-task --output outputs/waypoint_runs/local-heldout
+```
+
+The importer streams the supplied checkpoint into `outputs/models/vla_12_5` and maps the training machine's base-model path to the fork's registered Qwen architecture. The isolated fork restores the full vision, language and projector state from this checkpoint. Both model and runtime stay under ignored output directories. For a different trained run, set `OPENVLA_PYTHON` to the interpreter with the scene-conditioned trainer fork and its model dependencies installed. Set `OPENVLA_CHECKPOINT` to the trained `RUN/checkpoints/*.pt`; the loader reads `RUN/config.json` and `RUN/dataset_statistics.json`. It expects the 12-dimensional `drone_scene_waypoint` normalization statistics. The worker loads the checkpoint once and uses the fork’s metric waypoint decoder. Select the worker GPU with `--model-device`. Allow GPU memory for both Isaac rendering and the resident model. See the [scene-conditioned OpenVLA training handoff](scene_waypoint_training.md).
 
 ```bash
 scripts/run_vla_inference.sh isaac --backend openvla --mode pause --model-device cuda:0 --output outputs/waypoint_runs/openvla-01
