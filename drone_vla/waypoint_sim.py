@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import signal
 import sys
 import time
 import traceback
@@ -25,7 +26,7 @@ from drone_vla.synthetic_recording import digest
 from drone_vla.trajectory import dump_json
 from drone_vla.trajectory_validation import Geometry
 from drone_vla.waypoint_execution import CONTROL_DT, Executor
-from drone_vla.waypoint_policy import policy_arguments
+from drone_vla.waypoint_policy import policy_arguments, policy_model
 from flightstack_sim.clocked_firmware import ClockedFirmware
 from flightstack_sim.flight import SCENARIOS, Observations, configuration
 from flightstack_sim.numeric import NumericPlant
@@ -298,7 +299,7 @@ def episode(
     return {
         "reason": reason,
         "backend": args.backend,
-        "model": args.model if args.backend == "gpt" else None,
+        "model": policy_model(args) or None,
         "checkpoint": str(args.checkpoint) if args.backend == "openvla" else None,
         "provenance": provenance,
         "mode": args.mode,
@@ -385,6 +386,11 @@ def main() -> int:
 
             app = AppLauncher(headless=True, enable_cameras=True, device="cpu").app
             resources.callback(app.close, wait_for_replicator=False, skip_cleanup=True)
+            # Kit installs handlers that can exit without unwinding the worker
+            # process group. Let Python close the episode and its children first.
+            for sig in (signal.SIGINT, signal.SIGTERM):
+                previous = signal.signal(sig, signal.default_int_handler)
+                resources.callback(signal.signal, sig, previous)
         try:
             worker = resources.enter_context(
                 PolicyWorker.start(args, args.output / "requests")

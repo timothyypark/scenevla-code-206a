@@ -14,7 +14,7 @@ from drone_vla.synthetic_recording import digest, states
 from drone_vla.trajectory import dump_json
 from drone_vla.waypoint_execution import HORIZONS, Snapshot
 from drone_vla.waypoint_labels import measured_actions
-from drone_vla.waypoint_policy import policy_arguments
+from drone_vla.waypoint_policy import policy_arguments, policy_model
 
 
 def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
@@ -95,6 +95,7 @@ def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
         "split": "test",
         "seed": args.seed,
         "backend": args.backend if worker else "stationary baseline",
+        "model": policy_model(args) or None,
         "horizons_s": HORIZONS.tolist(),
         "mean_position_error_m": np.mean(
             [r["position_error_m"] for r in errors], axis=0
