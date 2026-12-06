@@ -1,6 +1,6 @@
 # Fly a waypoint policy in Isaac
 
-The default episode starts in the nighttime practice scene, facing the lower opening of the first stacked PVC gate. A recorded demonstration exercises the entire simulation without credentials or model weights. Select GPT or a scene-finetuned OpenVLA-Mini checkpoint to replace the demonstration with image-conditioned inference.
+The default episode starts in the nighttime practice scene, facing the lower opening of the first stacked PVC gate. A recorded demonstration exercises the entire simulation without credentials or model weights. Select Codex, GPT, or a scene-finetuned OpenVLA-Mini checkpoint to replace the demonstration with image-conditioned inference.
 
 ## Run a first flight
 
@@ -21,7 +21,7 @@ scripts/run_vla_inference.sh numeric --mode pause --delay 0.15 --output outputs/
 
 ## From image to motors
 
-1. Isaac captures 640×360 RGB from the body-mounted camera. The worker receives a 224×224 frame, the mission instruction, and the simulated mocap pose at exposure. The two model backends also receive the static authored map from the training release. The numerical test plant supplies only the recorded backend.
+1. Isaac captures 640×360 RGB from the body-mounted camera. The worker receives a 224×224 frame, the mission instruction, and the simulated mocap pose at exposure. The model backends also receive the static authored map from the training release. The numerical test plant supplies only the recorded backend.
 2. Each model returns three rows for 0.5, 1.0 and 1.5 seconds after exposure. All rows use the same capture position and heading. Columns are forward, left, up in metres, and yaw change in radians. A persistent worker runs outside the flight loop. Each episode has at most one outstanding request.
 3. The executor transforms the rows to the world frame, splices the path onto the current position and velocity reference, and gives the last waypoint zero terminal velocity. It checks speed, acceleration, yaw rate and swept clearance against the course geometry before accepting a plan. An expired or obstructed plan leaves the current reference in force.
 4. At 50 Hz, the ROS bridge publishes the interpolated reference on `/desired_pose`. The AIGP geometric controller consumes `/state/vehicle` and emits RC on `/rc/override`. The bridge drives a private Betaflight 4.4.3 SITL instance and advances the firmware clock at 8 kHz. Motor outputs drive a 400 Hz rigid body in PhysX. The numerical and Isaac plants use Alex’s rectangular Archer B2 inertia, 6/11 ms loaded motor lag and 0.54/0.41 roll/pitch authority. The reduced motor model uses an affine PWM-to-thrust approximation.
@@ -37,13 +37,26 @@ scripts/run_vla_inference.sh numeric --mode pause --delay 0.15 --output outputs/
 
 The stock ROS supervisor uses wall-time watchdogs. Select `--controller ros` for live hover or continuous runs and `--controller embedded` for coordinated pause. By default, live Isaac selects ROS, while numerical runs and pause select embedded. A provider error or `--timeout` (default 30 wall seconds) lets the active plan finish, then holds for one simulated second and ends the episode with a failure.
 
-Default controller feedback is simulated mocap. `--feedback state_noise` uses the repository’s seeded degraded-state scenario. Both models still receive exposure-aligned simulated mocap because that is their training contract. For an independently launched ROS estimator, use `--controller ros --feedback external`, publish a valid time-aligned `autonomy_msgs/VehicleState` on `/state/vehicle` in the course map frame, and consume simulation `/clock`. The bridge publishes `/imu/data_raw`, `/arducam/image_raw` and `/arducam/camera_info` for Isaac. This configuration waits for estimator readiness up to `--startup-timeout` wall seconds. The verified flights below use simulated mocap. The separate flightstack localization launch requires camera calibration and map-frame alignment for this scene.
+Default controller feedback is simulated mocap. `--feedback state_noise` uses the repository’s seeded degraded-state scenario. All models receive exposure-aligned simulated mocap to match the OpenVLA training observations. For an independently launched ROS estimator, use `--controller ros --feedback external`, publish a valid time-aligned `autonomy_msgs/VehicleState` on `/state/vehicle` in the course map frame, and consume simulation `/clock`. The bridge publishes `/imu/data_raw`, `/arducam/image_raw` and `/arducam/camera_info` for Isaac. This configuration waits for estimator readiness up to `--startup-timeout` wall seconds. The verified flights below use simulated mocap. The separate flightstack localization launch requires camera calibration and map-frame alignment for this scene.
 
 Use a distinct `--port-offset`, `--ros-domain` and output directory for concurrent episodes. The defaults are 4600 and localhost-only ROS domain 87.
 
 ## Supply a model
 
-Both adapters use the scene release at `outputs/datasets/controller_scene_waypoints_1000_v1`. Set `--release` to override it. The launcher checks the scene, layout, composite and hardware hashes against the release. Model episodes use `--duration` simulated seconds (default 90). To try a different task, supply `--instruction` and optionally `--start X Y Z YAW` in world metres and radians.
+The model adapters use the scene release at `outputs/datasets/controller_scene_waypoints_1000_v1`. Set `--release` to override it. The launcher checks the scene, layout, composite and hardware hashes against the release. Model episodes use `--duration` simulated seconds (default 90). To try a different task, supply `--instruction` and optionally `--start X Y Z YAW` in world metres and radians.
+
+**Codex with ChatGPT sign-in.** Install the Codex CLI on the simulator host. Check `codex login status` for “Logged in using ChatGPT”. If needed, run `codex login` and choose ChatGPT sign-in. The simulator launches one ephemeral `codex exec` session per exposure. Each sends the camera frame, instruction, map and pose, and uses your Codex allowance. The CLI selects its default model unless you pass `--model`. Its version and selected model appear in `requests/worker.log`. The invocation uses a temporary working directory, read-only sandbox and JSON output schema. Shell tools, plugins, apps and web search are disabled. The existing executor validates each reply. See the [Codex non-interactive guide](https://developers.openai.com/codex/noninteractive/).
+
+Start with one held-out exposure, then run a short paused gate flight. `--timeout` is wall seconds per reply. `--duration` is simulated flight time. Give each invocation a fresh output directory.
+
+```bash
+scripts/run_vla_inference.sh offline --backend codex --count 1 --timeout 90 \
+    --output outputs/waypoint_runs/codex-frame-01
+scripts/run_vla_inference.sh isaac --backend codex --mode pause --duration 9 --timeout 90 \
+    --output outputs/waypoint_runs/codex-gate-01
+```
+
+In a nine-second paused Isaac flight, signed-in Codex (`gpt-6.2-sol`) supplied five accepted plans. The vehicle crossed the lower opening at 3.80 simulated seconds, cleared it at 5.86 seconds and disarmed. Replies took 9.1–10.0 wall seconds each. Position tracking RMS was 4.1 cm. This was one flight with seed 31 and nominal simulated mocap.
 
 **GPT.** Fill in `OPENAI_API_KEY` and `OPENAI_MODEL` in the shell environment. Choose an API model supporting image input and strict structured output on the Responses API. The request includes the camera frame, instruction, pose and map. The repository includes blank placeholders in `.env.example`. To use a private `.env` copy, export its values before launch.
 
@@ -68,7 +81,7 @@ To compare models independently of flight control, sample identical exposures fr
 
 ```bash
 scripts/run_vla_inference.sh offline --backend hold --seed 31 --count 4 --output outputs/waypoint_runs/offline-hold
-# Repeat with --backend gpt or --backend openvla and a fresh output path.
+# Repeat with --backend codex, --backend gpt or --backend openvla and a fresh output path.
 ```
 
 The following individual recorded-policy flights crossed and exited the lower opening, avoided collision and disarmed. All used seed 31 and nominal simulated mocap. RMS measures executed position against the controller reference. It measures the control loop independently of model accuracy.
