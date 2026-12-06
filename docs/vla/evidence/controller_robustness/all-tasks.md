@@ -100,3 +100,7 @@ scripts/run_vla_cpu.sh "$E/score.py" "$RUN"
 ```
 
 The per-flight results include the source episode ID, seed, instruction, start, pitch, duration budget, ordered phases, verified gate exits, terminal speed, execution status and plan rejection counts. [Full flight results](all-flights.json)
+
+To repeat these exact starts with the signed-in Codex CLI, use a separate output directory and pass `--backend codex` to both commands. The runner pins `gpt-6.2-sol`. Each prediction uses the flight's current image, pose, map and whole instruction. The existing prompt and 60-second inference deadline apply throughout.
+
+For concurrent simulations, run `fly.py` once with `--prepare-only`, then launch one invocation per shard with the same output, backend and task selection. For example, `--shard 0 3`, `--shard 1 3` and `--shard 2 3` divide the protocol into disjoint flights and assign separate local firmware ports. Use `score.py --completed-only` with the same backend to write interim scores to `progress.json`. Omitting that flag requires every flight report and writes `scores.json`.

@@ -15,6 +15,14 @@ from drone_vla.waypoint_execution import heading
 SEEDS = (43, 79)
 
 
+def check_report(path: Path, backend: str) -> None:
+    report = json.loads(path.read_text())
+    assert report.get("backend") == backend, f"Expected a {backend} flight in {path}"
+    assert report["reason"] in {"duration", "contact or clearance violation"}, (
+        f"Flight interrupted by {report['reason']}. See {path}"
+    )
+
+
 def protocol(release: Path, campaign: Path, tasks: list[str]) -> list[dict]:
     manifest = json.loads((release / "release.json").read_text())
     root = campaign / manifest["source_campaign"]
@@ -65,6 +73,15 @@ def protocol(release: Path, campaign: Path, tasks: list[str]) -> list[dict]:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
+    parser.add_argument(
+        "--shard",
+        type=int,
+        nargs=2,
+        default=(0, 1),
+        metavar=("INDEX", "COUNT"),
+        help="Run every COUNT-th trial starting at zero-based INDEX on its own SITL ports",
+    )
     parser.add_argument(
         "--release",
         type=Path,
@@ -88,15 +105,19 @@ def main() -> None:
         dump_json(protocol_path, trials)
     if args.prepare_only:
         return
-    for trial in trials:
+    index, count = args.shard
+    assert 0 <= index < count
+    for trial in trials[index::count]:
         folder = args.output / trial["episode"]
-        if (folder / "report.json").exists():
+        report_path = folder / "report.json"
+        if report_path.exists():
+            check_report(report_path, args.backend)
             continue
         command = [
             "scripts/run_vla_inference.sh",
             "isaac",
             "--backend",
-            "openvla",
+            args.backend,
             "--mode",
             "pause",
             "--seed",
@@ -117,17 +138,20 @@ def main() -> None:
             "--release",
             str(args.release),
             "--port-offset",
-            "5090",
+            str(5090 + 20 * index),
         ]
+        if args.backend == "codex":
+            command.extend(["--model", "gpt-6.2-sol"])
         log_path = folder.with_suffix(".log")
         with log_path.open("a") as log:
             result = subprocess.run(
                 command, stdout=log, stderr=subprocess.STDOUT, check=False
             )
         print(trial["task"], trial["seed"], result.returncode, flush=True)
-        assert (folder / "report.json").is_file(), (
+        assert report_path.is_file(), (
             f"Flight produced no report (exit {result.returncode}). See {log_path}"
         )
+        check_report(report_path, args.backend)
 
 
 if __name__ == "__main__":

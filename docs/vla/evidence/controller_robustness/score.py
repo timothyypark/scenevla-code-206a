@@ -298,6 +298,12 @@ def score(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("root", type=Path)
+    parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
+    parser.add_argument(
+        "--completed-only",
+        action="store_true",
+        help="Score the available flight reports into a separate progress file",
+    )
     parser.add_argument(
         "--source-only",
         action="store_true",
@@ -311,6 +317,9 @@ def main() -> None:
     hardware = yaml.safe_load(Path("hardware/archer_b2.yaml").read_text())
     results = []
     for trial in json.loads((args.root / "protocol.json").read_text()):
+        folder = args.root / trial["episode"]
+        if args.completed_only and not (folder / "report.json").is_file():
+            continue
         source = Path(trial["source"])
         meta = json.loads((source / "mission.json").read_text())
         data = meta["mission"]
@@ -338,13 +347,13 @@ def main() -> None:
             ),
         }
         if not args.source_only:
-            folder = args.root / trial["episode"]
             report = json.loads((folder / "report.json").read_text())
             if "error" in report:
-                row["openvla"] = {"success": False, "failures": [report["error"]]}
+                row[args.backend] = {"success": False, "failures": [report["error"]]}
             else:
                 assert (
-                    report["instruction"] == trial["instruction"]
+                    report["backend"] == args.backend
+                    and report["instruction"] == trial["instruction"]
                     and report["seed"] == trial["seed"]
                 )
                 trace = json.loads((folder / "trace.json").read_text())
@@ -368,7 +377,7 @@ def main() -> None:
                 scored["plan_statuses"] = dict(
                     Counter(event["status"] for event in decisions)
                 )
-                row["openvla"] = scored | {
+                row[args.backend] = scored | {
                     k: report[k]
                     for k in (
                         "requests",
@@ -381,8 +390,9 @@ def main() -> None:
                     )
                 }
         results.append(row)
+    filename = "controls.json" if args.source_only else "scores.json"
     dump_json(
-        args.root / ("controls.json" if args.source_only else "scores.json"), results
+        args.root / ("progress.json" if args.completed_only else filename), results
     )
 
 
