@@ -102,6 +102,8 @@ The [Codex task evaluation](docs/vla/evidence/codex_task_eval/README.md)
 reports flight outcomes across instructions and wind seeds, plus waypoint errors
 on camera exposures from all 20 held-out task families. The inference runbook also
 covers importing the December 5 OpenVLA-Mini checkpoint for local GPU inference.
+The [calm-air comparison and flight videos](docs/vla/evidence/calm_flights/README.md)
+show both models flying the same four missions and quantify camera motion.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

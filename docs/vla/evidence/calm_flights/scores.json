@@ -1,0 +1,114 @@
+{
+  "codex-hold": {
+    "success": true,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 5,
+    "requests": 5,
+    "max_position_error_m": 0.04614610568261773,
+    "max_heading_error_deg": 0.07858110106350649,
+    "max_terminal_speed_m_s": 0.00472322081417914,
+    "passage": null
+  },
+  "codex-sidestep": {
+    "success": true,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 5,
+    "requests": 5,
+    "max_position_error_m": 0.013094532256325075,
+    "max_heading_error_deg": 0.045925592535255924,
+    "max_terminal_speed_m_s": 0.004852856120069552,
+    "passage": null
+  },
+  "codex-descending_turn": {
+    "success": true,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 6,
+    "requests": 6,
+    "max_position_error_m": 0.014613957850390605,
+    "max_heading_error_deg": 0.0429044639471613,
+    "max_terminal_speed_m_s": 0.009669950788611836,
+    "passage": null
+  },
+  "codex-gate_two": {
+    "success": true,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 7,
+    "requests": 7,
+    "max_position_error_m": 0.016155088300611194,
+    "max_heading_error_deg": 0.05839045734647785,
+    "max_terminal_speed_m_s": 0.0032212687355068614,
+    "passage": [
+      {
+        "gate": 2,
+        "gate_id": "stacked_02",
+        "opening": "lower",
+        "direction": "forward",
+        "fraction": 0.5244156213085118,
+        "position": [
+          -1.0306011755657913,
+          1.3561686959069243,
+          0.6239146079082584
+        ],
+        "t_sim": 6.310488312426457,
+        "exit_t_sim": 11.179999999999918,
+        "step_id": "second-lower"
+      }
+    ]
+  },
+  "openvla-hold": {
+    "success": false,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 5,
+    "requests": 5,
+    "max_position_error_m": 0.29375326007596897,
+    "max_heading_error_deg": 19.77696451248296,
+    "max_terminal_speed_m_s": 0.07790000001334649,
+    "passage": null
+  },
+  "openvla-sidestep": {
+    "success": false,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 5,
+    "requests": 5,
+    "max_position_error_m": 0.6169869059662683,
+    "max_heading_error_deg": 21.481551687902463,
+    "max_terminal_speed_m_s": 0.02113275579619101,
+    "passage": null
+  },
+  "openvla-descending_turn": {
+    "success": false,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 6,
+    "requests": 7,
+    "max_position_error_m": 0.47351725766773356,
+    "max_heading_error_deg": 17.360081154726533,
+    "max_terminal_speed_m_s": 0.02182871685665363,
+    "passage": null
+  },
+  "openvla-gate_two": {
+    "success": false,
+    "reason": "duration",
+    "collision": false,
+    "disarmed": true,
+    "accepted": 6,
+    "requests": 15,
+    "max_position_error_m": 0.9524805183295564,
+    "max_heading_error_deg": 15.051393159438348,
+    "max_terminal_speed_m_s": 0.011285267935757346,
+    "passage": []
+  }
+}

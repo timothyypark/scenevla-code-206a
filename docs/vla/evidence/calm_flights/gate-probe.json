@@ -1,0 +1,24 @@
+{
+  "instruction": "Fly through the lower opening of gate 1.",
+  "seed": 43,
+  "accepted": 27,
+  "requests": 36,
+  "simulation_s": 89.01999999995529,
+  "collision": false,
+  "disarmed": true,
+  "reason": "duration",
+  "heldout_episode": "72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a",
+  "start": [
+    -0.004269275814294815,
+    -0.001611057436093688,
+    0.800000011920929
+  ],
+  "final_xyz": [
+    -0.22202029824256897,
+    1.64565908908844,
+    2.5720903873443604
+  ],
+  "plane_crossings": [],
+  "full_passages": [],
+  "failure": "incomplete crossings: 0/1"
+}
