@@ -6,6 +6,8 @@ import math
 import subprocess
 from pathlib import Path
 
+import numpy as np
+
 from drone_vla.synthetic_recording import digest, states
 from drone_vla.trajectory import dump_json
 from drone_vla.waypoint_execution import heading
@@ -102,7 +104,8 @@ def main() -> None:
             "--duration",
             str(trial["budget_s"]),
             "--start",
-            *map(str, trial["start"]),
+            # argparse treats negative scientific notation as an option name.
+            *(np.format_float_positional(value) for value in trial["start"]),
             "--camera-pitch",
             str(trial["pitch"]),
             "--instruction",
@@ -116,11 +119,15 @@ def main() -> None:
             "--port-offset",
             "5090",
         ]
-        with folder.with_suffix(".log").open("x") as log:
+        log_path = folder.with_suffix(".log")
+        with log_path.open("a") as log:
             result = subprocess.run(
                 command, stdout=log, stderr=subprocess.STDOUT, check=False
             )
         print(trial["task"], trial["seed"], result.returncode, flush=True)
+        assert (folder / "report.json").is_file(), (
+            f"Flight produced no report (exit {result.returncode}). See {log_path}"
+        )
 
 
 if __name__ == "__main__":
