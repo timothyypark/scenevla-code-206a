@@ -94,7 +94,7 @@ instruction inputs. Each observation predicts measured waypoints at 0.5, 1.0
 and 1.5 seconds. The handoff includes the trainer adapter and validation commands.
 
 Fly these waypoints in Isaac with the upstream AIGP ROS controller, Betaflight
-SITL and a disturbed PhysX body. The runner accepts subscription-backed Codex, GPT vision replies, a
+SITL and a PhysX body with gentle hover drift in calm air. The runner accepts subscription-backed Codex, GPT vision replies, a
 scene-finetuned OpenVLA-Mini checkpoint or a keyless recorded gate passage.
 Inference can run during hover, with the simulation paused, or while following
 the previous path. See the [waypoint inference runbook](docs/vla/waypoint_inference.md).

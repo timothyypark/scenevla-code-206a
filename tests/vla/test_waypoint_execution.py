@@ -39,3 +39,28 @@ def test_executor_splices_timestamped_plans_and_holds() -> None:
         runner.accept("flight", 1, rows, 10.0, pose, "hover") == "obstructed reference"
     )
     np.testing.assert_allclose(runner.sample(11).pose[:3], [0, 0.36, 1], atol=1e-6)
+
+
+def test_time_scale_preserves_points_and_continuous_exposure_deadlines() -> None:
+    geometry = Geometry(
+        {
+            "boxes": [
+                {"center": [1.5, 1.5, 1], "rotation": np.eye(3), "half": [0.02] * 3}
+            ],
+            "lower": [-2, -2, 0],
+            "upper": [2, 2, 2],
+            "apertures": [],
+        }
+    )
+    start = np.array([0, 0, 1, 0])
+    snap = Snapshot("flight", 0, 0.0, np.array([0, 0, 1, 1, 0, 0, 0]))
+    rows = np.zeros((3, 4))
+    rows[:, 0] = [0.05, 0.10, 0.15]
+    for mode, end in [("pause", 3.0), ("hover", 3.0), ("continuous", 1.5)]:
+        executor = Executor(start, geometry, 0.05, time_scale=2.0)
+        executor.pending = snap
+        assert executor.accept("flight", 0, rows, 0.0, snap.pose, mode) == "accepted"
+        assert executor.end == end
+        for time, row in zip([end / 3, 2 * end / 3, end], rows, strict=True):
+            np.testing.assert_allclose(executor.sample(time).pose, start + row)
+        np.testing.assert_allclose(executor.sample(end).velocity, 0)

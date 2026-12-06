@@ -39,10 +39,17 @@ class Reference:
 
 
 class Executor:
-    def __init__(self, start: np.ndarray, geometry: Geometry, radius: float):
+    def __init__(
+        self,
+        start: np.ndarray,
+        geometry: Geometry,
+        radius: float,
+        time_scale: float = 1.0,
+    ):
         self.hold = start.copy()
         self.geometry = geometry
         self.radius = radius
+        self.time_scale = time_scale
         self.curve: Callable[..., np.ndarray] | None = None
         self.start = self.end = 0.0
         self.pending: Snapshot | None = None
@@ -70,7 +77,9 @@ class Executor:
         if rows.shape != (3, 4) or not np.isfinite(rows).all():
             return "invalid waypoint array"
         age = now - snap.stamp if mode == "continuous" else 0.0
-        remaining = HORIZONS - age
+        remaining = (
+            HORIZONS - age if mode == "continuous" else HORIZONS * self.time_scale
+        )
         # A segment shorter than a control period cannot be executed.
         keep = remaining >= CONTROL_DT
         if not keep.any():

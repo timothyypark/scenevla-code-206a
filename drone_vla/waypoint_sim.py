@@ -10,6 +10,7 @@ import traceback
 import uuid
 from collections.abc import Callable
 from contextlib import ExitStack
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -153,9 +154,11 @@ def episode(
         )
         / 2
     )
-    executor = Executor(start, geometry, float(radius))
-    # Deterministic, slowly changing wind acts on the real body. The estimate
-    # and the rendered camera both see its consequences, including tilt.
+    executor = Executor(start, geometry, float(radius), args.waypoint_time_scale)
+    # Keep the drift continuous across waypoint handoffs. Only the controller's
+    # synthetic measurement changes. The camera follows the actual rigid body.
+    drift_amplitude = args.hover_drift * np.array([1.0, 1.0, 0.35])
+    drift_frequency = np.array([0.45, 0.37, 0.31])
     phases = np.random.default_rng(args.seed).uniform(-np.pi, np.pi, 3)
     fc = resources.enter_context(
         ClockedFirmware.open(BINARY, args.output / "sitl", args.port_offset)
@@ -212,6 +215,14 @@ def episode(
         while plant.t < args.duration:
             now = plant.t
             estimate = observer.sample(plant.state())
+            if args.feedback != "external":
+                phase = phases + now * drift_frequency
+                estimate = replace(
+                    estimate,
+                    position=estimate.position + drift_amplitude * np.sin(phase),
+                    velocity=estimate.velocity
+                    + drift_amplitude * drift_frequency * np.cos(phase),
+                )
             # The model always receives exposure-time simulated mocap, as in training.
             # The controller may use a separately delayed/noisy state or ROS localization.
             actual = plant.state()
@@ -308,6 +319,10 @@ def episode(
         "instruction": args.instruction,
         "feedback": args.feedback,
         "wind_m_s2": args.wind,
+        "hover_drift_m": args.hover_drift if args.feedback != "external" else 0.0,
+        "waypoint_time_scale": args.waypoint_time_scale
+        if args.mode != "continuous"
+        else 1.0,
         "collision": collision,
         "controller": args.controller,
         "requests": schedule.index,
@@ -342,7 +357,19 @@ def main() -> int:
     parser.add_argument("--camera-pitch", type=float, default=0)
     parser.add_argument("--seed", type=int, default=31)
     parser.add_argument(
-        "--wind", type=float, default=0.075, help="Seeded disturbance amplitude in m/s²"
+        "--wind", type=float, default=0.0, help="Seeded disturbance amplitude in m/s²"
+    )
+    parser.add_argument(
+        "--hover-drift",
+        type=float,
+        default=0.012,
+        help="Peak horizontal synthetic position bias on each axis (m)",
+    )
+    parser.add_argument(
+        "--waypoint-time-scale",
+        type=float,
+        default=2.0,
+        help="Stretch execution time in pause/hover modes; continuous mode uses exposure deadlines",
     )
     parser.add_argument("--duration", type=float, default=90)
     parser.add_argument("--port-offset", type=int, default=4600)
@@ -367,6 +394,8 @@ def main() -> int:
         and args.timeout > 0
         and args.delay >= 0
         and math.isfinite(args.wind)
+        and 0 <= args.hover_drift < math.inf
+        and 1 <= args.waypoint_time_scale < math.inf
     )
     if args.plant == "isaac" and not args.worker:
         from flightstack_sim.isaac import wait_for_worker
