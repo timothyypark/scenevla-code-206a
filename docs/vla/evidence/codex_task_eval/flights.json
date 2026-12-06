@@ -1,0 +1,377 @@
+{
+  "successes": 9,
+  "attempts": 12,
+  "trials": [
+    {
+      "task": "lower_gate",
+      "seed": 43,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 72.831940691,
+      "reason": "duration",
+      "requests": 5,
+      "accepted": 5,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.05199726300570783,
+      "simulation_s": 9.000000000000352,
+      "decisions": {
+        "accepted": 5
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "lower",
+          "direction": "forward"
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.06937726037611579,
+          "position": [
+            -0.2833729799674641,
+            -0.6378816981163851,
+            0.605649318856947
+          ],
+          "t_sim": 3.8013875452074526,
+          "exit_t_sim": 5.860000000000216,
+          "step_id": "lower_gate"
+        }
+      ]
+    },
+    {
+      "task": "upper_gate",
+      "seed": 43,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 105.97442786400006,
+      "reason": "duration",
+      "requests": 8,
+      "accepted": 8,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.043346874831531754,
+      "simulation_s": 14.019999999999353,
+      "decisions": {
+        "accepted": 8
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "forward"
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "upper",
+          "direction": "forward",
+          "fraction": 0.06700979981683299,
+          "position": [
+            -0.2772049142648596,
+            -0.6409381871551904,
+            1.8239526427244463
+          ],
+          "t_sim": 6.461340195996647,
+          "exit_t_sim": 8.520000000000447,
+          "step_id": "upper_gate"
+        }
+      ],
+      "metrics": {
+        "terminal_exit_margin_m": 0.11491899013932627,
+        "max_terminal_speed_m_s": 0.11798055355922954
+      }
+    },
+    {
+      "task": "climb",
+      "seed": 43,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 44.18780150399971,
+      "reason": "duration",
+      "requests": 3,
+      "accepted": 3,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.03001538316102575,
+      "simulation_s": 6.000000000000238,
+      "decisions": {
+        "accepted": 3
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.006111417352307907,
+        "altitude_error_m": 0.0006838560104369673,
+        "horizontal_drift_m": 0.0065614799786350795,
+        "heading_error_deg": 0.018528893610505987
+      }
+    },
+    {
+      "task": "face_dog",
+      "seed": 43,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 74.7438081690002,
+      "reason": "duration",
+      "requests": 7,
+      "accepted": 7,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.011412307624807938,
+      "simulation_s": 12.01999999999975,
+      "decisions": {
+        "accepted": 7
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.009530390731167489,
+        "bearing_error_deg": 2.208872692184738,
+        "position_drift_m": 0.0565326721092805
+      }
+    },
+    {
+      "task": "approach_dino",
+      "seed": 43,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 82.59461880499975,
+      "reason": "duration",
+      "requests": 6,
+      "accepted": 6,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.026862944939167986,
+      "simulation_s": 10.000000000000153,
+      "decisions": {
+        "accepted": 6
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.004983365281299478,
+        "bearing_error_deg": 0.09730382021364564,
+        "distance_error_m": 0.0020662554906571984,
+        "altitude_error_m": 0.05539485450439452
+      }
+    },
+    {
+      "task": "return_gate",
+      "seed": 43,
+      "success": false,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 167.0148390899999,
+      "reason": "duration",
+      "requests": 13,
+      "accepted": 13,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.05866532328957042,
+      "simulation_s": 22.00000000000203,
+      "decisions": {
+        "accepted": 13
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "lower",
+          "direction": "forward"
+        }
+      ],
+      "failure": "incomplete crossings: 1/2"
+    },
+    {
+      "task": "lower_gate",
+      "seed": 79,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 78.04020217900006,
+      "reason": "duration",
+      "requests": 5,
+      "accepted": 5,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.051699530734688776,
+      "simulation_s": 9.000000000000352,
+      "decisions": {
+        "accepted": 5
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "lower",
+          "direction": "forward"
+        }
+      ],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.26964306602053234,
+          "position": [
+            -0.28183034391668216,
+            -0.6386461274216841,
+            0.6056698294534162
+          ],
+          "t_sim": 3.8053928613203407,
+          "exit_t_sim": 5.880000000000219,
+          "step_id": "lower_gate"
+        }
+      ]
+    },
+    {
+      "task": "upper_gate",
+      "seed": 79,
+      "success": false,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 132.2080873140003,
+      "reason": "duration",
+      "requests": 9,
+      "accepted": 8,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.053981198794791706,
+      "simulation_s": 14.019999999999353,
+      "decisions": {
+        "accepted": 8,
+        "obstructed reference": 1
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "forward"
+        },
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "reverse"
+        },
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "forward"
+        },
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "reverse"
+        },
+        {
+          "gate": 1,
+          "opening": "upper",
+          "direction": "forward"
+        }
+      ],
+      "failure": "incomplete crossings: 0/1"
+    },
+    {
+      "task": "climb",
+      "seed": 79,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 48.88433474299973,
+      "reason": "duration",
+      "requests": 3,
+      "accepted": 3,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.02921984267394452,
+      "simulation_s": 6.000000000000238,
+      "decisions": {
+        "accepted": 3
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.008677984160989074,
+        "altitude_error_m": 0.0035517692565918413,
+        "horizontal_drift_m": 0.005670212565456606,
+        "heading_error_deg": 0.04435993434107279
+      }
+    },
+    {
+      "task": "face_dog",
+      "seed": 79,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 97.471007869,
+      "reason": "duration",
+      "requests": 7,
+      "accepted": 7,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.011533101186995097,
+      "simulation_s": 12.01999999999975,
+      "decisions": {
+        "accepted": 7
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.010987289512217965,
+        "bearing_error_deg": 1.5920311755886591,
+        "position_drift_m": 0.05670029815579706
+      }
+    },
+    {
+      "task": "approach_dino",
+      "seed": 79,
+      "success": true,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 115.24310746999981,
+      "reason": "duration",
+      "requests": 6,
+      "accepted": 6,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.026253342614232258,
+      "simulation_s": 10.000000000000153,
+      "decisions": {
+        "accepted": 6
+      },
+      "metrics": {
+        "max_terminal_speed_m_s": 0.008528166805127323,
+        "bearing_error_deg": 0.14960596225993017,
+        "distance_error_m": 0.003104787148115462,
+        "altitude_error_m": 0.055480923611450184
+      }
+    },
+    {
+      "task": "return_gate",
+      "seed": 79,
+      "success": false,
+      "returncode": 0,
+      "wall_limit_reached": false,
+      "elapsed_s": 160.16521902600016,
+      "reason": "duration",
+      "requests": 13,
+      "accepted": 13,
+      "disarmed": true,
+      "collision": false,
+      "rms_tracking_m": 0.05579557676576601,
+      "simulation_s": 22.00000000000203,
+      "decisions": {
+        "accepted": 13
+      },
+      "plane_crossings": [
+        {
+          "gate": 1,
+          "opening": "lower",
+          "direction": "forward"
+        }
+      ],
+      "failure": "incomplete crossings: 1/2"
+    }
+  ]
+}

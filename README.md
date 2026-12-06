@@ -98,6 +98,9 @@ SITL and a disturbed PhysX body. The runner accepts subscription-backed Codex, G
 scene-finetuned OpenVLA-Mini checkpoint or a keyless recorded gate passage.
 Inference can run during hover, with the simulation paused, or while following
 the previous path. See the [waypoint inference runbook](docs/vla/waypoint_inference.md).
+The [Codex task evaluation](docs/vla/evidence/codex_task_eval/README.md)
+reports flight outcomes across instructions and wind seeds, plus waypoint errors
+on camera exposures from all 20 held-out task families.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
