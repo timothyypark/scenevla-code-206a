@@ -1,5 +1,7 @@
 # Robustness on the original controller missions
 
+The [full benchmark](all-tasks.md) covers all 20 families in closed loop. This initial six-family study also measures sensitivity to the first camera observation.
+
 ## Closed-loop results
 
 OpenVLA completed 6 of 12 held-out Isaac missions. It reached the specified viewing condition in all eight single-object trials and retained it through the final hold in six. Neither directed gate passage nor either two-object mission succeeded. All 12 flights disarmed. One of the gate source episodes also appeared in the earlier gate probe, with a different drift seed. [Per-flight starts, budgets, dwell times, crossings and failures](flights.json)
