@@ -32,7 +32,9 @@ def main() -> None:
     args = parser.parse_args()
     args.dest.mkdir(exist_ok=True, parents=True)
     policy, hold = [json.loads(p.read_text()) for p in (args.policy, args.baseline)]
-    assert policy["backend"] == "openvla" and hold["backend"] == "stationary baseline"
+    backend = policy["backend"]
+    policy_label = {"openvla": "OpenVLA-Mini", "codex": "Codex"}[backend]
+    assert hold["backend"] == "stationary baseline"
     assert (
         policy["attempted"]
         == hold["attempted"]
@@ -66,6 +68,8 @@ def main() -> None:
         if mask.any():
             by_motion[label] = metrics(position[mask], yaw[mask], stationary[mask])
     summary = {
+        "backend": backend,
+        "model": policy["model"],
         "seed": policy["seed"],
         "horizons_s": policy["horizons_s"],
         "flights": len({s["episode"] for s in samples}),
@@ -88,9 +92,9 @@ def main() -> None:
                 "episode",
                 "tick",
                 "horizon_s",
-                "openvla_cm",
+                f"{backend}_cm",
                 "hold_cm",
-                "openvla_yaw_deg",
+                f"{backend}_yaw_deg",
                 "hold_yaw_deg",
             ]
         )
@@ -114,7 +118,7 @@ def main() -> None:
     fig, ax = plt.subplots(figsize=(7.4, 6.7), layout="constrained")
     y = np.arange(len(ordered))
     for field, label, color, marker in [
-        ("mean_position_cm", "OpenVLA-Mini", "#006d77", "o"),
+        ("mean_position_cm", policy_label, "#006d77", "o"),
         ("stationary_mean_position_cm", "Hold position", "#a85012", "x"),
     ]:
         ax.scatter(
