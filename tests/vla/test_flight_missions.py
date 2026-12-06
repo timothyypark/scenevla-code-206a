@@ -236,3 +236,24 @@ def test_mpcc_path_control_and_geometric_stop_use_the_motor_plant() -> None:
     report = validate_trace(mission, meta, trace)
     assert report["passed"], report["failures"]
     assert np.ptp(trace["motor_forces_n"], axis=0).max() > 0.01
+
+
+def test_policy_orbit_score_requires_motion_after_acquiring_the_view() -> None:
+    from docs.vla.evidence.controller_robustness.score import ordered_phases
+
+    mission = Mission.read(SUITE, "orbit_dino")
+    tr, meta = compile_mission(mission, 57)
+    times = np.arange(0, tr.duration, 0.1)
+    trace = tr.sample(times)
+    camera = trace["T_world_camera_optical"]
+    speed = np.linalg.norm(trace["velocity_world"], axis=1)
+    steps, failures = ordered_phases(meta, mission, times, camera, speed, [])
+    assert not failures and len(steps) == 2
+    orbit = next(p for p in meta["phases"] if p["kind"] == "orbit")
+    midpoint = np.searchsorted(times, (orbit["start_s"] + orbit["end_s"]) / 2)
+    # An aircraft that flies half a circle and hovers still has the right
+    # radius and a centered target. Only the angular-progress check fails.
+    camera[midpoint:] = camera[midpoint]
+    speed[midpoint:] = 0
+    steps, failures = ordered_phases(meta, mission, times, camera, speed, [])
+    assert len(steps) == 1 and failures == [f"missing {orbit['id']} (orbit)"]

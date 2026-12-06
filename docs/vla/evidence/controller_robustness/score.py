@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from collections import Counter
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -363,6 +364,10 @@ def main() -> None:
                 ):
                     scored["success"] = False
                     scored["failures"].append("flight incomplete: " + report["reason"])
+                decisions = json.loads((folder / "decisions.json").read_text())
+                scored["plan_statuses"] = dict(
+                    Counter(event["status"] for event in decisions)
+                )
                 row["openvla"] = scored | {
                     k: report[k]
                     for k in (
@@ -371,6 +376,8 @@ def main() -> None:
                         "collision",
                         "disarmed",
                         "simulation_s",
+                        "reason",
+                        "rms_tracking_m",
                     )
                 }
         results.append(row)
