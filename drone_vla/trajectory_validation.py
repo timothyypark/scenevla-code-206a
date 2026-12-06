@@ -1,6 +1,7 @@
 """CPU geometry certificates and directed opening events for camera trajectories."""
 
 import itertools
+from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -135,7 +136,17 @@ class Geometry:
         radius: float,
     ) -> list[dict[str, Any]]:
         """Score a swept trace with entry/exit depth, repeated visits and hysteresis."""
-        events: list[dict[str, Any]] = []
+        return list(self.passages(points, times, expected, radius))
+
+    def passages(
+        self,
+        points: np.ndarray,
+        times: np.ndarray,
+        expected: list[dict[str, Any]],
+        radius: float,
+    ) -> Iterator[dict[str, Any]]:
+        """Yield each verified exit, including those before a later mission failure."""
+        count = 0
         pending: dict[str, Any] = {}
         armed: dict[tuple[int, str], int] = {}
         for i, (a, b) in enumerate(itertools.pairwise(points)):
@@ -155,8 +166,9 @@ class Geometry:
                     if direction * q[1] > depth:
                         event = pending["event"]
                         event["exit_t_sim"] = float(times[i + 1])
-                        event["step_id"] = expected[len(events)]["id"]
-                        events.append(event)
+                        event["step_id"] = expected[count]["id"]
+                        count += 1
+                        yield event
                         pending = {}
                 for hit in self.crossings(a, b, radius):
                     if (hit["gate"], hit["opening"]) != key:
@@ -167,10 +179,10 @@ class Geometry:
                     assert not pending, (
                         "unexpected_crossing before exiting previous opening"
                     )
-                    assert len(events) < len(expected), (
+                    assert count < len(expected), (
                         "unexpected_crossing after task complete"
                     )
-                    target = expected[len(events)]
+                    target = expected[count]
                     assert all(
                         hit[k] == target[k] for k in ("gate", "opening", "direction")
                     ), f"unexpected_crossing: {hit}, expected {target}"
@@ -182,9 +194,9 @@ class Geometry:
                     # A coarse interval can enter, cross and exit at once.
                     if direction * q[1] > depth:
                         hit.update(exit_t_sim=float(times[i + 1]), step_id=target["id"])
-                        events.append(hit)
+                        count += 1
+                        yield hit
                         pending = {}
-        assert not pending and len(events) == len(expected), (
-            f"incomplete crossings: {len(events)}/{len(expected)}"
+        assert not pending and count == len(expected), (
+            f"incomplete crossings: {count}/{len(expected)}"
         )
-        return events

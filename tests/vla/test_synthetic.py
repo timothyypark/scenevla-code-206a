@@ -134,6 +134,15 @@ def test_collision_wrong_order_and_coarse_crossings(task: Task) -> None:
         tr.points, np.r_[0, np.cumsum(tr.durations)], expected, task.radius
     )
     assert len(events) == len(meta["events"])
+    # Keep a completed first passage available when a sequence ends early.
+    times = np.r_[0, np.cumsum(tr.durations)]
+    first_leg = times <= events[0]["exit_t_sim"]
+    partial = geo.passages(
+        tr.points[first_leg], times[first_leg], expected, task.radius
+    )
+    assert next(partial) == events[0]
+    with pytest.raises(AssertionError, match="incomplete crossings"):
+        next(partial)
     # A tangent segment in the gate plane is not a crossing.
     a = geo.data["apertures"][0]
     c = np.asarray(a["center"])
