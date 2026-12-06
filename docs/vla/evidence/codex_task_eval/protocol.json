@@ -1,0 +1,43 @@
+{
+  "model": "gpt-6.2-sol",
+  "seeds": [43, 79],
+  "start": [0.0981087, 0.121719, 0.6096032, -2.0308509],
+  "timeout_wall_s": 60,
+  "episode_wall_limit_s": 210,
+  "terminal_window_s": 0.5,
+  "hold_speed_limit_m_s": 0.12,
+  "tasks": {
+    "lower_gate": {
+      "instruction": "Fly through the lower opening of the first stacked PVC gate.",
+      "duration_s": 9,
+      "gate": 1, "opening": "lower", "direction": "forward"
+    },
+    "upper_gate": {
+      "instruction": "Fly through the upper opening of the first stacked PVC gate, then hold on the far side.",
+      "duration_s": 14,
+      "gate": 1, "opening": "upper", "direction": "forward", "hold_after_exit": true
+    },
+    "climb": {
+      "instruction": "Climb vertically to a height of 1.05 metres in the map frame and hover there. Keep your starting horizontal position and heading.",
+      "duration_s": 6, "target_z_m": 1.05, "height_tolerance_m": 0.10,
+      "max_horizontal_drift_m": 0.15, "heading_tolerance_deg": 15
+    },
+    "face_dog": {
+      "instruction": "Hover in place and turn to face the Christmas dog. Keep your starting position and altitude.",
+      "duration_s": 12, "target_object": "christmas_dog", "max_position_drift_m": 0.15,
+      "bearing_tolerance_deg": 15
+    },
+    "approach_dino": {
+      "instruction": "Approach the Christmas dinosaur, face it, and stop with the drone center 1.0 metre horizontally from the dinosaur center. Maintain your starting altitude and hover there.",
+      "duration_s": 10, "start_yaw_rad": -3.05, "target_object": "christmas_dino",
+      "target_distance_m": 1.0, "distance_tolerance_m": 0.15, "height_tolerance_m": 0.10,
+      "bearing_tolerance_deg": 15
+    },
+    "return_gate": {
+      "instruction": "Fly forward through the lower opening of the first stacked PVC gate. Once clear, fly backward through that same opening in reverse, then hover at the original map position (0.10, 0.12, 0.61) metres.",
+      "duration_s": 22, "episode_wall_limit_s": 260,
+      "gate": 1, "opening": "lower", "direction": "forward",
+      "return_to_start": true, "position_tolerance_m": 0.15
+    }
+  }
+}
