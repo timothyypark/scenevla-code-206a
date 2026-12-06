@@ -139,8 +139,10 @@ def codex_prediction(
                 "cumulative offsets and brakes to rest at the last one. For smooth tracking, "
                 "aim for up to 0.15 m translation and 0.15 rad yaw change per half-second "
                 "interval, including the first. Farther goals take multiple observations. "
-                "For a gate passage, proceed past the plane until the propeller envelope is "
-                "clear on the exit side, then hold.\n" + waypoint_prompt(request, graph)
+                "For a gate passage, follow the opening axis until the vehicle center is "
+                "at least half the gate thickness plus 0.4 m past the center plane. "
+                "The 0.4 m allows room for the propellers and tracking error. Then hold.\n"
+                + waypoint_prompt(request, graph)
             ),
             text=True,
             stdout=subprocess.DEVNULL,
