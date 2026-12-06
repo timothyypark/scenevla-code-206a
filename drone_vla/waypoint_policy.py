@@ -4,6 +4,8 @@ import argparse
 import base64
 import json
 import os
+import subprocess
+import tempfile
 import time
 import urllib.request
 from collections.abc import Callable
@@ -52,21 +54,22 @@ def recorded_prediction(request: dict, track: np.ndarray, step: float) -> np.nda
     return target
 
 
-def gpt_prediction(
-    request: dict, image: Path, graph: dict, model: str, timeout: float
-) -> np.ndarray:
+def waypoint_schema() -> dict:
     row = {
         "type": "object",
         "properties": {k: {"type": "number"} for k in COLUMNS},
         "required": list(COLUMNS),
         "additionalProperties": False,
     }
-    schema = {
+    return {
         "type": "object",
         "properties": dict.fromkeys(HORIZON_KEYS, row),
         "required": list(HORIZON_KEYS),
         "additionalProperties": False,
     }
+
+
+def waypoint_prompt(request: dict, graph: dict) -> str:
     # Match the map fields exposed by the finetuned model's scene description.
     fields = {
         "objects": ("id", "position", "extent", "yaw"),
@@ -77,7 +80,7 @@ def gpt_prediction(
         group: [{k: item[k] for k in keys} for item in graph[group]]
         for group, keys in fields.items()
     }
-    prompt = (
+    return (
         "Predict three future drone waypoints for this image and mission. Each row is relative "
         "to the position and horizontal heading at image time. Forward, left and up are in "
         "metres, positive yaw turns left in radians. Map and pose share a metric world frame. "
@@ -86,6 +89,70 @@ def gpt_prediction(
             {"mission": request["instruction"], "pose": request["pose"], "map": known}
         )
     )
+
+
+def metric_rows(message: str) -> np.ndarray:
+    rows = json.loads(message)
+    return np.array([[rows[k][c] for c in COLUMNS] for k in HORIZON_KEYS], dtype=float)
+
+
+def codex_prediction(
+    request: dict, image: Path, graph: dict, model: str, timeout: float
+) -> np.ndarray:
+    # One independent exposure per session, outside the project working tree.
+    with tempfile.TemporaryDirectory(prefix="waypoint-codex-") as directory:
+        schema = Path(directory) / "waypoints.json"
+        schema.write_text(json.dumps(waypoint_schema()))
+        answer = Path(directory) / "answer.json"
+        command = [
+            "codex",
+            "exec",
+            "--ephemeral",
+            "--ignore-user-config",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--disable",
+            "shell_tool",
+            "--disable",
+            "apps",
+            "--disable",
+            "plugins",
+            "-c",
+            'web_search="disabled"',
+            "-c",
+            'forced_login_method="chatgpt"',
+            "--output-schema",
+            str(schema),
+            "--output-last-message",
+            str(answer),
+            "--image",
+            str(image.resolve()),
+        ]
+        if model:
+            command.extend(["--model", model])
+        subprocess.run(
+            [*command, "-"],
+            cwd=directory,
+            input=(
+                "Plan only the next 1.5 seconds. The controller interpolates the three "
+                "cumulative offsets and brakes to rest at the last one. For smooth tracking, "
+                "aim for up to 0.15 m translation and 0.15 rad yaw change per half-second "
+                "interval, including the first. Farther goals take multiple observations. "
+                "For a gate passage, proceed past the plane until the propeller envelope is "
+                "clear on the exit side, then hold.\n" + waypoint_prompt(request, graph)
+            ),
+            text=True,
+            stdout=subprocess.DEVNULL,
+            check=True,
+            timeout=timeout,
+        )
+        return metric_rows(answer.read_text())
+
+
+def gpt_prediction(
+    request: dict, image: Path, graph: dict, model: str, timeout: float
+) -> np.ndarray:
     encoded = base64.b64encode(image.read_bytes()).decode("ascii")
     body = {
         "model": model,
@@ -94,7 +161,7 @@ def gpt_prediction(
             {
                 "role": "user",
                 "content": [
-                    {"type": "input_text", "text": prompt},
+                    {"type": "input_text", "text": waypoint_prompt(request, graph)},
                     {
                         "type": "input_image",
                         "image_url": f"data:image/png;base64,{encoded}",
@@ -107,7 +174,7 @@ def gpt_prediction(
                 "type": "json_schema",
                 "name": "waypoints",
                 "strict": True,
-                "schema": schema,
+                "schema": waypoint_schema(),
             }
         },
     }
@@ -131,8 +198,13 @@ def gpt_prediction(
     ]
     if len(parts) != 1 or parts[0]["type"] != "output_text":
         raise ValueError("GPT did not return a waypoint plan")
-    rows = json.loads(parts[0]["text"])
-    return np.array([[rows[k][c] for c in COLUMNS] for k in HORIZON_KEYS], dtype=float)
+    return metric_rows(parts[0]["text"])
+
+
+def policy_model(args: argparse.Namespace) -> str:
+    return args.model or (
+        os.environ.get("OPENAI_MODEL", "") if args.backend == "gpt" else ""
+    )
 
 
 def predictor(args: argparse.Namespace) -> Callable[[dict, Path], np.ndarray]:
@@ -147,14 +219,29 @@ def predictor(args: argparse.Namespace) -> Callable[[dict, Path], np.ndarray]:
 
         return replay
     graph = scene_map(args.release)
-    if args.backend == "gpt":
-        assert os.environ.get("OPENAI_API_KEY"), "Set OPENAI_API_KEY to use GPT"
-        assert args.model, (
-            "Select a vision and Structured Outputs capable model with --model"
+    if args.backend == "codex":
+        status = subprocess.run(
+            ["codex", "login", "status"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=10,
+            check=False,
         )
-        return lambda req, img: gpt_prediction(
+        assert (
+            status.returncode == 0
+            and "logged in using chatgpt" in status.stdout.lower()
+        ), "Run codex login and sign in with ChatGPT before starting the Codex worker"
+        return lambda req, img: codex_prediction(
             req, img, graph, args.model, args.timeout
         )
+    if args.backend == "gpt":
+        assert os.environ.get("OPENAI_API_KEY"), "Set OPENAI_API_KEY to use GPT"
+        model_id = policy_model(args)
+        assert model_id, (
+            "Select a vision and Structured Outputs capable model with --model"
+        )
+        return lambda req, img: gpt_prediction(req, img, graph, model_id, args.timeout)
     from prismatic.models.load import load_vla
     from prismatic.vla.scene_waypoints import describe_scene
 
@@ -181,7 +268,7 @@ def policy_arguments(
     parser: argparse.ArgumentParser, baseline: str = "recorded"
 ) -> None:
     parser.add_argument(
-        "--backend", choices=[baseline, "gpt", "openvla"], default=baseline
+        "--backend", choices=[baseline, "codex", "gpt", "openvla"], default=baseline
     )
     parser.add_argument(
         "--recording",
@@ -193,7 +280,7 @@ def policy_arguments(
         type=Path,
         default=Path("outputs/datasets/controller_scene_waypoints_1000_v1"),
     )
-    parser.add_argument("--model", default=os.environ.get("OPENAI_MODEL", ""))
+    parser.add_argument("--model", default="", help="Model override for GPT or Codex")
     parser.add_argument(
         "--checkpoint", type=Path, default=os.environ.get("OPENVLA_CHECKPOINT")
     )

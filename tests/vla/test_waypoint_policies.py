@@ -1,15 +1,18 @@
-"""Check the GPT wire contract offline and the real worker process on a recorded pose."""
+"""Exercise waypoint workers, provider transports and inference timeouts offline."""
 
 import argparse
 import base64
 import io
 import json
+import os
 import time
+from hashlib import sha256
 from pathlib import Path
 from unittest.mock import patch
 
 import cv2
 import numpy as np
+import pytest
 from PIL import Image
 from scipy.spatial.transform import Rotation
 
@@ -89,6 +92,98 @@ def test_resident_recorded_worker_writes_matching_episode_and_pixels(
         np.testing.assert_allclose(world, np.array(recording["world_xyz_yaw"])[1:4, :3])
         image = cv2.imread(str(folder / "000000.png"))
         assert image.shape == (224, 224, 3) and image[0, 0].tolist() == [30, 90, 12]
+
+
+def test_codex_worker_reads_cli_final_message_for_each_exposure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The CLI boundary is a process. Exercise its stdin and file arguments
+    # through a resident worker without consuming subscription usage in CI.
+    cli = tmp_path / "codex"
+    cli.write_text(
+        """#!/bin/sh
+set -eu
+if [ "$1" = login ]; then
+    echo 'Logged in using ChatGPT' >&2
+    exit 0
+fi
+test "$1" = exec
+test -z "${OPENAI_API_KEY:-}${CODEX_API_KEY:-}${CODEX_CI_API_KEY:-}"
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --image) shift; image=$1 ;;
+        --output-schema) shift; schema=$1 ;;
+        --output-last-message) shift; answer=$1 ;;
+        --model) shift; test "$1" = test-codex ;;
+    esac
+    shift
+done
+cat > "$image.prompt"
+cp "$schema" "$image.schema"
+if [ -f "$image.rows" ]; then
+    cp "$image.rows" "$answer"
+else
+    exit 7
+fi
+echo 'diagnostic text, not the prediction'
+"""
+    )
+    cli.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    for name in ("OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_CI_API_KEY"):
+        monkeypatch.setenv(name, "offline-test")
+    parser = argparse.ArgumentParser()
+    policy_arguments(parser)
+    release = tmp_path / "release"
+    release.mkdir()
+    graph = b'{"objects": [], "portals": [], "relations": []}'
+    (release / "map.json").write_bytes(graph)
+    (release / "release.json").write_text(
+        json.dumps(
+            {
+                "scene_graph": "map.json",
+                "files": {"map.json": sha256(graph).hexdigest()},
+                "world_frame": "nighttime_net_world",
+                "horizons_s": [0.5, 1.0, 1.5],
+            }
+        )
+    )
+    args = parser.parse_args(
+        ["--backend", "codex", "--model", "test-codex", "--release", str(release)]
+    )
+    folder = tmp_path / "mailbox"
+    pose = np.array([0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0])
+    rgb = np.full((224, 224, 3), [12, 91, 30], dtype=np.uint8)
+    with PolicyWorker.start(args, folder) as worker:
+        (folder / "000000.png.rows").write_text(
+            json.dumps(
+                {
+                    key: dict(zip(COLUMNS, [0.1 * i, 0, 0, 0], strict=True))
+                    for i, key in enumerate(HORIZON_KEYS)
+                }
+            )
+        )
+        for index in range(2):
+            worker.submit(
+                Snapshot("cli", index, 1.0, pose), rgb, "Hold near the gate", 0.0
+            )
+            deadline = time.monotonic() + 5
+            while (reply := worker.poll(index)) is None:
+                assert time.monotonic() < deadline
+                time.sleep(0.005)
+            assert (reply["episode"], reply["index"]) == ("cli", index)
+            if index == 0:
+                np.testing.assert_allclose(np.array(reply["rows"])[:, 0], [0, 0.1, 0.2])
+            else:
+                assert "error" in reply and "rows" not in reply
+    schema = json.loads((folder / "000000.png.schema").read_text())
+    assert schema["required"] == list(HORIZON_KEYS)
+    prompt = json.loads((folder / "000000.png.prompt").read_text().splitlines()[-1])
+    assert prompt == {
+        "mission": "Hold near the gate",
+        "pose": pose.tolist(),
+        "map": json.loads(graph),
+    }
 
 
 def test_pause_timeout_holds_the_last_reference_and_discards_late_reply(

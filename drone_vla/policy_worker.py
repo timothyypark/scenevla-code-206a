@@ -38,6 +38,9 @@ class PolicyWorker:
             env["PYTHONPATH"] = str(Path(__file__).resolve().parents[1])
         if args.backend != "gpt":
             env.pop("OPENAI_API_KEY", None)
+        if args.backend == "codex":
+            env.pop("CODEX_API_KEY", None)
+            env.pop("CODEX_CI_API_KEY", None)
         command = [
             "uv",
             "run",
