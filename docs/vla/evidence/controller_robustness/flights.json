@@ -1,0 +1,663 @@
+[
+  {
+    "task": "approach_dog",
+    "episode": "039332c9d879ac1e2c184a6cbe78db92e7a801334725900b0e5b9a5c1f78a8f7",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000000",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it.",
+    "start": [
+      -0.0009247087873518467,
+      0.009526500478386879,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 25,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "approach:1",
+          "completed_s": 2.5
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.1682454514989724e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: approach:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "left final observation pose"
+      ],
+      "dwells": [
+        {
+          "id": "approach:1",
+          "completed_s": 4.700000000000035
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0849541612566714,
+      "requests": 8,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 25.000000000003563
+    }
+  },
+  {
+    "task": "approach_dog",
+    "episode": "13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_007/episode_000000",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it.",
+    "start": [
+      -0.0018509408691897988,
+      0.004321902059018612,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 28,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "approach:1",
+          "completed_s": 2.7
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.6983309274982597e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: approach:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "approach:1",
+          "completed_s": 4.099999999999941
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.023491198416134187,
+      "requests": 9,
+      "accepted": 9,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 28.000000000005098
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "170f7d9336deeeb45da3fe153a9fca556a1395c6b7707ca0a24a7f29a126f810",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_017/episode_000006",
+    "seed": 43,
+    "instruction": "Look at the dog from above.",
+    "start": [
+      0.005273993127048016,
+      0.004919765517115593,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -30,
+    "budget_s": 30,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "above:1",
+          "completed_s": 3.1
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.1571369722135812e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: above:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "above:1",
+          "completed_s": 4.199999999999957
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.002194251770303656,
+      "requests": 10,
+      "accepted": 10,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 30.00000000000612
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000006",
+    "seed": 79,
+    "instruction": "Look at the dog from above.",
+    "start": [
+      -0.004888353403657675,
+      -0.005541413091123104,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -30,
+    "budget_s": 26,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "above:1",
+          "completed_s": 2.9
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.0928941836517811e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: above:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "above:1",
+          "completed_s": 3.899999999999928
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.004747914703197561,
+      "requests": 8,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 26.000000000004075
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "1336bdcf7f841b8604a27f67c8c0a98b9b06c8547011f558cbd38420ffa3ba7e",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000014",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it while the dinosaur remains visible as a distractor.",
+    "start": [
+      -2.1907999515533447,
+      -1.9952077865600586,
+      0.800000011920929,
+      0.5235987797890388
+    ],
+    "pitch": 0,
+    "budget_s": 28,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 5.748526664586106e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 10.400000000000073
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.027965043586870297,
+      "requests": 9,
+      "accepted": 9,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 28.000000000005098
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "31e4afedcefe436879328c247de8666f1b0e101ad4592384d205cd0121f0a344",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000014",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it while the dinosaur remains visible as a distractor.",
+    "start": [
+      -2.204257011413574,
+      -2.0017120838165283,
+      0.800000011920929,
+      0.5235987797890388
+    ],
+    "pitch": 0,
+    "budget_s": 26,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 3.1
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 8.73939038723519e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 4.5000000000000036
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.006938201690897782,
+      "requests": 8,
+      "accepted": 8,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 26.000000000004075
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "36c9ed09885a1ce540682c42a7043a0294a0378391d3f3cadd776b2e92cf7fd8",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000016",
+    "seed": 43,
+    "instruction": "Look at the dog from behind at an elevated viewpoint.",
+    "start": [
+      -0.0001556370552862063,
+      0.0012175739975646138,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 44,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "behind:1",
+          "completed_s": 7.2
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.815434289645739e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: behind:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "left final observation pose",
+        "terminal speed"
+      ],
+      "dwells": [
+        {
+          "id": "behind:1",
+          "completed_s": 10.999999999999954
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.12424674943765385,
+      "requests": 14,
+      "accepted": 14,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 44.01999999999621
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "6ec1725ac351ae2a8879cdad02f27bccd0472c3a53dcafadf953666e9fe73889",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000016",
+    "seed": 79,
+    "instruction": "Look at the dog from behind at an elevated viewpoint.",
+    "start": [
+      -0.009595983661711216,
+      -0.007115475367754698,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": -40,
+    "budget_s": 44,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "behind:1",
+          "completed_s": 7.0
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.8060956875430907e-05
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: behind:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "behind:1",
+          "completed_s": 10.799999999999994
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.04120251730592015,
+      "requests": 14,
+      "accepted": 14,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 44.01999999999621
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "3e050689a6963cdbc381f0aae28a3f3c8caa31174398a73cb55da2aeaa998d35",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000002",
+    "seed": 43,
+    "instruction": "Fly through the lower opening of gate 1.",
+    "start": [
+      0.00018883268057834357,
+      0.0019161805976182222,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 87,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.3078887521596404,
+          "position": [
+            -0.27929984913352873,
+            -0.6399000747595337,
+            0.6096036434173584
+          ],
+          "t_sim": 29.00256573960133,
+          "exit_t_sim": 31.983333333333334,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 5.57637802644786e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.00489577930883402,
+      "requests": 27,
+      "accepted": 27,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 87.01999999995711
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_047/episode_000002",
+    "seed": 79,
+    "instruction": "Fly through the lower opening of gate 1.",
+    "start": [
+      -0.004269275814294815,
+      -0.001611057436093688,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 90,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [],
+      "passages": [
+        {
+          "gate": 1,
+          "gate_id": "stacked_01",
+          "opening": "lower",
+          "direction": "forward",
+          "fraction": 0.6156524787506381,
+          "position": [
+            -0.27930002695477124,
+            -0.6398999866429823,
+            0.6096034646034241
+          ],
+          "t_sim": 30.096797103989587,
+          "exit_t_sim": 33.19166666666667,
+          "step_id": "gate:2"
+        }
+      ],
+      "terminal_max_speed_m_s": 4.82791671351677e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "incomplete crossings: 0/1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.10024687203840614,
+      "requests": 28,
+      "accepted": 28,
+      "collision": false,
+      "disarmed": true,
+      "simulation_s": 90.01999999995438
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "8ed57493cf2fcdd4447bd995bc2e83e642bb25adaf48a55d863ee93a4b5f42b6",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_027/episode_000008",
+    "seed": 43,
+    "instruction": "Approach the dog and observe it; then turn around, then approach the dinosaur and observe it.",
+    "start": [
+      -0.003970266319811344,
+      0.004191454034298658,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 98,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.7
+        },
+        {
+          "id": "dino:3",
+          "completed_s": 28.5
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 1.7513018329568956e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0071022528184768625,
+      "requests": 56,
+      "accepted": 19,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 69.01999999997348
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "a64d960af8a21af29c5596fea26ced5b047b44baf603da1dca2e7eab374b4239",
+    "source": "outputs/synthetic/controller_feasible_1000_20261120/batch_037/episode_000008",
+    "seed": 79,
+    "instruction": "Approach the dog and observe it; then turn around, then approach the dinosaur and observe it.",
+    "start": [
+      -0.004142987076193094,
+      -0.007161934394389391,
+      0.800000011920929,
+      0.0
+    ],
+    "pitch": 0,
+    "budget_s": 104,
+    "controller": {
+      "success": true,
+      "failures": [],
+      "dwells": [
+        {
+          "id": "dog:1",
+          "completed_s": 2.8
+        },
+        {
+          "id": "dino:3",
+          "completed_s": 30.3
+        }
+      ],
+      "passages": [],
+      "terminal_max_speed_m_s": 2.1280933595071654e-06
+    },
+    "stationary": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.0
+    },
+    "openvla": {
+      "success": false,
+      "failures": [
+        "missing ordered dwell: dog:1",
+        "flight incomplete: contact or clearance violation"
+      ],
+      "dwells": [],
+      "passages": [],
+      "terminal_max_speed_m_s": 0.016923917011474023,
+      "requests": 14,
+      "accepted": 14,
+      "collision": true,
+      "disarmed": true,
+      "simulation_s": 45.15999999999517
+    }
+  }
+]

@@ -81,7 +81,7 @@ def main() -> None:
         json.dumps(summary, indent=2) + "\n"
     )
     with (args.dest / "exposures.csv").open("w", newline="") as file:
-        writer = csv.writer(file)
+        writer = csv.writer(file, lineterminator="\n")
         writer.writerow(
             [
                 "family",

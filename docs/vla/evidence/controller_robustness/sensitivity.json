@@ -1,0 +1,254 @@
+[
+  {
+    "task": "approach_dog",
+    "episode": "039332c9d879ac1e2c184a6cbe78db92e7a801334725900b0e5b9a5c1f78a8f7",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.4509842348281925,
+    "exposure_rotation_shift_deg": 0.07716398173561811,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 4.291211194142314,
+        "yaw_deg": 0.39436215636594735
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 4.291211194142314,
+        "yaw_deg": 0.39436215636594735
+      }
+    }
+  },
+  {
+    "task": "approach_dog",
+    "episode": "13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.191154667911221,
+    "exposure_rotation_shift_deg": 0.06817212448797214,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 6.878287621234058,
+        "yaw_deg": 0.0
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 6.878287621234058,
+        "yaw_deg": 0.0
+      }
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "170f7d9336deeeb45da3fe153a9fca556a1395c6b7707ca0a24a7f29a126f810",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.450984465025183,
+    "exposure_rotation_shift_deg": 0.07716398173561811,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 16.086216202048956,
+        "yaw_deg": 0.39436215636594735
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 16.086216202048956,
+        "yaw_deg": 0.39436215636594735
+      }
+    }
+  },
+  {
+    "task": "observe_above",
+    "episode": "5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.1692259468870425,
+    "exposure_rotation_shift_deg": 0.04554117770933177,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 15.75800395874233,
+        "yaw_deg": 0.5258162084879296
+      },
+      "swap_pose": {
+        "position_cm": 0.361137756507164,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 15.75800395874233,
+        "yaw_deg": 0.5258162084879296
+      }
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "1336bdcf7f841b8604a27f67c8c0a98b9b06c8547011f558cbd38420ffa3ba7e",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.473198140175825,
+    "exposure_rotation_shift_deg": 0.07689891422874079,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      }
+    }
+  },
+  {
+    "task": "ignore_distractor",
+    "episode": "31e4afedcefe436879328c247de8666f1b0e101ad4592384d205cd0121f0a344",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.171369514705702,
+    "exposure_rotation_shift_deg": 0.06023764197901761,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 13.66974892050683,
+        "yaw_deg": 0.2629081042439649
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 13.66974892050683,
+        "yaw_deg": 0.2629081042439649
+      }
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "36c9ed09885a1ce540682c42a7043a0294a0378391d3f3cadd776b2e92cf7fd8",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.446990537207405,
+    "exposure_rotation_shift_deg": 0.07962421632016196,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 14.680536245797812,
+        "yaw_deg": 4.337983720025432
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 16.700606150792545,
+        "yaw_deg": 5.126708032757328
+      }
+    }
+  },
+  {
+    "task": "observe_behind",
+    "episode": "6ec1725ac351ae2a8879cdad02f27bccd0472c3a53dcafadf953666e9fe73889",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.171654745096745,
+    "exposure_rotation_shift_deg": 0.047175641127709625,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 18.116328254623504,
+        "yaw_deg": 5.258162084879312
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 18.116328254623504,
+        "yaw_deg": 5.258162084879312
+      }
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "3e050689a6963cdbc381f0aae28a3f3c8caa31174398a73cb55da2aeaa998d35",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.455296965767208,
+    "exposure_rotation_shift_deg": 0.0786255207230636,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 3.078231977711222,
+        "yaw_deg": 3.5492594072935355
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 3.078231977711222,
+        "yaw_deg": 3.5492594072935355
+      }
+    }
+  },
+  {
+    "task": "gate_pass",
+    "episode": "72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.154656870859537,
+    "exposure_rotation_shift_deg": 0.05632985491651865,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 0.6778914195369786,
+        "yaw_deg": 2.3661729381956906
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 0.6778914195369786,
+        "yaw_deg": 2.3661729381956906
+      }
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "8ed57493cf2fcdd4447bd995bc2e83e642bb25adaf48a55d863ee93a4b5f42b6",
+    "seed": 43,
+    "exposure_position_shift_cm": 4.445865982142815,
+    "exposure_rotation_shift_deg": 0.07248038230155265,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 12.837198036608044,
+        "yaw_deg": 3.0234431988056056
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 12.837198036608044,
+        "yaw_deg": 3.0234431988056056
+      }
+    }
+  },
+  {
+    "task": "visit_dog_then_dino",
+    "episode": "a64d960af8a21af29c5596fea26ced5b047b44baf603da1dca2e7eab374b4239",
+    "seed": 79,
+    "exposure_position_shift_cm": 4.164193087872275,
+    "exposure_rotation_shift_deg": 0.04439427818235286,
+    "plan_change_at_1_5s": {
+      "swap_image": {
+        "position_cm": 14.406792057878823,
+        "yaw_deg": 7.3614269188310395
+      },
+      "swap_pose": {
+        "position_cm": 0.0,
+        "yaw_deg": 0.0
+      },
+      "both_live": {
+        "position_cm": 14.406792057878823,
+        "yaw_deg": 7.3614269188310395
+      }
+    }
+  }
+]
