@@ -104,6 +104,7 @@ on camera exposures from all 20 held-out task families. The inference runbook al
 covers importing the December 5 OpenVLA-Mini checkpoint for local GPU inference.
 The [calm-air comparison and flight videos](docs/vla/evidence/calm_flights/README.md)
 show both models flying the same four missions and quantify camera motion.
+Offline evaluation supports several time-stratified camera exposures per held-out flight.
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
