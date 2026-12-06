@@ -2,15 +2,18 @@
 
 ## Flight results
 
+[Watch all 12 flights in the 73-second chaptered replay](videos/all-tasks.mp4). Each task shows wind seeds 43 and 79 side by side. Isaac reconstructed the onboard view from the original 50 Hz pose traces, using the evaluated scene and camera optics. Playback runs at 25 fps in simulation time, omitting inference waits. The overhead trace, altitude, speed and task-specific measurements come from the executed flight.
+
 Codex completed 9 of the 10 original single-goal trials. The upper-gate failure crossed the correct plane but reached a maximum of 47.2 cm beyond it. Full exit required 63.8 cm. Eight of its nine requests produced accepted plans. The controller then followed a reference back toward the opening. Both runs that faced the dog finished within 2.3° of the dog bearing. Both dinosaur approaches held the commanded 1 m standoff within 4 mm throughout the final half second.
 
 | Instruction | Seed 43 | Seed 79 |
 | --- | --- | --- |
-| Fly through the lower gate | Pass | Pass |
-| Climb to the upper gate, pass and hold beyond it | Pass | Incomplete exit |
-| Climb to 1.05 m and hold | Pass | Pass |
-| Hold position and turn to face the dog | Pass | Pass |
-| Approach the dinosaur and hold a 1 m standoff | Pass | Pass |
+| [Fly through the lower gate](videos/lower_gate.mp4) | Pass | Pass |
+| [Climb to the upper gate, pass and hold beyond it](videos/upper_gate.mp4) | Pass | Incomplete exit |
+| [Climb to 1.05 m and hold](videos/climb.mp4) | Pass | Pass |
+| [Hold position and turn to face the dog](videos/face_dog.mp4) | Pass | Pass |
+| [Approach the dinosaur and hold a 1 m standoff](videos/approach_dino.mp4) | Pass | Pass |
+| [Pass the lower gate and return through it](videos/return_gate.mp4) | Missed return | Missed return |
 
 The additional outbound-and-return mission scored **0/2**. Both trials cleared the gate on the outbound leg. Each received 13 accepted plans but alternated forward and backward movements on the far side, and neither completed the reverse passage. All 12 episodes ended disarmed without collision. Across this particular mix of tasks, 84 of 85 plans were accepted and 9 of 12 missions were completed. The two seeds per instruction and single known layout limit how broadly these rates apply. [Per-flight scores and observed crossings](flights.json)
 
