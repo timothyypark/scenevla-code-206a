@@ -56,9 +56,8 @@ def qualified_flights(root: Path) -> list[Flight]:
             r["folder"]: r for r in read(batch / "batch_manifest.json")["episodes"]
         }
         lines = (batch / "language/episodes.jsonl").read_text().splitlines()
-        labels = {
-            Path(row["source_episode"]).name: row for row in map(json.loads, lines)
-        }
+        # A collection can group episodes from different runs with the same basename.
+        labels = {row["reference_sha256"]: row for row in map(json.loads, lines)}
         assert (
             len(labels)
             == len(sources)
@@ -69,7 +68,7 @@ def qualified_flights(root: Path) -> list[Flight]:
         split = {3: "val", 7: "test"}.get(fold, "train")
         for row in report["episodes"]:
             source = sources[row["folder"]]
-            label = labels[row["folder"]]
+            label = labels[source["reference_sha256"]]
             assert (
                 row["qualified"]
                 and row["physics"]["physics_passed"]
