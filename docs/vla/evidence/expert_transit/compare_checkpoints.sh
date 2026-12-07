@@ -27,3 +27,4 @@ for model in original candidate; do
       --campaign "$root" --split val --backend openvla --gpu-lock "$lock"
     scripts/run_vla_cpu.sh docs/vla/evidence/controller_robustness/score.py "$dest/$model" --backend openvla
 done
+scripts/run_vla_cpu.sh docs/vla/evidence/expert_transit/policy_report.py "$root" "$candidate"

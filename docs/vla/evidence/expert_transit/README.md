@@ -93,3 +93,5 @@ source outputs/openvla-runtime/env.sh
 bash scripts/setup_openvla_inference.sh
 bash docs/vla/evidence/expert_transit/compare_checkpoints.sh "$PWD/outputs/synthetic/ben_continuous_256_v1"
 ```
+
+The comparison writes `checkpoint-comparison/comparison.json` under the campaign. It reports ordered completion, full passages, collisions and path length per second of simulated flight. Transfer `outputs/models/ben_continuous_64_last_block.zip` to move the diagnostic checkpoint. Its weights, configuration and decoder statistics must stay together. After extraction, set `OPENVLA_CHECKPOINT` to the enclosed `checkpoints/step-000128.pt` when using the local inference runtime.
