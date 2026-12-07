@@ -61,7 +61,7 @@ class Mission:
             type(v) is int and v > 0 for v in data["camera"]["resolution"]
         )
         allowed = {
-            "gate": {"gate", "opening", "direction"},
+            "gate": {"gate", "opening", "direction", "offset_xz_m", "slope_xz"},
             "abort_gate": {"gate", "opening", "direction"},
             "stop": {"position_m", "duration_s"},
             "approach": {
@@ -74,6 +74,7 @@ class Mission:
             },
             "observe": {
                 "target",
+                "bearing_deg",
                 "view",
                 "distance_m",
                 "duration_s",
@@ -291,13 +292,18 @@ def compile_mission(mission: Mission, seed: int) -> tuple[Trajectory, dict[str, 
                 }
                 idx = phase(step, "abort_back_away", target)
                 travel(far, idx, True)
+            # Offset and slope use the gate's lateral/vertical axes. The attention
+            # target remains the surveyed opening center for an oblique passage.
+            axes = rotation[:, [0, 2]]
+            midpoint = center + axes @ np.asarray(step.get("offset_xz_m", [0, 0]))
+            passage = normal + axes @ np.asarray(step.get("slope_xz", [0, 0]))
             idx = phase(step, "gate_align", target)
-            travel(center - normal * distance, idx)
+            travel(midpoint - passage * distance, idx)
             add(points[-1], idx, 2, math.atan2(normal[1], normal[0]))
             idx = phase(step, "gate_observe", target, "visible")
             add(points[-1], idx, 2, math.atan2(normal[1], normal[0]))
             idx = phase(step, "gate_cross", {}, "passage")
-            end = center + normal * distance
+            end = midpoint + passage * distance
             assert geo.clear(points[-1], end, radius), "gate corridor clearance"
             add(end, idx, yaw=math.atan2(normal[1], normal[0]))
             expected.append(
@@ -354,6 +360,9 @@ def compile_mission(mission: Mission, seed: int) -> tuple[Trajectory, dict[str, 
             "behind": front + math.pi,
             "side": front + math.pi / 2,
         }.get(view, math.atan2(points[-1][1] - center[1], points[-1][0] - center[0]))
+        if "bearing_deg" in step:
+            assert view == "any" and math.isfinite(step["bearing_deg"])
+            angle = math.radians(step["bearing_deg"])
         angle += math.radians(
             rng.uniform(
                 -d["variation"]["view_jitter_deg"], d["variation"]["view_jitter_deg"]
