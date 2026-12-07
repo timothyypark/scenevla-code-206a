@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
+from docs.vla.evidence.expert_transit.review import review
 from drone_vla.episode_catalog import read_json
 from drone_vla.synthetic_recording import digest
 
@@ -64,6 +65,9 @@ def package(root: Path, release: Path, recordings: bool) -> None:
         r["exported"] - 1 for r in camera.values()
     ) == sum(manifest["split_examples"].values())
 
+    index = root / f"recordings-{count}.html"
+    review(audit, index, manifest["episodes"])
+
     def dataset() -> Iterator[tuple[Path, Path]]:
         prefix = Path(release.name)
         yield from tree(release, prefix)
@@ -77,6 +81,7 @@ def package(root: Path, release: Path, recordings: bool) -> None:
         yield from tree(audit, prefix / "evidence")
 
     def raw() -> Iterator[tuple[Path, Path]]:
+        yield index, Path("index.html")
         yield root / "design.json", Path("design.json")
         yield root / "inputs.json", Path("inputs.json")
         for group in sorted(
