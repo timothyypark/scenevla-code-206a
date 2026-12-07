@@ -41,7 +41,7 @@ def run(command: list[str], log: Path, gpu: str = "") -> None:
     )
 
 
-def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
+def record_batch(batch: Path, volume: Path, gpu: str) -> None:
     assert shutil.disk_usage(batch).free > 20 * 1024**3, (
         "Less than 20 GiB free; collection stopped before filling disk"
     )
@@ -57,7 +57,6 @@ def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
         folder = batch / entry["folder"]
         if not (folder / "physx/media.json").exists():
             pack_episode(folder)
-        make_review(folder)
     if not (batch / "visibility_complete.json").exists():
         run(
             [
@@ -72,6 +71,13 @@ def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
             gpu,
         )
     assert read_json(batch / "visibility_complete.json")["passed"]
+
+
+def finish_batch(batch: Path, volume: Path) -> dict[str, Any]:
+    """Audit closed recordings and publish a receipt only after every check passes."""
+    info = read_json(batch / "batch_manifest.json")
+    for entry in info["episodes"]:
+        make_review(batch / entry["folder"])
     report = inspect_batch(batch, volume)
     assert report["qualified"] == report["requested"]
     if not (batch / "language/summary.json").exists():
@@ -91,6 +97,11 @@ def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
         },
     )
     return report
+
+
+def collect_batch(batch: Path, volume: Path, gpu: str) -> dict[str, Any]:
+    record_batch(batch, volume, gpu)
+    return finish_batch(batch, volume)
 
 
 def campaign_plan(
