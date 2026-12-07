@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 
+from docs.vla.evidence.expert_transit.report import report
 from docs.vla.evidence.expert_transit.review import review
 from drone_vla.episode_catalog import read_json
 from drone_vla.synthetic_recording import digest
@@ -74,6 +75,7 @@ def package(root: Path, release: Path, recordings: bool) -> None:
             for p in sorted(root.glob("starts/*/aperture.json"))
         }
         dump_json(audit / "aperture-selection.json", markers)
+        report(audit, manifest, camera, markers)
 
     def dataset() -> Iterator[tuple[Path, Path]]:
         prefix = Path(release.name)

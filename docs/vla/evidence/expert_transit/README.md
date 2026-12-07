@@ -62,6 +62,8 @@ For the remaining train and validation flights, every other start within each ta
 
 The recording archive mirrors each release record's `source` path. Open `review.mp4` for playback, `physx/rgb.mkv` for lossless onboard frames, `physx/frames.jsonl` for exposure ticks and `physx/physics.npz` for achieved telemetry. The scene ZIP includes the paired flight scores, pixel-level audit counts and an example decoded pose. SHA-256 sidecars identify the published archives.
 
+The 256-flight ZIP includes `evidence/RESULTS.md` with measured speed, near-stationary time, task coverage, gate-by-gate comparison with Ben and checkpoint decoder clipping.
+
 ## Reproduction kit
 
 The separate reproduction ZIP contains the simulator source, original scene assets, class-color volume, controller source, pinned OpenVLA and drone-vln loaders, frozen generation inputs, reference expert telemetry and the starting OpenVLA checkpoint. Extract it beside your installed Isaac 5.1 environment. The simulator records the current Git commit when generating a new reference. In a source-only extracted kit initialize a local snapshot once to supply that provenance. Set `ISAAC_PYTHON` to your Isaac Sim 5.1 / Isaac Lab 2.3.1 Python interpreter. The simulator uses Linux, FFmpeg, OpenCV, USD and an NVIDIA rendering GPU.
