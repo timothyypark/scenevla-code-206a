@@ -187,6 +187,7 @@ def compile_mission(mission: Mission, seed: int) -> tuple[Trajectory, dict[str, 
     expected: list[dict[str, Any]] = []
     speed_scale = rng.uniform(*d["variation"]["speed_scale"])
     pitch = math.radians(d["camera"]["pitch_deg"])
+    continuous = d.get("continuous_transit", False)
 
     def phase(
         step: dict[str, Any],
@@ -298,10 +299,19 @@ def compile_mission(mission: Mission, seed: int) -> tuple[Trajectory, dict[str, 
             midpoint = center + axes @ np.asarray(step.get("offset_xz_m", [0, 0]))
             passage = normal + axes @ np.asarray(step.get("slope_xz", [0, 0]))
             idx = phase(step, "gate_align", target)
-            travel(midpoint - passage * distance, idx)
-            add(points[-1], idx, 2, math.atan2(normal[1], normal[0]))
+            approach_distance = distance + (0.18 if continuous else 0)
+            travel(midpoint - passage * approach_distance, idx)
+            heading = math.atan2(normal[1], normal[0])
+            if not continuous:
+                add(points[-1], idx, 2, heading)
             idx = phase(step, "gate_observe", target, "visible")
-            add(points[-1], idx, 2, math.atan2(normal[1], normal[0]))
+            if continuous:
+                # Acquire the opening along its approach line while moving.
+                distance -= 0.10
+                assert distance > aperture["half"][1] + radius
+                add(midpoint - passage * distance, idx, 1.5, heading)
+            else:
+                add(points[-1], idx, 2, heading)
             idx = phase(step, "gate_cross", {}, "passage")
             end = midpoint + passage * distance
             assert geo.clear(points[-1], end, radius), "gate corridor clearance"
@@ -422,6 +432,7 @@ def compile_mission(mission: Mission, seed: int) -> tuple[Trajectory, dict[str, 
         np.array(angles),
         np.array(durations),
         np.array(indices, dtype=np.int32),
+        continuous_transit=continuous,
     )
     geo.score(trajectory.points, np.r_[0, np.cumsum(durations)], expected, radius)
     return trajectory, {

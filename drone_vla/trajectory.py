@@ -9,6 +9,7 @@ from typing import Any
 
 import numpy as np
 import yaml
+from scipy.interpolate import BPoly, PchipInterpolator
 from scipy.spatial.transform import Rotation
 
 from drone_vla.scene import Scene
@@ -244,6 +245,7 @@ class Trajectory:
     angles: np.ndarray
     durations: np.ndarray
     steps: np.ndarray
+    continuous_transit: bool = False
 
     @property
     def duration(self) -> float:
@@ -256,6 +258,7 @@ class Trajectory:
             angles=self.angles,
             durations=self.durations,
             steps=self.steps,
+            continuous_transit=self.continuous_transit,
         )
 
     @classmethod
@@ -265,7 +268,8 @@ class Trajectory:
                 *(
                     data[key].copy()
                     for key in ("points", "angles", "durations", "steps")
-                )
+                ),
+                continuous_transit=bool(data.get("continuous_transit", False)),
             )
 
     def sample(self, times: np.ndarray) -> dict[str, np.ndarray]:
@@ -296,18 +300,31 @@ class Trajectory:
         poses = np.tile(np.eye(4), (len(times), 1, 1))
         poses[:, :3, :3] = matrices @ OPTICAL_TO_RIG
         position = self.points[index] + s[:, None] * delta
+        velocity = ds[:, None] * delta
+        linear_acceleration = dds[:, None] * delta
+        if self.continuous_transit:
+            # Monotone tangents avoid overshooting a coordinate at a corner.
+            # Repeated positions retain zero velocity and exact stationary dwells.
+            slopes = PchipInterpolator(ends, self.points).derivative()(ends)
+            slopes[[0, -1]] = 0
+            knots = np.stack([self.points, slopes, np.zeros_like(slopes)], axis=1)
+            curve = BPoly.from_derivatives(ends, knots)
+            clock = np.clip(times, ends[0], ends[-1])
+            position, velocity, linear_acceleration = (
+                curve(clock, nu=i) for i in range(3)
+            )
         poses[:, :3, 3] = position
         return {
             "t_sim": times,
             "position": position,
             "orientation_wxyz": np.roll(rotation.as_quat(), 1, axis=1),
-            "velocity_world": ds[:, None] * delta,
-            "acceleration_world": dds[:, None] * delta,
+            "velocity_world": velocity,
+            "acceleration_world": linear_acceleration,
             "angular_velocity_rig": omega,
             "angular_acceleration_rig": alpha,
             "T_world_camera_optical": poses,
-            "camera_velocity_world": ds[:, None] * delta,
-            "camera_acceleration_world": dds[:, None] * delta,
+            "camera_velocity_world": velocity,
+            "camera_acceleration_world": linear_acceleration,
             "angular_velocity_optical": omega @ OPTICAL_TO_RIG,
             "angular_acceleration_optical": alpha @ OPTICAL_TO_RIG,
             "step_index": self.steps[index],

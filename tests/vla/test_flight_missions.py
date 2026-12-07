@@ -257,3 +257,37 @@ def test_policy_orbit_score_requires_motion_after_acquiring_the_view() -> None:
     speed[midpoint:] = 0
     steps, failures = ordered_phases(meta, mission, times, camera, speed, [])
     assert len(steps) == 1 and failures == [f"missing {orbit['id']} (orbit)"]
+
+
+def test_continuous_transit_records_motion_while_observing_gate(tmp_path: Path) -> None:
+    mission = Mission.read(
+        ROOT / "configs/vla/missions/collection_1000.yaml", "gate_pass"
+    )
+    mission.data["continuous_transit"] = True
+    mission.data["reference"] = {
+        **mission.data["reference"],
+        "speed_m_s": 0.38,
+        "yaw_rate_deg_s": 36,
+        "yaw_acceleration_deg_s2": 45,
+    }
+    mission.data["limits"] = {
+        **mission.data["limits"],
+        "gate_speed_m_s": 0.5,
+        "body_rate_deg_s": 65,
+    }
+    reference, meta = compile_mission(mission, 57)
+    file = tmp_path / "reference.npz"
+    reference.save(file)
+    restored = Trajectory.read(file)
+    trace = numeric_trial(mission, restored, meta, mission.data["trials"][0])
+    report = validate_trace(mission, meta, trace)
+    assert report["passed"], report["failures"]
+    observe = next(
+        i for i, ph in enumerate(meta["phases"]) if ph["kind"] == "gate_observe"
+    )
+    positions = trace["position"][trace["step_index"] == observe]
+    assert np.linalg.norm(positions[-1] - positions[0]) > 0.25
+    speed = np.linalg.norm(
+        trace["velocity_world"][trace["step_index"] == observe], axis=1
+    )
+    assert np.median(speed) > 0.05
