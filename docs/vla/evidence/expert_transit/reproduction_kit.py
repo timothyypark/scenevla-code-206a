@@ -36,6 +36,7 @@ def kit(campaign: Path, expert: Path, output: Path) -> None:
                 "flightstack_sim",
                 "hardware",
                 "maps/assets/gate",
+                "assets/gates/pvc",
                 "configs/vla",
                 "tests/vla",
                 "scripts",

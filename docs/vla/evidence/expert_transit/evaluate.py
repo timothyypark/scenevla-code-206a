@@ -6,15 +6,18 @@ from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
+import yaml
 
 from docs.vla.evidence.ben_flights.analyze import crossings, save_csv
 from docs.vla.evidence.controller_robustness.score import score
 from docs.vla.evidence.expert_pilot.audit import heading_speed
 from docs.vla.evidence.expert_pilot.collect import GATE_EPISODES
 from drone_vla.episode_catalog import read_json
-from drone_vla.missions import Mission
+from drone_vla.missions import ROOT, Mission
+from drone_vla.scene import Scene
 from drone_vla.synthetic_recording import states
 from drone_vla.trajectory import dump_json
+from drone_vla.trajectory_validation import Geometry
 
 
 def transit_metrics(t: np.ndarray, v: np.ndarray, entry: float, finish: float) -> dict:
@@ -50,6 +53,9 @@ def human(expert: Path, gate: int, opening: str) -> tuple[dict, dict]:
 
 def evaluate(root: Path, expert: Path, wave: int, recorded: bool) -> None:
     design = read_json(root / "design.json")
+    config = read_json(root / "inputs.json")["suite"]
+    scene = Scene.read(ROOT / config["scene"], ROOT / config["gate_layout"])
+    hardware = yaml.safe_load((ROOT / config["hardware"]).read_text())
     cases = {r["name"]: r for r in design["cases"] if r["wave"] <= wave}
     results: list[dict] = []
     for batch in sorted({c["batch"] for c in cases.values()}):
@@ -61,7 +67,14 @@ def evaluate(root: Path, expert: Path, wave: int, recorded: bool) -> None:
             folder = group / entry["folder"]
             row = cases[entry["mission"]]
             meta = read_json(folder / "mission.json")
-            mission = Mission.read(Path(info["suite"]), entry["mission"])
+            # The recording carries its resolved mission and geometry. These remain
+            # usable after extraction on a machine with a different checkout path.
+            mission = Mission(
+                meta["mission"],
+                scene,
+                Geometry(read_json(folder / "geometry.json")),
+                hardware,
+            )
             if recorded:
                 assert read_json(folder / "visibility/validation.json")["passed"]
                 trace = states(folder / "physx")
