@@ -76,3 +76,16 @@ bash docs/vla/evidence/expert_transit/run.sh "$PWD/outputs/synthetic/ben_continu
 ```
 
 Extract the original `controller_scene_waypoints_1000_v1.zip` into `simulator/outputs/datasets` for the combined-training decoder audit and mixed-data workflow. The new scene ZIP can be read or trained on independently. The original checkpoint is in `simulator/outputs/models/vla_12_5` inside the kit. The recorded reference/hash files identify the local originals. For export, install the reader packages plus `opencv-python-headless==4.10.0.84`, `scipy`, `pytest`, `pyyaml` and the scene-graph dependencies in the project export guide. Use `sha256sum -c` on the sidecar beside each archive before extraction.
+
+## Workstation checkpoint comparison
+
+The diagnostic uses the original checkpoint and a copy with its last Qwen decoder block updated. It uses 128 optimizer updates of four examples drawn from a 1,024-example training reservoir balanced across both sources and four mission phases. Its decoder normalization uses all original and first-wave training actions. Both models fly the same eight validation starts. The 24 compositional test flights are reserved for subsequent evaluation.
+
+Use the original scene dataset and first-wave release. The reproduction kit includes the patched inference loader, tokenizer, original training phase metadata and clocked Linux x86-64 SITL executable. Extract with `unzip` to preserve the executable bits. Supply the existing CUDA Torch 2.5.1 / torchvision 0.20.1 Python 3.10 environment. The single-GPU jobs share the recorder lock and release it between policy flights. The outputs include a native checkpoint, normalization, training losses, and per-flight reports and scores. Run these commands from the simulator checkout.
+
+```bash
+export OPENVLA_BASE_PYTHON=/path/to/torch-2.5.1/bin/python
+source outputs/openvla-runtime/env.sh
+bash scripts/setup_openvla_inference.sh
+bash docs/vla/evidence/expert_transit/compare_checkpoints.sh "$PWD/outputs/synthetic/ben_continuous_256_v1"
+```

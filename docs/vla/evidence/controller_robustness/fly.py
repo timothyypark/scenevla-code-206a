@@ -23,11 +23,13 @@ def check_report(path: Path, backend: str) -> None:
     )
 
 
-def protocol(release: Path, campaign: Path, tasks: list[str]) -> list[dict]:
+def protocol(
+    release: Path, campaign: Path, tasks: list[str], split: str = "test"
+) -> list[dict]:
     manifest = json.loads((release / "release.json").read_text())
     root = campaign / manifest["source_campaign"]
     trials = []
-    families = {e["task"] for e in manifest["episodes"] if e["split"] == "test"}
+    families = {e["task"] for e in manifest["episodes"] if e["split"] == split}
     assert not (set(tasks) - families), f"Unknown families: {set(tasks) - families}"
     assert len(set(tasks)) == len(tasks), "Duplicate task selection"
     for task in tasks or sorted(families):
@@ -35,11 +37,12 @@ def protocol(release: Path, campaign: Path, tasks: list[str]) -> list[dict]:
             (
                 e
                 for e in manifest["episodes"]
-                if e["split"] == "test" and e["task"] == task
+                if e["split"] == split and e["task"] == task
             ),
             key=lambda e: e["id"],
         )
-        for entry, seed in zip(heldout[: len(SEEDS)], SEEDS, strict=True):
+        seeds = SEEDS if split == "test" else SEEDS[:1]
+        for entry, seed in zip(heldout[: len(seeds)], seeds, strict=True):
             folder = root / entry["source"]
             assert digest(folder / "physx/manifest.json") == entry["id"]
             labels = map(
@@ -88,6 +91,10 @@ def main() -> None:
         default=Path("outputs/datasets/controller_scene_waypoints_1000_v1"),
     )
     parser.add_argument("--campaign", type=Path, default=Path("outputs/synthetic"))
+    parser.add_argument("--split", choices=("val", "test"), default="test")
+    parser.add_argument(
+        "--gpu-lock", type=Path, help="Serialize each flight with other simulator jobs"
+    )
     parser.add_argument(
         "--tasks",
         nargs="+",
@@ -97,7 +104,7 @@ def main() -> None:
     parser.add_argument("--prepare-only", action="store_true")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
-    trials = protocol(args.release, args.campaign, args.tasks)
+    trials = protocol(args.release, args.campaign, args.tasks, args.split)
     protocol_path = args.output / "protocol.json"
     if protocol_path.exists():
         assert trials == json.loads(protocol_path.read_text())
@@ -142,6 +149,8 @@ def main() -> None:
         ]
         if args.backend == "codex":
             command.extend(["--model", "gpt-6.2-sol"])
+        if args.gpu_lock:
+            command = ["flock", str(args.gpu_lock), *command]
         log_path = folder.with_suffix(".log")
         with log_path.open("a") as log:
             result = subprocess.run(
