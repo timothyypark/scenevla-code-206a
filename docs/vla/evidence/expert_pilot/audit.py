@@ -198,6 +198,10 @@ def audit(root: Path, expert: Path, output: Path) -> None:
                     "gate_plane_s": cross,
                     "gate_exit_s": ex,
                     "crossing_speed_m_s": speed_cross,
+                    "approach_median_speed_m_s": float(np.median(speed[t < cross])),
+                    "approach_below_0_05_m_s_pct": float(
+                        100 * np.mean(speed[t < cross] < 0.05)
+                    ),
                     "crossing_lateral_m": local_hit["lateral_m"],
                     "crossing_vertical_m": local_hit["vertical_m"],
                     "incidence_deg": local_hit["incidence_deg"],
@@ -214,6 +218,12 @@ def audit(root: Path, expert: Path, output: Path) -> None:
                     "expert_vertical_m": h0[0]["vertical_m"],
                     "expert_incidence_deg": h0[0]["incidence_deg"],
                     "expert_crossing_speed_m_s": h0[0]["speed_m_s"],
+                    "expert_approach_median_speed_m_s": float(
+                        np.median(s0[t0 < expert_cross])
+                    ),
+                    "expert_approach_below_0_05_m_s_pct": float(
+                        100 * np.mean(s0[t0 < expert_cross] < 0.05)
+                    ),
                     "expert_approach_yaw_rate_p90_deg_s": float(
                         np.percentile(turn0[t0 < expert_cross - 0.75], 90)
                     ),
