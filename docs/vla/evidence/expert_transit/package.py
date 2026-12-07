@@ -9,6 +9,7 @@ from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile
 from docs.vla.evidence.expert_transit.review import review
 from drone_vla.episode_catalog import read_json
 from drone_vla.synthetic_recording import digest
+from drone_vla.trajectory import dump_json
 
 HERE = Path(__file__).resolve().parent
 
@@ -67,6 +68,12 @@ def package(root: Path, release: Path, recordings: bool) -> None:
 
     index = root / f"recordings-{count}.html"
     review(audit, index, manifest["episodes"])
+    if count == 256:
+        markers = {
+            p.parent.name: read_json(p)
+            for p in sorted(root.glob("starts/*/aperture.json"))
+        }
+        dump_json(audit / "aperture-selection.json", markers)
 
     def dataset() -> Iterator[tuple[Path, Path]]:
         prefix = Path(release.name)
@@ -117,8 +124,13 @@ def package(root: Path, release: Path, recordings: bool) -> None:
             yield from tree(flight / "physx", rel / "physx")
             yield from tree(flight / "visibility", rel / "visibility")
             yield from tree(flight / "attempt_000", rel / "attempt_000")
-        for accepted in sorted(root.glob("starts/*/accepted.json")):
-            yield accepted, accepted.relative_to(root)
+        for pattern in (
+            "starts/*/accepted.json",
+            "starts/*/aperture.json",
+            "starts/*/aperture/cpu/attempts.jsonl",
+        ):
+            for marker in sorted(root.glob(pattern)):
+                yield marker, marker.relative_to(root)
         yield from tree(root / "evaluation", Path("evaluation"))
         yield HERE / "README.md", Path("README.md")
 

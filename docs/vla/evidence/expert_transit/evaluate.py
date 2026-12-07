@@ -180,6 +180,31 @@ def evaluate(root: Path, expert: Path, wave: int, recorded: bool) -> None:
     out = root / "evaluation" / f"wave{wave}-{'recorded' if recorded else 'cpu'}"
     out.mkdir(exist_ok=True, parents=True)
     save_csv(out / "flights.csv", results)
+    # Report each opening separately. The held-back reference is one expert
+    # flight per opening, so repeating it for many simulator starts adds no evidence.
+    by_opening = defaultdict(list)
+    for row in results:
+        if row["controller"] == "continuous":
+            by_opening[row["gate"], row["opening"]].append(row)
+    gate_summary = []
+    for (gate, opening), group in sorted(by_opening.items()):
+        metrics = (
+            "approach_median_m_s",
+            "gate_speed_m_s",
+            "incidence_deg",
+            "lateral_m",
+            "vertical_m",
+        )
+        gate_summary.append(
+            {
+                "gate": gate,
+                "opening": opening,
+                "flights": len(group),
+                **{key: float(np.median([r[key] for r in group])) for key in metrics},
+                **{f"expert_{key}": group[0][f"expert_{key}"] for key in metrics},
+            }
+        )
+    save_csv(out / "gate-comparison.csv", gate_summary)
     pairs = defaultdict(dict)
     for r in results:
         if r["paired"]:

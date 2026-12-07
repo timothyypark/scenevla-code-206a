@@ -5,14 +5,19 @@ import copy
 import os
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
-from uuid import uuid4
 
 import numpy as np
 import yaml
 
 from docs.vla.evidence.expert_pilot.collect import DEFAULT as PILOT
-from drone_vla.collection_campaign import finish_batch, record_batch, run
+from docs.vla.evidence.expert_transit.aperture import (
+    alternate_starts,
+    cpu_candidate,
+    qualify_aperture,
+)
+from drone_vla.collection_campaign import finish_batch, record_batch
 from drone_vla.episode_catalog import read_json
 from drone_vla.missions import ROOT
 from drone_vla.synthetic_recording import digest
@@ -225,38 +230,9 @@ def qualify(root: Path, wave: int, workers: int) -> None:
                         "body_rate_deg_s": 65,
                     }
                 folder = slot / f"try_{attempt:02}" / row["controller"]
-                folder.mkdir(parents=True, exist_ok=True)
-                suite = folder / "suite.yaml"
-                definition = {**base, "missions": [mission]}
-                if suite.is_file():
-                    assert yaml.safe_load(suite.read_text()) == definition, suite
-                else:
-                    suite.write_text(yaml.safe_dump(definition, sort_keys=False))
-                raw = folder / "cpu"
-                if not (raw / "batch_manifest.json").is_file():
-                    if raw.exists():
-                        raw.rename(folder / f"interrupted-cpu-{uuid4().hex}")
-                    run_cmd = [
-                        "scripts/run_vla_cpu.sh",
-                        "-m",
-                        "drone_vla.flight_collection",
-                        "generate",
-                        "--suite",
-                        str(suite),
-                        "--output",
-                        str(raw),
-                        "--count",
-                        "1",
-                        "--attempts",
-                        "1",
-                        "--seed",
-                        str(first["seed"]),
-                    ]
-                    try:
-                        run(run_cmd, folder / "cpu.log")
-                    except AssertionError:
-                        if not (raw / "batch_manifest.json").is_file():
-                            raise
+                raw = cpu_candidate(
+                    folder, {**base, "missions": [mission]}, first["seed"]
+                )
                 if not read_json(raw / "batch_manifest.json")["episodes"]:
                     break
                 accepted.append(str(raw.relative_to(root)))
@@ -277,6 +253,13 @@ def qualify(root: Path, wave: int, workers: int) -> None:
 
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(qualify_start, groups.values()))
+        alternates = alternate_starts(selected)
+        list(
+            pool.map(
+                partial(qualify_aperture, root),
+                (r for r in selected if r["seed"] in alternates),
+            )
+        )
     for batch in sorted({r["batch"] for r in selected}):
         group = root / batch
         if (group / "collection_complete.json").is_file():
@@ -287,12 +270,28 @@ def qualify(root: Path, wave: int, workers: int) -> None:
         for row in (r for r in selected if r["batch"] == batch):
             record = read_json(root / "starts" / str(row["seed"]) / "accepted.json")
             source = root / record["sources"][record["names"].index(row["name"])]
+            if row["seed"] in alternates:
+                source = (
+                    root
+                    / read_json(root / "starts" / str(row["seed"]) / "aperture.json")[
+                        "source"
+                    ]
+                )
             info = read_json(source / "batch_manifest.json")
             item = info["episodes"][0].copy()
             missions.extend(yaml.safe_load(Path(info["suite"]).read_text())["missions"])
             original = source / item["folder"]
             item["folder"] = f"episode_{len(entries):06}"
             dest = group / item["folder"]
+            if dest.is_symlink() and dest.resolve() != original:
+                # A provisional CPU selection may be replaced only before recording.
+                assert (
+                    not (dest / "physx").exists()
+                    and not (group / "physics_collection.json").exists()
+                )
+                replacement = dest.with_suffix(".next")
+                replacement.symlink_to(original, target_is_directory=True)
+                replacement.replace(dest)
             if not dest.exists():
                 dest.symlink_to(original, target_is_directory=True)
             assert dest.resolve() == original
