@@ -108,6 +108,7 @@ The [matched controller mission benchmark](docs/vla/evidence/controller_robustne
 compares subscription Codex and local OpenVLA on the same 40 closed-loop starts
 across all 20 task families and the same 400 recorded camera frames. It reports
 mission completion, ordered phases, gate clearance, plan latency and waypoint errors.
+Watch the 40 starts side by side with a labeled map drawn over each model’s saved camera footage. [Chaptered replay](docs/vla/evidence/controller_robustness/matched-starts.mp4)
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,

@@ -12,6 +12,19 @@ The same scorer passed all 40 original controller demonstrations and rejected al
 
 ![Paired Codex and OpenVLA outcomes by family and start seed](codex/paired-outcomes.png)
 
+### Watch the matched flights
+
+Each of the 40 chapters pairs Codex and OpenVLA on one mission and start seed. The replay uses all 4,309 saved inference images. The map overlays the achieved path, heading and altitude at the time printed beside each camera. Both maps use the same scale, with world +Y up. The upper and lower openings of a stacked gate coincide in this top-down view. [Watch the chaptered MP4](matched-starts.mp4)
+
+The models requested observations at different times. Each camera holds its last image until its next request, including after that flight ends. The shared simulation clock advances at roughly 8× speed, with at least one video frame per observation. The overlays are added during video encoding.
+
+To rebuild the replay and the 40 individual clips from the saved benchmark, run this from the repository root with FFmpeg installed. Supply a fresh output directory.
+
+```bash
+scripts/run_vla_cpu.sh docs/vla/evidence/controller_robustness/map_videos.py \
+  outputs/waypoint_validation/matched-map-replay
+```
+
 ## Results by task
 
 The first four result columns score live flights. **Miss** means time expired with a requirement unmet. **Contact** includes clearance stops. The final two columns give mean 1.5-second position error in centimeters on 20 recorded frames per family. [Codex flight scores](codex/flights.json) · [OpenVLA flight scores](all-flights.json)
