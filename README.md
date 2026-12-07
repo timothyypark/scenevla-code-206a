@@ -111,6 +111,9 @@ mission completion, ordered phases, gate clearance, plan latency and waypoint er
 Watch the 40 starts side by side with a labeled map drawn over each model’s saved camera footage. [Chaptered replay](docs/vla/evidence/controller_robustness/matched-starts.mp4)
 The training audit measures expert speed and gate-crossing coverage across the 800 training flights and proposes data changes for the observed OpenVLA failures. [OpenVLA training analysis](docs/vla/evidence/controller_robustness/openvla-training.md)
 Ben’s 24 human-piloted simulator flights provide a reference for stick inputs, gate-crossing speeds and turn timing in the next synthetic collection. [Expert flight analysis](docs/vla/evidence/ben_flights/README.md)
+The paired synthetic pilot checks four gate openings followed by either landmark at two travel speeds. [Gate-to-landmark pilot and reproduction instructions](docs/vla/evidence/expert_pilot/README.md)
+
+The continuous-transit collection compares matched gate approaches against Ben’s flights and exports scene-conditioned waypoint data with global pose, onboard RGB and three future horizons. [256-flight generation, dataset and training handoff](docs/vla/evidence/expert_transit/README.md)
 
 The [synthetic camera collector](docs/vla/synthetic_collection.md) follows numbered
 gate sequences with seeded trajectory variations, an offline interactive preview,
