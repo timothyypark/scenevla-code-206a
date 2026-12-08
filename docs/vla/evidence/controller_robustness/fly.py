@@ -11,13 +11,18 @@ import numpy as np
 from drone_vla.synthetic_recording import digest, states
 from drone_vla.trajectory import dump_json
 from drone_vla.waypoint_execution import heading
+from drone_vla.waypoint_policy import CODEX_PROMPTS
 
 SEEDS = (43, 79)
 
 
-def check_report(path: Path, backend: str) -> None:
+def check_report(path: Path, backend: str, style: str) -> None:
     report = json.loads(path.read_text())
     assert report.get("backend") == backend, f"Expected a {backend} flight in {path}"
+    if backend == "codex":
+        assert report.get("codex_prompt", "baseline") == style, (
+            f"Prompt mismatch in {path}"
+        )
     assert report["reason"] in {"duration", "contact or clearance violation"}, (
         f"Flight interrupted by {report['reason']}. See {path}"
     )
@@ -77,6 +82,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
+    parser.add_argument("--codex-prompt", choices=CODEX_PROMPTS, default="baseline")
     parser.add_argument(
         "--shard",
         type=int,
@@ -102,6 +108,12 @@ def main() -> None:
         help="Evaluate a subset of the release task families",
     )
     parser.add_argument("--prepare-only", action="store_true")
+    parser.add_argument(
+        "--port-base",
+        type=int,
+        default=5090,
+        help="First SITL port offset for this benchmark",
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     trials = protocol(args.release, args.campaign, args.tasks, args.split)
@@ -118,7 +130,7 @@ def main() -> None:
         folder = args.output / trial["episode"]
         report_path = folder / "report.json"
         if report_path.exists():
-            check_report(report_path, args.backend)
+            check_report(report_path, args.backend, args.codex_prompt)
             continue
         command = [
             "scripts/run_vla_inference.sh",
@@ -145,10 +157,12 @@ def main() -> None:
             "--release",
             str(args.release),
             "--port-offset",
-            str(5090 + 20 * index),
+            str(args.port_base + 20 * index),
         ]
         if args.backend == "codex":
-            command.extend(["--model", "gpt-6.2-sol"])
+            command.extend(
+                ["--model", "gpt-6.2-sol", "--codex-prompt", args.codex_prompt]
+            )
         if args.gpu_lock:
             command = ["flock", str(args.gpu_lock), *command]
         log_path = folder.with_suffix(".log")
@@ -160,7 +174,7 @@ def main() -> None:
         assert report_path.is_file(), (
             f"Flight produced no report (exit {result.returncode}). See {log_path}"
         )
-        check_report(report_path, args.backend)
+        check_report(report_path, args.backend, args.codex_prompt)
 
 
 if __name__ == "__main__":
