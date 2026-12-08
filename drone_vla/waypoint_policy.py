@@ -18,6 +18,7 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 COLUMNS = ("forward_m", "left_m", "up_m", "delta_yaw_rad")
+CODEX_PROMPTS = ("baseline", "settle", "calibrated")
 HORIZON_KEYS = ("at_0_5_s", "at_1_0_s", "at_1_5_s")
 
 
@@ -97,7 +98,12 @@ def metric_rows(message: str) -> np.ndarray:
 
 
 def codex_prediction(
-    request: dict, image: Path, graph: dict, model: str, timeout: float
+    request: dict,
+    image: Path,
+    graph: dict,
+    model: str,
+    timeout: float,
+    prompt_style: str = "baseline",
 ) -> np.ndarray:
     # One independent exposure per session, outside the project working tree.
     with tempfile.TemporaryDirectory(prefix="waypoint-codex-") as directory:
@@ -142,6 +148,7 @@ def codex_prediction(
                 "For a gate passage, follow the opening axis until the vehicle center is "
                 "at least half the gate thickness plus 0.4 m past the center plane. "
                 "The 0.4 m allows room for the propellers and tracking error. Then hold.\n"
+                + codex_guidance(prompt_style)
                 + waypoint_prompt(request, graph)
             ),
             text=True,
@@ -150,6 +157,37 @@ def codex_prediction(
             timeout=timeout,
         )
         return metric_rows(answer.read_text())
+
+
+def codex_guidance(style: str) -> str:
+    if style == "baseline":
+        return ""
+    assert style in CODEX_PROMPTS
+    settle = (
+        "Treat observation as a terminal camera viewpoint. For an approach, make "
+        "progress from far away, ease to a stop where the whole landmark is clearly "
+        "framed, and maintain that view for the rest of the mission. When the view "
+        "is achieved, return three zero offsets. For a turn, rotate in place until "
+        "the landmark is framed. A visible landmark is not a destination to fly into. "
+        "After clearing a single requested gate, stay on the exit side and settle. "
+        "For a sequence, advance to the next clause after completing the current one. "
+        "The movement limits are ceilings; shorter moves and zero motion are valid.\n"
+    )
+    if style == "settle":
+        return settle
+    # Typical end views measured on the controller release's training split.
+    return settle + (
+        "For this simulator's toy landmarks, a plain dog view is from 1.10 m "
+        "horizontal range, a dinosaur view from 1.00 m, at about world z=0.65 m. "
+        "For a view from above, maintain the landmark's horizontal range and aim "
+        "for a viewing elevation of 35 degrees above its map center. "
+        "Use the current pose and landmark XY to calculate horizontal range. "
+        "Move toward the landmark by only the excess range, or back away by only "
+        "the shortfall, keeping the camera facing it. Correct height separately. "
+        "Clip the translation vector to the step limit. Close small residuals "
+        "smoothly; when within a few centimetres of the desired view and facing "
+        "the landmark, hold still. A turn-and-find asks only for a yaw change.\n"
+    )
 
 
 def gpt_prediction(
@@ -235,7 +273,7 @@ def predictor(args: argparse.Namespace) -> Callable[[dict, Path], np.ndarray]:
             and "logged in using chatgpt" in status.stdout.lower()
         ), "Run codex login and sign in with ChatGPT before starting the Codex worker"
         return lambda req, img: codex_prediction(
-            req, img, graph, args.model, args.timeout
+            req, img, graph, args.model, args.timeout, args.codex_prompt
         )
     if args.backend == "gpt":
         assert os.environ.get("OPENAI_API_KEY"), "Set OPENAI_API_KEY to use GPT"
@@ -283,6 +321,7 @@ def policy_arguments(
         default=Path("outputs/datasets/controller_scene_waypoints_1000_v1"),
     )
     parser.add_argument("--model", default="", help="Model override for GPT or Codex")
+    parser.add_argument("--codex-prompt", choices=CODEX_PROMPTS, default="baseline")
     parser.add_argument(
         "--checkpoint",
         type=Path,

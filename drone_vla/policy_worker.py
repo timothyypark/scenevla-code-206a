@@ -78,6 +78,8 @@ class PolicyWorker:
         ]
         if args.backend == "openvla" and args.checkpoint:
             command.extend(["--checkpoint", str(args.checkpoint)])
+        if args.backend == "codex":
+            command.extend(["--codex-prompt", args.codex_prompt])
         with (folder / "worker.log").open("w") as log:
             process = subprocess.Popen(
                 command, env=env, stdout=log, stderr=log, start_new_session=True

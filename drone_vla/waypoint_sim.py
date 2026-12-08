@@ -310,6 +310,7 @@ def episode(
     return {
         "reason": reason,
         "backend": args.backend,
+        **({"codex_prompt": args.codex_prompt} if args.backend == "codex" else {}),
         "model": policy_model(args) or None,
         "checkpoint": str(args.checkpoint) if args.backend == "openvla" else None,
         "provenance": provenance,

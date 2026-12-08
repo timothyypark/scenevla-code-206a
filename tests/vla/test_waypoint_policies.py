@@ -94,8 +94,9 @@ def test_resident_recorded_worker_writes_matching_episode_and_pixels(
         assert image.shape == (224, 224, 3) and image[0, 0].tolist() == [30, 90, 12]
 
 
+@pytest.mark.parametrize("prompt_style", ["baseline", "settle", "calibrated"])
 def test_codex_worker_reads_cli_final_message_for_each_exposure(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prompt_style: str
 ) -> None:
     # The CLI boundary is a process. Exercise its stdin and file arguments
     # through a resident worker without consuming subscription usage in CI.
@@ -149,7 +150,16 @@ echo 'diagnostic text, not the prediction'
         )
     )
     args = parser.parse_args(
-        ["--backend", "codex", "--model", "test-codex", "--release", str(release)]
+        [
+            "--backend",
+            "codex",
+            "--model",
+            "test-codex",
+            "--release",
+            str(release),
+            "--codex-prompt",
+            prompt_style,
+        ]
     )
     folder = tmp_path / "mailbox"
     pose = np.array([0.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0])
@@ -178,7 +188,10 @@ echo 'diagnostic text, not the prediction'
                 assert "error" in reply and "rows" not in reply
     schema = json.loads((folder / "000000.png.schema").read_text())
     assert schema["required"] == list(HORIZON_KEYS)
-    prompt = json.loads((folder / "000000.png.prompt").read_text().splitlines()[-1])
+    text = (folder / "000000.png.prompt").read_text()
+    assert ("return three zero offsets" in text) == (prompt_style != "baseline")
+    assert ("1.10 m" in text) == (prompt_style == "calibrated")
+    prompt = json.loads(text.splitlines()[-1])
     assert prompt == {
         "mission": "Hold near the gate",
         "pose": pose.tolist(),

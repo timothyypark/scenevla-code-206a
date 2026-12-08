@@ -135,6 +135,7 @@ def evaluate(args: argparse.Namespace, worker: PolicyWorker | None) -> dict:
         "frames_per_flight": args.frames_per_flight,
         "backend": args.backend if worker else "stationary baseline",
         "model": policy_model(args) or None,
+        **({"codex_prompt": args.codex_prompt} if args.backend == "codex" else {}),
         "horizons_s": HORIZONS.tolist(),
         "returned": len(errors),
         "attempted": len(samples),
