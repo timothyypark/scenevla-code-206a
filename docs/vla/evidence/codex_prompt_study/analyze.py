@@ -3,6 +3,7 @@
 import argparse
 import csv
 import json
+import re
 from collections import defaultdict
 from pathlib import Path
 from typing import Any
@@ -150,8 +151,9 @@ def training_views() -> dict:
     return result
 
 
-def flight_results(study: Path, dest: Path, model: str) -> None:
+def flight_results(study: Path, dest: Path, model: str) -> dict:
     rows = []
+    latency = []
     historic = read(FLIGHTS / "controller-all-codex/scores.json")
     archived = {r["episode"]: r for r in historic}
     for split, styles, seed, tasks in (
@@ -188,6 +190,18 @@ def flight_results(study: Path, dest: Path, model: str) -> None:
                 )
                 assert r["controller"]["success"] and not r["stationary"]["success"]
                 s = r["codex"]
+                # Check the actual CLI sessions as well as the requested model in the report.
+                episode = folder / r["episode"]
+                models = re.findall(
+                    r"^model: (.+)$",
+                    (episode / "requests/worker.log").read_text(),
+                    re.MULTILINE,
+                )
+                decisions = read(episode / "decisions.json")
+                assert len(models) == len(decisions) == s["requests"] and set(
+                    models
+                ) == {model}
+                latency.extend(event["wall_latency_s"] for event in decisions)
                 rows.append(
                     {
                         "split": split,
@@ -209,6 +223,12 @@ def flight_results(study: Path, dest: Path, model: str) -> None:
                     }
                 )
     write_csv(dest / "flights.csv", rows)
+    return {
+        "completed_flights": len(rows),
+        "cli_model_verified_requests": len(latency),
+        "median_request_latency_s": float(np.median(latency)),
+        "p90_request_latency_s": float(np.percentile(latency, 90)),
+    }
 
 
 def main() -> None:
@@ -219,11 +239,12 @@ def main() -> None:
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
     frames = replay_results(args.study, args.destination, args.model)
-    flight_results(args.study, args.destination, args.model)
+    timing = flight_results(args.study, args.destination, args.model)
     (args.destination / "summary.json").write_text(
         json.dumps(
             {
                 "model": args.model,
+                "flight_timing": timing,
                 "archived_400_model": "gpt-6.2-sol",
                 "training_views": training_views(),
                 "frame_endpoints": frames,

@@ -1,4 +1,12 @@
 {
+  "model": "gpt-6.2-sol",
+  "flight_timing": {
+    "completed_flights": 18,
+    "cli_model_verified_requests": 340,
+    "median_request_latency_s": 8.928868270013481,
+    "p90_request_latency_s": 11.684069682695554
+  },
+  "archived_400_model": "gpt-6.2-sol",
   "training_views": {
     "approach_dog": {
       "episodes": 40,
