@@ -1,0 +1,60 @@
+{
+  "paired_flights": {
+    "development/settle": {
+      "both_pass": 0,
+      "first_only": 0,
+      "second_only": 0,
+      "both_miss": 2
+    },
+    "development/calibrated": {
+      "both_pass": 2,
+      "first_only": 0,
+      "second_only": 0,
+      "both_miss": 0
+    },
+    "confirmation/baseline": {
+      "both_pass": 1,
+      "first_only": 0,
+      "second_only": 1,
+      "both_miss": 2
+    },
+    "confirmation/settle": {
+      "both_pass": 1,
+      "first_only": 1,
+      "second_only": 0,
+      "both_miss": 2
+    },
+    "confirmation/calibrated": {
+      "both_pass": 3,
+      "first_only": 0,
+      "second_only": 1,
+      "both_miss": 0
+    },
+    "gate-history/gate-history": {
+      "both_pass": 2,
+      "first_only": 0,
+      "second_only": 0,
+      "both_miss": 0
+    }
+  },
+  "paired_frame_errors": {
+    "baseline": {
+      "second_minus_first_mean_error_cm": -6.710249999999999,
+      "second_closer": 23,
+      "first_closer": 12,
+      "tied_at_csv_precision": 5
+    },
+    "settle": {
+      "second_minus_first_mean_error_cm": -0.32937500000000003,
+      "second_closer": 13,
+      "first_closer": 17,
+      "tied_at_csv_precision": 10
+    },
+    "calibrated": {
+      "second_minus_first_mean_error_cm": -4.465999999999999,
+      "second_closer": 15,
+      "first_closer": 4,
+      "tied_at_csv_precision": 21
+    }
+  }
+}

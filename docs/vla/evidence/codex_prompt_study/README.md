@@ -1,5 +1,7 @@
 # Why Codex missed controller missions
 
+GPT-6.2 Astra repeated this GPT-6.2 Sol study using the same starts, prompts and recorded camera frames. [Astra versus Sol results](astra/README.md)
+
 The calibrated prompt completed **3/4 matched confirmation missions**, compared with **1/4** for a fresh run of the original prompt. Defining the observation viewpoint helped the most. A separate prompt that included earlier positions completed both standalone gate starts. Across the study, 18 complete Isaac flights, 120 predictions on matched recorded frames and eight targeted gate predictions were scored.
 
 | Confirmation mission, seed 79 | Original | Explicit settling | Calibrated viewpoints |

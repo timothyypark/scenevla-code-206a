@@ -1,0 +1,19 @@
+split,style,task,episode,seed,success,accepted,requests,contact_or_clearance_stop,phases_completed,passages,terminal_peak_speed_m_s,failures
+development,settle,approach_dog,039332c9d879ac1e2c184a6cbe78db92e7a801334725900b0e5b9a5c1f78a8f7,43,False,8,8,False,0,0,0.0169,missing approach:1 (observe)
+development,settle,observe_above,170f7d9336deeeb45da3fe153a9fca556a1395c6b7707ca0a24a7f29a126f810,43,False,10,10,False,0,0,0.0026,missing above:1 (observe)
+development,calibrated,approach_dog,039332c9d879ac1e2c184a6cbe78db92e7a801334725900b0e5b9a5c1f78a8f7,43,True,8,8,False,1,0,0.017,
+development,calibrated,observe_above,170f7d9336deeeb45da3fe153a9fca556a1395c6b7707ca0a24a7f29a126f810,43,True,10,10,False,1,0,0.0026,
+confirmation,baseline,approach_dog,13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f,79,False,9,9,False,1,0,0.0205,left final observation pose
+confirmation,baseline,observe_above,5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c,79,False,8,8,False,1,0,0.0053,left final observation pose
+confirmation,baseline,gate_pass,72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a,79,True,28,28,False,1,1,0.0064,
+confirmation,baseline,find_dog,1155c9711d52a14b4632ac68ec45fe62ca266a3f04bb6bdb46a74317d1563b8f,79,True,26,26,False,2,0,0.0254,
+confirmation,settle,approach_dog,13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f,79,False,9,9,False,0,0,0.0245,missing approach:1 (observe)
+confirmation,settle,observe_above,5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c,79,False,8,8,False,0,0,0.0053,missing above:1 (observe)
+confirmation,settle,gate_pass,72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a,79,False,28,28,False,0,0,0.0065,incomplete crossings: 0/1 | missing ordered passage: gate:2
+confirmation,settle,find_dog,1155c9711d52a14b4632ac68ec45fe62ca266a3f04bb6bdb46a74317d1563b8f,79,True,26,26,False,2,0,0.0253,
+confirmation,calibrated,approach_dog,13198c7bc0edbfd7d849052dfc56959e721fb38403520ec157e0110f79a4946f,79,True,9,9,False,1,0,0.0245,
+confirmation,calibrated,observe_above,5652c8ffd481ce60be4a497687234bf1969ffd68d6a46388d6c0b0930b01336c,79,True,8,8,False,1,0,0.0052,
+confirmation,calibrated,gate_pass,72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a,79,True,28,28,False,1,1,0.0064,
+confirmation,calibrated,find_dog,1155c9711d52a14b4632ac68ec45fe62ca266a3f04bb6bdb46a74317d1563b8f,79,True,26,26,False,2,0,0.0254,
+history-0,gate-history,gate_pass,3e050689a6963cdbc381f0aae28a3f3c8caa31174398a73cb55da2aeaa998d35,43,True,27,27,False,1,1,0.0055,
+history-1,gate-history,gate_pass,72569bd185776189bf7ee6cb946775f4fe2a21336f3ce3d68f7040beee951d9a,79,True,28,28,False,1,1,0.0065,
