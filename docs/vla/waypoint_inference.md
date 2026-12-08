@@ -50,6 +50,8 @@ The model adapters use the scene release at `outputs/datasets/controller_scene_w
 
 Start with one held-out exposure, then run a short paused gate flight. `--timeout` is wall seconds per reply. `--duration` is simulated flight time. Give each invocation a fresh output directory.
 
+The Codex worker accepts `--codex-prompt baseline` (default), `settle` for explicit stopping and clause transitions, or `calibrated` to add the toy landmark viewing distances and elevation measured on the controller training split. These three styles use the same input fields. The experimental `gate-history` style adds up to 12 earlier observed XYZ positions to the calibrated prompt for a standalone passage. Use it in a chronological flight to supply that history. The chosen style is recorded in the flight or offline report. [Matched experiment and reproduction commands](evidence/codex_prompt_study/README.md)
+
 ```bash
 scripts/run_vla_inference.sh offline --backend codex --count 1 --timeout 90 \
     --output outputs/waypoint_runs/codex-frame-01
