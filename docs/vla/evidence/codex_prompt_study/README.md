@@ -76,10 +76,11 @@ The four confirmation families were chosen after inspecting historical outcomes.
 
 ## Reproduce
 
-Run from the repository root in the configured Isaac workspace with the original controller release, source campaign, saved 400-frame Codex evaluation and installed Codex CLI signed in. Use new output directories for a fresh experiment. The flight runner verifies completed reports before reusing them. The replay runner resumes at missing image/prompt pairs. The default flight lock serializes GPU use.
+Run from the repository root in the configured Isaac workspace with the original controller release, source campaign, saved 400-frame Codex evaluation and installed Codex CLI signed in. Use new output directories for a fresh experiment. The flight runner verifies completed reports before reusing them. The replay runner resumes at missing image/prompt pairs. The default flight lock serializes GPU use. Select the same model for the flights, replays, gate probes and scoring. Use a separate study directory for each model.
 
 ```bash
-study=outputs/waypoint_validation/codex-prompt-study-repeat
+export VLA_CODEX_MODEL=gpt-6.2-sol  # Change to gpt-6.2-astra to repeat with Astra.
+study=outputs/waypoint_validation/codex-prompt-study-repeat-$VLA_CODEX_MODEL
 tools=docs/vla/evidence/codex_prompt_study
 
 for style in settle calibrated; do
@@ -88,12 +89,12 @@ done
 for style in baseline settle calibrated; do
   bash "$tools/run.sh" "$study/confirmation-$style" "$style" 1 approach_dog observe_above gate_pass find_dog
 done
-scripts/run_vla_cpu.sh "$tools/replay.py" "$study/replay" baseline settle calibrated
-scripts/run_vla_cpu.sh "$tools/gate_history.py" "$study/gate-history"
+scripts/run_vla_cpu.sh "$tools/replay.py" "$study/replay" baseline settle calibrated --model "$VLA_CODEX_MODEL"
+scripts/run_vla_cpu.sh "$tools/gate_history.py" "$study/gate-history" --model "$VLA_CODEX_MODEL"
 for shard in 0 1; do
   bash "$tools/run.sh" "$study/history-$shard" gate-history "$shard" gate_pass
 done
-scripts/run_vla_cpu.sh "$tools/analyze.py" "$study" "$study/results"
+scripts/run_vla_cpu.sh "$tools/analyze.py" "$study" "$study/results" --model "$VLA_CODEX_MODEL"
 ```
 
 Flight `requests/` contains the exact image, pose, reply and worker log for each inference. `decisions.json` records which plans the executor accepted and `trace.json` contains the achieved flight. The benchmark's `progress.json` records the full mission score. The analysis checks that every expected task and prompt finished before writing its combined flight table.

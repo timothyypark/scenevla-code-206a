@@ -19,6 +19,7 @@ from drone_vla.waypoint_policy import (
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--model", default="gpt-6.2-sol")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     root = Path("outputs/waypoint_validation/controller-all-codex")
@@ -52,13 +53,14 @@ def main() -> None:
                         observation,
                         folder / f"{i:06}.png",
                         graph,
-                        "gpt-6.2-sol",
+                        args.model,
                         60,
                         "calibrated",
                     )
                     atomic_json(
                         dest,
                         {
+                            "model": args.model,
                             "episode": flight["episode"],
                             "index": i,
                             "history": history,
@@ -71,6 +73,7 @@ def main() -> None:
                     and reply["index"] == i
                     and reply["history"] == history
                 )
+                assert reply.get("model", "gpt-6.2-sol") == args.model, dest
                 plan = np.array(reply["plan"])
                 attitude = Rotation.from_quat(np.roll(req["pose"][3:], -1))
                 body_x = attitude.as_matrix()[:, 0]

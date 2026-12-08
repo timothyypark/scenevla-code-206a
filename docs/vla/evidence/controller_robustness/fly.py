@@ -16,10 +16,11 @@ from drone_vla.waypoint_policy import CODEX_PROMPTS
 SEEDS = (43, 79)
 
 
-def check_report(path: Path, backend: str, style: str) -> None:
+def check_report(path: Path, backend: str, style: str, model: str) -> None:
     report = json.loads(path.read_text())
     assert report.get("backend") == backend, f"Expected a {backend} flight in {path}"
     if backend == "codex":
+        assert report["model"] == model, f"Model mismatch in {path}"
         assert report.get("codex_prompt", "baseline") == style, (
             f"Prompt mismatch in {path}"
         )
@@ -82,6 +83,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
+    parser.add_argument(
+        "--model", default="gpt-6.2-sol", help="Codex model for this benchmark"
+    )
     parser.add_argument("--codex-prompt", choices=CODEX_PROMPTS, default="baseline")
     parser.add_argument(
         "--shard",
@@ -130,7 +134,7 @@ def main() -> None:
         folder = args.output / trial["episode"]
         report_path = folder / "report.json"
         if report_path.exists():
-            check_report(report_path, args.backend, args.codex_prompt)
+            check_report(report_path, args.backend, args.codex_prompt, args.model)
             continue
         command = [
             "scripts/run_vla_inference.sh",
@@ -160,9 +164,7 @@ def main() -> None:
             str(args.port_base + 20 * index),
         ]
         if args.backend == "codex":
-            command.extend(
-                ["--model", "gpt-6.2-sol", "--codex-prompt", args.codex_prompt]
-            )
+            command.extend(["--model", args.model, "--codex-prompt", args.codex_prompt])
         if args.gpu_lock:
             command = ["flock", str(args.gpu_lock), *command]
         log_path = folder.with_suffix(".log")
@@ -174,7 +176,7 @@ def main() -> None:
         assert report_path.is_file(), (
             f"Flight produced no report (exit {result.returncode}). See {log_path}"
         )
-        check_report(report_path, args.backend, args.codex_prompt)
+        check_report(report_path, args.backend, args.codex_prompt, args.model)
 
 
 if __name__ == "__main__":

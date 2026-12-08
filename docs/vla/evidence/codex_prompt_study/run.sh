@@ -8,6 +8,6 @@ shift 3
 export VLA_CPU_VISIBLE_DEVICES=${VLA_CPU_VISIBLE_DEVICES:-0}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 scripts/run_vla_cpu.sh docs/vla/evidence/controller_robustness/fly.py "$root" --backend codex \
-    --codex-prompt "$style" --shard "$index" 2 --port-base "${VLA_PORT_BASE:-5090}" \
+    --model "${VLA_CODEX_MODEL:-gpt-6.2-sol}" --codex-prompt "$style" --shard "$index" 2 --port-base "${VLA_PORT_BASE:-5090}" \
     --gpu-lock "${VLA_GPU_LOCK:-$PWD/outputs/synthetic/.gpu.lock}" --tasks "$@"
 scripts/run_vla_cpu.sh docs/vla/evidence/controller_robustness/score.py "$root" --backend codex --completed-only

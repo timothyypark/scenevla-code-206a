@@ -50,7 +50,7 @@ def endpoints(predicted: np.ndarray, expert: np.ndarray) -> dict:
     }
 
 
-def replay_results(study: Path, dest: Path) -> dict:
+def replay_results(study: Path, dest: Path, model: str) -> dict:
     full = read(FLIGHTS / "controller-codex-400/offline.json")["samples"]
     live = read(FLIGHTS / "controller-all-codex/protocol.json")
     indices = select(full, {r["episode"] for r in live})
@@ -74,6 +74,7 @@ def replay_results(study: Path, dest: Path) -> dict:
                 trial["style"],
                 trial["index"],
             ) == (r["episode"], r["tick"], style, i)
+            assert trial.get("model", "gpt-6.2-sol") == model
             pred = np.array(trial["prediction"][-1])
             target = np.array(r["expected"][-1])
             predicted.append(pred)
@@ -149,7 +150,7 @@ def training_views() -> dict:
     return result
 
 
-def flight_results(study: Path, dest: Path) -> None:
+def flight_results(study: Path, dest: Path, model: str) -> None:
     rows = []
     historic = read(FLIGHTS / "controller-all-codex/scores.json")
     archived = {r["episode"]: r for r in historic}
@@ -182,7 +183,7 @@ def flight_results(study: Path, dest: Path) -> None:
                 report = read(folder / r["episode"] / "report.json")
                 assert (
                     report["codex_prompt"] == style
-                    and report["model"] == "gpt-6.2-sol"
+                    and report["model"] == model
                     and report["mode"] == "pause"
                 )
                 assert r["controller"]["success"] and not r["stationary"]["success"]
@@ -214,13 +215,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("study", type=Path)
     parser.add_argument("destination", type=Path)
+    parser.add_argument("--model", default="gpt-6.2-sol")
     args = parser.parse_args()
     args.destination.mkdir(parents=True, exist_ok=True)
-    frames = replay_results(args.study, args.destination)
-    flight_results(args.study, args.destination)
+    frames = replay_results(args.study, args.destination, args.model)
+    flight_results(args.study, args.destination, args.model)
     (args.destination / "summary.json").write_text(
         json.dumps(
-            {"training_views": training_views(), "frame_endpoints": frames},
+            {
+                "model": args.model,
+                "archived_400_model": "gpt-6.2-sol",
+                "training_views": training_views(),
+                "frame_endpoints": frames,
+            },
             indent=2,
             allow_nan=False,
         )

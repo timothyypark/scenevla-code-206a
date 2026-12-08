@@ -33,6 +33,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
     p.add_argument("styles", nargs="+", choices=SINGLE_FRAME_PROMPTS)
+    p.add_argument("--model", default="gpt-6.2-sol")
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
@@ -48,6 +49,8 @@ def main() -> None:
         i, style = item
         dest = args.output / f"{i:06}-{style}.json"
         if dest.is_file():
+            prior = json.loads(dest.read_text())
+            assert prior.get("model", "gpt-6.2-sol") == args.model, dest
             return
         row = data["samples"][i]
         prefix = offline / "requests" / f"{i:06}"
@@ -57,12 +60,13 @@ def main() -> None:
             and abs(req["stamp"] * 480 - row["tick"]) < 0.01
         )
         pred = codex_prediction(
-            req, prefix.with_suffix(".png"), graph, data["model"], 60, style
+            req, prefix.with_suffix(".png"), graph, args.model, 60, style
         )
         assert pred.shape == (3, 4) and np.isfinite(pred).all()
         atomic_json(
             dest,
             {
+                "model": args.model,
                 "index": i,
                 "style": style,
                 "task": row["task"],
