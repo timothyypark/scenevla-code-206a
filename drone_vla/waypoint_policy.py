@@ -18,7 +18,8 @@ from PIL import Image
 from scipy.spatial.transform import Rotation
 
 COLUMNS = ("forward_m", "left_m", "up_m", "delta_yaw_rad")
-CODEX_PROMPTS = ("baseline", "settle", "calibrated")
+SINGLE_FRAME_PROMPTS = ("baseline", "settle", "calibrated")
+CODEX_PROMPTS = (*SINGLE_FRAME_PROMPTS, "gate-history")
 HORIZON_KEYS = ("at_0_5_s", "at_1_0_s", "at_1_5_s")
 
 
@@ -95,6 +96,18 @@ def waypoint_prompt(request: dict, graph: dict) -> str:
 def metric_rows(message: str) -> np.ndarray:
     rows = json.loads(message)
     return np.array([[rows[k][c] for c in COLUMNS] for k in HORIZON_KEYS], dtype=float)
+
+
+def with_gate_history(request: dict, earlier: list[list[float]]) -> dict:
+    # Preserve the start and recent position while bounding the context on long flights.
+    indices = np.linspace(0, len(earlier) - 1, min(12, len(earlier)), dtype=int)
+    prior = [np.round(earlier[i], 3).tolist() for i in indices]
+    return request | {
+        "instruction": request["instruction"]
+        + "\nEarlier measured vehicle XYZ positions in this flight, in time order: "
+        + json.dumps(prior)
+        + ". Use those observations and the current pose to decide whether you have already passed the requested opening. Continue through if still entering, or hold on the exit side after clearing it."
+    }
 
 
 def codex_prediction(
@@ -272,9 +285,23 @@ def predictor(args: argparse.Namespace) -> Callable[[dict, Path], np.ndarray]:
             status.returncode == 0
             and "logged in using chatgpt" in status.stdout.lower()
         ), "Run codex login and sign in with ChatGPT before starting the Codex worker"
-        return lambda req, img: codex_prediction(
-            req, img, graph, args.model, args.timeout, args.codex_prompt
-        )
+        episode = ""
+        last_stamp = -np.inf
+        earlier: list[list[float]] = []
+
+        def codex(req: dict, img: Path) -> np.ndarray:
+            nonlocal episode, last_stamp
+            if args.codex_prompt == "gate-history":
+                if req["episode"] != episode or req["stamp"] <= last_stamp:
+                    earlier.clear()
+                episode, last_stamp = req["episode"], req["stamp"]
+                req = with_gate_history(req, earlier)
+                earlier.append(req["pose"][:3])
+            return codex_prediction(
+                req, img, graph, args.model, args.timeout, args.codex_prompt
+            )
+
+        return codex
     if args.backend == "gpt":
         assert os.environ.get("OPENAI_API_KEY"), "Set OPENAI_API_KEY to use GPT"
         model_id = policy_model(args)

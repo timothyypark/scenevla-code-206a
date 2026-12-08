@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from drone_vla.waypoint_policy import (
-    CODEX_PROMPTS,
+    SINGLE_FRAME_PROMPTS,
     atomic_json,
     codex_prediction,
     scene_map,
@@ -32,7 +32,7 @@ def select(samples: list[dict], live_ids: set[str]) -> list[int]:
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("output", type=Path)
-    p.add_argument("styles", nargs="+", choices=CODEX_PROMPTS)
+    p.add_argument("styles", nargs="+", choices=SINGLE_FRAME_PROMPTS)
     p.add_argument("--workers", type=int, default=2)
     args = p.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)

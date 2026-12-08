@@ -94,7 +94,9 @@ def test_resident_recorded_worker_writes_matching_episode_and_pixels(
         assert image.shape == (224, 224, 3) and image[0, 0].tolist() == [30, 90, 12]
 
 
-@pytest.mark.parametrize("prompt_style", ["baseline", "settle", "calibrated"])
+@pytest.mark.parametrize(
+    "prompt_style", ["baseline", "settle", "calibrated", "gate-history"]
+)
 def test_codex_worker_reads_cli_final_message_for_each_exposure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, prompt_style: str
 ) -> None:
@@ -173,15 +175,18 @@ echo 'diagnostic text, not the prediction'
                 }
             )
         )
-        for index in range(2):
+        for index, episode in enumerate(("cli", "cli", "new-flight")):
             worker.submit(
-                Snapshot("cli", index, 1.0, pose), rgb, "Hold near the gate", 0.0
+                Snapshot(episode, index, 1.0 + index, pose),
+                rgb,
+                "Hold near the gate",
+                0.0,
             )
             deadline = time.monotonic() + 5
             while (reply := worker.poll(index)) is None:
                 assert time.monotonic() < deadline
                 time.sleep(0.005)
-            assert (reply["episode"], reply["index"]) == ("cli", index)
+            assert (reply["episode"], reply["index"]) == (episode, index)
             if index == 0:
                 np.testing.assert_allclose(np.array(reply["rows"])[:, 0], [0, 0.1, 0.2])
             else:
@@ -190,8 +195,14 @@ echo 'diagnostic text, not the prediction'
     assert schema["required"] == list(HORIZON_KEYS)
     text = (folder / "000000.png.prompt").read_text()
     assert ("return three zero offsets" in text) == (prompt_style != "baseline")
-    assert ("1.10 m" in text) == (prompt_style == "calibrated")
+    assert ("1.10 m" in text) == (prompt_style in {"calibrated", "gate-history"})
     prompt = json.loads(text.splitlines()[-1])
+    if prompt_style == "gate-history":
+        for index, positions in enumerate(([], [pose[:3].tolist()], [])):
+            sent = (folder / f"{index:06}.png.prompt").read_text()
+            mission = json.loads(sent.splitlines()[-1])["mission"]
+            assert f"in time order: {json.dumps(positions)}." in mission
+        prompt["mission"] = prompt["mission"].splitlines()[0]
     assert prompt == {
         "mission": "Hold near the gate",
         "pose": pose.tolist(),

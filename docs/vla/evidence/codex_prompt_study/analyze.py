@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 from replay import select
 
-from drone_vla.waypoint_policy import CODEX_PROMPTS
+from drone_vla.waypoint_policy import SINGLE_FRAME_PROMPTS
 
 FLIGHTS = Path("outputs/waypoint_validation")
 RELEASE = Path("outputs/datasets/controller_scene_waypoints_1000_v1")
@@ -63,7 +63,7 @@ def replay_results(study: Path, dest: Path) -> dict:
     expert = expert[indices]
     result["hold"] = endpoints(np.zeros_like(expert), expert)
     rows = []
-    for style in CODEX_PROMPTS:
+    for style in SINGLE_FRAME_PROMPTS:
         predicted = []
         for i in indices:
             r = full[i]
@@ -162,13 +162,15 @@ def flight_results(study: Path, dest: Path) -> None:
         ),
         (
             "confirmation",
-            CODEX_PROMPTS,
+            SINGLE_FRAME_PROMPTS,
             79,
             {"approach_dog", "observe_above", "gate_pass", "find_dog"},
         ),
+        ("history-0", ("gate-history",), 43, {"gate_pass"}),
+        ("history-1", ("gate-history",), 79, {"gate_pass"}),
     ):
         for style in styles:
-            folder = study / f"{split}-{style}"
+            folder = study / (split if style == "gate-history" else f"{split}-{style}")
             trials = read(folder / "progress.json")
             assert len(trials) == len(tasks) and {r["task"] for r in trials} == tasks
             for r in trials:
