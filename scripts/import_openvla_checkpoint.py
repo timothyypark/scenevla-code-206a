@@ -2,9 +2,10 @@
 
 import argparse
 import json
+import re
 import shutil
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZipFile
 
 
@@ -24,7 +25,13 @@ def main() -> None:
     ):
         run = Path(temp) / "run"
         (run / "checkpoints").mkdir(parents=True)
-        config = json.loads(archive.read("config.json"))
+        (checkpoint,) = [
+            PurePosixPath(name) for name in archive.namelist() if name.endswith(".pt")
+        ]
+        root = checkpoint.parents[1]
+        match = re.fullmatch(r"(step-\d+)-epoch-\d+-loss=.+\.pt", checkpoint.name)
+        assert match and checkpoint.parent.name == "checkpoints", checkpoint
+        config = json.loads(archive.read(str(root / "config.json")))
         model = config["vla"]
         assert (
             model["type"]
@@ -38,14 +45,12 @@ def main() -> None:
         # in the trainer fork, including the 256 extra action tokens.
         model["base_vlm"] = "prism-qwen25-extra-dinosiglip-224px+0_5b"
         (run / "config.json").write_text(json.dumps(config, indent=2) + "\n")
-        stats = archive.read("dataset_statistics.json")
+        stats = archive.read(str(root / "dataset_statistics.json"))
         assert len(json.loads(stats)["drone_scene_waypoint"]["action"]["q01"]) == 12
         (run / "dataset_statistics.json").write_bytes(stats)
-        (checkpoint,) = [name for name in archive.namelist() if name.endswith(".pt")]
-        assert Path(checkpoint).name.startswith("step-011926-")
         with (
-            archive.open(checkpoint) as src,
-            (run / "checkpoints/step-011926.pt").open("wb") as dst,
+            archive.open(str(checkpoint)) as src,
+            (run / "checkpoints" / f"{match[1]}.pt").open("wb") as dst,
         ):
             shutil.copyfileobj(src, dst, length=4 * 1024 * 1024)
         run.rename(destination)

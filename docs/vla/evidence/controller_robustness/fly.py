@@ -3,6 +3,7 @@
 import argparse
 import json
 import math
+import os
 import subprocess
 from pathlib import Path
 
@@ -16,13 +17,19 @@ from drone_vla.waypoint_policy import CODEX_PROMPTS
 SEEDS = (43, 79)
 
 
-def check_report(path: Path, backend: str, style: str, model: str) -> None:
+def check_report(
+    path: Path, backend: str, style: str, model: str, checkpoint: Path
+) -> None:
     report = json.loads(path.read_text())
     assert report.get("backend") == backend, f"Expected a {backend} flight in {path}"
     if backend == "codex":
         assert report["model"] == model, f"Model mismatch in {path}"
         assert report.get("codex_prompt", "baseline") == style, (
             f"Prompt mismatch in {path}"
+        )
+    if backend == "openvla":
+        assert Path(report["checkpoint"]).resolve() == checkpoint.resolve(), (
+            f"Checkpoint mismatch in {path}"
         )
     assert report["reason"] in {"duration", "contact or clearance violation"}, (
         f"Flight interrupted by {report['reason']}. See {path}"
@@ -48,7 +55,7 @@ def protocol(
             key=lambda e: e["id"],
         )
         seeds = SEEDS if split == "test" else SEEDS[:1]
-        for entry, seed in zip(heldout[: len(seeds)], seeds, strict=True):
+        for entry, seed in zip(heldout, seeds):
             folder = root / entry["source"]
             assert digest(folder / "physx/manifest.json") == entry["id"]
             labels = map(
@@ -85,6 +92,13 @@ def main() -> None:
     parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
     parser.add_argument(
         "--model", default="gpt-6.2-sol", help="Codex model for this benchmark"
+    )
+    parser.add_argument(
+        "--checkpoint",
+        type=Path,
+        default=os.environ.get(
+            "OPENVLA_CHECKPOINT", "outputs/models/vla_12_5/checkpoints/step-011926.pt"
+        ),
     )
     parser.add_argument("--codex-prompt", choices=CODEX_PROMPTS, default="baseline")
     parser.add_argument(
@@ -134,7 +148,13 @@ def main() -> None:
         folder = args.output / trial["episode"]
         report_path = folder / "report.json"
         if report_path.exists():
-            check_report(report_path, args.backend, args.codex_prompt, args.model)
+            check_report(
+                report_path,
+                args.backend,
+                args.codex_prompt,
+                args.model,
+                args.checkpoint,
+            )
             continue
         command = [
             "scripts/run_vla_inference.sh",
@@ -165,6 +185,8 @@ def main() -> None:
         ]
         if args.backend == "codex":
             command.extend(["--model", args.model, "--codex-prompt", args.codex_prompt])
+        if args.backend == "openvla":
+            command.extend(["--checkpoint", str(args.checkpoint)])
         if args.gpu_lock:
             command = ["flock", str(args.gpu_lock), *command]
         log_path = folder.with_suffix(".log")
@@ -176,7 +198,9 @@ def main() -> None:
         assert report_path.is_file(), (
             f"Flight produced no report (exit {result.returncode}). See {log_path}"
         )
-        check_report(report_path, args.backend, args.codex_prompt, args.model)
+        check_report(
+            report_path, args.backend, args.codex_prompt, args.model, args.checkpoint
+        )
 
 
 if __name__ == "__main__":
