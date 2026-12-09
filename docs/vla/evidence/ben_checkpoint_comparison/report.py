@@ -81,30 +81,28 @@ def flight_row(model: str, folder: Path, trial: dict, cohort: str) -> dict:
 
 
 def offline(root: Path, dest: Path) -> None:
-    dirs = [root / b / "offline" for b in BACKENDS]
+    names = (*BACKENDS, "parent")
+    dirs = [root / b / "offline" for b in names]
     results = [read(d / "offline.json") for d in dirs]
     assert (
         results[0]["model"] == "gpt-6.2-astra"
         and results[0]["codex_prompt"] == "calibrated"
     )
     assert Path(results[1]["checkpoint"]).parts[-3:] == CHECKPOINT.parts[-3:]
+    assert Path(results[2]["checkpoint"]).name == "step-011926.pt"
     assert all(r["returned"] == r["attempted"] == 24 for r in results)
     rows = []
-    for index, (a, b) in enumerate(
-        zip(results[0]["samples"], results[1]["samples"], strict=True)
-    ):
+    for index, samples in enumerate(zip(*(r["samples"] for r in results), strict=True)):
+        a = samples[0]
         for field in ("episode", "task", "tick", "instruction", "expected"):
-            assert a[field] == b[field]
+            assert all(r[field] == a[field] for r in samples)
         files = [d / "requests" / f"{index:06}" for d in dirs]
-        assert (
-            files[0].with_suffix(".png").read_bytes()
-            == files[1].with_suffix(".png").read_bytes()
-        )
-        assert read(files[0].with_suffix(".request.json")) == read(
-            files[1].with_suffix(".request.json")
-        )
+        image = files[0].with_suffix(".png").read_bytes()
+        request = read(files[0].with_suffix(".request.json"))
+        assert all(f.with_suffix(".png").read_bytes() == image for f in files[1:])
+        assert all(read(f.with_suffix(".request.json")) == request for f in files[1:])
         expected = np.array(a["expected"])
-        for backend, exp in zip(BACKENDS, (a, b), strict=True):
+        for backend, exp in zip(names, samples, strict=True):
             for i, horizon in enumerate((0.5, 1.0, 1.5)):
                 rows.append(
                     {
@@ -124,18 +122,55 @@ def offline(root: Path, dest: Path) -> None:
     write_csv(dest / "frame-errors.csv", rows)
 
 
+def clauses(root: Path, dest: Path) -> None:
+    folders = [root / b / "clauses" for b in BACKENDS]
+    outputs = [read(d / "results.json") for d in folders]
+    assert all(len(r) == 12 for r in outputs)
+    rows = []
+    for i, (a, b) in enumerate(zip(*outputs, strict=True)):
+        for key in (
+            "episode",
+            "tick",
+            "phase",
+            "style",
+            "instruction",
+            "expert_endpoint",
+        ):
+            assert a[key] == b[key]
+        # Each image is used twice per backend, with the full and active instructions.
+        image = (folders[0] / "requests" / f"{i:06}.png").read_bytes()
+        for folder in folders:
+            assert (folder / "requests" / f"{i:06}.png").read_bytes() == image
+            assert (folder / "requests" / f"{i - i % 2:06}.png").read_bytes() == image
+        for backend, trial in zip(BACKENDS, (a, b), strict=True):
+            rows.append(
+                {
+                    "backend": backend,
+                    **{k: v for k, v in trial.items() if k != "expert_endpoint"},
+                }
+            )
+    write_csv(dest / "clauses.csv", rows)
+
+
 def pack_evidence(root: Path, output: Path, release: Path) -> None:
     """Archive the exact inputs, replies and trajectories needed for independent review."""
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=3) as archive:
         for filename in ("scene_graph.json", "release.json"):
             archive.write(release / filename, "scene/" + filename)
-        for backend in BACKENDS:
-            for cohort in (*COHORTS, "offline"):
+        for backend in (*BACKENDS, "parent"):
+            for cohort in (
+                ("offline",)
+                if backend == "parent"
+                else (*COHORTS, "offline", "clauses")
+            ):
                 path = root / backend / cohort
                 if cohort == "original" and backend == "codex" and not path.exists():
                     path = ARCHIVE
-                if cohort == "offline":
-                    files = [path / "offline.json"]
+                if cohort in ("offline", "clauses"):
+                    files = [
+                        path
+                        / ("offline.json" if cohort == "offline" else "results.json")
+                    ]
                     requests = [path / "requests"]
                 else:
                     files = [path / "protocol.json", path / "progress.json"]
@@ -209,6 +244,7 @@ def main() -> None:
         join_chapters(entries, dest / f"{name}.mp4")
     write_csv(dest / "flights.csv", metrics)
     offline(args.root, dest)
+    clauses(args.root, dest)
     if args.bundle:
         pack_evidence(args.root, dest / "flight-evidence.zip", release)
 
