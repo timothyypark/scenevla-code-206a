@@ -16,3 +16,4 @@ assets/splats/**/*.ply filter=lfs diff=lfs merge=lfs -text
 *.jit filter=lfs diff=lfs merge=lfs -text
 *.hdf5 filter=lfs diff=lfs merge=lfs -text
 checkpoints/gatenet/*.onnx filter=lfs diff=lfs merge=lfs -text
+checkpoints/ben-3ep/weights.gz.part-* filter=lfs diff=lfs merge=lfs -text

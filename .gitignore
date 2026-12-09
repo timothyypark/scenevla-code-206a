@@ -103,3 +103,10 @@ drone_racer/perception/gpn_far_pkg/model.pt
 # Rohan visual assets and private environment.
 **/*.exr
 env_isaaclab_priv/
+
+# Published inference artifact for the matched Ben-3ep benchmark.
+!/checkpoints/
+!/checkpoints/ben-3ep/
+!/checkpoints/ben-3ep/*.json
+!/checkpoints/ben-3ep/SHA256SUMS
+!/checkpoints/ben-3ep/weights.gz.part-*

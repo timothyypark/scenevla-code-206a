@@ -1,0 +1,30 @@
+{
+  "vla": {
+    "action_tokenizer": "extra_action_tokenizer",
+    "base_vlm": "prism-qwen25-extra-dinosiglip-224px+0_5b",
+    "data_mix": "drone_scene_waypoint",
+    "enable_gradient_checkpointing": true,
+    "enable_mixed_precision_training": true,
+    "epochs": 1000,
+    "expected_world_size": 2,
+    "freeze_llm_backbone": false,
+    "freeze_vision_backbone": true,
+    "global_batch_size": 32,
+    "image_sequence_len": 1,
+    "learning_rate": 2e-05,
+    "lr_scheduler_type": "constant",
+    "max_grad_norm": 1,
+    "max_steps": 2208,
+    "per_device_batch_size": 16,
+    "reduce_in_full_precision": true,
+    "save_every_n_steps": 25000,
+    "shuffle_buffer_size": 512,
+    "train_strategy": "fsdp-full-shard",
+    "type": "prism-qwen25-dinosiglip-224px+0_5b+mx-drone-scene-waypoint",
+    "unfreeze_last_llm_layer": false,
+    "use_wrist_image": false,
+    "vla_id": "prism-qwen25-dinosiglip-224px+0_5b+mx-drone-scene-waypoint",
+    "warmup_ratio": 0,
+    "weight_decay": 0
+  }
+}
