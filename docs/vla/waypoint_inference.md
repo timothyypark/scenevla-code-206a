@@ -70,7 +70,9 @@ set +a
 scripts/run_vla_inference.sh isaac --backend gpt --mode hover --output outputs/waypoint_runs/gpt-01
 ```
 
-**OpenVLA-Mini.** The December 5 archive runs locally with the included worker setup. From the project root, use an existing Python 3.10 CUDA environment with PyTorch 2.5.1, torchvision 0.20.1, NumPy, SciPy, Pillow and the base Transformers dependencies. The setup uses a pinned copy of the scene trainer in `../openvla-mini` (override with `OPENVLA_SOURCE`). It fetches only the public Qwen tokenizer and configuration. Subsequent local flights use the cached files offline.
+**OpenVLA-Mini.** The December 5 archive and its Ben-3ep successor run locally with the included worker setup. For the newer checkpoint, restore step 2,208 and its matching decoder statistics, then pass its path with `--checkpoint`. [Checkpoint restoration](../../checkpoints/ben-3ep/README.md) · [Ben-3ep flight evidence](evidence/ben_checkpoint_comparison/README.md)
+
+From the project root, use an existing Python 3.10 CUDA environment with PyTorch 2.5.1, torchvision 0.20.1, NumPy, SciPy, Pillow and the base Transformers dependencies. The setup uses a pinned copy of the scene trainer in `../openvla-mini` (override with `OPENVLA_SOURCE`). It fetches only the public Qwen tokenizer and configuration. Subsequent local flights use the cached files offline.
 
 ```bash
 uv run --no-project --python 3.11 python scripts/import_openvla_checkpoint.py ~/Downloads/vla_12_5.zip
