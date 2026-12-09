@@ -154,6 +154,7 @@ def clauses(root: Path, dest: Path) -> None:
 
 def pack_evidence(root: Path, output: Path, release: Path) -> None:
     """Archive the exact inputs, replies and trajectories needed for independent review."""
+    experts: dict[str, Path] = {}
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=3) as archive:
         for filename in ("scene_graph.json", "release.json"):
             archive.write(release / filename, "scene/" + filename)
@@ -174,7 +175,9 @@ def pack_evidence(root: Path, output: Path, release: Path) -> None:
                     requests = [path / "requests"]
                 else:
                     files = [path / "protocol.json", path / "progress.json"]
-                    episodes = [path / r["episode"] for r in read(files[1])]
+                    trials = read(files[1])
+                    episodes = [path / r["episode"] for r in trials]
+                    experts.update({r["episode"]: Path(r["source"]) for r in trials})
                     files.extend(
                         e / n
                         for e in episodes
@@ -186,6 +189,14 @@ def pack_evidence(root: Path, output: Path, release: Path) -> None:
                         files.extend(sorted(folder.glob(pattern)))
                 for file in files:
                     archive.write(file, Path(backend) / cohort / file.relative_to(path))
+        for episode, source in experts.items():
+            if (root / "expert").is_dir():
+                source = root / "expert" / episode
+            state = Path("physx/state/index.json")
+            files = [Path("mission.json"), Path("geometry.json"), state]
+            files.extend(Path("physx") / item["path"] for item in read(source / state))
+            for file in files:
+                archive.write(source / file, Path("expert") / episode / file)
 
 
 def main() -> None:

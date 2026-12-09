@@ -300,6 +300,11 @@ def main() -> None:
     parser.add_argument("root", type=Path)
     parser.add_argument("--backend", choices=("openvla", "codex"), default="openvla")
     parser.add_argument(
+        "--expert-root",
+        type=Path,
+        help="Read archived expert mission, geometry and state from folders named by episode ID",
+    )
+    parser.add_argument(
         "--completed-only",
         action="store_true",
         help="Score the available flight reports into a separate progress file",
@@ -320,7 +325,11 @@ def main() -> None:
         folder = args.root / trial["episode"]
         if args.completed_only and not (folder / "report.json").is_file():
             continue
-        source = Path(trial["source"])
+        source = (
+            args.expert_root / trial["episode"]
+            if args.expert_root
+            else Path(trial["source"])
+        )
         meta = json.loads((source / "mission.json").read_text())
         data = meta["mission"]
         mission = Mission(
