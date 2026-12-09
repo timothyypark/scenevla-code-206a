@@ -16,9 +16,21 @@ OpenVLA-Mini Ben 3ep completed **2/9** missions. It passed 2/4 original starts, 
 | [Gate 2 upper → dinosaur](clips/openvla/transit_g2_upper_dino_val_00.mp4) | Clearance stop | None | 32.7 | 0.071 |
 | [Gate 1 upper → dinosaur](clips/openvla/composition_g1_upper_dino_test_00.mp4) | Clearance stop | None | 36.3 | 0.035 |
 
+## Comparison with the previous checkpoint
+
+The December 5 checkpoint (step 11,926) completed **3/9** of the same starts. Ben 3ep (step 2,208) completed **2/9**. We matched the parent’s four archived original flights by episode ID, then flew its five missing Ben-release starts with the same seed, pose, pitch, instruction, flight budget and simulator settings. The scored expert passed and the stationary control failed on all nine. The parent’s historical result of 12/40 covers the wider original controller suite. [Nine paired flight records](checkpoint-flights.csv) · [Original 40-start benchmark](../controller_robustness/matched-models.md)
+
+| Matched starts | Previous checkpoint | Ben 3ep |
+|---|---:|---:|
+| Original controller missions | 3/4 | 2/4 |
+| Ben validation missions | 0/4 | 0/4 |
+| Held-out Gate 1 upper → dinosaur | 0/1 | 0/1 |
+
+The one-pass net drop came from two lost dog-view holds and one newly completed lower-gate passage. Both checkpoints passed the turn-and-find task. On the dog approach and overhead view, the parent travelled 0.65 and 0.73 m in total. Ben 3ep travelled 1.77 and 2.00 m, respectively, reached the required views and then left them. On the newer five starts, the parent never completed the first required passage. Ben 3ep also missed all five, including two wrong-gate crossings. Its lower expert-frame endpoint error and larger predicted movements show improved transit prediction, while the flight results expose continuing gate-selection and stopping errors. These nine starts do not isolate a single cause in training.
+
 ## Where Ben 3ep succeeded and failed
 
-On the four original starts, Ben 3ep passed the lower gate and the turn-to-find-the-dog mission. Its lower-gate crossing came at 32.71 simulated seconds, compared with Astra's 5.98 s from the identical start. In both failed dog-view missions the scorer credited the observation phase before the drone left the final viewing pose. On the approach mission it also exceeded the 0.12 m/s terminal speed limit.
+Ben 3ep's original lower-gate crossing came at 32.71 simulated seconds, compared with Astra's 5.98 s from the identical start. On the dog approach it also exceeded the 0.12 m/s terminal speed limit.
 
 The turn-to-find mission deserves a closer look despite the pass. OpenVLA submitted 226 plans. The executor accepted 12 and rejected 214 as obstructed. It could remain within the viewing and stopping criteria while the executor retained the previous reference. Counting a mission pass alone hides those rejected proposals.
 

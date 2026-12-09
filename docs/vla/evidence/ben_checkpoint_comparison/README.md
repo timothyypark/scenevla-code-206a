@@ -36,6 +36,8 @@ Each reel has nine chapters. The left camera in a comparison is GPT-6.2 Astra an
 
 The Astra reel runs 2:16, the OpenVLA reel 2:31 and the paired reel 3:01. Playback targets 4× simulation time. Each real observation gets at least one video frame. Camera timestamps indicate when the image and overlaid pose were captured. Each lane holds its last observation between requests. If a flight ends early, its comparison lane holds with the outcome and end time while the other lane continues.
 
+The MP4s play at 12 frames per second, but the camera was saved only when the policy requested an image. On the 28-second dog approach, each backend saved nine images, from 1.0 to 26.6 s at 3.2-second intervals. At 4× playback that yields about 1.25 new images per second. Rejected plans could trigger another image after 0.2 simulated seconds, so some sections update more frequently. Inference wall time is excluded from the simulation clock. Smooth footage of the same flights would require rendering intermediate camera views from the saved pose traces, or recording a fixed-rate camera stream during flight.
+
 ## What was tested
 
 - The four original seed-79 missions reuse the saved **calibrated Astra** runs. The new OpenVLA checkpoint flew each matched start. On the newer release, both backends flew four validation starts and one compositional test start. The two lower-gate-to-dog validation missions have identical spoken instructions and different starts. One is an offset recovery approach.
