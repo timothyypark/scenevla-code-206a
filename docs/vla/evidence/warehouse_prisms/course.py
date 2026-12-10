@@ -296,7 +296,20 @@ def controls() -> None:
     dump_json(VERIFY / "control_passages.json", proof)
 
 
-def camera_work(view: str, stills: bool) -> None:
+def camera_work(view: str, stills: bool, completed_only: bool) -> None:
+    trials = read(PROTOCOL)
+    pending: list[Flight] = []
+    if not stills:
+        for trial in trials:
+            for backend in NAMES:
+                folder = ROOT / backend / trial["task"]
+                if completed_only and not (folder / "report.json").is_file():
+                    continue
+                run = flight(trial, backend)
+                if not run.source(view).is_file():
+                    pending.append(run)
+        if not pending:
+            return
     from isaaclab.app import AppLauncher
 
     app = AppLauncher(headless=True, enable_cameras=True, device="cpu").app
@@ -304,8 +317,11 @@ def camera_work(view: str, stills: bool) -> None:
         place, capture = course_renderer(
             view, scene(), LANDMARKS, (1.2, -6.8, 5.2), (0, 0.16, 1.05), 590.0
         )
-        for t in read(PROTOCOL):
-            if stills:
+        if not stills:
+            for run in pending:
+                source_video(run, view, place, capture)
+        else:
+            for t in trials:
                 pose = np.eye(4)
                 pose[:3, 3] = t["start"][:3]
                 pose[:3, :3] = Rotation.from_euler("z", t["start"][3]).as_matrix()
@@ -328,9 +344,6 @@ def camera_work(view: str, stills: bool) -> None:
                 )
                 if view == "world":
                     break
-            else:
-                for model in NAMES:
-                    source_video(flight(t, model), view, place, capture)
     except BaseException:
         traceback.print_exc()
         raise
@@ -351,6 +364,11 @@ def main() -> None:
         "action", choices=["setup", "controls", "stills", "fly", "render", "combine"]
     )
     p.add_argument("choice", nargs="?", default="")
+    p.add_argument(
+        "--completed-only",
+        action="store_true",
+        help="Render available finished flights and skip pending starts",
+    )
     a = p.parse_args()
     if a.action == "setup":
         setup()
@@ -358,7 +376,7 @@ def main() -> None:
         controls()
     elif a.action in ("stills", "render"):
         assert a.choice in ("world", "first-person")
-        camera_work(a.choice, a.action == "stills")
+        camera_work(a.choice, a.action == "stills", a.completed_only)
     elif a.action == "fly":
         assert len(read(VERIFY / "control_passages.json")) == 4
         trials = read(PROTOCOL)
