@@ -2,6 +2,17 @@
 
 [All 30 fps videos and individual feeds](videos-30fps/README.md) · [DroneVLN results](dronevln.md) · [Astra results](astra.md) · [Per-flight measurements](results.csv) · [Overhead inspection](verification/world-approach_dog.jpg)
 
+## Matched flight results
+
+Each backend flew once from each of eleven starts. Eight missions required a directed passage through both ends of a specified gate opening. Four of those also required framing an animal after exiting.
+
+| Backend | Dog observation | Gate only | Gate then animal | All missions | Full gate exits |
+|---|---:|---:|---:|---:|---:|
+| Astra | 3/3 | 4/4 | 3/4 | 10/11 | 8/8 |
+| DroneVLN | 1/3 | 0/4 | 0/4 | 1/11 | 0/8 |
+
+Astra cleared the upper tall gate on the way to the dinosaur, then triggered a contact or clearance stop 26.44 seconds into the mission before settling into the requested view. DroneVLN succeeded at observing the dog from above. Six of its eight gate runs reached the time limit without completing the passage, and two ended at a contact or clearance stop. The controller accepted 130 of 131 Astra waypoint sets and 116 of 126 DroneVLN sets. Median position-tracking RMS across flights was 1.7 cm and 1.9 cm respectively. The small tracking errors and the incomplete crossings point to waypoint selection as the first place to investigate. Median response times were 8.48 s and 0.22 s respectively, with simulation time paused during inference.
+
 ## Placement
 
 From the photographed approach direction, the wide gate lies on the left and the tall gate on the right. The dinosaur is behind the wide gate and the dog is behind the tall gate. Both face the approach side. The configuration reuses the previous warehouse Gaussian data, world transform, net, gate USD, materials, lighting, object scales, dog and dinosaur reconstructions. Only the four assets’ positions and headings change. The [configuration audit](verification/placement_audit.json) checks the source hashes, Gaussian counts, shared environment transform and scene parameters. Presentation cameras and mission starting poses are selected independently of the model inputs.
