@@ -9,7 +9,11 @@ case "$1" in
   render)
     # Both the full render and opportunistic renders own one writer per camera view.
     mkdir -p outputs/waypoint_validation/warehouse_prisms
-    exec flock "outputs/waypoint_validation/warehouse_prisms/.$2.render.lock" uv run --no-project --python "$ISAAC_PYTHON" python -u "$runner" "$@"
+    exec 9>"outputs/waypoint_validation/warehouse_prisms/.$2.render.lock"
+    flock 9
+    kit=(uv run --no-project --python "$ISAAC_PYTHON" python -u "$runner")
+    "${kit[@]}" "$@"
+    if [[ "$2" == world ]]; then "${kit[@]}" "$@" --wide; fi
     ;;
   stills) exec uv run --no-project --python "$ISAAC_PYTHON" python -u "$runner" "$@" ;;
   *) exec scripts/run_vla_cpu.sh "$runner" "$@" ;;

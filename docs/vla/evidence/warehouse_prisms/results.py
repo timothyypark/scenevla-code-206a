@@ -18,12 +18,13 @@ from docs.vla.evidence.warehouse_prisms.course import (
     ROOT,
     STUDY,
     VERIFY,
+    WIDE_WORLD_TASK,
     WORLD_EYE,
-    WORLD_FOCAL_PX,
     WORLD_TARGET,
     geometry,
     read,
     scene,
+    world_focal_px,
 )
 from drone_vla.flight_validation import visible
 from drone_vla.gates import DRONE_SIZE
@@ -31,7 +32,7 @@ from drone_vla.missions import Mission
 from drone_vla.trajectory import OPTICAL_TO_RIG
 
 
-def overhead_margin(trace: list[dict]) -> float:
+def overhead_margin(trace: list[dict], focal_px: float) -> float:
     """Closest approach of the rotated airframe envelope to a world-camera image edge."""
     forward = np.subtract(WORLD_TARGET, WORLD_EYE)
     forward /= np.linalg.norm(forward)
@@ -46,7 +47,7 @@ def overhead_margin(trace: list[dict]) -> float:
     corners = xyz[:, None, :] + body @ rotations.transpose(0, 2, 1)
     camera = (corners.reshape(-1, 3) - WORLD_EYE) @ camera_axes
     assert np.all(camera[:, 2] > 0)
-    offset = WORLD_FOCAL_PX * camera[:, :2] / camera[:, 2:]
+    offset = focal_px * camera[:, :2] / camera[:, 2:]
     return float(np.min([320, 180] - np.abs(offset)))
 
 
@@ -65,7 +66,7 @@ def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
     else:
         assert Path(r["checkpoint"]).resolve() == MODEL.resolve()
     tr = read(folder / "trace.json")
-    margin = overhead_margin(tr)
+    margin = overhead_margin(tr, world_focal_px(t["task"] == WIDE_WORLD_TASK))
     assert margin > 0, (folder, "airframe clipped in overhead view", margin)
     ts = np.array([p["t"] for p in tr])
     xyz = np.array([p["p"] for p in tr])

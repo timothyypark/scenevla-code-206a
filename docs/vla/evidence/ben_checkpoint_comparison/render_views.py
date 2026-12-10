@@ -243,6 +243,7 @@ def source_video(
     cmd = [
         "ffmpeg",
         "-nostdin",
+        "-y",  # A previously interrupted encoder may have left the staging file.
         "-v",
         "error",
         "-y",

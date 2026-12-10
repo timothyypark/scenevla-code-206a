@@ -36,7 +36,14 @@ MEDIA = STUDY / "videos-30fps"
 PROTOCOL = STUDY / "protocol.json"
 WORLD_EYE = (1.2, -6.8, 5.2)
 WORLD_TARGET = (0, 0.16, 1.05)
-WORLD_FOCAL_PX = 590.0
+WIDE_WORLD_TASK = "gate_2_right_to_dinosaur"
+
+
+def world_focal_px(wide: bool) -> float:
+    # The matched right-gate-to-dinosaur pair needs additional foreground clearance.
+    return 530.0 if wide else 590.0
+
+
 RADIUS = float(
     np.linalg.norm(
         yaml.safe_load(Path("hardware/archer_b2.yaml").read_text())["physical"][
@@ -299,11 +306,13 @@ def controls() -> None:
     dump_json(VERIFY / "control_passages.json", proof)
 
 
-def camera_work(view: str, stills: bool, completed_only: bool) -> None:
+def camera_work(view: str, stills: bool, completed_only: bool, wide: bool) -> None:
     trials = read(PROTOCOL)
     pending: list[Flight] = []
     if not stills:
         for trial in trials:
+            if view == "world" and (trial["task"] == WIDE_WORLD_TASK) != wide:
+                continue
             for backend in NAMES:
                 folder = ROOT / backend / trial["task"]
                 if completed_only and not (folder / "report.json").is_file():
@@ -318,7 +327,7 @@ def camera_work(view: str, stills: bool, completed_only: bool) -> None:
     app = AppLauncher(headless=True, enable_cameras=True, device="cpu").app
     try:
         place, capture = course_renderer(
-            view, scene(), LANDMARKS, WORLD_EYE, WORLD_TARGET, WORLD_FOCAL_PX
+            view, scene(), LANDMARKS, WORLD_EYE, WORLD_TARGET, world_focal_px(wide)
         )
         if not stills:
             for run in pending:
@@ -372,6 +381,11 @@ def main() -> None:
         action="store_true",
         help="Render available finished flights and skip pending starts",
     )
+    p.add_argument(
+        "--wide",
+        action="store_true",
+        help="Use the matched wide overhead framing group",
+    )
     a = p.parse_args()
     if a.action == "setup":
         setup()
@@ -379,7 +393,7 @@ def main() -> None:
         controls()
     elif a.action in ("stills", "render"):
         assert a.choice in ("world", "first-person")
-        camera_work(a.choice, a.action == "stills", a.completed_only)
+        camera_work(a.choice, a.action == "stills", a.completed_only, a.wide)
     elif a.action == "fly":
         assert len(read(VERIFY / "control_passages.json")) == 4
         trials = read(PROTOCOL)
