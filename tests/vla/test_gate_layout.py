@@ -14,6 +14,7 @@ import yaml
 
 from drone_vla.gates import (
     ASSET_ROOT,
+    DRONE_SIZE,
     GATE_LIGHT_PATH,
     Layout,
     asset_path,
@@ -359,6 +360,7 @@ def test_warehouse_gate_orientation_reaches_the_model_map_and_passage_scorer() -
     study = ROOT / "docs/vla/evidence/warehouse_prisms"
     geo = Geometry.from_scene(scene)
     centers = {}
+    clearance_radius = float(np.linalg.norm(DRONE_SIZE) / 2)
     for portal in scene_map(study)["portals"]:
         gate, name = portal["id"].split(".")
         opening = name.removesuffix("_opening")
@@ -368,7 +370,7 @@ def test_warehouse_gate_orientation_reaches_the_model_map_and_passage_scorer() -
         )
         path = np.array(fixture["world_xyz_yaw"])[:, :3]
         times = np.arange(len(path)) * fixture["step_s"]
-        events = geo.score(path, times, fixture["expected_passages"], 0.337)
+        events = geo.score(path, times, fixture["expected_passages"], clearance_radius)
         assert len(events) == 1 and np.allclose(events[0]["position"], pos)
         centers[opening] = pos
     assert set(centers) == {"left", "right", "lower", "upper"}

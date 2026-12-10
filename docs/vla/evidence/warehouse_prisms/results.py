@@ -1,6 +1,7 @@
 """Score all measured warehouse flights, verify their images, and index the presentation videos."""
 
 import csv
+from itertools import product
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -17,13 +18,36 @@ from docs.vla.evidence.warehouse_prisms.course import (
     ROOT,
     STUDY,
     VERIFY,
+    WORLD_EYE,
+    WORLD_FOCAL_PX,
+    WORLD_TARGET,
     geometry,
     read,
     scene,
 )
 from drone_vla.flight_validation import visible
+from drone_vla.gates import DRONE_SIZE
 from drone_vla.missions import Mission
 from drone_vla.trajectory import OPTICAL_TO_RIG
+
+
+def overhead_margin(trace: list[dict]) -> float:
+    """Closest approach of the rotated airframe envelope to a world-camera image edge."""
+    forward = np.subtract(WORLD_TARGET, WORLD_EYE)
+    forward /= np.linalg.norm(forward)
+    right = np.cross(forward, [0, 0, 1])
+    right /= np.linalg.norm(right)
+    camera_axes = np.stack([right, np.cross(forward, right), forward], axis=1)
+    body = np.array(list(product((-1, 1), repeat=3))) * DRONE_SIZE / 2
+    rotations = Rotation.from_quat(
+        np.roll([r["q"] for r in trace], -1, axis=1)
+    ).as_matrix()
+    xyz = np.array([r["p"] for r in trace])
+    corners = xyz[:, None, :] + body @ rotations.transpose(0, 2, 1)
+    camera = (corners.reshape(-1, 3) - WORLD_EYE) @ camera_axes
+    assert np.all(camera[:, 2] > 0)
+    offset = WORLD_FOCAL_PX * camera[:, :2] / camera[:, 2:]
+    return float(np.min([320, 180] - np.abs(offset)))
 
 
 def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
@@ -41,6 +65,8 @@ def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
     else:
         assert Path(r["checkpoint"]).resolve() == MODEL.resolve()
     tr = read(folder / "trace.json")
+    margin = overhead_margin(tr)
+    assert margin > 0, (folder, "airframe clipped in overhead view", margin)
     ts = np.array([p["t"] for p in tr])
     xyz = np.array([p["p"] for p in tr])
     speed = np.linalg.norm([p["v"] for p in tr], axis=1)
@@ -110,6 +136,7 @@ def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
         "failures": " | ".join(fail),
         "terminal_speed_m_s": round(float(speed[end].max()), 3),
         "sim_s": round(r["simulation_s"], 2),
+        "world_frame_margin_px": round(margin, 1),
         "requests": r["requests"],
         "accepted": r["accepted"],
         "median_request_s": round(

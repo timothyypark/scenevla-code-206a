@@ -34,6 +34,9 @@ MODEL = Path("outputs/models/drone-scene-ft-ben-3ep/checkpoints/step-002208.pt")
 VERIFY = STUDY / "verification"
 MEDIA = STUDY / "videos-30fps"
 PROTOCOL = STUDY / "protocol.json"
+WORLD_EYE = (1.2, -6.8, 5.2)
+WORLD_TARGET = (0, 0.16, 1.05)
+WORLD_FOCAL_PX = 590.0
 RADIUS = float(
     np.linalg.norm(
         yaml.safe_load(Path("hardware/archer_b2.yaml").read_text())["physical"][
@@ -315,7 +318,7 @@ def camera_work(view: str, stills: bool, completed_only: bool) -> None:
     app = AppLauncher(headless=True, enable_cameras=True, device="cpu").app
     try:
         place, capture = course_renderer(
-            view, scene(), LANDMARKS, (1.2, -6.8, 5.2), (0, 0.16, 1.05), 590.0
+            view, scene(), LANDMARKS, WORLD_EYE, WORLD_TARGET, WORLD_FOCAL_PX
         )
         if not stills:
             for run in pending:
