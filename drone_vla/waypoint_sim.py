@@ -107,8 +107,8 @@ def episode(
     args: argparse.Namespace, resources: ExitStack, worker: PolicyWorker
 ) -> dict:
     scene = Scene.read(
-        Path("configs/vla/nighttime_net.json"),
-        Path("configs/vla/gate_layouts/nighttime_pvc_practice.yaml"),
+        args.scene,
+        args.gate_layout,
     )
     geometry = Geometry.from_scene(scene)
     assert scene.gates is not None
@@ -120,9 +120,13 @@ def episode(
     }
     if args.backend != "recorded":
         manifest = json.loads((args.release / "release.json").read_text())
-        assert all(
-            all(entry["provenance"][k] == v for k, v in provenance.items())
-            for entry in manifest["episodes"]
+        configs = (
+            [manifest["provenance"]]
+            if "provenance" in manifest
+            else [e["provenance"] for e in manifest["episodes"]]
+        )
+        assert configs and all(
+            all(c[k] == v for k, v in provenance.items()) for c in configs
         ), "The model release and simulated course use different geometry or hardware"
     fixture = json.loads(args.recording.read_text())
     recording = np.asarray(fixture["world_xyz_yaw"])
@@ -177,6 +181,7 @@ def episode(
         (len(recording) - 1) * fixture["step_s"]
         if args.backend == "recorded"
         else float("inf"),
+        args.min_query_period,
     )
     reason = "duration"
     collision = False
@@ -321,6 +326,7 @@ def episode(
         "feedback": args.feedback,
         "wind_m_s2": args.wind,
         "hover_drift_m": args.hover_drift if args.feedback != "external" else 0.0,
+        "min_query_period_s": args.min_query_period,
         "waypoint_time_scale": args.waypoint_time_scale
         if args.mode != "continuous"
         else 1.0,
@@ -345,6 +351,14 @@ def episode(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     policy_arguments(parser)
+    parser.add_argument(
+        "--scene", type=Path, default=Path("configs/vla/nighttime_net.json")
+    )
+    parser.add_argument(
+        "--gate-layout",
+        type=Path,
+        default=Path("configs/vla/gate_layouts/nighttime_pvc_practice.yaml"),
+    )
     parser.add_argument("plant", choices=("isaac", "numeric"))
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
@@ -372,6 +386,12 @@ def main() -> int:
         default=2.0,
         help="Stretch execution time in pause/hover modes; continuous mode uses exposure deadlines",
     )
+    parser.add_argument(
+        "--min-query-period",
+        type=float,
+        default=0.0,
+        help="Minimum simulated seconds between requests in hold or pause mode, including after an obstructed reply",
+    )
     parser.add_argument("--duration", type=float, default=90)
     parser.add_argument("--port-offset", type=int, default=4600)
     parser.add_argument("--controller", choices=("embedded", "ros"))
@@ -391,7 +411,8 @@ def main() -> int:
     )
     assert 0 <= args.ros_domain <= 232
     assert (
-        args.duration > 0
+        args.min_query_period >= 0
+        and args.duration > 0
         and args.timeout > 0
         and args.delay >= 0
         and math.isfinite(args.wind)

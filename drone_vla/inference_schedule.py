@@ -19,9 +19,11 @@ class InferenceSchedule:
         mode: str,
         timeout: float,
         recording_end: float,
+        min_query_period: float = 0.0,
     ):
         self.executor, self.worker, self.episode = executor, worker, episode
         self.instruction, self.mode, self.timeout = instruction, mode, timeout
+        self.min_query_period = min_query_period
         self.recording_end = recording_end
         self.progress = self.sent_at = 0.0
         self.index = 0
@@ -110,6 +112,8 @@ class InferenceSchedule:
         self.next_query = (
             snap.stamp + stride
             if self.mode == "continuous"
-            else max(now, self.executor.end) + 0.2
+            else max(
+                max(now, self.executor.end) + 0.2, snap.stamp + self.min_query_period
+            )
         )
         return ""

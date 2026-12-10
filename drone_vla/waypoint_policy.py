@@ -34,10 +34,10 @@ def scene_map(release: Path) -> dict:
     name = manifest["scene_graph"]
     raw = (release / name).read_bytes()
     assert sha256(raw).hexdigest() == manifest["files"][name]
-    assert (
-        manifest["horizons_s"] == [0.5, 1.0, 1.5]
-        and manifest["world_frame"] == "nighttime_net_world"
-    )
+    assert manifest["horizons_s"] == [0.5, 1.0, 1.5] and manifest["world_frame"] in {
+        "nighttime_net_world",
+        "warehouse_night_2_world",
+    }
     return json.loads(raw)
 
 
