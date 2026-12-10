@@ -1,5 +1,7 @@
 # Astra and the Ben-3ep OpenVLA checkpoint
 
+[Watch the 30 fps DroneVLN and Astra replays, including all nine world-view comparisons and the individual camera feeds.](replays-30fps/README.md)
+
 [Side-by-side video](paired.mp4) · [Astra only](astra.mp4) · [OpenVLA only](openvla.mp4) · [Astra report](astra.md) · [OpenVLA report](openvla.md)
 
 ## Results
@@ -31,6 +33,28 @@ The single-gate and compound starts exposed different failures. OpenVLA flew thr
 | [Gate 1 upper → dinosaur](clips/paired/composition_g1_upper_dino_test_00.mp4) | Ben test | Pass | Clearance stop |
 
 ## What the videos show
+
+### Fixed-rate flight replays
+
+The 30 fps collection uses the archived 50 Hz body poses. It interpolates position linearly and orientation with quaternion SLERP. The first-person camera uses the original 640 × 360 optics, mission-specific pitch and full scene. The world camera stays at the same elevated diagonal for every flight. It shows the measured airframe pose, both original landmark splats and both gate sets on a half-meter floor grid. The world view omits the room splat. Playback is at simulated real time, with no inference wall-clock delays.
+
+Each task has four labeled source MP4s and three side-by-side MP4s. The world comparison holds the last pose of a shorter flight and labels the hold. The world feed in the single-model comparison and the corresponding lane in the two-model comparison come from the same source file.
+
+To rebuild the display feeds from the evidence ZIP, use the configured Isaac and splat-export environments. Run the two rendering passes in sequence on the same GPU. Each pass skips finalized source files and writes new encodes through temporary files. The final command decodes and checks every source and comparison, including the panel positions and the shorter flight’s final pose.
+
+```bash
+study=docs/vla/evidence/ben_checkpoint_comparison
+scripts/prepare_vla.sh --objects-only --output outputs/waypoint_validation/ben3ep-display-assets/landmarks.usdz
+REPO_DIR="$PWD"
+source scripts/isaac_python.sh
+for view in first-person world; do
+  PYTHONPATH="$PWD" UV_CACHE_DIR=/tmp/uv-cache uv run --no-project --python "$ISAAC_PYTHON" \
+    python -u -m docs.vla.evidence.ben_checkpoint_comparison.render_views "$view"
+done
+scripts/run_vla_cpu.sh "$study/combine_views.py"
+```
+
+### Inference-observation reels
 
 Each reel has nine chapters. The left camera in a comparison is GPT-6.2 Astra and the right camera is OpenVLA-Mini Ben 3ep. Each panel shows its actual 224 × 224 inference image upscaled for viewing. Its bottom-right scene map contains the fixed dog, dinosaur and gate locations, achieved XY path, current heading and altitude. Corresponding standalone and paired clips use the same map bounds. The overlay is added after inference. The models saw the original camera pixels.
 
