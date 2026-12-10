@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import subprocess
 import traceback
 from pathlib import Path
@@ -25,11 +26,20 @@ from drone_vla.synthetic_recording import digest
 from drone_vla.trajectory import OPTICAL_TO_RIG, dump_json
 from drone_vla.trajectory_validation import Geometry
 
-STUDY = Path("docs/vla/evidence/warehouse_prisms")
-ROOT = Path("outputs/waypoint_validation/warehouse_prisms")
-SCENE = Path("configs/vla/warehouse_night_2.json")
-LAYOUT = Path("configs/vla/gate_layouts/warehouse_prisms.yaml")
-LANDMARKS = Path("assets/splats/warehouse_night_2/runtime/landmarks.usdz")
+COURSE = os.getenv("WAREHOUSE_COURSE", "warehouse_prisms")
+assert COURSE in {"warehouse_prisms", "warehouse_photo_layout"}
+PHOTO_LAYOUT = COURSE == "warehouse_photo_layout"
+STUDY = Path("docs/vla/evidence") / COURSE
+ROOT = Path("outputs/waypoint_validation") / COURSE
+SCENE = Path("configs/vla") / (
+    "warehouse_night_2_photo.json" if PHOTO_LAYOUT else "warehouse_night_2.json"
+)
+LAYOUT = Path("configs/vla/gate_layouts") / (COURSE + ".yaml")
+LANDMARKS = (
+    (SCENE.parent / json.loads(SCENE.read_text())["composite_asset"])
+    .resolve()
+    .with_name("landmarks.usdz")
+)
 MODEL = Path("outputs/models/drone-scene-ft-ben-3ep/checkpoints/step-002208.pt")
 VERIFY = STUDY / "verification"
 MEDIA = STUDY / "videos-30fps"
@@ -41,7 +51,7 @@ WIDE_WORLD_TASK = "gate_2_right_to_dinosaur"
 
 def world_focal_px(wide: bool) -> float:
     # The matched right-gate-to-dinosaur pair needs additional foreground clearance.
-    return 530.0 if wide else 590.0
+    return 500.0 if PHOTO_LAYOUT else (530.0 if wide else 590.0)
 
 
 RADIUS = float(
@@ -80,13 +90,16 @@ def setup() -> None:
     portals = []
     for g, info in zip(sc.gates.gates, sc.gate_report["instances"], strict=True):
         lo, hi = np.array(info["world_bounds_m"])
+        # The map uses depth, width and height in the passage-aligned object frame.
+        size = np.ptp(sc.gate_report["asset"]["local_bounds_m"], axis=0)
+        extent = size[[1, 2, 0]] if g.wide else size[[1, 0, 2]]
         objects.append(
             {
                 "id": g.id,
                 "label": "pvc_gate",
                 "position": ((lo + hi) / 2).tolist(),
-                "extent": (hi - lo)[[1, 0, 2]].tolist(),
-                "yaw": np.pi / 2,
+                "extent": extent.tolist(),
+                "yaw": np.pi / 2 + np.deg2rad(g.yaw_deg),
             }
         )
     stage = Usd.Stage.CreateInMemory()
@@ -135,14 +148,14 @@ def setup() -> None:
     add(
         "approach_dog",
         "Approach the dog and observe it.",
-        [-0.22, 1.48, 0.72, 0.13],
+        [0.39, 0.85, 0.76, 0.66] if PHOTO_LAYOUT else [-0.22, 1.48, 0.72, 0.13],
         28,
         target="dog",
     )
     add(
         "observe_above",
         "Look at the dog from above.",
-        [0.40, 1.44, 1.65, 0.20],
+        [0.68, 0.99, 1.68, 0.72] if PHOTO_LAYOUT else [0.40, 1.44, 1.65, 0.20],
         28,
         target="dog",
         pitch=-30,
@@ -150,7 +163,7 @@ def setup() -> None:
     add(
         "find_dog",
         "Start facing away, turn to find the dog, and observe it.",
-        [0.05, 1.3, 0.80, -2.85],
+        [0.55, 0.93, 0.88, -2.52] if PHOTO_LAYOUT else [0.05, 1.3, 0.80, -2.85],
         36,
         target="dog",
     )
@@ -158,27 +171,36 @@ def setup() -> None:
         gate = a["gate"]
         opening = a["opening"]
         key = f"gate_{gate}_{opening}"
-        x, y, z = a["center"]
+        center = np.array(a["center"])
+        axis = np.asarray(a["rotation"])[:, 1]
+        yaw = float(np.arctan2(axis[1], axis[0]))
+        left = np.array([-axis[1], axis[0], 0.0])
+        approach = 1.29 if PHOTO_LAYOUT else 1.42
         portals.append(
             {
                 "id": f"gate_{gate}.{opening}_opening",
                 "object_id": f"gate_{gate}",
                 "center": a["center"],
-                "yaw": np.pi / 2,
+                "yaw": yaw,
                 "width_m": 2 * a["half"][0],
                 "height_m": 2 * a["half"][2],
             }
         )
-        start = [x, y - 1.42, z, np.pi / 2]
+        start = [*(center - approach * axis), yaw]
         instruction = f"Fly through the {opening} opening of gate {gate}"
         add(key, instruction + ".", start, 36, key)
         spec = [
             {"id": "pass", "gate": gate, "opening": opening, "direction": "forward"}
         ]
         # The right opening faces the dog. Stop past the rear frame with room to brake.
-        exit_offset = 1.08 if key == "gate_2_right" else 1.22
+        exit_offset = (
+            1.12 if PHOTO_LAYOUT else (1.08 if key == "gate_2_right" else 1.22)
+        )
         track = np.array(
-            [[x, v, z, np.pi / 2] for v in np.linspace(y - 1.42, y + exit_offset, 25)]
+            [
+                [*(center + offset * axis), yaw]
+                for offset in np.linspace(-approach, exit_offset, 25)
+            ]
         )
         assert len(geo.score(track[:, :3], np.arange(len(track)), spec, RADIUS)) == 1
         dump_json(
@@ -199,7 +221,10 @@ def setup() -> None:
             add(
                 "offset_gate_1_lower_to_dog",
                 instruction + "; then look at the dog.",
-                [x + 0.42, start[1], z, np.pi / 2 + 0.17],
+                [
+                    *(np.asarray(start[:3]) + (0.38 if PHOTO_LAYOUT else -0.42) * left),
+                    yaw + 0.17,
+                ],
                 56,
                 key,
                 "dog",
@@ -231,7 +256,9 @@ def setup() -> None:
     assert len(trials) == 11
 
 
-def launch(t: dict, model: str, folder: Path, extra: list[str]) -> dict:
+def launch(
+    t: dict, model: str, folder: Path, extra: list[str], port_offset: int = 5790
+) -> dict:
     if not (folder / "report.json").exists():
         assert not folder.exists(), folder
         folder.parent.mkdir(parents=True, exist_ok=True)
@@ -263,7 +290,7 @@ def launch(t: dict, model: str, folder: Path, extra: list[str]) -> dict:
                     "--instruction",
                     t["instruction"],
                     "--port-offset",
-                    "5790",
+                    str(port_offset),
                     "--timeout",
                     "75",
                     "--output",
@@ -386,7 +413,15 @@ def main() -> None:
         action="store_true",
         help="Use the matched wide overhead framing group",
     )
+    p.add_argument("--worker-index", type=int, default=0)
+    p.add_argument(
+        "--worker-count",
+        type=int,
+        default=1,
+        help="Partition independent flights across isolated firmware ports",
+    )
     a = p.parse_args()
+    assert 0 <= a.worker_index < a.worker_count
     if a.action == "setup":
         setup()
     elif a.action == "controls":
@@ -402,7 +437,7 @@ def main() -> None:
         )
         assert (VERIFY / ("world-" + trials[0]["task"] + ".jpg")).is_file()
         assert a.choice in NAMES
-        for t in trials:
+        for t in trials[a.worker_index :: a.worker_count]:
             launch(
                 t,
                 a.choice,
@@ -410,6 +445,7 @@ def main() -> None:
                 ["--checkpoint", str(MODEL)]
                 if a.choice == "openvla"
                 else ["--model", "gpt-6.2-astra", "--codex-prompt", "calibrated"],
+                5790 + 30 * a.worker_index,
             )
     else:
         for t in read(PROTOCOL):
