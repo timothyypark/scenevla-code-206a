@@ -24,6 +24,11 @@ def main() -> None:
     parser.add_argument(
         "--output", type=Path, help="Override output for a rebuild comparison"
     )
+    parser.add_argument(
+        "--objects-only",
+        action="store_true",
+        help="Bake just the dog and dinosaur for world-view replays",
+    )
     args = parser.parse_args()
     scene = Scene.read(args.scene)
     exporter: Any = importlib.import_module("threedgrut.export.usd.nurec.exporter")
@@ -34,7 +39,12 @@ def main() -> None:
     sources = []
     attributes = []
     objects = {}
-    for name in ("nighttime_walk", *(obj["name"] for obj in scene.settings["objects"])):
+    names = [obj["name"] for obj in scene.settings["objects"]]
+    if args.objects_only:
+        assert args.output and args.output.resolve() != scene.composite
+    else:
+        names.insert(0, "nighttime_walk")
+    for name in names:
         metadata = json.loads((scene.assets / f"{name}.json").read_text())
         path = scene.assets.parent / "inputs" / f"{name}.ply"
         if name == "nighttime_walk":
