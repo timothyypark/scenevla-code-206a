@@ -346,3 +346,31 @@ def test_explicit_generation_is_reproducible_and_never_overwrites(
     )
     assert result.returncode != 0 and "NEW layout filename" in result.stderr
     assert (tmp_path / "one.yaml").read_bytes() == generated[0]
+
+
+def test_warehouse_gate_orientation_reaches_the_model_map_and_passage_scorer() -> None:
+    from drone_vla.trajectory_validation import Geometry
+    from drone_vla.waypoint_policy import scene_map
+
+    scene = Scene.read(
+        ROOT / "configs/vla/warehouse_night_2.json",
+        ROOT / "configs/vla/gate_layouts/warehouse_prisms.yaml",
+    )
+    study = ROOT / "docs/vla/evidence/warehouse_prisms"
+    geo = Geometry.from_scene(scene)
+    centers = {}
+    for portal in scene_map(study)["portals"]:
+        gate, name = portal["id"].split(".")
+        opening = name.removesuffix("_opening")
+        pos = np.array(portal["center"])
+        fixture = json.loads(
+            (study / "verification" / f"{gate}_{opening}.json").read_text()
+        )
+        path = np.array(fixture["world_xyz_yaw"])[:, :3]
+        times = np.arange(len(path)) * fixture["step_s"]
+        events = geo.score(path, times, fixture["expected_passages"], 0.337)
+        assert len(events) == 1 and np.allclose(events[0]["position"], pos)
+        centers[opening] = pos
+    assert set(centers) == {"left", "right", "lower", "upper"}
+    assert np.allclose(centers["right"] - centers["left"], [1.2692, 0, 0])
+    assert np.allclose(centers["upper"] - centers["lower"], [0, 0, 1.2692])

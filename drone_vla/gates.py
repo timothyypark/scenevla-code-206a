@@ -149,7 +149,9 @@ class Layout:
         assert (data["schema"], data["scene_id"]) in {
             ("pvc_gate_layout_v2", "nighttime_net"),
             ("prism_gate_layout_v1", "warehouse_night_2"),
-        }, f"{path}: unsupported gate schema and scene combination"
+        }, (
+            f"{path}: use pvc_gate_layout_v2 for nighttime_net or prism_gate_layout_v1 for warehouse_night_2"
+        )
         assert isinstance(data["asset_root"], str)
         assert (path.parent / data["asset_root"]).resolve() == ASSET_ROOT.resolve(), (
             f"{path}: asset_root must resolve to repository-owned {ASSET_ROOT}"
@@ -157,6 +159,7 @@ class Layout:
         for key in MARGINS:
             assert number(data[key], f"{path}: {key}") >= 0, f"{path}: negative {key}"
         assert isinstance(data["gates"], list), f"{path}: gates must be a list"
+        gate_type = "prism_gate" if prism else GATE_TYPE
         gates = []
         for item in data["gates"]:
             assert isinstance(item, dict) and set(item) == {
@@ -175,8 +178,8 @@ class Layout:
             assert isinstance(identity, str) and re.fullmatch(
                 r"[A-Za-z_][A-Za-z0-9_]*", identity
             ), f"{path}: invalid gate id {identity!r}"
-            assert item["type"] == ("prism_gate" if prism else GATE_TYPE), (
-                f"{identity}: gate type does not match the layout schema"
+            assert item["type"] == gate_type, (
+                f"{identity}: only {gate_type} is supported by this layout"
             )
             assert type(item["enabled"]) is bool, f"{identity}: enabled must be boolean"
             position = item["position_m"]
@@ -677,8 +680,8 @@ def main() -> None:
     scene = Scene.read(args.scene)
     stage = usd.Stage.CreateInMemory()
     scene.compose_geometry(stage)
-    asset = inspect_asset()
     if args.mode == "generate":
+        asset = inspect_asset()
         assert args.count >= 0 and not args.layout.exists(), (
             "Use a nonnegative count and a NEW layout filename"
         )
@@ -731,7 +734,7 @@ def main() -> None:
             yaml.safe_dump(data, output, sort_keys=False)
     layout = Layout.read(args.layout)
     layout.compose(stage)
-    report = validate_stage(stage, scene.settings, layout, asset)
+    report = validate_stage(stage, scene.settings, layout, layout.inspect())
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(json.dumps(report, indent=2) + "\n")
