@@ -3,6 +3,7 @@
 import argparse
 import importlib
 import json
+import os
 from dataclasses import fields
 from hashlib import sha256
 from pathlib import Path
@@ -45,13 +46,15 @@ def main() -> None:
     else:
         names.insert(0, "nighttime_walk")
     for name in names:
-        metadata = json.loads((scene.assets / f"{name}.json").read_text())
         path = scene.assets.parent / "inputs" / f"{name}.ply"
         if name == "nighttime_walk":
+            if "environment_ply" in scene.settings:
+                path = (scene.path.parent / scene.settings["environment_ply"]).resolve()
             transform = np.asarray(scene.settings["world_from_splat"])
         attrs, caps = importer.PLYImporter(max_sh_degree=3).load(path)
         if name != "nighttime_walk":
             obj = next(obj for obj in scene.settings["objects"] if obj["name"] == name)
+            metadata = json.loads((scene.assets / f"{name}.json").read_text())
             training_to_asset = np.asarray(metadata["training_to_asset"])
             points = (
                 attrs.positions @ training_to_asset[:3, :3].T + training_to_asset[:3, 3]
@@ -85,7 +88,7 @@ def main() -> None:
         attributes.append(attrs)
         sources.append(
             {
-                "path": str(path.relative_to(scene.assets.parent)),
+                "path": os.path.relpath(path, scene.assets.parent),
                 "sha256": sha256(path.read_bytes()).hexdigest(),
                 "world_from_training": transform.tolist(),
                 "count": attrs.num_gaussians,

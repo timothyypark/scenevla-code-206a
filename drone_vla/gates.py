@@ -11,6 +11,7 @@ import math
 import os
 import re
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
@@ -21,6 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET_ROOT = ROOT / "assets/gates/pvc"
+PRISM = ASSET_ROOT / "prism_gate/prism_gate.usd"
 GATE_TYPE = "stacked_single_gate"
 GATE_LIGHT_PATH = "/World/PVCGateLight"
 DRONE_SIZE = np.array([0.422, 0.486, 0.20])
@@ -76,6 +78,11 @@ class Gate:
     yaw_deg: float
     enabled: bool
     number: int = 0
+    wide: bool = False
+
+    @property
+    def openings(self) -> tuple[str, str]:
+        return ("left", "right") if self.wide else ("lower", "upper")
 
     @property
     def matrix(self) -> np.ndarray:
@@ -86,6 +93,15 @@ class Gate:
         matrix = np.eye(4)
         matrix[:3, :3] = [[c, -s, 0], [s, c, 0], [0, 0, 1]]
         matrix[:3, 3] = self.position
+        if self.wide:
+            # Roll about the flight axis, center the two cubes on the saved XY,
+            # and set the bottom rail on the floor using the imported asset bounds.
+            roll = np.array([[0, 0, 1], [0, 1, 0], [-1, 0, 0]])
+            lo, hi = bounds(
+                corners(*np.asarray(inspect_prism()["local_bounds_m"])) @ roll.T
+            )
+            matrix[:3, 3] -= matrix[:3, :3] @ np.r_[(lo[:2] + hi[:2]) / 2, lo[2]]
+            matrix[:3, :3] = matrix[:3, :3] @ roll
         return matrix
 
     @property
@@ -99,6 +115,13 @@ class Layout:
     data: dict[str, Any]
     digest: str
     gates: tuple[Gate, ...]
+
+    @property
+    def prism(self) -> bool:
+        return self.data["schema"] == "prism_gate_layout_v1"
+
+    def inspect(self) -> dict:
+        return inspect_prism() if self.prism else inspect_asset()
 
     @classmethod
     def read(cls, path: Path) -> "Layout":
@@ -122,10 +145,11 @@ class Layout:
         }, (
             f"{path}: unknown layout field (scale/reconstruction transforms are forbidden)"
         )
-        assert (
-            data["schema"] == "pvc_gate_layout_v2"
-            and data["scene_id"] == "nighttime_net"
-        ), f"{path}: expected pvc_gate_layout_v2 for nighttime_net"
+        prism = data["schema"] == "prism_gate_layout_v1"
+        assert (data["schema"], data["scene_id"]) in {
+            ("pvc_gate_layout_v2", "nighttime_net"),
+            ("prism_gate_layout_v1", "warehouse_night_2"),
+        }, f"{path}: unsupported gate schema and scene combination"
         assert isinstance(data["asset_root"], str)
         assert (path.parent / data["asset_root"]).resolve() == ASSET_ROOT.resolve(), (
             f"{path}: asset_root must resolve to repository-owned {ASSET_ROOT}"
@@ -136,6 +160,7 @@ class Layout:
         gates = []
         for item in data["gates"]:
             assert isinstance(item, dict) and set(item) == {
+                *(["orientation"] if prism else []),
                 "id",
                 "number",
                 "type",
@@ -150,8 +175,8 @@ class Layout:
             assert isinstance(identity, str) and re.fullmatch(
                 r"[A-Za-z_][A-Za-z0-9_]*", identity
             ), f"{path}: invalid gate id {identity!r}"
-            assert item["type"] == GATE_TYPE, (
-                f"{identity}: only {GATE_TYPE} is supported"
+            assert item["type"] == ("prism_gate" if prism else GATE_TYPE), (
+                f"{identity}: gate type does not match the layout schema"
             )
             assert type(item["enabled"]) is bool, f"{identity}: enabled must be boolean"
             position = item["position_m"]
@@ -163,8 +188,17 @@ class Layout:
                 f"{identity}: this layout supports floor-standing gates only (z=0)"
             )
             yaw = (number(item["yaw_deg"], identity) + 180) % 360 - 180
+            if prism:
+                assert item["orientation"] in {"tall", "wide"}
             gates.append(
-                Gate(identity, (x, y, z), yaw, item["enabled"], item["number"])
+                Gate(
+                    identity,
+                    (x, y, z),
+                    yaw,
+                    item["enabled"],
+                    item["number"],
+                    item.get("orientation") == "wide",
+                )
             )
         assert len({gate.id for gate in gates}) == len(gates), (
             f"{path}: duplicate gate id"
@@ -180,7 +214,9 @@ class Layout:
             if not gate.enabled:
                 continue
             placement = geometry.Xform.Define(stage, gate.prim_path)
-            placement.GetPrim().GetReferences().AddReference(str(asset_path()))
+            placement.GetPrim().GetReferences().AddReference(
+                str(PRISM if self.prism else asset_path())
+            )
             placement.MakeMatrixXform().Set(gf.Matrix4d(gate.matrix.T.tolist()))
             apply_pvc_materials(stage, gate)
             if debug:
@@ -289,6 +325,41 @@ def colliders(root: Any) -> dict[str, np.ndarray]:
         for prim in usd.PrimRange(root)
         if prim.HasAPI(physics.CollisionAPI)
         and physics.CollisionAPI(prim).GetCollisionEnabledAttr().Get()
+    }
+
+
+@lru_cache
+def inspect_prism() -> dict:
+    usd, geometry, physics, _ = usd_modules()
+    stage = usd.Stage.Open(str(PRISM))
+    root = stage.GetDefaultPrim()
+    assert root.GetAttribute("gate:model").Get() == "prism_gate"
+    assert (
+        geometry.GetStageUpAxis(stage) == "Z"
+        and geometry.GetStageMetersPerUnit(stage) == 1
+    )
+    solids = colliders(root)
+    assert len(solids) == root.GetAttribute("gate:partCount").Get() == 32
+    assert not any(p.HasAPI(physics.RigidBodyAPI) for p in usd.PrimRange(root))
+    low, high = bounds(np.vstack(list(solids.values())))
+    assert np.allclose(
+        [low, high],
+        [
+            root.GetAttribute("gate:expectedMinMeters").Get(),
+            root.GetAttribute("gate:expectedMaxMeters").Get(),
+        ],
+        atol=2e-5,
+    )
+    return {
+        "sha256": sha256(PRISM.read_bytes()).hexdigest(),
+        "local_bounds_m": [low.tolist(), high.tolist()],
+        "flight_corridor_mins": np.array(
+            root.GetAttribute("gate:flightCorridorMins").Get()
+        ).tolist(),
+        "flight_corridor_maxs": np.array(
+            root.GetAttribute("gate:flightCorridorMaxs").Get()
+        ).tolist(),
+        "static_colliders": len(solids),
     }
 
 
@@ -481,6 +552,8 @@ def validate_stage(
             center = (clo + chi) / 2
             # Body +X follows gate +Y; local gate X therefore contains body width.
             half = DRONE_SIZE[[1, 0, 2]] / 2 + margin["passage_clearance_m"]
+            if gate.wide:
+                half = half[[2, 1, 0]]
             assert np.all(2 * half[[0, 2]] < (chi - clo)[[0, 2]]), (
                 f"{gate.id}: Archer does not fit opening {level}"
             )
@@ -510,7 +583,7 @@ def validate_stage(
             {
                 "id": gate.id,
                 "number": gate.number,
-                "type": GATE_TYPE,
+                "type": "prism_gate" if layout.prism else GATE_TYPE,
                 "prim_path": gate.prim_path,
                 "position_m": list(gate.position),
                 "yaw_deg": gate.yaw_deg,

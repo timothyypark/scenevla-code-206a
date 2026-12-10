@@ -7,7 +7,7 @@ from typing import Any
 
 import numpy as np
 
-from drone_vla.gates import bounds, colliders, inspect_asset, transform, usd_modules
+from drone_vla.gates import bounds, colliders, transform, usd_modules
 from drone_vla.scene import Scene
 
 
@@ -28,7 +28,7 @@ class Geometry:
         assert scene.gates is not None
         stage = usd.Stage.CreateInMemory()
         scene.compose_geometry(stage)
-        asset = inspect_asset()
+        asset = scene.gates.inspect()
         boxes: list[dict[str, Any]] = []
         apertures: list[dict[str, Any]] = []
         groups = [("/World/Objects", np.eye(4))]
@@ -37,7 +37,7 @@ class Geometry:
                 continue
             groups.append((gate.prim_path, gate.matrix))
             for opening, low, high in zip(
-                ("lower", "upper"),
+                gate.openings,
                 asset["flight_corridor_mins"],
                 asset["flight_corridor_maxs"],
                 strict=True,

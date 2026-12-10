@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from drone_vla.gates import DRONE_SIZE, Layout, inspect_asset, validate_stage
+from drone_vla.gates import DRONE_SIZE, Layout, validate_stage
 
 
 @dataclass(frozen=True)
@@ -135,7 +135,7 @@ class Scene:
                 cube.MakeInvisible()
             physics.CollisionAPI.Apply(cube.GetPrim())
         if self.gates is not None:
-            asset = inspect_asset()
+            asset = self.gates.inspect()
             self.gates.compose(stage, debug)
             self.gate_report.clear()
             self.gate_report.update(
