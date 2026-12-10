@@ -6,6 +6,21 @@ The warehouse uses the million-Gaussian step-29999 reconstruction from `warehous
 
 The world origin is the center of the fitted net floor. The reconstruction and three archived camera paths agree on the coordinate transform. The fitted net perimeter has a 0.253 m RMS residual against the image measurements. [Scene configuration](../../../../configs/vla/warehouse_night_2.json) · [Coordinate and lighting checks](verification/scene-audit.json) · [Gate bounds, clearances and light links](verification/gates.json)
 
+## Outcomes
+
+| Measured in the simulator | DroneVLN | Astra |
+|---|---:|---:|
+| Completed missions | 0/11 | 11/11 |
+| Verified passages on the eight gate missions | 0/8 | 8/8 |
+| Accepted waypoint sets | 97/134 | 133/139 |
+| Median inference latency | 0.22 s | 8.23 s |
+| Median per-flight RMS tracking error | 2.01 cm | 1.88 cm |
+| Flights stopped for contact or clearance | 2 | 0 |
+
+DroneVLN approached the dog and kept it in view on the approach task, but reached 0.25 m/s during the last second. On the standalone left-opening task it reached the front of the wide prism and stopped before the center plane. The controller rejected 35 obstructed DroneVLN waypoint sets and two that exceeded its motion limit. Both models had centimeter-scale tracking error on the references they flew. The trajectories point to waypoint choice and terminal behavior as the immediate failure modes. This experiment changes the scenery, gate geometry, names and placements together, so it cannot isolate which change caused the difference.
+
+Astra passed all four standalone openings and all four gate-to-landmark starts, including the offset approach and the right opening of the wide gate followed by the dinosaur. Six obstructed waypoint sets occurred on that last mission. Its measured trajectory still satisfied the full gate-exit and final-view criteria. Each start has one rollout per policy.
+
 ## Scene verification
 
 One motor-driven reference flight cleared each opening in the requested direction with the full aircraft envelope. The initial reference path through the right opening coasted toward the dog after exiting. Shortening its stopping point by 0.14 m allowed a clean disarm. The final measured crossings and exit times are saved along with the starting views for all eleven missions. [Verified reference passages](verification/control_passages.json) · [Inspection stills and reference paths](verification/)
@@ -20,7 +35,7 @@ A passage requires entering, crossing and clearing the specified opening in orde
 
 ## Video format
 
-Each flight produces two separately reusable feeds. The cockpit shows the full warehouse and the fixed downward-diagonal camera shows the two gates, landmarks, aircraft and floor grid. Each feed replays the measured 50 Hz pose trace at 30 fps and real simulation speed. Each mission combines its four source files in three ways.
+Each flight produces two separately reusable feeds. The cockpit shows the full warehouse and the fixed downward-diagonal camera shows the two gates, landmarks, aircraft and floor grid. Both models use the same world camera for each matched start. The right-gate-to-dinosaur pair uses a slightly wider field of view to keep the full aircraft visible when it drifts toward the front edge. Each feed replays the measured 50 Hz pose trace at 30 fps and real simulation speed. Each mission combines its four source files in three ways.
 
 | Video | Left | Right |
 |---|---|---|
