@@ -1,0 +1,70 @@
+{
+  "gate_1_lower": [
+    {
+      "gate": 1,
+      "gate_id": "gate_1",
+      "opening": "lower",
+      "direction": "forward",
+      "fraction": 0.999479582728488,
+      "position": [
+        -1.4316972350195876,
+        -0.46,
+        0.6504560169098095
+      ],
+      "t_sim": 14.83998959165376,
+      "exit_t_sim": 24.420000000003267,
+      "step_id": "pass"
+    }
+  ],
+  "gate_1_upper": [
+    {
+      "gate": 1,
+      "gate_id": "gate_1",
+      "opening": "upper",
+      "direction": "forward",
+      "fraction": 0.9731317424583461,
+      "position": [
+        -1.4318442963213278,
+        -0.46,
+        1.9196482388351266
+      ],
+      "t_sim": 14.839462634848356,
+      "exit_t_sim": 24.420000000003267,
+      "step_id": "pass"
+    }
+  ],
+  "gate_2_left": [
+    {
+      "gate": 2,
+      "gate_id": "gate_2",
+      "opening": "left",
+      "direction": "forward",
+      "fraction": 0.9921626910763485,
+      "position": [
+        0.35354905064933684,
+        -0.47,
+        0.6504596747399107
+      ],
+      "t_sim": 14.839843253820717,
+      "exit_t_sim": 24.420000000003267,
+      "step_id": "pass"
+    }
+  ],
+  "gate_2_right": [
+    {
+      "gate": 2,
+      "gate_id": "gate_2",
+      "opening": "right",
+      "direction": "forward",
+      "fraction": 0.7561597742020407,
+      "position": [
+        1.6226660398076773,
+        -0.47,
+        0.6505561596075586
+      ],
+      "t_sim": 15.455123195483107,
+      "exit_t_sim": 25.60000000000387,
+      "step_id": "pass"
+    }
+  ]
+}

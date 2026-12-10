@@ -1,0 +1,31 @@
+{
+  "calibration_reference": "Warehouse Night 2 camera-to-splat matrices and metric trajectory CSVs",
+  "routes": {
+    "diagonal_sweep": {
+      "frames": 264,
+      "max_position_discrepancy_m": 7.771561172376096e-16
+    },
+    "figure_eight": {
+      "frames": 432,
+      "max_position_discrepancy_m": 8.025154038416283e-16
+    },
+    "inward_orbit": {
+      "frames": 384,
+      "max_position_discrepancy_m": 9.992007221626409e-16
+    }
+  },
+  "perimeter_fit_rms_m": 0.25276998304259213,
+  "reconstruction_ply_matches_source": true,
+  "render_settings_match_warehouse_source": true,
+  "full_and_world_shared_landmarks": true,
+  "gaussians_by_asset": {
+    "warehouse_night_2": 1000000,
+    "christmas_dog": 45398,
+    "christmas_dino": 47603
+  },
+  "verified_gate_lights": [
+    "/World/PVCGateLight/Fill",
+    "/World/PVCGateLight/gate_1",
+    "/World/PVCGateLight/gate_2"
+  ]
+}

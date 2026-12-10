@@ -1,0 +1,670 @@
+{
+  "schema": "pvc_gate_layout_evidence_v1",
+  "layout_sha256": "ba7711c45c44fe8ad2c84912aab57db5149cc2dcd11015818ceab613dbe3e5a5",
+  "layout": {
+    "schema": "prism_gate_layout_v1",
+    "scene_id": "warehouse_night_2",
+    "asset_root": "../../../assets/gates/pvc",
+    "net_wall_margin_m": 0.15,
+    "object_clearance_m": 0.1,
+    "spawn_clearance_m": 0.3,
+    "passage_clearance_m": 0.1,
+    "approach_exit_m": 0.5,
+    "gates": [
+      {
+        "id": "gate_1",
+        "number": 1,
+        "type": "prism_gate",
+        "orientation": "tall",
+        "position_m": [
+          -1.42,
+          -0.46,
+          0
+        ],
+        "yaw_deg": 0,
+        "enabled": true
+      },
+      {
+        "id": "gate_2",
+        "number": 2,
+        "type": "prism_gate",
+        "orientation": "wide",
+        "position_m": [
+          1.0,
+          -0.47,
+          0
+        ],
+        "yaw_deg": 0,
+        "enabled": true
+      }
+    ]
+  },
+  "asset": {
+    "sha256": "098df900b28e72c70255c1955f617142aed70b7b723a540c1c0d6a5747f12df1",
+    "local_bounds_m": [
+      [
+        -0.6547999978065491,
+        -0.6547999978065491,
+        0.0
+      ],
+      [
+        0.6547999978065491,
+        0.6547999978065491,
+        2.5787999629974365
+      ]
+    ],
+    "flight_corridor_mins": [
+      [
+        -0.5846,
+        -0.6548,
+        0.0702
+      ],
+      [
+        -0.5846,
+        -0.6548,
+        1.3394000000000001
+      ]
+    ],
+    "flight_corridor_maxs": [
+      [
+        0.5846,
+        0.6548,
+        1.2394
+      ],
+      [
+        0.5846,
+        0.6548,
+        2.5086000000000004
+      ]
+    ],
+    "static_colliders": 32
+  },
+  "instances": [
+    {
+      "id": "gate_1",
+      "number": 1,
+      "type": "prism_gate",
+      "prim_path": "/World/PVCGates/gate_1",
+      "position_m": [
+        -1.42,
+        -0.46,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "world_from_gate": [
+        [
+          1.0,
+          -0.0,
+          0.0,
+          -1.42
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.46
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_bounds_m": [
+        [
+          -2.074799997806549,
+          -1.114799997806549,
+          0.0
+        ],
+        [
+          -0.7652000021934509,
+          0.19479999780654905,
+          2.5787999629974365
+        ]
+      ],
+      "clearance_lower_bounds_m": {
+        "/World/Objects/christmas_dog/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 1.9785138115596863,
+        "/World/Objects/christmas_dino/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 1.1338573341007854,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_horizontal_0": 0.4793000206947326,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_horizontal_0": 0.4793000206947326,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_horizontal_1": 1.7485000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_horizontal_1": 1.7485000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_horizontal_2": 3.017700020694732,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_horizontal_2": 3.017700020694732,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_vertical_0_left": 0.5210000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_vertical_0_right": 0.5210000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_vertical_0_left": 0.5210000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_vertical_0_right": 0.5210000206947325,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_vertical_1_left": 1.7902000206947326,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/front_vertical_1_right": 1.7902000206947326,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_vertical_1_left": 1.7902000206947326,
+        "/World/PVCGates/gate_2/Collisions/FrameColliders/rear_vertical_1_right": 1.7902000206947326,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_0_left": 0.4793000206947326,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_0_right": 0.4793000206947326,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_1_left": 1.7485000206947325,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_1_right": 1.7485000206947325,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_2_left": 3.017700020694732,
+        "/World/PVCGates/gate_2/Collisions/DepthColliders/depth_2_right": 3.017700020694732,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level0_left_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level0_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level1_left_connector": 1.7152000498771667,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level1_right_connector": 1.7152000498771667,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level2_left_connector": 2.984400017261505,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/front_level2_right_connector": 2.984400017261505,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level0_left_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level0_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level1_left_connector": 1.7152000498771667,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level1_right_connector": 1.7152000498771667,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level2_left_connector": 2.984400017261505,
+        "/World/PVCGates/gate_2/Collisions/ConnectorColliders/rear_level2_right_connector": 2.984400017261505,
+        "spawn": 0.9073344366880383
+      },
+      "passages": [
+        {
+          "level": 0,
+          "center_world_m": [
+            -1.42,
+            -0.46,
+            0.6548
+          ],
+          "swept_envelope_world_corners_m": [
+            [
+              -1.763,
+              -1.9258,
+              0.45480000000000004
+            ],
+            [
+              -1.763,
+              -1.9258,
+              0.8548
+            ],
+            [
+              -1.763,
+              1.0058,
+              0.45480000000000004
+            ],
+            [
+              -1.763,
+              1.0058,
+              0.8548
+            ],
+            [
+              -1.077,
+              -1.9258,
+              0.45480000000000004
+            ],
+            [
+              -1.077,
+              -1.9258,
+              0.8548
+            ],
+            [
+              -1.077,
+              1.0058,
+              0.45480000000000004
+            ],
+            [
+              -1.077,
+              1.0058,
+              0.8548
+            ]
+          ]
+        },
+        {
+          "level": 1,
+          "center_world_m": [
+            -1.42,
+            -0.46,
+            1.9240000000000004
+          ],
+          "swept_envelope_world_corners_m": [
+            [
+              -1.763,
+              -1.9258,
+              1.7240000000000004
+            ],
+            [
+              -1.763,
+              -1.9258,
+              2.1240000000000006
+            ],
+            [
+              -1.763,
+              1.0058,
+              1.7240000000000004
+            ],
+            [
+              -1.763,
+              1.0058,
+              2.1240000000000006
+            ],
+            [
+              -1.077,
+              -1.9258,
+              1.7240000000000004
+            ],
+            [
+              -1.077,
+              -1.9258,
+              2.1240000000000006
+            ],
+            [
+              -1.077,
+              1.0058,
+              1.7240000000000004
+            ],
+            [
+              -1.077,
+              1.0058,
+              2.1240000000000006
+            ]
+          ]
+        }
+      ],
+      "materials": {
+        "WhitePVC": {
+          "diffuse_color": [
+            0.8600000143051147,
+            0.8650000095367432,
+            0.8399999737739563
+          ],
+          "roughness": 0.44999998807907104
+        },
+        "ConnectorPVC": {
+          "diffuse_color": [
+            0.800000011920929,
+            0.8050000071525574,
+            0.7799999713897705
+          ],
+          "roughness": 0.5799999833106995
+        }
+      }
+    },
+    {
+      "id": "gate_2",
+      "number": 2,
+      "type": "prism_gate",
+      "prim_path": "/World/PVCGates/gate_2",
+      "position_m": [
+        1.0,
+        -0.47,
+        0.0
+      ],
+      "yaw_deg": 0.0,
+      "world_from_gate": [
+        [
+          0.0,
+          0.0,
+          1.0,
+          -0.28939998149871826
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.47
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0,
+          0.6547999978065491
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "world_bounds_m": [
+        [
+          -0.28939998149871826,
+          -1.124799997806549,
+          0.0
+        ],
+        [
+          2.2893999814987183,
+          0.1847999978065491,
+          1.3095999956130981
+        ]
+      ],
+      "clearance_lower_bounds_m": {
+        "/World/Objects/christmas_dog/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 0.9118937724881946,
+        "/World/Objects/christmas_dino/Asset/ReconstructedAsset/CollisionGeometry/ConvexHull": 1.5305129715959764,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_horizontal_0": 0.5210000185012816,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_horizontal_0": 0.5210000185012816,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_horizontal_1": 0.5210000185012816,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_horizontal_1": 0.5210000185012816,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_horizontal_2": 1.3379104305185354,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_horizontal_2": 1.3379104305185354,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_vertical_0_left": 1.7485000185012813,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_vertical_0_right": 0.47930001850128157,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_vertical_0_left": 1.7485000185012813,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_vertical_0_right": 0.47930001850128157,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_vertical_1_left": 1.748506607005274,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/front_vertical_1_right": 0.4793240529927985,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_vertical_1_left": 1.748506607005274,
+        "/World/PVCGates/gate_1/Collisions/FrameColliders/rear_vertical_1_right": 0.4793240529927985,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_0_left": 1.7485000185012813,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_0_right": 0.47930001850128157,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_1_left": 1.7485000185012813,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_1_right": 0.47930001850128157,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_2_left": 2.1391156152744384,
+        "/World/PVCGates/gate_1/Collisions/DepthColliders/depth_2_right": 1.3222298622203654,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level0_left_connector": 1.715199990272522,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level0_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level1_left_connector": 1.715199990272522,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level1_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level2_left_connector": 2.0927283648189436,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/front_level2_right_connector": 1.289956069786882,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level0_left_connector": 1.715199990272522,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level0_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level1_left_connector": 1.715199990272522,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level1_right_connector": 0.4758000206947326,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level2_left_connector": 2.0927283648189436,
+        "/World/PVCGates/gate_1/Collisions/ConnectorColliders/rear_level2_right_connector": 1.289956069786882,
+        "spawn": 0.7268856433197685
+      },
+      "passages": [
+        {
+          "level": 0,
+          "center_world_m": [
+            0.3654000185012818,
+            -0.47,
+            0.6547999978065491
+          ],
+          "swept_envelope_world_corners_m": [
+            [
+              0.022400018501281815,
+              -1.9358,
+              0.854799997806549
+            ],
+            [
+              0.7084000185012818,
+              -1.9358,
+              0.854799997806549
+            ],
+            [
+              0.022400018501281815,
+              0.9958,
+              0.854799997806549
+            ],
+            [
+              0.7084000185012818,
+              0.9958,
+              0.854799997806549
+            ],
+            [
+              0.022400018501281815,
+              -1.9358,
+              0.45479999780654906
+            ],
+            [
+              0.7084000185012818,
+              -1.9358,
+              0.45479999780654906
+            ],
+            [
+              0.022400018501281815,
+              0.9958,
+              0.45479999780654906
+            ],
+            [
+              0.7084000185012818,
+              0.9958,
+              0.45479999780654906
+            ]
+          ]
+        },
+        {
+          "level": 1,
+          "center_world_m": [
+            1.6346000185012821,
+            -0.47,
+            0.6547999978065491
+          ],
+          "swept_envelope_world_corners_m": [
+            [
+              1.2916000185012821,
+              -1.9358,
+              0.854799997806549
+            ],
+            [
+              1.977600018501282,
+              -1.9358,
+              0.854799997806549
+            ],
+            [
+              1.2916000185012821,
+              0.9958,
+              0.854799997806549
+            ],
+            [
+              1.977600018501282,
+              0.9958,
+              0.854799997806549
+            ],
+            [
+              1.2916000185012821,
+              -1.9358,
+              0.45479999780654906
+            ],
+            [
+              1.977600018501282,
+              -1.9358,
+              0.45479999780654906
+            ],
+            [
+              1.2916000185012821,
+              0.9958,
+              0.45479999780654906
+            ],
+            [
+              1.977600018501282,
+              0.9958,
+              0.45479999780654906
+            ]
+          ]
+        }
+      ],
+      "materials": {
+        "WhitePVC": {
+          "diffuse_color": [
+            0.8600000143051147,
+            0.8650000095367432,
+            0.8399999737739563
+          ],
+          "roughness": 0.44999998807907104
+        },
+        "ConnectorPVC": {
+          "diffuse_color": [
+            0.800000011920929,
+            0.8050000071525574,
+            0.7799999713897705
+          ],
+          "roughness": 0.5799999833106995
+        }
+      }
+    }
+  ],
+  "lighting": [
+    {
+      "prim_path": "/World/PVCGateLight/Fill",
+      "type": "DomeLight",
+      "intensity": 850.0,
+      "color": [
+        1.0,
+        0.9900000095367432,
+        0.9700000286102295
+      ],
+      "shadows_enabled": false,
+      "width_m": null,
+      "height_m": null,
+      "world_from_light": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "visible_in_primary_ray": false,
+      "illuminated_paths": [
+        "/World/PVCGates/gate_1",
+        "/World/PVCGates/gate_2"
+      ],
+      "shadow_casting_paths": [
+        "/World/PVCGates/gate_1",
+        "/World/PVCGates/gate_2"
+      ]
+    },
+    {
+      "prim_path": "/World/PVCGateLight/gate_1",
+      "type": "RectLight",
+      "intensity": 8000.0,
+      "color": [
+        1.0,
+        0.9900000095367432,
+        0.9700000286102295
+      ],
+      "shadows_enabled": true,
+      "width_m": 1.5,
+      "height_m": 1.5,
+      "world_from_light": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -0.6199999999999999
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.26
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          3.15
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "visible_in_primary_ray": false,
+      "illuminated_paths": [
+        "/World/PVCGates/gate_1"
+      ],
+      "shadow_casting_paths": [
+        "/World/PVCGates/gate_1"
+      ]
+    },
+    {
+      "prim_path": "/World/PVCGateLight/gate_2",
+      "type": "RectLight",
+      "intensity": 8000.0,
+      "color": [
+        1.0,
+        0.9900000095367432,
+        0.9700000286102295
+      ],
+      "shadows_enabled": true,
+      "width_m": 1.5,
+      "height_m": 1.5,
+      "world_from_light": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          1.8
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -1.27
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          3.15
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "visible_in_primary_ray": false,
+      "illuminated_paths": [
+        "/World/PVCGates/gate_2"
+      ],
+      "shadow_casting_paths": [
+        "/World/PVCGates/gate_2"
+      ]
+    }
+  ],
+  "scope": "Conservative enclosing-box geometry checks; level, passage-aligned Archer; not PhysX or pilot validation",
+  "isaac_runtime_verified": false,
+  "net_alignment": {
+    "floor_fit": "COLMAP sparse points in training coordinates, dominant near-horizontal floor plane",
+    "scale_fit": "rectangle fit to pooled net perimeter in projected source photographs; long/short axis assignment chosen by smaller edge residual",
+    "net_edge_fit_rms_m": 0.25276998304259213,
+    "splat_floor_center": [
+      -0.3723048798925968,
+      0.22752820729350018,
+      -0.28787519469062794
+    ],
+    "splat_from_local_axes": [
+      [
+        0.9863623173541068,
+        0.13931823314666592,
+        -0.08763451840871489
+      ],
+      [
+        -0.1345388597656911,
+        0.9891922249422729,
+        0.05829268673430023
+      ],
+      [
+        0.09480861836765606,
+        -0.045707461389217406,
+        0.9944456515348484
+      ]
+    ],
+    "metres_to_splat_units": 0.5909287581106221
+  }
+}

@@ -1,0 +1,167 @@
+[
+  {
+    "task": "approach_dog",
+    "instruction": "Approach the dog and observe it.",
+    "start": [
+      -0.22,
+      1.48,
+      0.72,
+      0.13
+    ],
+    "budget_s": 28,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "",
+    "target": "dog"
+  },
+  {
+    "task": "observe_above",
+    "instruction": "Look at the dog from above.",
+    "start": [
+      0.4,
+      1.44,
+      1.65,
+      0.2
+    ],
+    "budget_s": 28,
+    "pitch": -30,
+    "seed": 43,
+    "opening": "",
+    "target": "dog"
+  },
+  {
+    "task": "find_dog",
+    "instruction": "Start facing away, turn to find the dog, and observe it.",
+    "start": [
+      0.05,
+      1.3,
+      0.8,
+      -2.85
+    ],
+    "budget_s": 36,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "",
+    "target": "dog"
+  },
+  {
+    "task": "gate_1_lower",
+    "instruction": "Fly through the lower opening of gate 1.",
+    "start": [
+      -1.42,
+      -1.88,
+      0.6548,
+      1.5707963267948966
+    ],
+    "budget_s": 36,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_1_lower",
+    "target": ""
+  },
+  {
+    "task": "gate_1_lower_to_dog",
+    "instruction": "Fly through the lower opening of gate 1; then look at the dog.",
+    "start": [
+      -1.42,
+      -1.88,
+      0.6548,
+      1.5707963267948966
+    ],
+    "budget_s": 52,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_1_lower",
+    "target": "dog"
+  },
+  {
+    "task": "offset_gate_1_lower_to_dog",
+    "instruction": "Fly through the lower opening of gate 1; then look at the dog.",
+    "start": [
+      -1.0,
+      -1.88,
+      0.6548,
+      1.7407963267948965
+    ],
+    "budget_s": 56,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_1_lower",
+    "target": "dog"
+  },
+  {
+    "task": "gate_1_upper",
+    "instruction": "Fly through the upper opening of gate 1.",
+    "start": [
+      -1.42,
+      -1.88,
+      1.9240000000000004,
+      1.5707963267948966
+    ],
+    "budget_s": 36,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_1_upper",
+    "target": ""
+  },
+  {
+    "task": "gate_1_upper_to_dinosaur",
+    "instruction": "Fly through the upper opening of gate 1; then look at the dinosaur.",
+    "start": [
+      -1.42,
+      -1.88,
+      1.9240000000000004,
+      1.5707963267948966
+    ],
+    "budget_s": 52,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_1_upper",
+    "target": "dinosaur"
+  },
+  {
+    "task": "gate_2_left",
+    "instruction": "Fly through the left opening of gate 2.",
+    "start": [
+      0.3654000185012818,
+      -1.89,
+      0.6547999978065491,
+      1.5707963267948966
+    ],
+    "budget_s": 36,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_2_left",
+    "target": ""
+  },
+  {
+    "task": "gate_2_right",
+    "instruction": "Fly through the right opening of gate 2.",
+    "start": [
+      1.6346000185012821,
+      -1.89,
+      0.6547999978065491,
+      1.5707963267948966
+    ],
+    "budget_s": 36,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_2_right",
+    "target": ""
+  },
+  {
+    "task": "gate_2_right_to_dinosaur",
+    "instruction": "Fly through the right opening of gate 2; then look at the dinosaur.",
+    "start": [
+      1.6346000185012821,
+      -1.89,
+      0.6547999978065491,
+      1.5707963267948966
+    ],
+    "budget_s": 52,
+    "pitch": 0,
+    "seed": 43,
+    "opening": "gate_2_right",
+    "target": "dinosaur"
+  }
+]

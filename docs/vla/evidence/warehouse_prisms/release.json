@@ -1,0 +1,18 @@
+{
+  "world_frame": "warehouse_night_2_world",
+  "scene_graph": "scene_graph.json",
+  "files": {
+    "scene_graph.json": "7f603b0a56f3c74eb0133307bf3dd4c2ca60b66f096a14d6377074fd5c2d1435"
+  },
+  "horizons_s": [
+    0.5,
+    1,
+    1.5
+  ],
+  "provenance": {
+    "hardware_sha256": "66fed705595801a500651f95caeb7b751834c22d87596bcacbf7ba6fdc3f884e",
+    "scene_sha256": "e19778afe31c3fad1dfcbbe196fd45fd10f1402309fa99555b76213646d7ebcc",
+    "layout_sha256": "ba7711c45c44fe8ad2c84912aab57db5149cc2dcd11015818ceab613dbe3e5a5",
+    "composite_sha256": "4b6ec519da9bad7f39757143e5ded887769224f6c06c34df4f555fa208767e35"
+  }
+}
