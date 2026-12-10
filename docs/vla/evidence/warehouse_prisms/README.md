@@ -1,6 +1,6 @@
 # Warehouse Night 2 prism course
 
-[Watch the matched runs](videos-30fps/README.md) · [Per-flight results](results.csv) · [Overhead scene](verification/world-approach_dog.jpg) · [Tall gate from the cockpit](verification/first-person-gate_1_lower.jpg) · [Wide gate from the cockpit](verification/first-person-gate_2_left.jpg)
+[Watch the matched runs](videos-30fps/README.md) · [DroneVLN report](dronevln.md) · [Astra report](astra.md) · [Per-flight results](results.csv) · [Overhead scene](verification/world-approach_dog.jpg) · [Tall gate from the cockpit](verification/first-person-gate_1_lower.jpg) · [Wide gate from the cockpit](verification/first-person-gate_2_left.jpg)
 
 The warehouse uses the million-Gaussian step-29999 reconstruction from `warehouse_night_2_3dgut_mcmc_1m`. The dog and dinosaur retain 45,398 and 47,603 Gaussians. Each copy of the supplied prism USD has 32 frame colliders. Gate 1 stands on its narrow end and gate 2 rests on its long side. Each opening is 1.169 m square with a 1.310 m deep frame. The gates share the original PVC material and gate-only light setup. The frame has a visible rear edge, so flying past the front face alone does not complete a passage.
 

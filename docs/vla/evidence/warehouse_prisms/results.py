@@ -102,11 +102,35 @@ def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
         fail.append("terminal speed")
     if r["reason"] != "duration" or r["simulation_s"] < t["budget_s"] - 0.001:
         fail.append(r["reason"])
+    return {
+        "task": t["task"],
+        "backend": NAMES[backend],
+        "success": not fail,
+        "verified_passages": len(events),
+        "failures": " | ".join(fail),
+        "terminal_speed_m_s": round(float(speed[end].max()), 3),
+        "sim_s": round(r["simulation_s"], 2),
+        "requests": r["requests"],
+        "accepted": r["accepted"],
+        "median_request_s": round(
+            float(
+                np.median(
+                    [d["wall_latency_s"] for d in read(folder / "decisions.json")]
+                )
+            ),
+            3,
+        ),
+    }
+
+
+def verify_exposures(t: dict, backend: str, requests: int) -> float:
+    """Check the presentation replay against actual images shown to the model."""
+    folder = ROOT / backend / t["task"]
     cap = cv2.VideoCapture(
         str(MEDIA / t["task"] / "sources" / f"{NAMES[backend]}-first-person.mp4")
     )
     reqs = sorted((folder / "requests").glob("*.request.json"))
-    assert len(reqs) == r["requests"]
+    assert len(reqs) == requests
     anchors = []
     for idx in sorted({0, len(reqs) // 2, len(reqs) - 1}):
         req = reqs[idx]
@@ -119,18 +143,51 @@ def score(t: dict, backend: str, mission: Mission, graph: dict) -> dict:
         anchors.append(float(np.corrcoef(replay.flatten(), original.flatten())[0, 1]))
     cap.release()
     assert min(anchors) > 0.92, (folder, anchors)
-    return {
-        "task": t["task"],
-        "backend": NAMES[backend],
-        "success": not fail,
-        "verified_passages": len(events),
-        "failures": " | ".join(fail),
-        "terminal_speed_m_s": round(float(speed[end].max()), 3),
-        "sim_s": round(r["simulation_s"], 2),
-        "requests": r["requests"],
-        "accepted": r["accepted"],
-        "min_frame_correlation": round(min(anchors), 4),
-    }
+    return round(min(anchors), 4)
+
+
+def write_backend_report(backend: str, rows: list[dict], protocol: list[dict]) -> None:
+    name = NAMES[backend]
+    flights = [row for row in rows if row["backend"] == name]
+    assert len(flights) == len(protocol)
+    passed = sum(row["success"] for row in flights)
+    requests = sum(row["requests"] for row in flights)
+    accepted = sum(row["accepted"] for row in flights)
+    lines = [
+        f"# {name} on Warehouse Night 2",
+        "",
+        f"{name} completed {passed} of {len(flights)} matched simulator missions. The controller accepted {accepted} of {requests} waypoint sets.",
+        "",
+        "| Mission family | Completed | Requested gate fully cleared |",
+        "|---|---:|---:|",
+    ]
+    families = {"Dog observation": [], "Single opening": [], "Gate then landmark": []}
+    for trial, row in zip(protocol, flights, strict=True):
+        assert trial["task"] == row["task"]
+        family = (
+            "Dog observation"
+            if not trial["opening"]
+            else ("Gate then landmark" if trial["target"] else "Single opening")
+        )
+        families[family].append(row)
+    for family, members in families.items():
+        exits = (
+            "—"
+            if family == "Dog observation"
+            else f"{sum(r['verified_passages'] for r in members)}/{len(members)}"
+        )
+        lines.append(
+            f"| {family} | {sum(r['success'] for r in members)}/{len(members)} | {exits} |"
+        )
+    lines.extend(["", "| Mission | Outcome | Reason |", "|---|---|---|"])
+    movie = "1-DroneVLN.mp4" if backend == "openvla" else "3-Astra.mp4"
+    for row in flights:
+        slug = row["task"]
+        reason = row["failures"].replace(" | ", " · ") or "All task criteria met"
+        lines.append(
+            f"| [{slug.replace('_', ' ')}](videos-30fps/{slug}/{movie}) | {'Pass' if row['success'] else 'Miss'} | {reason} |"
+        )
+    (STUDY / f"{name.lower()}.md").write_text("\n".join(lines) + "\n")
 
 
 def main() -> None:
@@ -153,14 +210,19 @@ def main() -> None:
         "|---|---|---|---|---|---|",
     ]
     graph = read(STUDY / "scene_graph.json")
-    with ZipFile(
-        STUDY / "flight-evidence.zip", "w", compression=ZIP_DEFLATED, compresslevel=2
-    ) as z:
+    evidence = STUDY / "flight-evidence.zip"
+    staging = evidence.with_suffix(".partial.zip")
+    with ZipFile(staging, "w", compression=ZIP_DEFLATED, compresslevel=2) as z:
+        for fixture in read(VERIFY / "control_passages.json"):
+            for name in ("report.json", "trace.json", "decisions.json"):
+                path = ROOT / "control" / fixture / name
+                z.write(path, path.relative_to(ROOT))
         for t in read(PROTOCOL):
             slug = t["task"]
             pair = []
             for b in NAMES:
                 row = score(t, b, mission, graph)
+                row["min_frame_correlation"] = verify_exposures(t, b, row["requests"])
                 rows.append(row)
                 pair.append("Pass" if row["success"] else "Miss")
                 ep = ROOT / b / slug
@@ -179,11 +241,16 @@ def main() -> None:
             lines.append(
                 f"| {desc} | [Watch]({slug}/1-DroneVLN.mp4) | [Watch]({slug}/2-worlds.mp4) | [Watch]({slug}/3-Astra.mp4) | [Sources]({slug}/sources/) | {' / '.join(pair)} |"
             )
+    assert len(rows) == 22 and len(list(MEDIA.rglob("*.mp4"))) == 77
+    with ZipFile(staging) as archive:
+        assert archive.testzip() is None
+    staging.replace(evidence)
     with (STUDY / "results.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
-    assert len(rows) == 22 and len(list(MEDIA.rglob("*.mp4"))) == 77
+    for backend in NAMES:
+        write_backend_report(backend, rows, read(PROTOCOL))
     (MEDIA / "README.md").write_text("\n".join(lines) + "\n")
 
 
