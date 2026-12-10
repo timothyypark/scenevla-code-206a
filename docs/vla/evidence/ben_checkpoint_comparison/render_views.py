@@ -98,26 +98,24 @@ def flights() -> list[Flight]:
 def world_floor(stage: Any) -> None:
     from pxr import UsdGeom, UsdLux
 
-    # Use a single mesh with narrow flush grid strips at 0.5 m spacing.
-    verts, faces, colors = [], [], []
+    # Separate constant-color meshes keep subpixel grid lines visible in RTX.
+    def surface(name: str, rectangles: list[tuple], color: tuple) -> None:
+        verts = []
+        for x0, y0, x1, y1, z in rectangles:
+            verts.extend(((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)))
+        mesh = UsdGeom.Mesh.Define(stage, f"/World/DisplayFloor/{name}")
+        mesh.CreatePointsAttr(verts)
+        mesh.CreateFaceVertexCountsAttr([4] * len(rectangles))
+        mesh.CreateFaceVertexIndicesAttr(list(range(len(verts))))
+        mesh.CreateSubdivisionSchemeAttr("none")
+        mesh.CreateDisplayColorAttr([color])
 
-    def quad(
-        x0: float, y0: float, x1: float, y1: float, z: float, color: tuple
-    ) -> None:
-        faces.extend(range(len(verts), len(verts) + 4))
-        verts.extend(((x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)))
-        colors.append(color)
-
-    quad(-20, -20, 20, 20, -0.012, (0.15, 0.18, 0.20))
+    surface("Ground", [(-20, -20, 20, 20, -0.016)], (0.095, 0.125, 0.15))
+    lines = []
     for v in np.arange(-10, 10.01, 0.5):
-        quad(v - 0.005, -10, v + 0.005, 10, -0.008, (0.23, 0.27, 0.29))
-        quad(-10, v - 0.005, 10, v + 0.005, -0.006, (0.23, 0.27, 0.29))
-    mesh = UsdGeom.Mesh.Define(stage, "/World/DisplayFloor")
-    mesh.CreatePointsAttr(verts)
-    mesh.CreateFaceVertexCountsAttr([4] * len(colors))
-    mesh.CreateFaceVertexIndicesAttr(faces)
-    mesh.CreateSubdivisionSchemeAttr("none")
-    mesh.CreateDisplayColorPrimvar(UsdGeom.Tokens.uniform).Set(colors)
+        lines.append((v - 0.009, -10, v + 0.009, 10, -0.009))
+        lines.append((-10, v - 0.009, 10, v + 0.009, -0.007))
+    surface("Grid", lines, (0.23, 0.27, 0.30))
     UsdLux.DomeLight.Define(stage, "/World/DisplayLight").CreateIntensityAttr(600)
 
 
@@ -155,7 +153,7 @@ def renderer(
     cam = UsdGeom.Camera.Define(stage, "/World/DisplayCamera")
     cam_op = cam.AddTransformOp()
     cam.CreateFocalLengthAttr(20)
-    focal = 320.0 if view == "first-person" else 675.0
+    focal = 320.0 if view == "first-person" else 653.0
     cam.CreateHorizontalApertureAttr(20 * WIDTH / focal)
     cam.CreateVerticalApertureAttr(20 * HEIGHT / focal)
     cam.CreateClippingRangeAttr(Gf.Vec2f(0.03, 200))
@@ -165,7 +163,9 @@ def renderer(
         cam_op.Set(
             Gf.Matrix4d()
             .SetLookAt(
-                Gf.Vec3d(2.0, -5.8, 5.4), Gf.Vec3d(-0.1, 0.15, 0.95), Gf.Vec3d(0, 0, 1)
+                Gf.Vec3d(4.74, 4.74, 5.7),
+                Gf.Vec3d(-0.15, 0.28, 0.89),
+                Gf.Vec3d(0, 0, 1),
             )
             .GetInverse()
         )
