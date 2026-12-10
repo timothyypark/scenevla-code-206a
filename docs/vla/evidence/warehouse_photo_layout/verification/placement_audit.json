@@ -1,0 +1,70 @@
+{
+  "asset_centers": {
+    "wide": {
+      "photo_median_xy_m": [
+        -1.2110577133696825,
+        0.8460168480556733
+      ],
+      "sim_xy_m": [
+        -1.15,
+        -0.51
+      ],
+      "sim_minus_photo_xy_m": [
+        0.061057713369682576,
+        -1.3560168480556734
+      ],
+      "largest_view_deviation_from_median_m": 0.12247007354539807,
+      "photo_front_edge_yaw_deg": 20.62042343614902
+    },
+    "tall": {
+      "photo_median_xy_m": [
+        1.4494767949612557,
+        0.3872685866427613
+      ],
+      "sim_xy_m": [
+        1.4,
+        -0.65
+      ],
+      "sim_minus_photo_xy_m": [
+        -0.04947679496125579,
+        -1.0372685866427613
+      ],
+      "largest_view_deviation_from_median_m": 0.14981790185000204,
+      "photo_front_edge_yaw_deg": -2.5542589126454325
+    },
+    "dog": {
+      "photo_median_xy_m": [
+        1.6436479873762306,
+        2.937520386876102
+      ],
+      "sim_xy_m": [
+        1.6,
+        1.79
+      ],
+      "sim_minus_photo_xy_m": [
+        -0.043647987376230546,
+        -1.147520386876102
+      ],
+      "largest_view_deviation_from_median_m": 0.15184906034036308
+    },
+    "dinosaur": {
+      "photo_median_xy_m": [
+        -0.34825593587682246,
+        2.721136762318155
+      ],
+      "sim_xy_m": [
+        -0.4,
+        1.73
+      ],
+      "sim_minus_photo_xy_m": [
+        -0.05174406412317756,
+        -0.9911367623181548
+      ],
+      "largest_view_deviation_from_median_m": 0.150178657644988
+    }
+  },
+  "warehouse_gaussians_identical": true,
+  "model_and_asset_scales_identical": true,
+  "gate_prims_and_clearance_parameters_identical": true,
+  "camera_count": 3
+}
