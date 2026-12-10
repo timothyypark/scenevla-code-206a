@@ -32,12 +32,19 @@ class Flight:
     pitch: float
     times: np.ndarray
     poses: np.ndarray
+    media: Path = MEDIA
 
     @classmethod
     def read(cls, archive: ZipFile, group: str, backend: str, trial: dict) -> "Flight":
         prefix = f"{backend}/{group}/{trial['episode']}"
         rows = json.loads(archive.read(prefix + "/trace.json"))
         report = json.loads(archive.read(prefix + "/report.json"))
+        return cls.from_trace(backend, trial, rows, report, MEDIA)
+
+    @classmethod
+    def from_trace(
+        cls, backend: str, trial: dict, rows: list, report: dict, media: Path
+    ) -> "Flight":
         assert (
             report["instruction"] == trial["instruction"]
             and report["backend"] == backend
@@ -63,10 +70,11 @@ class Flight:
             trial["pitch"],
             times,
             poses,
+            media,
         )
 
     def source(self, view: str) -> Path:
-        return MEDIA / self.slug / "sources" / f"{NAMES[self.backend]}-{view}.mp4"
+        return self.media / self.slug / "sources" / f"{NAMES[self.backend]}-{view}.mp4"
 
 
 def flights() -> list[Flight]:
@@ -122,6 +130,23 @@ def world_floor(stage: Any) -> None:
 def renderer(
     view: str,
 ) -> tuple[Callable[[np.ndarray], None], Callable[[], np.ndarray]]:
+    scene = Scene.read(
+        Path("configs/vla/nighttime_net.json"),
+        Path("configs/vla/gate_layouts/nighttime_pvc_practice.yaml"),
+    )
+    return course_renderer(
+        view, scene, LANDMARKS, (4.74, 4.74, 5.7), (-0.15, 0.28, 0.89), 653.0
+    )
+
+
+def course_renderer(
+    view: str,
+    scene: Scene,
+    landmarks: Path,
+    eye: tuple,
+    target: tuple,
+    focal_world: float,
+) -> tuple[Callable[[np.ndarray], None], Callable[[], np.ndarray]]:
     import omni.usd
     from isaaclab.sim import SimulationCfg, SimulationContext
     from pxr import Gf, UsdGeom
@@ -133,12 +158,8 @@ def renderer(
     sim = SimulationContext(SimulationCfg(device="cpu"))
     ctx: Any = omni.usd.get_context()
     stage = ctx.get_stage()
-    scene = Scene.read(
-        Path("configs/vla/nighttime_net.json"),
-        Path("configs/vla/gate_layouts/nighttime_pvc_practice.yaml"),
-    )
     if view == "world":
-        meta = json.loads(LANDMARKS.with_suffix(".json").read_text())
+        meta = json.loads(landmarks.with_suffix(".json").read_text())
         original = json.loads(scene.composite.with_suffix(".json").read_text())
         assert (
             meta["sources"] == original["sources"][1:]
@@ -146,14 +167,14 @@ def renderer(
         )
         scene = replace(
             scene,
-            settings={**scene.settings, "composite_asset": str(LANDMARKS.resolve())},
+            settings={**scene.settings, "composite_asset": str(landmarks.resolve())},
         )
     scene.compose()
     configure_rendering()
     cam = UsdGeom.Camera.Define(stage, "/World/DisplayCamera")
     cam_op = cam.AddTransformOp()
     cam.CreateFocalLengthAttr(20)
-    focal = 320.0 if view == "first-person" else 653.0
+    focal = 320.0 if view == "first-person" else focal_world
     cam.CreateHorizontalApertureAttr(20 * WIDTH / focal)
     cam.CreateVerticalApertureAttr(20 * HEIGHT / focal)
     cam.CreateClippingRangeAttr(Gf.Vec2f(0.03, 200))
@@ -163,8 +184,8 @@ def renderer(
         cam_op.Set(
             Gf.Matrix4d()
             .SetLookAt(
-                Gf.Vec3d(4.74, 4.74, 5.7),
-                Gf.Vec3d(-0.15, 0.28, 0.89),
+                Gf.Vec3d(*eye),
+                Gf.Vec3d(*target),
                 Gf.Vec3d(0, 0, 1),
             )
             .GetInverse()

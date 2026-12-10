@@ -152,7 +152,7 @@ def make_group(drone: Flight, astra: Flight) -> tuple[str, str]:
         (drone.source("world"), astra.source("world"), (d, a), "2-worlds"),
         (astra.source("first-person"), astra.source("world"), (a, a), "3-Astra"),
     ]
-    folder = MEDIA / drone.slug
+    folder = drone.media / drone.slug
     for f in (drone, astra):
         for view in ("first-person", "world"):
             verify_video(f.source(view), len(f.times), WIDTH, HEIGHT + FOOTER)
