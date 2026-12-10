@@ -27,14 +27,17 @@ from drone_vla.trajectory import OPTICAL_TO_RIG, dump_json
 from drone_vla.trajectory_validation import Geometry
 
 COURSE = os.getenv("WAREHOUSE_COURSE", "warehouse_prisms")
-assert COURSE in {"warehouse_prisms", "warehouse_photo_layout"}
-PHOTO_LAYOUT = COURSE == "warehouse_photo_layout"
+assert COURSE in {"warehouse_prisms", "warehouse_photo_layout", "warehouse_blue_mat"}
+BLUE_MAT = COURSE == "warehouse_blue_mat"
+PHOTO_LAYOUT = COURSE != "warehouse_prisms"
 STUDY = Path("docs/vla/evidence") / COURSE
 ROOT = Path("outputs/waypoint_validation") / COURSE
 SCENE = Path("configs/vla") / (
     "warehouse_night_2_photo.json" if PHOTO_LAYOUT else "warehouse_night_2.json"
 )
-LAYOUT = Path("configs/vla/gate_layouts") / (COURSE + ".yaml")
+LAYOUT = Path("configs/vla/gate_layouts") / (
+    "warehouse_photo_layout.yaml" if PHOTO_LAYOUT else "warehouse_prisms.yaml"
+)
 LANDMARKS = (
     (SCENE.parent / json.loads(SCENE.read_text())["composite_asset"])
     .resolve()
@@ -120,6 +123,7 @@ def setup() -> None:
                 "yaw": None,
             }
         )
+    mat = read(VERIFY / "mat-observations.json") if BLUE_MAT else {}
     trials = []
 
     def add(
@@ -131,6 +135,9 @@ def setup() -> None:
         target: str = "",
         pitch: int = 0,
     ) -> None:
+        if BLUE_MAT:
+            xy = mat["offset_xy_m" if task.startswith("offset_") else "launch_xy_m"]
+            start = [*xy, *start[2:]]
         assert geo.clear(np.array(start[:3]), np.array(start[:3]), RADIUS), task
         trials.append(
             {
@@ -318,7 +325,8 @@ def controls() -> None:
     for t in read(PROTOCOL):
         if t["task"] != t["opening"]:
             continue
-        fixture = VERIFY / (t["task"] + ".json")
+        fixture_dir = VERIFY / "references" if BLUE_MAT else VERIFY
+        fixture = fixture_dir / (t["task"] + ".json")
         folder = ROOT / "control" / t["task"]
         r = launch(t, "recorded", folder, ["--recording", str(fixture)])
         tr = read(folder / "trace.json")
