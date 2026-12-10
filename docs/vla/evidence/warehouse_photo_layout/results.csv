@@ -1,0 +1,23 @@
+task,backend,success,verified_passages,failures,terminal_speed_m_s,sim_s,world_frame_margin_px,requests,accepted,median_request_s,min_frame_correlation
+approach_dog,DroneVLN,False,0,final target view | contact or clearance violation,0.004,21.56,160.8,7,4,0.223,0.9994
+approach_dog,Astra,True,0,,0.02,28.0,160.7,9,9,8.578,0.9993
+observe_above,DroneVLN,True,0,,0.04,28.0,110.1,9,9,0.218,0.9957
+observe_above,Astra,True,0,,0.021,28.0,111.6,9,9,8.278,0.9993
+find_dog,DroneVLN,False,0,final target view | terminal speed | contact or clearance violation,0.142,29.78,151.2,9,8,0.223,0.9991
+find_dog,Astra,True,0,,0.005,36.0,152.8,11,11,8.529,0.9991
+gate_1_lower,DroneVLN,False,0,incomplete crossings: 0/1 | terminal speed | contact or clearance violation,0.309,28.76,19.3,9,9,0.219,0.9989
+gate_1_lower,Astra,True,1,,0.005,36.0,42.1,11,11,8.03,0.9993
+gate_1_lower_to_dog,DroneVLN,False,0,incomplete crossings: 0/1 | final target view,0.055,52.02,42.1,16,16,0.219,0.9987
+gate_1_lower_to_dog,Astra,True,1,,0.006,52.02,42.1,16,16,7.905,0.9993
+offset_gate_1_lower_to_dog,DroneVLN,False,0,incomplete crossings: 0/1 | contact or clearance violation,0.005,35.8,49.2,11,6,0.219,0.9988
+offset_gate_1_lower_to_dog,Astra,True,1,,0.023,56.02,49.1,18,18,8.357,0.9991
+gate_1_upper,DroneVLN,False,0,incomplete crossings: 0/1,0.071,36.0,119.3,11,11,0.219,0.9991
+gate_1_upper,Astra,True,1,,0.005,36.0,117.4,11,11,8.486,0.9992
+gate_1_upper_to_dinosaur,DroneVLN,False,0,incomplete crossings: 0/1 | final target view | terminal speed,0.136,52.02,113.4,16,16,0.223,0.9992
+gate_1_upper_to_dinosaur,Astra,False,1,final target view | terminal speed | contact or clearance violation,0.199,26.44,117.6,8,7,8.829,0.9991
+gate_2_left,DroneVLN,False,0,incomplete crossings: 0/1,0.064,36.0,67.2,11,11,0.223,0.9989
+gate_2_left,Astra,True,1,,0.005,36.0,67.1,11,11,8.682,0.9991
+gate_2_right,DroneVLN,False,0,incomplete crossings: 0/1,0.061,36.0,58.9,11,11,0.224,0.9986
+gate_2_right,Astra,True,1,,0.004,36.0,79.8,11,11,8.382,0.9991
+gate_2_right_to_dinosaur,DroneVLN,False,0,incomplete crossings: 0/1 | terminal speed,0.222,52.02,74.4,16,15,0.221,0.9988
+gate_2_right_to_dinosaur,Astra,True,1,,0.006,52.02,79.8,16,16,8.456,0.9992
