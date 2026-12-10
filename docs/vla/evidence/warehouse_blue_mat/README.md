@@ -4,6 +4,17 @@
 
 [DroneVLN report](dronevln.md) · [Astra report](astra.md) · [Per-flight results](results.csv) · [Raw flight evidence](flight-evidence.zip) · [Previous starts](../warehouse_photo_layout/README.md)
 
+## Results from the mat
+
+| Backend | Dog observation | Gate only | Gate then animal | All missions | Requested gate exits | Previous starts, missions / exits |
+|---|---:|---:|---:|---:|---:|---:|
+| Astra | 2/3 | 2/4 | 1/4 | 5/11 | 3/8 | 10/11 · 8/8 |
+| DroneVLN | 1/3 | 0/4 | 0/4 | 1/11 | 0/8 | 1/11 · 0/8 |
+
+Astra completed the dog approach and turn-to-find, both single wide-gate openings, and the wide-right passage followed by a dinosaur view. It missed all five tall-gate missions. On the standalone lower-opening flight the controller rejected all eleven proposed paths as obstructed. The reference aircraft cleared that opening from the same start in 28.8 simulated seconds. Across all missions the controller accepted 56 of Astra's 139 waypoint sets. Its median wall-clock response time was 7.48 s.
+
+DroneVLN completed the dog approach. Its single success from the previous starts had been the elevated dog observation. It recorded zero full gate passages from either set of starts. The controller accepted 115 of 125 DroneVLN waypoint sets from the mat, with a median response time of 0.218 s. Three flights triggered a contact or clearance stop. Each backend flew once per start and simulation time froze during every model request.
+
 ## Launch positions
 
 Ten missions start above warehouse XY **(−0.06, −1.54) m**. The offset lower-gate-to-dog mission starts above **(−0.42, −1.50) m**. Both aircraft start hovering. The initial altitude, heading, camera pitch, seed, instruction and time budget are inherited per mission from the preceding photographic layout. Both backends use the same scene and controller. The scene graph and its release hashes match the previous benchmark. The mat footprint is an annotation on the launch map. The camera feeds render the existing scene assets.
