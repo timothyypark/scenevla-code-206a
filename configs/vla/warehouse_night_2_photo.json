@@ -1,0 +1,95 @@
+{
+  "scene_id": "warehouse_night_2",
+  "asset_directory": "../../assets/splats/nighttime_net/exports",
+  "composite_asset": "../../assets/splats/warehouse_night_2/runtime/photo_layout/course.usdz",
+  "world_from_splat": [
+    [
+      1.6691729820491483,
+      -0.22767356964628446,
+      0.16044001424264387,
+      0.719430106087775
+    ],
+    [
+      0.2357614707940572,
+      1.6739618970398726,
+      -0.07734851411760359,
+      -0.31536512200446143
+    ],
+    [
+      -0.148299633764498,
+      0.0986458789392474,
+      1.6828520153840403,
+      0.40679395423545006
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "net_dimensions_m": [
+    5.629,
+    4.953,
+    3.376
+  ],
+  "spawn_position_m": [
+    0,
+    1.15,
+    0.8
+  ],
+  "spawn_yaw_rad": 0,
+  "alignment": {
+    "floor_fit": "COLMAP sparse points in training coordinates, dominant near-horizontal floor plane",
+    "scale_fit": "rectangle fit to pooled net perimeter in projected source photographs; long/short axis assignment chosen by smaller edge residual",
+    "net_edge_fit_rms_m": 0.25276998304259213,
+    "splat_floor_center": [
+      -0.3723048798925968,
+      0.22752820729350018,
+      -0.28787519469062794
+    ],
+    "splat_from_local_axes": [
+      [
+        0.9863623173541068,
+        0.13931823314666592,
+        -0.08763451840871489
+      ],
+      [
+        -0.1345388597656911,
+        0.9891922249422729,
+        0.05829268673430023
+      ],
+      [
+        0.09480861836765606,
+        -0.045707461389217406,
+        0.9944456515348484
+      ]
+    ],
+    "metres_to_splat_units": 0.5909287581106221
+  },
+  "objects": [
+    {
+      "name": "christmas_dog",
+      "max_span_m": 1.524,
+      "position_m": [
+        1.6,
+        1.79,
+        0
+      ],
+      "yaw_deg": -53
+    },
+    {
+      "name": "christmas_dino",
+      "max_span_m": 1.0668,
+      "position_m": [
+        -0.4,
+        1.73,
+        0
+      ],
+      "yaw_deg": 215
+    }
+  ],
+  "capture_hz": 15,
+  "control_timeout_s": 0.2,
+  "environment_ply": "../../assets/splats/warehouse_night_2/inputs/warehouse_night_2.ply"
+}

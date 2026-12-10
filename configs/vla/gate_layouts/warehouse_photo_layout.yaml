@@ -1,0 +1,11 @@
+schema: prism_gate_layout_v1
+scene_id: warehouse_night_2
+asset_root: ../../../assets/gates/pvc
+net_wall_margin_m: 0.15
+object_clearance_m: 0.1
+spawn_clearance_m: 0.30
+passage_clearance_m: 0.1
+approach_exit_m: 0.50
+gates:
+  - {id: gate_1, number: 1, type: prism_gate, orientation: tall, position_m: [1.40, -0.65, 0], yaw_deg: -3, enabled: true}
+  - {id: gate_2, number: 2, type: prism_gate, orientation: wide, position_m: [-1.15, -0.51, 0], yaw_deg: 21, enabled: true}
