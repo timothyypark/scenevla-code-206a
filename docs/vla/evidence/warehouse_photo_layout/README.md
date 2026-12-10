@@ -6,6 +6,8 @@
 
 From the photographed approach direction, the wide gate lies on the left and the tall gate on the right. The dinosaur is behind the wide gate and the dog is behind the tall gate. Both face the approach side. The configuration reuses the previous warehouse Gaussian data, world transform, net, gate USD, materials, lighting, object scales, dog and dinosaur reconstructions. Only the four assets’ positions and headings change. The [configuration audit](verification/placement_audit.json) checks the source hashes, Gaussian counts, shared environment transform and scene parameters. Presentation cameras and mission starting poses are selected independently of the model inputs.
 
+[Overhead placement comparison](verification/placement-plan.png)
+
 The reference folder contains 31 photos. Three wide views, IMG_4387, IMG_4391 and IMG_4396, supplied the floor measurements. SuperPoint and LightGlue matched background details against every fourth registered source frame in the warehouse reconstruction. A radial-camera pose fit used 135, 180 and 349 inlier correspondences respectively, with median reprojection errors of 1.7–1.9 pixels at 1,000-pixel image width. The saved [camera fits and annotated floor pixels](verification/reference_views.json) let the placement check run without the original photos. The photographs include other objects, such as shelving atop the gate frames. The simulator uses the two supplied open prisms for the gate geometry.
 
 | Asset | Photo estimate (x, y), m | Simulator (x, y), m | Simulator heading |

@@ -49,6 +49,7 @@ def main() -> None:
         k: v for k, v in layouts[1].items() if k != "gates"
     }
     for a, b in zip(layouts[0]["gates"], layouts[1]["gates"], strict=True):
+        assert a.keys() == b.keys()
         assert all(a[k] == b[k] for k in a if k not in {"position_m", "yaw_deg"})
     base = ROOT / "assets/splats/warehouse_night_2/runtime"
     original, current, stripped = [
@@ -63,6 +64,31 @@ def main() -> None:
     assert current["sources"][1:] == stripped["sources"]
     for a, b in zip(original["sources"], current["sources"], strict=True):
         assert (a["sha256"], a["count"]) == (b["sha256"], b["count"])
+        # Only translation in the floor plane and a rotation about Z may differ.
+        motion = np.array(b["world_from_training"]) @ np.linalg.inv(
+            a["world_from_training"]
+        )
+        rot = motion[:3, :3]
+        assert np.allclose(rot.T @ rot, np.eye(3)) and np.isclose(np.linalg.det(rot), 1)
+        assert np.allclose(motion[2], [0, 0, 1, 0])
+    before, after = [
+        load(p / "gates.json")
+        for p in (STUDY.parent / "warehouse_prisms/verification", VERIFY)
+    ]
+    assert before["asset"] == after["asset"]
+    for previous, placed in zip(before["instances"], after["instances"], strict=True):
+        assert previous["materials"] == placed["materials"]
+    anchors = {
+        g["id"]: np.subtract(g["position_m"], old_gate["position_m"])
+        for g, old_gate in zip(layouts[1]["gates"], layouts[0]["gates"], strict=True)
+    }
+    for previous, placed in zip(before["lighting"], after["lighting"], strict=True):
+        assert {k: v for k, v in previous.items() if k != "world_from_light"} == {
+            k: v for k, v in placed.items() if k != "world_from_light"
+        }
+        expected = np.array(previous["world_from_light"], dtype=float)
+        expected[:3, 3] += anchors.get(Path(placed["prim_path"]).name, np.zeros(3))
+        assert np.allclose(expected, placed["world_from_light"])
     views = load(VERIFY / "reference_views.json")
     centers = {name: [] for name in ("wide", "tall", "dog", "dinosaur")}
     headings = {"wide": [], "tall": []}
@@ -103,6 +129,7 @@ def main() -> None:
                 "warehouse_gaussians_identical": True,
                 "model_and_asset_scales_identical": True,
                 "gate_prims_and_clearance_parameters_identical": True,
+                "material_and_gate_relative_light_settings_identical": True,
                 "camera_count": len(views),
             },
             indent=2,

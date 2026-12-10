@@ -66,5 +66,6 @@
   "warehouse_gaussians_identical": true,
   "model_and_asset_scales_identical": true,
   "gate_prims_and_clearance_parameters_identical": true,
+  "material_and_gate_relative_light_settings_identical": true,
   "camera_count": 3
 }
