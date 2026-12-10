@@ -1,0 +1,23 @@
+task,backend,success,verified_passages,failures,terminal_speed_m_s,sim_s,world_frame_margin_px,requests,accepted,median_request_s,min_frame_correlation
+approach_dog,DroneVLN,True,0,,0.078,28.0,79.8,9,9,0.219,0.999
+approach_dog,Astra,True,0,,0.006,28.0,79.8,9,1,7.685,0.9991
+observe_above,DroneVLN,False,0,above target | contact or clearance violation,0.074,16.72,135.9,5,5,0.234,0.9987
+observe_above,Astra,False,0,above target,0.006,28.0,135.9,9,1,7.63,0.9989
+find_dog,DroneVLN,False,0,final target view | terminal speed,0.14,36.0,76.1,11,8,0.223,0.9989
+find_dog,Astra,True,0,,0.005,36.0,86.9,11,11,6.829,0.9977
+gate_1_lower,DroneVLN,False,0,incomplete crossings: 0/1 | contact or clearance violation,0.071,35.54,76.6,11,9,0.214,0.9987
+gate_1_lower,Astra,False,0,incomplete crossings: 0/1,0.004,36.0,75.9,11,0,7.581,0.9992
+gate_1_lower_to_dog,DroneVLN,False,0,incomplete crossings: 0/1 | final target view,0.056,52.02,76.6,16,13,0.214,0.9987
+gate_1_lower_to_dog,Astra,False,0,incomplete crossings: 0/1,0.006,52.02,63.2,16,2,7.653,0.9986
+offset_gate_1_lower_to_dog,DroneVLN,False,0,incomplete crossings: 0/1,0.047,56.02,71.4,18,18,0.216,0.9986
+offset_gate_1_lower_to_dog,Astra,False,0,incomplete crossings: 0/1,0.005,56.02,78.2,18,1,7.706,0.9992
+gate_1_upper,DroneVLN,False,0,incomplete crossings: 0/1 | terminal speed,0.124,36.0,142.3,11,10,0.214,0.9992
+gate_1_upper,Astra,False,0,incomplete crossings: 0/1,0.005,36.0,154.2,11,0,7.228,0.9992
+gate_1_upper_to_dinosaur,DroneVLN,False,0,incomplete crossings: 0/1 | final target view | terminal speed | contact or clearance violation,0.641,19.54,129.3,6,6,0.219,0.9992
+gate_1_upper_to_dinosaur,Astra,False,0,incomplete crossings: 0/1 | final target view | terminal speed,0.202,52.02,143.8,16,2,7.328,0.9977
+gate_2_left,DroneVLN,False,0,incomplete crossings: 0/1 | terminal speed,0.226,36.0,71.4,11,11,0.219,0.9987
+gate_2_left,Astra,True,1,,0.004,36.0,74.4,11,11,7.778,0.999
+gate_2_right,DroneVLN,False,0,incomplete crossings: 0/1,0.004,36.0,76.9,11,10,0.219,0.9988
+gate_2_right,Astra,True,1,,0.005,36.0,76.9,11,11,7.631,0.9991
+gate_2_right_to_dinosaur,DroneVLN,False,0,incomplete crossings: 0/1,0.072,52.02,73.5,16,16,0.214,0.9986
+gate_2_right_to_dinosaur,Astra,True,1,,0.006,52.02,76.9,16,16,7.027,0.999
