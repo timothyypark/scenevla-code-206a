@@ -23,3 +23,12 @@ Each 30 fps gallery lists missions by instruction. Each row has four individual 
 | [Exterior cutaway](evidence/warehouse_flythroughs/cutaway.mp4) | Starts about 31 m from the course center and descends into a presentation crop of the reconstructed floor and walls. | 30 s |
 
 Both films are clean, single-view 1920 × 1080 videos at 30 fps. The cutaway uses 720,688 original Gaussians; its floor and walls are visible from outside because the surrounding reconstruction and roof are cropped for this shot. Earlier local flythroughs are in `outputs/warehouse_night_2_flythroughs/`, under `diagonal_sweep`, `inward_orbit`, and `figure_eight`.
+
+## 15-second warehouse aisle turns
+
+| Environment | Reconstruction alone | With the placed gates, dog and dinosaur |
+|---|---|---|
+| Warehouse Night 2, photo-matched layout | [Watch](evidence/warehouse_flythroughs/warehouse-night-2-bare-360.mp4) | [Watch](evidence/warehouse_flythroughs/warehouse-night-2-placed-360.mp4) |
+| Original Warehouse Night, nighttime walk capture | [Watch](evidence/warehouse_flythroughs/warehouse-night-bare-360.mp4) | [Watch](evidence/warehouse_flythroughs/warehouse-night-placed-360.mp4) |
+
+The free camera travels down the aisle for five seconds, then turns 360° in place over ten seconds. Each pair uses identical camera poses and a 76° horizontal field of view. All four files are 1920 × 1080 at 30 fps. The populated versions use the [photo-matched prism layout](../../configs/vla/gate_layouts/warehouse_photo_layout.yaml) and the [original stacked PVC layout](../../configs/vla/gate_layouts/nighttime_pvc_practice.yaml), respectively.
