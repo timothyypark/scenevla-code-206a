@@ -116,6 +116,8 @@ The Warehouse Night 2 course adds tall and wide two-bay gates, four verified ref
 A second layout places the wide gate, tall gate and landmarks from reference photos of the warehouse. [Photographic layout and matched flight videos](docs/vla/evidence/warehouse_photo_layout/README.md)
 
 The blue-mat benchmark flies the same eleven missions from the launch area visible in IMG_4394. [Launch map, matched flights and videos](docs/vla/evidence/warehouse_blue_mat/README.md)
+
+Browse the individual DroneVLN and Astra feeds, side-by-side comparisons, and Warehouse Night 2 free-camera flythroughs in the [video library](docs/vla/videos.md).
 Watch the 40 starts side by side with a labeled map drawn over each model’s saved camera footage. [Chaptered replay](docs/vla/evidence/controller_robustness/matched-starts.mp4)
 The training audit measures expert speed and gate-crossing coverage across the 800 training flights and proposes data changes for the observed OpenVLA failures. [OpenVLA training analysis](docs/vla/evidence/controller_robustness/openvla-training.md)
 Ben’s 24 human-piloted simulator flights provide a reference for stick inputs, gate-crossing speeds and turn timing in the next synthetic collection. [Expert flight analysis](docs/vla/evidence/ben_flights/README.md)
